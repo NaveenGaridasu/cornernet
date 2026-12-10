@@ -1,0 +1,487 @@
+{
+  "id": "ravi",
+  "network": "ravi_kirana",
+  "agent": "ravi_assistant",
+  "orderPrefix": "RK",
+  "brand": {
+    "name": "Ravi Kirana Stores",
+    "short": "Ravi's",
+    "tagline": "The cheapest staples on the street, since 1994.",
+    "pitch": "Family-run kirana in Lakeview Layout. Big packs, honest prices, and we deliver in the evening. Minimum order ₹200.",
+    "primary": "#9C3D24",
+    "primaryDark": "#7A2E1A",
+    "accent": "#E0A52C",
+    "accentInk": "#2A1810",
+    "surface": "#FBF5EC",
+    "logoMark": "sack",
+    "ink": "#2A1810",
+    "paper": "#FBF5EC",
+    "muted": "#6B5446",
+    "owner": "Ravi & Lakshmi · since 1994",
+    "about": "A family kirana on the Main Road for thirty years. Big packs, honest prices on staples, and a word of advice if you ask. Ravi weighs the loose dal himself."
+  },
+  "data": {
+    "id": "ravi",
+    "name": "Ravi Kirana Stores",
+    "character": "Family-run. Cheapest staples, pricier vegetables and packaged milk. A bit slow.",
+    "address": "Shop 4, Lakeview Layout Main Road",
+    "pinArea": "560",
+    "deliveryPins": [
+      "560"
+    ],
+    "categories": [
+      "staples",
+      "oil",
+      "spices",
+      "beverages",
+      "snacks",
+      "household",
+      "vegetables",
+      "eggs",
+      "dairy",
+      "bakery"
+    ],
+    "delivery": {
+      "fee": 2500,
+      "freeOver": 49900,
+      "minimumOrder": 20000,
+      "packing": 0,
+      "slotNote": "Afternoon and evening slots. Order before 5 pm for same-day.",
+      "slots": [
+        {
+          "id": "noon",
+          "label": "12–2 pm",
+          "start": "12:00",
+          "end": "14:00"
+        },
+        {
+          "id": "aft",
+          "label": "2–4 pm",
+          "start": "14:00",
+          "end": "16:00"
+        },
+        {
+          "id": "eve-1",
+          "label": "4–6 pm",
+          "start": "16:00",
+          "end": "18:00"
+        },
+        {
+          "id": "eve-2",
+          "label": "6–8 pm",
+          "start": "18:00",
+          "end": "20:00"
+        }
+      ]
+    },
+    "support": {
+      "phone": "080-555-0194",
+      "hours": "Every day, 7 am to 9:30 pm"
+    },
+    "policies": [
+      "Minimum order ₹200. Smaller orders need a top-up; the cart tells you how much.",
+      "Delivery ₹25, free on orders over ₹499.",
+      "Staples are below MRP and the bigger pack is cheaper per kg. Vegetables, milk and bread are stocked for convenience and cost more than the market.",
+      "Loose items (rice, dal, sugar) are weighed in the shop; packed items carry the printed MRP.",
+      "Demo shop: no payment is taken and nothing is delivered."
+    ],
+    "products": [
+      {
+        "code": "RK-101",
+        "item": "rice",
+        "name": "Sona masoori rice",
+        "brand": "Annapurna Farms",
+        "pack": 5,
+        "unit": "kg",
+        "price": 29500,
+        "mrp": 32000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-102",
+        "item": "rice",
+        "name": "Sona masoori rice",
+        "brand": "Annapurna Farms",
+        "pack": 10,
+        "unit": "kg",
+        "price": 56000,
+        "mrp": 62000,
+        "stock": "in",
+        "notes": "Bigger pack, ₹56/kg"
+      },
+      {
+        "code": "RK-103",
+        "item": "basmati-rice",
+        "name": "Basmati rice",
+        "brand": "Himgiri",
+        "pack": 1,
+        "unit": "kg",
+        "price": 12500,
+        "mrp": 14000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-110",
+        "item": "atta",
+        "name": "Chakki atta",
+        "brand": "Gokul Mills",
+        "pack": 5,
+        "unit": "kg",
+        "price": 24500,
+        "mrp": 27500,
+        "stock": "in"
+      },
+      {
+        "code": "RK-111",
+        "item": "atta",
+        "name": "Chakki atta",
+        "brand": "Gokul Mills",
+        "pack": 1,
+        "unit": "kg",
+        "price": 5500,
+        "mrp": 6000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-120",
+        "item": "toor-dal",
+        "name": "Toor dal",
+        "brand": "Loose",
+        "pack": 500,
+        "unit": "g",
+        "price": 7800,
+        "mrp": 7800,
+        "stock": "in",
+        "notes": "Loose, weighed"
+      },
+      {
+        "code": "RK-121",
+        "item": "toor-dal",
+        "name": "Toor dal",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 13900,
+        "mrp": 13900,
+        "stock": "in",
+        "notes": "Loose, weighed. ₹139/kg vs ₹156/kg for 500 g"
+      },
+      {
+        "code": "RK-122",
+        "item": "moong-dal",
+        "name": "Moong dal",
+        "brand": "Loose",
+        "pack": 500,
+        "unit": "g",
+        "price": 7200,
+        "mrp": 7200,
+        "stock": "in"
+      },
+      {
+        "code": "RK-123",
+        "item": "chana-dal",
+        "name": "Chana dal",
+        "brand": "Loose",
+        "pack": 500,
+        "unit": "g",
+        "price": 4600,
+        "mrp": 4600,
+        "stock": "low"
+      },
+      {
+        "code": "RK-124",
+        "item": "rava",
+        "name": "Bombay rava",
+        "brand": "Gokul Mills",
+        "pack": 1,
+        "unit": "kg",
+        "price": 5200,
+        "mrp": 5800,
+        "stock": "in"
+      },
+      {
+        "code": "RK-125",
+        "item": "poha",
+        "name": "Thick poha",
+        "brand": "Loose",
+        "pack": 500,
+        "unit": "g",
+        "price": 3200,
+        "mrp": 3200,
+        "stock": "in"
+      },
+      {
+        "code": "RK-130",
+        "item": "sunflower-oil",
+        "name": "Sunflower oil",
+        "brand": "Suryakiran",
+        "pack": 1,
+        "unit": "l",
+        "price": 13800,
+        "mrp": 15500,
+        "stock": "in"
+      },
+      {
+        "code": "RK-131",
+        "item": "sunflower-oil",
+        "name": "Sunflower oil",
+        "brand": "Suryakiran",
+        "pack": 5,
+        "unit": "l",
+        "price": 65000,
+        "mrp": 74000,
+        "stock": "in",
+        "notes": "Jar, ₹130/L"
+      },
+      {
+        "code": "RK-132",
+        "item": "groundnut-oil",
+        "name": "Groundnut oil",
+        "brand": "Kadalekai",
+        "pack": 1,
+        "unit": "l",
+        "price": 19500,
+        "mrp": 21000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-140",
+        "item": "sugar",
+        "name": "Sugar",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 4600,
+        "mrp": 4600,
+        "stock": "in"
+      },
+      {
+        "code": "RK-141",
+        "item": "salt",
+        "name": "Iodised salt",
+        "brand": "Sagar",
+        "pack": 1,
+        "unit": "kg",
+        "price": 2400,
+        "mrp": 2800,
+        "stock": "in"
+      },
+      {
+        "code": "RK-142",
+        "item": "turmeric",
+        "name": "Turmeric powder",
+        "brand": "Mysore Gold",
+        "pack": 200,
+        "unit": "g",
+        "price": 5800,
+        "mrp": 6500,
+        "stock": "in"
+      },
+      {
+        "code": "RK-143",
+        "item": "chilli-powder",
+        "name": "Red chilli powder",
+        "brand": "Mysore Gold",
+        "pack": 200,
+        "unit": "g",
+        "price": 7200,
+        "mrp": 8000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-144",
+        "item": "mustard-seeds",
+        "name": "Mustard seeds",
+        "brand": "Loose",
+        "pack": 200,
+        "unit": "g",
+        "price": 2800,
+        "mrp": 2800,
+        "stock": "in"
+      },
+      {
+        "code": "RK-145",
+        "item": "cumin",
+        "name": "Cumin seeds",
+        "brand": "Loose",
+        "pack": 100,
+        "unit": "g",
+        "price": 4500,
+        "mrp": 4500,
+        "stock": "in"
+      },
+      {
+        "code": "RK-150",
+        "item": "tea",
+        "name": "Strong tea powder",
+        "brand": "Nilgiri Mist",
+        "pack": 250,
+        "unit": "g",
+        "price": 13500,
+        "mrp": 15000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-151",
+        "item": "tea",
+        "name": "Strong tea powder",
+        "brand": "Nilgiri Mist",
+        "pack": 500,
+        "unit": "g",
+        "price": 25500,
+        "mrp": 29500,
+        "stock": "in",
+        "notes": "₹510/kg vs ₹540/kg for 250 g"
+      },
+      {
+        "code": "RK-152",
+        "item": "coffee",
+        "name": "Filter coffee powder",
+        "brand": "Kaapi Kottai",
+        "pack": 200,
+        "unit": "g",
+        "price": 11000,
+        "mrp": 12000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-160",
+        "item": "biscuits",
+        "name": "Glucose biscuits",
+        "brand": "Chotu",
+        "pack": 1,
+        "unit": "piece",
+        "price": 3000,
+        "mrp": 3000,
+        "stock": "in",
+        "notes": "Family pack 800 g"
+      },
+      {
+        "code": "RK-161",
+        "item": "mixture",
+        "name": "Khara mixture",
+        "brand": "Loose",
+        "pack": 250,
+        "unit": "g",
+        "price": 5500,
+        "mrp": 5500,
+        "stock": "in"
+      },
+      {
+        "code": "RK-170",
+        "item": "bath-soap",
+        "name": "Bath soap",
+        "brand": "Neem Nirmal",
+        "pack": 4,
+        "unit": "piece",
+        "price": 12000,
+        "mrp": 14000,
+        "stock": "in",
+        "notes": "Pack of 4 × 100 g"
+      },
+      {
+        "code": "RK-171",
+        "item": "detergent",
+        "name": "Detergent powder",
+        "brand": "Dhobi Ghat",
+        "pack": 1,
+        "unit": "kg",
+        "price": 9500,
+        "mrp": 11000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-172",
+        "item": "dish-soap",
+        "name": "Dishwash bar",
+        "brand": "Chamak",
+        "pack": 1,
+        "unit": "piece",
+        "price": 2000,
+        "mrp": 2000,
+        "stock": "in"
+      },
+      {
+        "code": "RK-180",
+        "item": "onion",
+        "name": "Onion",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 4800,
+        "mrp": 4800,
+        "stock": "in",
+        "notes": "From the mandi twice a week, so pricier than the market"
+      },
+      {
+        "code": "RK-181",
+        "item": "potato",
+        "name": "Potato",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 4400,
+        "mrp": 4400,
+        "stock": "in"
+      },
+      {
+        "code": "RK-182",
+        "item": "tomato",
+        "name": "Tomato",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 5400,
+        "mrp": 5400,
+        "stock": "in",
+        "notes": "Small stock, market is cheaper"
+      },
+      {
+        "code": "RK-190",
+        "item": "eggs",
+        "name": "Eggs",
+        "brand": "Loose",
+        "pack": 6,
+        "unit": "piece",
+        "price": 4200,
+        "mrp": 4200,
+        "stock": "low",
+        "notes": "Tray of 6, ₹7 each. Few left today"
+      },
+      {
+        "code": "RK-191",
+        "item": "milk",
+        "name": "UHT toned milk (tetra)",
+        "brand": "Lakeview Dairy",
+        "pack": 1,
+        "unit": "l",
+        "price": 7800,
+        "mrp": 7800,
+        "stock": "in",
+        "notes": "Long-life pack, at MRP"
+      },
+      {
+        "code": "RK-192",
+        "item": "bread",
+        "name": "Packaged sandwich bread",
+        "brand": "Chotu",
+        "pack": 1,
+        "unit": "piece",
+        "price": 5400,
+        "mrp": 5400,
+        "stock": "in",
+        "notes": "400 g, packaged, 3-day shelf life"
+      }
+    ],
+    "substitutions": {
+      "basmati-rice": [
+        "rice"
+      ],
+      "chana-dal": [
+        "toor-dal",
+        "moong-dal"
+      ]
+    },
+    "thanks": "Thank you, see you soon! — Ravi"
+  }
+}

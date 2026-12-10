@@ -1,0 +1,473 @@
+// Checks CornerNet: network and shop wiring, list parsing, the privacy guarantee on what
+// each shop receives, quote recording and re-checking, the split optimizer on handcrafted
+// cases and the hero list, ranking per priority, staleness and the data receipt.
+// Run: node --test "<site>/tests/*.test.mjs"
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { ActionRegistry } from "../runtime/actions.js";
+import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
+import { StubDocument } from "./stub_document.mjs";
+import { StubOption } from "./stub_option.mjs";
+
+const BASE = "http://localhost:8080";
+globalThis.document = StubDocument.fromHtml(await readFile(new URL("../index.html", import.meta.url), "utf8"), `${BASE}/`);
+globalThis.Option = StubOption;
+
+const manifest = JSON.parse(await readFile(new URL("../agent-manifest.json", import.meta.url), "utf8"));
+const config = JSON.parse(await readFile(new URL("../cornernet_basket.network.json", import.meta.url), "utf8"));
+const { PARTNERS } = await import("../js/partners.js");
+const { ITEMS, ITEM_BY_CODE } = await import("../js/item-vocabulary.js");
+const { BasketPage } = await import("../js/basket-page.js");
+const { BasketRules, rupees } = await import("../js/basket-rules.js");
+const { registerActions } = await import("../site-actions.js");
+const { DemoClock } = await import("../js/demo-clock.js");
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const scope = { base: BASE, network: "cornernet_basket" };
+const registry = new ActionRegistry();
+await registerActions({ register: registry.register.bind(registry, scope) });
+
+async function run(name, args) {
+  const entry = registry.catalog(scope).find((item) => item.name === name);
+  const plan = registry.prepare({ kind: "action", action: entry.ref, arguments: args });
+  return (await registry.execute(plan, () => true, `test-${name}`))[0];
+}
+
+const shop = (id) => PARTNERS.find((partner) => partner.id === id);
+const HERO = "toor dal 1kg, rice 5kg, onion 2kg, tomato 1kg, potato 1kg, coriander 1 bunch, milk 1L, 6 eggs, bread";
+
+/** A quote in the form the assistant records, from plain (item, rupees) pairs. */
+function quoteFor(shopId, lines, extra = {}) {
+  const itemsTotal = lines.reduce((sum, [, cost]) => sum + cost, 0);
+  const d = shop(shopId).delivery;
+  const fee = d.freeOver && itemsTotal >= d.freeOver / 100 ? 0 : d.fee / 100;
+  return {
+    shop: shopId,
+    lines: lines.map(([item, lineTotal]) => ({ item, lineTotal, count: 1, pack: "1" })),
+    unavailable: [],
+    itemsTotal, deliveryFee: fee, freeDeliveryOver: d.freeOver ? d.freeOver / 100 : 0, minimumOrder: d.minimumOrder / 100,
+    shortfall: Math.max(0, d.minimumOrder / 100 - itemsTotal), packing: d.packing / 100, total: itemsTotal + fee + d.packing / 100,
+    slots: [{ id: "s1", label: "slot", end: "18:00", day: "today" }],
+    ...extra,
+  };
+}
+
+test("the network is valid, and every shop is a partner tool, labelled, allowed and named in the instructions", () => {
+  const network = new AgentNetwork(config, "cornernet_basket");
+  assert.deepEqual(validateNetwork(network).errors, []);
+  const front = config.tools.find((t) => t.name === "cornernet_assistant");
+  assert.ok(front.tools.includes("substitution_helper"), "the internal helper is a tool");
+  for (const partner of PARTNERS) {
+    assert.ok(front.tools.includes(partner.networkUrl), `${partner.name} is a tool`);
+    assert.equal(config.link_labels[partner.networkUrl], partner.name);
+    assert.ok(manifest.allowed_peers.includes(partner.origin), `${partner.origin} is allowed`);
+    assert.ok(front.instructions.includes(partner.tool), `instructions name ${partner.tool}`);
+  }
+  assert.equal(manifest.peer_policy.mode, "closed");
+  assert.equal(PARTNERS.length, 3);
+});
+
+test("agentTools are exactly the page's local-only actions; CornerNet has nothing irreversible", () => {
+  const entries = registry.catalog(scope);
+  assert.deepEqual(entries.map((e) => e.name).sort(), [...manifest.actions.agentTools].sort());
+  for (const entry of entries) {
+    assert.notEqual(entry.effect, "irreversible");
+    assert.equal(entry.availability ?? "local-only", "local-only");
+  }
+});
+
+test("the build-time shop list carries each shop's stocked item codes, all in the vocabulary", () => {
+  for (const partner of PARTNERS) {
+    assert.ok(partner.items.length > 5, `${partner.name} stocks items`);
+    for (const code of partner.items) assert.ok(ITEM_BY_CODE[code], `${code} is a vocabulary item`);
+    assert.ok(Number.isInteger(partner.delivery.fee));
+  }
+});
+
+test("list parsing: many formats, merged duplicates, and unknown lines flagged", () => {
+  const cases = [
+    ["2kg onion", "onion", 2],
+    ["onion 2 kg", "onion", 2],
+    ["Onions - 2kgs", "onion", 2],
+    ["500g toor dal", "toor-dal", 0.5],
+    ["toor dal 500", "toor-dal", 0.5],
+    ["half kg tomatoes", "tomato", 0.5],
+    ["1/2 kg potato", "potato", 0.5],
+    ["1L milk", "milk", 1],
+    ["milk 500 ml", "milk", 0.5],
+    ["6 eggs", "eggs", 6],
+    ["eggs x12", "eggs", 12],
+    ["a dozen eggs", "eggs", 12],
+    ["2 x bread", "bread", 2],
+    ["bread", "bread", 1],
+    ["coriander 1 bunch", "coriander", 1],
+    ["2 bunches of mint", "mint", 2],
+    ["dhania", "coriander", 1],
+    ["sunflower oil 1 ltr", "sunflower-oil", 1],
+    ["rice", "rice", 1],
+    ["brown bread 1 loaf", "brown-bread", 1],
+  ];
+  for (const [text, item, base] of cases) {
+    const parsed = BasketRules.parseList(text);
+    assert.equal(parsed.unknown.length, 0, `${text}: ${JSON.stringify(parsed.unknown)}`);
+    assert.equal(parsed.items[0].item, item, text);
+    assert.equal(parsed.items[0].base, base, text);
+  }
+  const many = BasketRules.parseList("2kg onion\n1L milk; toor dal 1kg and 6 eggs, bread, onion 1kg");
+  assert.deepEqual(many.items.map((e) => `${e.item}:${e.base}`), ["onion:3", "milk:1", "toor-dal:1", "eggs:6", "bread:1"], "duplicates merge");
+  const odd = BasketRules.parseList("unicorn horn 1kg, eggs 1 kg, 0 onion, coriander 1.5 bunch");
+  assert.equal(odd.items.length, 0);
+  assert.equal(odd.unknown.length, 4);
+  assert.match(odd.unknown[0].reason, /not in the shared item list/);
+  assert.match(odd.unknown[1].reason, /sold by the piece/);
+  assert.match(odd.unknown[3].reason, /whole number/);
+  const hero = BasketRules.parseList(HERO);
+  assert.equal(hero.items.length, 9);
+  assert.equal(hero.unknown.length, 0);
+});
+
+test("privacy: no shop ever gets an item it does not stock, never the full list, and every request fits the card uncut", () => {
+  // Many lists: every vocabulary item, in chunks, at mixed quantities, with and without a PIN and time.
+  const codes = ITEMS.map((item) => item.code);
+  const lists = [];
+  for (let start = 0; start < codes.length; start += 7) lists.push(codes.slice(start, start + 7));
+  lists.push(codes, codes.slice(0, 20), ["onion", "milk", "bread"], ["coriander", "cake"]);
+  let checked = 0;
+  for (const [index, list] of lists.entries()) {
+    const items = list.map((code, i) => ({ item: code, name: BasketRules.plainName(code), base: ITEM_BY_CODE[code].baseUnit === "piece" ? 1 + (i % 6) : [0.25, 0.5, 1, 2, 5][i % 5], unit: ITEM_BY_CODE[code].baseUnit, qtyText: "" }));
+    for (const entry of items) entry.qtyText = BasketRules.qtyText(entry.base, entry.unit);
+    const settings = { pin: index % 2 ? "560034" : "", needBy: index % 3 ? "19:00" : "", priority: "cheapest" };
+    const requests = BasketRules.requests(items, settings);
+    for (const request of requests) {
+      const partner = shop(request.shop);
+      const text = request.request;
+      assert.ok(text.length <= 140, `${partner.name}: ${text.length} chars`);
+      assert.ok(text.endsWith("?"), `${partner.name}: never cut off: ${text}`);
+      assert.ok(!text.includes("560034"), "no full PIN");
+      const named = [...text.matchAll(/(?:Quote: |, )([a-z-]+) (?:x\d+|[\d.]+(?:kg|g|L|ml))/g)].map((m) => m[1]);
+      assert.ok(named.length > 0, `${partner.name} gets at least one item: ${text}`);
+      for (const code of named) {
+        assert.ok(partner.items.includes(code), `${partner.name} never gets ${code}, which it does not stock`);
+        checked += 1;
+      }
+      // Items the list holds that this shop does not stock never appear, even as words.
+      for (const entry of items) {
+        if (!partner.items.includes(entry.item)) assert.ok(!new RegExp(`\\b${entry.item} `).test(text), `${partner.name} must not see ${entry.item}`);
+      }
+      // Everything routed to the shop is either in the text or counted as not sent.
+      const routed = items.filter((entry) => partner.items.includes(entry.item));
+      assert.equal(named.length + request.notSent.length, routed.length, `${partner.name}: sent plus not sent is everything routed`);
+      if (request.notSent.length) assert.match(text, /\(\+\d+ more\)/);
+    }
+    // A shop that stocks nothing on the list is not in the requests at all.
+    for (const partner of PARTNERS) {
+      const stocksAny = items.some((entry) => partner.items.includes(entry.item));
+      assert.equal(requests.some((request) => request.shop === partner.id), stocksAny, `${partner.name} asked only when it stocks something`);
+    }
+  }
+  assert.ok(checked >= 90, `checked ${checked} routed items`);
+});
+
+test("the privacy panel shows each shop's request, what is shared and what stays", async () => {
+  const saved = await run("save_list", { text: HERO, pin: "560034", needBy: "19:00", priority: "cheapest" });
+  assert.equal(saved.result.ok, true);
+  assert.equal(saved.result.items.length, 9);
+  assert.deepEqual(saved.result.requests.map((request) => request.shop), ["ravi", "greenleaf", "dailybake"]);
+  const greenleaf = saved.result.requests.find((request) => request.shop === "greenleaf");
+  assert.equal(greenleaf.request, "Quote: onion 2kg, tomato 1kg, potato 1kg, coriander x1. Now Sat 14:00. Deliver to 560 by 19:00?");
+  const sharing = BasketRules.sharing(BasketPage.page.items, BasketPage.page.settings);
+  assert.ok(sharing.shared.some((line) => line.startsWith("Neighbourhood time (Sat 2:00 pm")), "the clock is listed as shared");
+  assert.ok(sharing.shared.includes("PIN area 560xxx"));
+  assert.ok(sharing.keptOnThisPage.some((line) => line.includes("560034")));
+  assert.ok(sharing.keptOnThisPage.some((line) => line.includes("9 items")));
+  const panel = document.getElementById("share-shops");
+  assert.equal(panel.children.length, 3);
+  // The request is drawn as spans (one per item, so a list chip can light the exact words); together they are the request, uncut.
+  const drawn = [...panel.children[1].children[1].children];
+  assert.equal(drawn.map((part) => part.textContent).join(""), greenleaf.request);
+  assert.deepEqual(drawn.filter((part) => part.dataset.hotFor).map((part) => part.textContent), ["onion 2kg", "tomato 1kg", "potato 1kg", "coriander x1"]);
+  assert.equal(panel.children[1].dataset.hot, "shop:greenleaf");
+});
+
+test("save_list refuses bad settings and changes nothing", async () => {
+  const before = JSON.stringify([BasketPage.page.settings, BasketPage.page.items]);
+  for (const bad of [{ pin: "56" }, { needBy: "7pm" }, { priority: "weird" }]) {
+    const receipt = await run("save_list", bad).catch((error) => ({ error }));
+    if (receipt.status === "succeeded") assert.equal(receipt.result.ok, false, JSON.stringify(bad));
+    assert.equal(JSON.stringify([BasketPage.page.settings, BasketPage.page.items]), before);
+  }
+});
+
+/** Stands in for the runtime's registered shop reads: answers from the tables given, records every call. */
+class FakeVerifier {
+  constructor(answers) {
+    this.answers = answers;
+    this.calls = [];
+  }
+
+  async read(origin, name, args) {
+    this.calls.push({ origin, name, args });
+    const site = this.answers[origin];
+    if (!site) throw new Error("not contacted");
+    if (typeof site[name] === "function") return site[name](args);
+    throw new Error(`no ${name}`);
+  }
+}
+
+test("record_quote refuses an item the shop does not sell, re-checks with the shop's own tool, corrects and says so", async () => {
+  await run("clear_board", {});
+  await run("save_list", { text: "onion 2kg, tomato 1kg, milk 1L", pin: "560034", needBy: "19:00", priority: "cheapest" });
+  // Green Leaf does not sell milk: a line for it is refused before anything lands.
+  const misrouted = await run("record_quote", quoteFor("greenleaf", [["onion", 64], ["milk", 60]]));
+  assert.equal(misrouted.result.ok, false);
+  assert.match(misrouted.result.reason, /does not sell milk/);
+  assert.equal(BasketPage.page.quotes.length, 0);
+  // The shop's own tool says onion 64, tomato 34: a relayed 60 for onion is corrected.
+  const own = { ok: true, quote: { shop: "greenleaf", lines: [{ item: "onion", product: "GL-01", count: 2, pack: "1 kg", lineTotal: 64 }, { item: "tomato", product: "GL-02", count: 1, pack: "1 kg", lineTotal: 34 }], unavailable: [], itemsTotal: 98, deliveryFee: 20, freeDeliveryOver: 99, minimumOrder: null, shortfall: 0, packing: 0, total: 118, slots: [{ id: "eve", label: "5–7 pm", end: "19:00", day: "today" }] } };
+  const verifier = new FakeVerifier({ [shop("greenleaf").origin]: { quote_items: () => own } });
+  BasketPage.page.verifier = verifier;
+  try {
+    const wrong = await run("record_quote", quoteFor("greenleaf", [["onion", 60], ["tomato", 34]]));
+    assert.equal(wrong.result.ok, true);
+    assert.equal(wrong.result.verification.status, "corrected");
+    assert.match(wrong.result.verification.note, /Onion ₹60 relayed, ₹64 quoted/);
+    assert.deepEqual(wrong.result.verification.relayed.onion, 6000);
+    const recorded = BasketPage.page.quotes.find((quote) => quote.shop === "greenleaf");
+    assert.equal(recorded.itemsTotalPaise, 9800);
+    assert.equal(recorded.deliveryFeePaise, 2000);
+    // The re-check sent only the items routed to Green Leaf, the PIN area and the time.
+    assert.equal(verifier.calls.length, 1);
+    assert.deepEqual(verifier.calls[0].args, { items: [{ item: "onion", qty: 2, unit: "kg" }, { item: "tomato", qty: 1, unit: "kg" }], pin: "560", needBy: "19:00", now: "Sat 14:00" });
+    assert.ok(!JSON.stringify(verifier.calls[0].args).includes("milk"), "milk never goes to Green Leaf");
+    // An exact relay is verified.
+    const exact = await run("record_quote", quoteFor("greenleaf", [["onion", 64], ["tomato", 34]]));
+    assert.equal(exact.result.verification.status, "verified");
+    assert.equal(BasketPage.page.quotes.length, 1, "one quote per shop");
+    // A shop the visitor never allowed is not contacted: unverified, relayed values kept.
+    const other = await run("record_quote", quoteFor("dailybake", [["milk", 64]]));
+    assert.equal(other.result.verification.status, "unverified");
+    assert.match(other.result.verification.note, /not contacted/);
+    assert.equal(BasketPage.page.quotes.find((quote) => quote.shop === "dailybake").itemsTotalPaise, 6400);
+    assert.equal(verifier.calls.length, 3, "the third read was refused as not contacted");
+    // The data receipt lists each re-check that ran, with exactly what went out.
+    const receipt = BasketPage.page.getState().receipt;
+    assert.equal(receipt.length, 2);
+    assert.match(receipt[0].request, /^onion 2kg, tomato 1kg · PIN area 560 · by 19:00 · now Sat 14:00$/);
+  } finally {
+    BasketPage.page.verifier = null;
+  }
+});
+
+test("the split: fees, thresholds and minimum orders decide; one shop can be cheapest overall", async () => {
+  await run("clear_board", {});
+  await run("save_list", { text: "milk 1L, 6 eggs, bread", pin: "560", needBy: "", priority: "cheapest" });
+  // Daily Bake: 64 + 54 + 45 = 163, fee 15, packing 5 -> 183. Ravi's: 78 + 42 + 54 = 174 under the
+  // ₹200 minimum (top-up 26), fee 25 -> 225. Any split sends eggs to Ravi's, which then needs a big top-up.
+  await run("record_quote", quoteFor("dailybake", [["milk", 64], ["eggs", 54], ["bread", 45]], { slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] }));
+  await run("record_quote", quoteFor("ravi", [["milk", 78], ["eggs", 42], ["bread", 54]], { slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }] }));
+  let board = BasketPage.page.getState().board;
+  assert.equal(board.winner.total, "₹183");
+  assert.equal(board.winner.shops, 1);
+  assert.equal(board.winner.baskets[0].shop, "Daily Bake & Dairy");
+  assert.match(board.why, /Daily Bake & Dairy alone is the best buy/);
+  assert.equal(board.options.cheapest.total, "₹183");
+  assert.equal(board.options.fewest.total, "₹183");
+  assert.equal(board.options.fastest.total, "₹183");
+  // The one-shop comparison names the single shop with the cheapest full cover.
+  assert.equal(board.singleShop.shopName, "Daily Bake & Dairy");
+  // Now a list where the split beats one shop, and the priorities disagree.
+  await run("clear_board", {});
+  await run("save_list", { text: "onion 2kg, milk 1L", pin: "560", needBy: "", priority: "cheapest" });
+  // Ravi's: 96 + 78 = 174, top-up 26, fee 25 -> 225. Green Leaf onion 64 + fee 20 -> 84. Daily Bake milk 64 + 15 + 5 -> 84. Split 168.
+  await run("record_quote", quoteFor("ravi", [["onion", 96], ["milk", 78]], { slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }] }));
+  await run("record_quote", quoteFor("greenleaf", [["onion", 64]], { slots: [{ id: "eve", label: "5–7 pm", end: "19:00", day: "today" }] }));
+  await run("record_quote", quoteFor("dailybake", [["milk", 64]], { slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] }));
+  board = BasketPage.page.getState().board;
+  assert.equal(board.winner.total, "₹168");
+  assert.equal(board.winner.shops, 2);
+  assert.deepEqual(board.winner.baskets.map((b) => b.shop).sort(), ["Daily Bake & Dairy", "Green Leaf Vegetables"]);
+  assert.match(board.why, /₹57 cheaper than buying the same items at Ravi Kirana Stores alone/);
+  assert.equal(board.singleShop.total, "₹225");
+  assert.equal(board.feesAvoided, "₹0", "no threshold was crossed");
+  assert.equal(board.options.fewest.shops, 1);
+  assert.equal(board.options.fewest.total, "₹225");
+  // Fewest shops as the priority: Ravi's alone wins the board.
+  await run("save_list", { priority: "fewest" });
+  board = BasketPage.page.getState().board;
+  assert.equal(board.winner.baskets[0].shop, "Ravi Kirana Stores");
+  assert.equal(board.winner.total, "₹225");
+  // Fastest: the basket completes when its latest slot ends; Green Leaf (7 pm) loses to Ravi's (6 pm) for onion.
+  await run("save_list", { priority: "fastest" });
+  board = BasketPage.page.getState().board;
+  assert.deepEqual(board.winner.baskets.map((b) => b.shop), ["Ravi Kirana Stores"]);
+  assert.equal(board.winner.total, "₹225", "milk and onion at Ravi's, done by 6 pm; Daily Bake would not shorten it");
+  // A need-by time no slot meets: flagged, not hidden.
+  await run("save_list", { priority: "cheapest", needBy: "15:00" });
+  board = BasketPage.page.getState().board;
+  assert.equal(board.winner.meetsNeedBy, false);
+});
+
+test("substitutes are used only when no shop has the item, and the hand-off link carries the substitute", async () => {
+  await run("clear_board", {});
+  await run("save_list", { text: "coriander 1 bunch, onion 1kg", pin: "560", needBy: "19:00", priority: "cheapest" });
+  const quote = quoteFor("greenleaf", [["onion", 32]], { unavailable: [{ item: "coriander", status: "out", substitutes: [{ item: "mint", lineTotal: 12 }] }], slots: [{ id: "eve", label: "5–7 pm", end: "19:00", day: "today" }] });
+  quote.itemsTotal = 32; quote.deliveryFee = 20; quote.total = 52;
+  await run("record_quote", quote);
+  const board = BasketPage.page.getState().board;
+  assert.deepEqual(board.winner.substitutions, ["Mint for coriander"]);
+  assert.equal(board.winner.total, "₹64", "onion 32 + mint 12 + delivery 20");
+  const split = BasketRules.split(BasketPage.page.items, BasketPage.page.quotes, "cheapest", "19:00");
+  assert.equal(split.best.baskets[0].cartLink, `${shop("greenleaf").pageLink}#cart=mint:x1,onion:1kg`);
+  assert.ok(!split.best.baskets[0].cartLink.includes("560"), "no PIN in the hand-off link");
+  // With a quote that has the real item, the substitute is not used.
+  await run("record_quote", quoteFor("ravi", [["onion", 48]]));
+  assert.deepEqual(BasketPage.page.getState().board.winner.substitutions, ["Mint for coriander"], "Ravi's does not sell coriander either");
+});
+
+test("the hero list matches the hand-checked reference: ₹748 split vs ₹802 at Ravi's alone, ₹66 cheaper, ₹45 of fees avoided, mint for coriander, all by 7 pm", async () => {
+  await run("clear_board", {});
+  await run("save_list", { text: HERO, pin: "560034", needBy: "19:00", priority: "cheapest" });
+  const quotes = {
+    ravi: { lines: [["toor-dal", 139], ["rice", 295], ["onion", 96], ["tomato", 54], ["potato", 44], ["milk", 78], ["eggs", 42], ["bread", 54]], unavailable: [{ item: "coriander", status: "not-stocked", substitutes: [] }], slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }, { id: "eve-2", label: "6–8 pm", end: "20:00", day: "today" }] },
+    greenleaf: { lines: [["onion", 64], ["tomato", 34], ["potato", 30]], unavailable: [{ item: "coriander", status: "out", substitutes: [{ item: "mint", lineTotal: 12 }] }], slots: [{ id: "morn", label: "7–9 am (tomorrow)", end: "09:00", day: "tomorrow" }, { id: "eve", label: "5–7 pm", end: "19:00", day: "today" }] },
+    dailybake: { lines: [["milk", 64], ["eggs", 54], ["bread", 45]], unavailable: [], slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] },
+  };
+  for (const [id, q] of Object.entries(quotes)) {
+    const receipt = await run("record_quote", quoteFor(id, q.lines, { unavailable: q.unavailable, slots: q.slots }));
+    assert.equal(receipt.result.ok, true, id);
+  }
+  const board = BasketPage.page.getState().board;
+  assert.equal(board.winner.total, "₹748");
+  assert.equal(board.winner.shops, 2);
+  assert.equal(board.winner.meetsNeedBy, true);
+  assert.deepEqual(board.winner.substitutions, ["Mint for coriander"]);
+  assert.equal(board.singleShop.shopName, "Ravi Kirana Stores");
+  assert.equal(board.singleShop.total, "₹802");
+  assert.deepEqual(board.singleShop.missing, ["Coriander"]);
+  assert.equal(board.feesAvoided, "₹45");
+  assert.match(board.why, /^₹66 cheaper than buying the same items at Ravi Kirana Stores alone, which has no coriander\. Everything arrives by 7 pm\.$/);
+  const ravi = board.winner.baskets.find((b) => b.shop === "Ravi Kirana Stores");
+  const greenleaf = board.winner.baskets.find((b) => b.shop === "Green Leaf Vegetables");
+  assert.equal(ravi.total, "₹608");
+  assert.equal(ravi.delivery, "Free");
+  assert.equal(ravi.slot, "4–6 pm");
+  assert.equal(greenleaf.total, "₹140");
+  assert.equal(greenleaf.slot, "5–7 pm");
+  assert.equal(board.options.fewest.total, "₹748");
+  // Why each line sits where it does: the other shops' price for the same item, from the quotes.
+  const heroSplit = BasketRules.split(BasketPage.page.items, BasketPage.page.quotes, "cheapest", "19:00");
+  const lineAt = (shopId, item) => heroSplit.best.baskets.find((b) => b.shop === shopId).lines.find((l) => l.item === item);
+  const why = (shopId, item) => BasketRules.whyHere(lineAt(shopId, item), shopId, BasketPage.page.quotes, "cheapest");
+  assert.equal(why("greenleaf", "onion").text, "₹32 less than at Ravi's, which asked ₹96.");
+  assert.equal(why("ravi", "toor-dal").text, "Only Ravi's quoted this.");
+  assert.equal(why("ravi", "milk").text, "Daily Bake asked ₹64, ₹14 less, but the whole basket costs less this way once fees are counted.");
+  assert.equal(why("greenleaf", "mint").text, "No shop asked has coriander today. Mint is Green Leaf's own swap for it.");
+  assert.equal(why("ravi", "milk").kind, "dearer");
+  // The page shows it: winner card, two baskets with cart links, three quote chips.
+  assert.equal(document.getElementById("board-winner").hidden, false);
+  assert.equal(document.getElementById("board-baskets").children.length, 2);
+  assert.equal(document.getElementById("board-quotes").children.length, 3);
+  assert.equal(rupees(74800), "₹748");
+});
+
+test("quotes go stale when a shop's request changes, and the state says so", async () => {
+  let state = BasketPage.page.getState();
+  assert.equal(state.note, null);
+  assert.ok(state.quotes.every((quote) => !quote.stale));
+  // Priority stays on this page: nothing stales.
+  await run("save_list", { priority: "fewest" });
+  state = BasketPage.page.getState();
+  assert.equal(state.note, null);
+  // The time is in every request: all three stale.
+  await run("save_list", { needBy: "18:00" });
+  state = BasketPage.page.getState();
+  assert.match(state.note, /ask the shops again/i);
+  assert.equal(state.staleQuotes.length, 3);
+  assert.ok(String(document.getElementById("board-winner").className).includes("is-stale"));
+  // Changing only Green Leaf's items stales only Green Leaf.
+  await run("save_list", { needBy: "19:00" });
+  assert.equal(BasketPage.page.getState().staleQuotes.length, 0);
+  await run("save_list", { text: HERO.replace("coriander 1 bunch", "coriander 2 bunch") });
+  assert.deepEqual(BasketPage.page.getState().staleQuotes, ["Green Leaf Vegetables"]);
+  // clear_board empties the quotes and keeps the list.
+  await run("clear_board", {});
+  state = BasketPage.page.getState();
+  assert.equal(state.quotes.length, 0);
+  assert.equal(state.list.items.length, 9);
+  assert.equal(state.board, null);
+});
+
+test("the neighbourhood clock: demo time is Sat 2:00 pm in Asia/Kolkata for every viewer, and the hero split is identical across time zones", () => {
+  assert.equal(DemoClock.mode, "demo");
+  assert.equal(DemoClock.stamp(), "Sat 14:00");
+  assert.equal(DemoClock.label(), "Sat 2:00 pm");
+  assert.equal(DemoClock.title(), "Demo time: Sat 2:00 pm · Lakeview Layout");
+  assert.deepEqual(DemoClock.kolkata(new Date("2026-12-12T08:30:00Z")), { day: "Sat", time: "14:00" });
+  assert.deepEqual(DemoClock.kolkata(new Date("2026-12-12T19:00:00Z")), { day: "Sun", time: "00:30" });
+  // A child process per viewer time zone computes the hero split from the built sites, with no explicit "now".
+  const site = fileURLToPath(new URL("..", import.meta.url));
+  const script = `
+    import { BasketRules, rupees } from "./js/basket-rules.js";
+    import { DemoClock } from "./js/demo-clock.js";
+    const parsed = BasketRules.parseList(${JSON.stringify(HERO)});
+    const settings = { pin: "560034", needBy: "19:00", priority: "cheapest" };
+    const quotes = [];
+    for (const id of ["ravi", "greenleaf", "dailybake"]) {
+      const { ShopRules } = await import("../" + id + "/js/shop-rules.js");
+      const routed = BasketRules.route(parsed.items).shops.find((s) => s.shop.id === id);
+      const own = ShopRules.quoteItems({ items: routed.items.map((e) => ({ item: e.item, qty: e.base, unit: e.unit })), pin: "560", needBy: "19:00", now: DemoClock.stamp() });
+      const q = BasketRules.checkQuote({ shop: id, ...own.quote });
+      quotes.push({ ...q.quote, verification: { status: "verified" } });
+    }
+    const split = BasketRules.split(parsed.items, quotes, "cheapest", "19:00");
+    console.log(JSON.stringify({ tz: process.env.TZ, local: new Date().getTimezoneOffset(), stamp: DemoClock.stamp(), live: DemoClock.kolkata(new Date("2026-12-12T08:30:00Z")),
+      requests: BasketRules.requests(parsed.items, settings).map((r) => r.request),
+      total: rupees(split.best.totalPaise), meets: split.best.meetsNeedBy, why: split.comparison.why,
+      baskets: split.best.baskets.map((b) => [b.shopName, b.total, b.slot]) }));
+  `;
+  const results = ["UTC", "America/Los_Angeles", "Asia/Tokyo", "Pacific/Kiritimati", "Asia/Kolkata"].map((tz) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", script], { cwd: site, env: { ...process.env, TZ: tz }, encoding: "utf8" }).trim()));
+  const offsets = new Set(results.map((r) => r.local));
+  assert.ok(offsets.size >= 4, `the zones really differed (${[...offsets].join(", ")})`);
+  for (const r of results) {
+    const { tz, local, ...rest } = r;
+    const { tz: _t, local: _l, ...first } = results[0];
+    assert.deepEqual(rest, first, `${tz} matches ${results[0].tz}`);
+  }
+  assert.equal(results[0].stamp, "Sat 14:00");
+  assert.deepEqual(results[0].live, { day: "Sat", time: "14:00" });
+  assert.equal(results[0].total, "₹748");
+  assert.equal(results[0].meets, true);
+  assert.deepEqual(results[0].baskets, [["Ravi Kirana Stores", "₹608", "2–4 pm"], ["Green Leaf Vegetables", "₹140", "5–7 pm"]]);
+  assert.ok(results[0].requests.every((r) => r.includes(" Now Sat 14:00. ") && r.length <= 140), "every request carries the stamp and fits");
+});
+
+test("live mode uses the real Kolkata time, keeps quotes fresh across the minute, and the board still flags a missed time", async () => {
+  const restore = DemoClock.dateNow;
+  try {
+    DemoClock.dateNow = () => new Date("2026-12-12T14:05:00Z"); // 19:35 IST, after the 7 pm need-by
+    DemoClock.setMode("live");
+    assert.equal(DemoClock.stamp(), "Sat 19:35");
+    assert.equal(DemoClock.title(), "Live time: Sat 7:35 pm · Lakeview Layout");
+    await run("clear_board", {});
+    await run("save_list", { text: "onion 2kg, tomato 1kg", pin: "560", needBy: "19:00", priority: "cheapest" });
+    const state = BasketPage.page.getState();
+    assert.equal(state.clock.mode, "live");
+    assert.ok(state.requests[0].request.includes("Now Sat 19:35."));
+    // The shop, asked at this time, offers only tomorrow's slots: recorded as such, the winner misses the time.
+    await run("record_quote", quoteFor("greenleaf", [["onion", 64], ["tomato", 34]], { slots: [{ id: "morn", label: "7–9 am (tomorrow)", end: "09:00", day: "tomorrow" }] }));
+    let board = BasketPage.page.getState().board;
+    assert.equal(board.winner.meetsNeedBy, false);
+    assert.equal(board.winner.baskets[0].slot, null, "no slot in time");
+    // The minute moves: the request's stamp changes, the quote is not stale for that alone.
+    DemoClock.dateNow = () => new Date("2026-12-12T14:06:00Z");
+    assert.ok(BasketPage.page.getState().requests[0].request.includes("Now Sat 19:36."));
+    assert.equal(BasketPage.page.getState().staleQuotes.length, 0);
+    assert.ok(BasketRules.sharing(BasketPage.page.items, BasketPage.page.settings).shared.some((line) => line.includes("Sat 7:36 pm, live")));
+  } finally {
+    DemoClock.dateNow = restore;
+    DemoClock.setMode("demo");
+  }
+  assert.equal(DemoClock.stamp(), "Sat 14:00");
+});

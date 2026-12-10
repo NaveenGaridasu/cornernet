@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en" data-site="cornernet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CornerNet design system</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  body { padding: 0 0 var(--s-16); }
+  .ds-top { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--n2); }
+  .ds-top .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 64px; flex-wrap: wrap; }
+  .ds-top h1 { font-size: var(--fs-22); margin: 0; }
+  .ds-section { padding: var(--s-10) 0 0; }
+  .ds-section > h2 { margin-bottom: var(--s-2); }
+  .ds-section > .section-lead { margin-bottom: var(--s-5); }
+  .ds-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-bottom: var(--s-4); }
+  .ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-5); }
+  .ds-label { display: block; font-size: var(--fs-12); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin: var(--s-4) 0 var(--s-2); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-3); }
+  .swatch { border: 1px solid var(--n2); border-radius: var(--radius); overflow: hidden; background: var(--card); font-size: var(--fs-12); }
+  .swatch i { display: block; height: 64px; }
+  .swatch b { display: block; padding: 8px 10px 0; color: var(--ink); }
+  .swatch code { display: block; padding: 2px 10px 8px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .neutrals { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+  .neutrals i { display: block; height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--n2); }
+  .neutrals code { font-size: 11px; color: var(--muted); display: block; text-align: center; margin-top: 4px; }
+  .type-row { display: grid; grid-template-columns: 90px 1fr; gap: var(--s-4); align-items: baseline; padding: 8px 0; border-bottom: 1px dashed var(--n2); }
+  .type-row code { color: var(--muted); font-size: var(--fs-12); }
+  .space { display: flex; gap: var(--s-3); align-items: flex-end; flex-wrap: wrap; }
+  .space i { display: block; background: var(--primary); border-radius: 2px; }
+  .space span { display: grid; justify-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  .radii { display: flex; gap: var(--s-4); flex-wrap: wrap; }
+  .radii i { display: block; width: 72px; height: 72px; background: var(--primary-tint); border: 1.5px solid var(--primary); }
+  .shadows { display: flex; gap: var(--s-6); flex-wrap: wrap; }
+  .shadows i { display: block; width: 120px; height: 72px; background: var(--card); border-radius: var(--radius); }
+  .on-dark { background: var(--primary); padding: var(--s-5); border-radius: var(--radius-lg); }
+  .ds-hero-num { font-family: var(--font-heading); font-weight: 750; font-size: var(--fs-48); line-height: 1; }
+  .num-accent { color: var(--accent); font-size: var(--fs-48); font-family: var(--font-heading); font-weight: 750; line-height: 1; }
+  .ds-note { font-size: var(--fs-14); color: var(--muted); margin: var(--s-2) 0 0; }
+  .ds-ribbon { position: relative; padding-top: 18px; }
+  .ribbon { display: inline-block; background: var(--accent); color: var(--on-accent); font-weight: 750; font-size: var(--fs-12); padding: 4px 10px; border-radius: var(--radius-full); }
+</style>
+</head>
+<body>
+<header class="ds-top"><div class="wrap">
+  <h1>CornerNet design system <span class="pill pill-neutral" id="site-name">cornernet</span></h1>
+  <div class="seg" role="radiogroup" aria-label="Site" id="site-switch">
+    <label><input type="radio" name="site" value="cornernet" checked><span>CornerNet</span></label>
+    <label><input type="radio" name="site" value="ravi"><span>Ravi's</span></label>
+    <label><input type="radio" name="site" value="greenleaf"><span>Green Leaf</span></label>
+    <label><input type="radio" name="site" value="dailybake"><span>Daily Bake</span></label>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <p class="ds-note" style="margin-top: var(--s-6)">Every token and component, in every state, on the site chosen above. Generated tokens live in <code>tokens.css</code>; components in <code>components.css</code>. Rules: accent is never body text; the teal band is only the hero and the footer; every money card is a hairline receipt. The contrast script checks all of it: <code>npm run contrast</code>.</p>
+
+  <section class="ds-section" id="colour">
+    <h2>Colour</h2>
+    <p class="section-lead">Five brand roles per site, four semantic roles shared, and a nine-step warm neutral ramp mixed from paper toward ink. Hex values below are read live from the tokens.</p>
+    <span class="ds-label">Brand</span>
+    <div class="swatches" id="brand-swatches"></div>
+    <span class="ds-label">Semantic (text on its tint)</span>
+    <div class="swatches" id="semantic-swatches"></div>
+    <span class="ds-label">Neutrals n1 to n9</span>
+    <div class="neutrals" id="neutrals"></div>
+    <span class="ds-label">Accent on the band: large numbers, the ribbon and icons only</span>
+    <div class="on-dark">
+      <div class="ds-row" style="margin:0">
+        <span class="num-accent">₹748</span>
+        <span class="ds-hero-num on-primary">₹748</span>
+        <span class="ribbon">₹66 cheaper · all by 7 pm</span>
+        <span class="footer-mark on-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg> Open agentic website</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section" id="type">
+    <h2>Type</h2>
+    <p class="section-lead">Heading face and body face per site (Inter for CornerNet, Fraunces, Nunito, Plus Jakarta Sans for the shops; system fallbacks until self-hosted). Numbers use tabular figures.</p>
+    <div id="type-rows"></div>
+  </section>
+
+  <section class="ds-section" id="space">
+    <h2>Spacing, radius, elevation</h2>
+    <p class="section-lead">A 4px scale (s-1 to s-16). Each shop has its own base radius: CornerNet 12, Ravi's 8, Green Leaf 16, Daily Bake 20.</p>
+    <span class="ds-label">Spacing</span>
+    <div class="space" id="space-row"></div>
+    <span class="ds-label">Radius sm / base / lg / xl / full</span>
+    <div class="radii">
+      <i style="border-radius: var(--radius-sm)"></i><i style="border-radius: var(--radius)"></i><i style="border-radius: var(--radius-lg)"></i><i style="border-radius: var(--radius-xl)"></i><i style="border-radius: var(--radius-full)"></i>
+    </div>
+    <span class="ds-label">Shadow 1 / 2 / 3</span>
+    <div class="shadows"><i style="box-shadow: var(--shadow-1)"></i><i style="box-shadow: var(--shadow-2)"></i><i style="box-shadow: var(--shadow-3)"></i></div>
+  </section>
+
+  <section class="ds-section" id="buttons">
+    <h2>Buttons</h2>
+    <p class="section-lead">Primary for the one thing to do next, accent only for the hero call to action, quiet and outline for everything else. Minimum height 44px; small variant 36px.</p>
+    <div class="ds-row">
+      <button class="btn btn-primary">Order at Ravi's</button>
+      <button class="btn btn-accent">Try the example list</button>
+      <button class="btn btn-outline">Ask the shop</button>
+      <button class="btn btn-quiet">Clear quotes</button>
+      <button class="btn btn-ghost-dark">Opened</button>
+      <button class="btn btn-primary btn-sm">Add</button>
+      <button class="btn btn-primary" disabled>Place demo order</button>
+      <button class="link-button">Use live time</button>
+    </div>
+    <div class="on-dark ds-row" style="margin-bottom: var(--s-4)"><button class="btn btn-accent">See today's prices</button><button class="btn btn-ghost">How it works</button></div>
+    <span class="ds-label">Stepper</span>
+    <div class="ds-row">
+      <span class="stepper"><button class="step" aria-label="Less">−</button><span class="step-count">2</span><button class="step" aria-label="More">+</button></span>
+      <span class="stepper stepper-sm"><button class="step" aria-label="Less">−</button><span class="step-count">1</span><button class="step" aria-label="More">+</button></span>
+    </div>
+  </section>
+
+  <section class="ds-section" id="chips">
+    <h2>Chips, pills, avatars</h2>
+    <p class="section-lead">A list chip is the item, its quantity, and who sells it. Pills carry stock and status words; the save badge is the only tinted accent on paper.</p>
+    <span class="ds-label">Shop avatars</span>
+    <div class="ds-row">
+      <span class="av av-ravi">R</span><span class="av av-greenleaf">G</span><span class="av av-dailybake">D</span>
+      <span class="av av-lg av-ravi">R</span><span class="av av-sm av-greenleaf">G</span>
+      <span class="avatars"><span class="av av-ravi">R</span><span class="av av-greenleaf">G</span><span class="av av-dailybake">D</span></span>
+    </div>
+    <span class="ds-label">List chips</span>
+    <ul class="chips">
+      <li class="chip"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg> Toor dal <span class="chip-qty">1 kg</span> <span class="chip-shops"><span class="av av-ravi">R</span></span></li>
+      <li class="chip"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg> Onion <span class="chip-qty">2 kg</span> <span class="chip-shops"><span class="av av-ravi">R</span><span class="av av-greenleaf">G</span></span></li>
+      <li class="chip is-unsold">Saffron <span class="chip-qty">1 g</span> · no shop sells this</li>
+      <li class="chip is-unknown">unicorn horn 1kg · not in the shared item list</li>
+      <li class="chip is-ghost">Add an item…</li>
+      <li><button class="chip chip-button">✦ Try the example list</button></li>
+    </ul>
+    <span class="ds-label">Pills</span>
+    <div class="ds-row">
+      <span class="pill pill-in">In stock</span><span class="pill pill-low">Only a few left</span><span class="pill pill-out">Out today</span><span class="pill pill-today">Today's price</span>
+      <span class="pill pill-success">₹45 in fees avoided</span><span class="pill pill-warning">Not re-checked</span><span class="pill pill-danger">Misses 7 pm</span><span class="pill pill-info">Mint for coriander</span><span class="pill pill-neutral">Opened</span>
+      <span class="badge-save">₹66 cheaper than one shop</span>
+    </div>
+    <span class="ds-label">Clock chip</span>
+    <div class="ds-row"><span class="clock"><b>Demo time: Sat 2:00 pm</b> <span class="clock-place">· Lakeview Layout</span> <button class="clock-toggle">Use live time</button></span></div>
+  </section>
+
+  <section class="ds-section" id="money">
+    <h2>Money cards</h2>
+    <p class="section-lead">A's receipt discipline inside B's warmth: dashed hairlines, muted labels, bold right-aligned amounts, one total. Free is green, a substitution is blue.</p>
+    <div class="ds-grid">
+      <div class="card">
+        <div class="card-head"><span class="av av-ravi">R</span><h3>Ravi Kirana Stores</h3></div>
+        <ul class="lines">
+          <li class="line"><span><span class="line-name">Toor dal 1 kg</span> <span class="line-meta">· ₹139/kg</span></span><span class="line-amount">₹139</span></li>
+          <li class="line"><span><span class="line-name">Rice 5 kg</span> <span class="line-meta">· ₹59/kg</span></span><span class="line-amount">₹295</span></li>
+          <li class="line is-sub"><span><span class="line-name">Mint 1 bunch</span> <span class="line-meta">· for coriander</span></span><span class="line-amount">₹12</span></li>
+        </ul>
+        <dl class="receipt">
+          <dt>Items</dt><dd>₹446</dd>
+          <dt>Delivery</dt><dd class="is-free">Free</dd>
+          <dt>Slot</dt><dd>2–4 pm</dd>
+          <dt class="receipt-total">Total</dt><dd class="receipt-total">₹446</dd>
+        </dl>
+        <button class="btn btn-primary" style="width:100%">Order at Ravi Kirana Stores</button>
+      </div>
+      <div class="card">
+        <span class="ds-label" style="margin-top:0">Price styles</span>
+        <div class="ds-row"><span class="price-hero">₹748</span><span class="price-compact">₹295</span><span class="price-mrp">MRP ₹320</span><span class="price-unit">₹59/kg</span></div>
+        <span class="ds-label">Free-delivery progress</span>
+        <div class="progress"><span>₹120 more for free delivery</span><div class="progress-track"><div class="progress-fill" style="width:62%"></div></div></div>
+        <div class="progress is-unlocked"><span>Free delivery unlocked</span><div class="progress-track"><div class="progress-fill" style="width:100%"></div></div></div>
+        <span class="ds-label">Sub-basket receipt</span>
+        <dl class="receipt is-sub-receipt">
+          <dt>Ravi's</dt><dd class="is-sub">₹608</dd>
+          <dt>Green Leaf</dt><dd class="is-sub">₹140</dd>
+          <dt class="receipt-total">Best split</dt><dd class="receipt-total">₹748</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section" id="nav">
+    <h2>Tabs, segmented control, tracker</h2>
+    <div class="tabs"><button class="tab is-active">Rice, atta and dal</button><button class="tab">Cooking oil and ghee</button><button class="tab">Spices and salt</button><button class="tab">Vegetables</button></div>
+    <div class="ds-row"><div class="seg" role="radiogroup"><label><input type="radio" name="p" checked><span>Cheapest</span></label><label><input type="radio" name="p"><span>Fastest</span></label><label><input type="radio" name="p"><span>Fewest shops</span></label></div></div>
+    <ol class="tracker"><li class="is-done"><span>Your list</span></li><li class="is-current"><span>Ask the shops</span></li><li><span>Compare</span></li><li><span>Order</span></li></ol>
+  </section>
+
+  <section class="ds-section" id="asking">
+    <h2>Asking-shops rows</h2>
+    <p class="section-lead">One row per shop, every state the board can show.</p>
+    <ul class="ask-rows">
+      <li class="ask-row is-waiting"><span class="av av-ravi">R</span><span><span class="ask-name">Ravi Kirana Stores</span><br><span class="ask-meta">Waiting for your OK on its card</span></span><span class="ask-state"><span class="skeleton"></span></span></li>
+      <li class="ask-row is-asking"><span class="av av-greenleaf">G</span><span><span class="ask-name">Green Leaf Vegetables</span><br><span class="ask-meta">Asking: onion 2kg, tomato 1kg…</span></span><span class="ask-state">Asking…</span></li>
+      <li class="ask-row is-answered"><span class="av av-ravi">R</span><span><span class="ask-name">Ravi Kirana Stores</span><br><span class="ask-meta">Re-checked with the shop's own prices</span></span><span class="ask-state">✓ Answered <span class="ask-total">₹802</span></span></li>
+      <li class="ask-row is-corrected"><span class="av av-greenleaf">G</span><span><span class="ask-name">Green Leaf Vegetables</span><br><span class="ask-meta">The agent said ₹150; the shop's page says ₹140. Corrected.</span></span><span class="ask-state">Corrected <span class="ask-total">₹140</span></span></li>
+      <li class="ask-row is-unverified"><span class="av av-dailybake">D</span><span><span class="ask-name">Daily Bake &amp; Dairy</span><br><span class="ask-meta">Couldn't verify (not contacted in this session)</span></span><span class="ask-state">Not re-checked <span class="ask-total">₹183</span></span></li>
+      <li class="ask-row is-declined"><span class="av av-dailybake">D</span><span><span class="ask-name">Daily Bake &amp; Dairy</span><br><span class="ask-meta">You declined its card. Nothing was sent.</span></span><span class="ask-state">Declined</span></li>
+      <li class="ask-row is-skip"><span class="av av-dailybake">D</span><span><span class="ask-name">Daily Bake &amp; Dairy</span><br><span class="ask-meta">Sells nothing on this list</span></span><span class="ask-state">Not needed</span></li>
+    </ul>
+  </section>
+
+  <section class="ds-section" id="forms">
+    <h2>Fields, alerts, empty states</h2>
+    <div class="ds-grid">
+      <div>
+        <div class="field"><label for="f1">PIN code</label><input id="f1" value="560034"><span class="hint">Shops get the first 3 digits only.</span></div>
+        <div class="field" style="margin-top: var(--s-4)"><label for="f2">Shopping list</label><textarea id="f2" rows="3" placeholder="toor dal 1kg, rice 5kg…"></textarea></div>
+        <div class="field" style="margin-top: var(--s-4)"><label for="f3">Mobile</label><input id="f3" value="12345"><span class="error">Enter a 10-digit mobile number.</span></div>
+      </div>
+      <div style="display:grid; gap: var(--s-3); align-content: start">
+        <div class="alert alert-success"><p>Your order is in. Pay ₹608 on delivery.</p></div>
+        <div class="alert alert-warning"><p>2 lines I couldn't read. Fix the wording, or ask the assistant.</p></div>
+        <div class="alert alert-danger"><p>Coriander is out today. Mint is offered instead.</p></div>
+        <div class="alert alert-info"><p>This cart came from CornerNet with 5 items. Check it before you order.</p></div>
+        <div class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 24h36l-4 28H18z"/><path d="M24 24c0-8 16-8 16 0"/></svg><b>No quotes yet</b><span>Type a list above and the shops will be asked, one card each.</span></div>
+        <div class="skeleton" style="height: 14px; width: 60%"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section" id="band">
+    <h2>Band and footer</h2>
+    <p class="section-lead">The deep brand colour appears only here: the hero at the top and the footer at the bottom. Everything between sits on paper.</p>
+    <div class="band band-glow on-primary" style="padding: var(--s-8); border-radius: var(--radius-lg)">
+      <div class="wrap" style="padding:0">
+        <p class="eyebrow" style="margin:0 0 var(--s-2); font-size: var(--fs-12); letter-spacing: .08em; text-transform: uppercase; font-weight: 700">Open agentic web · Lakeview Layout demo</p>
+        <h2 style="margin:0 0 var(--s-3); font-size: var(--fs-36)">Every corner shop, one private basket.</h2>
+        <p class="muted" style="max-width: 48ch">Each shop publishes its own agent. CornerNet asks the ones that sell what you need, with your OK.</p>
+        <div class="ds-row" style="margin:0"><button class="btn btn-accent">Try the example list</button><button class="btn btn-ghost">How it works</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section" id="motion">
+    <h2>Motion</h2>
+    <p class="section-lead">150 / 220 / 320 ms, one ease. Pop-in staggers by 40 ms. Everything stops under <code>prefers-reduced-motion</code>.</p>
+    <div class="ds-row">
+      <button class="btn btn-quiet" data-demo="pop">Pop in chips</button>
+      <button class="btn btn-quiet" data-demo="wiggle">Wiggle</button>
+      <button class="btn btn-quiet" data-demo="rise">Rise</button>
+      <button class="btn btn-quiet" data-demo="shimmer">Shimmer</button>
+      <button class="btn btn-quiet" data-demo="flash">Flash</button>
+    </div>
+    <ul class="chips" id="motion-stage"><li class="chip">Toor dal <span class="chip-qty">1 kg</span></li><li class="chip">Rice <span class="chip-qty">5 kg</span></li><li class="chip">Onion <span class="chip-qty">2 kg</span></li></ul>
+  </section>
+</main>
+
+<script type="module">
+  import { Motion } from "./motion.js";
+  const root = document.documentElement;
+  const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  const swatch = (name, varName, textVar) => {
+    const d = document.createElement("div"); d.className = "swatch";
+    const i = document.createElement("i"); i.style.background = `var(${varName})`;
+    if (textVar) { i.style.display = "grid"; i.style.placeItems = "center"; i.style.color = `var(${textVar})`; i.style.fontWeight = "700"; i.textContent = "Aa"; }
+    const b = document.createElement("b"); b.textContent = name;
+    const c = document.createElement("code"); c.textContent = `${varName} ${css(varName)}`;
+    d.append(i, b, c); return d;
+  };
+  function paint() {
+    document.getElementById("site-name").textContent = root.dataset.site;
+    const brand = document.getElementById("brand-swatches"); brand.replaceChildren();
+    [["Ink", "--ink"], ["Primary", "--primary"], ["Primary deep", "--primary-deep"], ["Primary tint", "--primary-tint"], ["Accent", "--accent"], ["Accent tint", "--accent-tint"], ["Paper", "--paper"], ["Card", "--card"], ["Muted", "--muted"]].forEach(([n, v]) => brand.append(swatch(n, v)));
+    const sem = document.getElementById("semantic-swatches"); sem.replaceChildren();
+    ["success", "warning", "danger", "info"].forEach((k) => sem.append(swatch(k, `--${k}-tint`, `--${k}`)));
+    const neu = document.getElementById("neutrals"); neu.replaceChildren();
+    for (let n = 1; n <= 9; n++) { const w = document.createElement("div"); const i = document.createElement("i"); i.style.background = `var(--n${n})`; const c = document.createElement("code"); c.textContent = `n${n}`; w.append(i, c); neu.append(w); }
+    const type = document.getElementById("type-rows"); type.replaceChildren();
+    [["--fs-48", "Hero number", "heading"], ["--fs-36", "Page title", "heading"], ["--fs-28", "Section title", "heading"], ["--fs-22", "Card title", "heading"], ["--fs-18", "Lead", "body"], ["--fs-16", "Body", "body"], ["--fs-14", "Meta", "body"], ["--fs-12", "Label", "body"]].forEach(([v, label, face]) => {
+      const r = document.createElement("div"); r.className = "type-row";
+      const c = document.createElement("code"); c.textContent = `${v} · ${css(v)}`;
+      const s = document.createElement("span"); s.textContent = `${label}: Every corner shop, one private basket. ₹748`; s.style.fontSize = `var(${v})`; s.style.fontFamily = `var(--font-${face})`; s.style.fontWeight = face === "heading" ? "750" : "450"; s.style.lineHeight = "1.2";
+      r.append(c, s); type.append(r);
+    });
+    const sp = document.getElementById("space-row"); sp.replaceChildren();
+    [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].forEach((n) => { const w = document.createElement("span"); const i = document.createElement("i"); i.style.width = i.style.height = `var(--s-${n})`; const c = document.createElement("code"); c.textContent = `s-${n} ${css(`--s-${n}`)}`; w.append(i, c); sp.append(w); });
+  }
+  document.getElementById("site-switch").addEventListener("change", (e) => { root.dataset.site = e.target.value; paint(); });
+  paint();
+  const stage = document.getElementById("motion-stage");
+  document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", () => {
+    const chips = Array.from(stage.children);
+    const key = String(Date.now());
+    chips.forEach((c) => { c.className = "chip"; for (const k of Object.keys(c.dataset)) delete c.dataset[k]; });
+    stage.className = "chips"; for (const k of Object.keys(stage.dataset)) delete stage.dataset[k];
+    if (b.dataset.demo === "pop") Motion.popIn(chips);
+    if (b.dataset.demo === "wiggle") chips.forEach((c) => Motion.wiggle(c));
+    if (b.dataset.demo === "rise") Motion.rise(stage, key);
+    if (b.dataset.demo === "shimmer") Motion.shimmer(stage, key);
+    if (b.dataset.demo === "flash") chips.forEach((c) => Motion.flash(c, key));
+  }));
+</script>
+</body>
+</html>

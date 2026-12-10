@@ -1,0 +1,288 @@
+{
+  "id": "dailybake",
+  "network": "daily_bake_dairy",
+  "agent": "dailybake_assistant",
+  "orderPrefix": "DB",
+  "brand": {
+    "name": "Daily Bake & Dairy",
+    "short": "Daily Bake",
+    "tagline": "Milk, eggs and bread at your door in 30 minutes.",
+    "pitch": "Fresh dairy and bakery from the corner of 3rd Cross. A bit pricier than the market, but we deliver any half hour from 7 am to 9 pm, ₹15 flat.",
+    "primary": "#8A2846",
+    "primaryDark": "#6B1F36",
+    "accent": "#F2C14E",
+    "accentInk": "#2A1520",
+    "surface": "#FFF8EC",
+    "logoMark": "bottle",
+    "ink": "#2A1520",
+    "paper": "#FFF8EC",
+    "muted": "#6A5260",
+    "owner": "Anita's counter · corner of 3rd Cross",
+    "about": "Milk, eggs and bread from the counter at the corner of 3rd Cross, any half hour from 7 am to 9 pm. A little pricier than the market, a lot quicker."
+  },
+  "data": {
+    "id": "dailybake",
+    "name": "Daily Bake & Dairy",
+    "character": "Fast and convenient. Slightly pricier.",
+    "address": "3rd Cross corner, Lakeview Layout",
+    "pinArea": "560",
+    "deliveryPins": [
+      "560"
+    ],
+    "categories": [
+      "dairy",
+      "eggs",
+      "bakery",
+      "beverages"
+    ],
+    "delivery": {
+      "fee": 1500,
+      "freeOver": null,
+      "minimumOrder": 0,
+      "packing": 500,
+      "slotNote": "Any 30-minute slot from 7 am to 9 pm. The next slot starts 30 minutes after you order.",
+      "slots": {
+        "every": 30,
+        "from": "07:00",
+        "to": "21:00",
+        "leadMinutes": 30
+      }
+    },
+    "support": {
+      "phone": "080-555-0166",
+      "hours": "Every day, 6:30 am to 9:30 pm"
+    },
+    "policies": [
+      "Delivery ₹15 flat on every order, plus ₹5 packing. No minimum order.",
+      "Any 30-minute slot between 7 am and 9 pm, starting 30 minutes after you order.",
+      "Milk and curd are from the morning batch; bread is baked twice a day.",
+      "Cakes need 2 hours' notice.",
+      "Demo shop: no payment is taken and nothing is delivered."
+    ],
+    "products": [
+      {
+        "code": "DB-01",
+        "item": "milk",
+        "name": "Toned milk",
+        "brand": "Lakeview Dairy",
+        "pack": 500,
+        "unit": "ml",
+        "price": 3300,
+        "mrp": 3300,
+        "stock": "in",
+        "notes": "Pouch"
+      },
+      {
+        "code": "DB-02",
+        "item": "milk",
+        "name": "Toned milk",
+        "brand": "Lakeview Dairy",
+        "pack": 1,
+        "unit": "l",
+        "price": 6400,
+        "mrp": 6400,
+        "stock": "in",
+        "notes": "Pouch, ₹64/L vs ₹66/L for 500 ml"
+      },
+      {
+        "code": "DB-03",
+        "item": "milk",
+        "name": "Full cream milk",
+        "brand": "Lakeview Dairy",
+        "pack": 1,
+        "unit": "l",
+        "price": 7600,
+        "mrp": 7600,
+        "stock": "in"
+      },
+      {
+        "code": "DB-04",
+        "item": "curd",
+        "name": "Set curd",
+        "brand": "Lakeview Dairy",
+        "pack": 400,
+        "unit": "g",
+        "price": 3500,
+        "mrp": 3500,
+        "stock": "in",
+        "notes": "Cup"
+      },
+      {
+        "code": "DB-05",
+        "item": "paneer",
+        "name": "Fresh paneer",
+        "brand": "Lakeview Dairy",
+        "pack": 200,
+        "unit": "g",
+        "price": 8500,
+        "mrp": 9000,
+        "stock": "in"
+      },
+      {
+        "code": "DB-06",
+        "item": "butter",
+        "name": "Salted butter",
+        "brand": "Lakeview Dairy",
+        "pack": 100,
+        "unit": "g",
+        "price": 5800,
+        "mrp": 6000,
+        "stock": "in"
+      },
+      {
+        "code": "DB-07",
+        "item": "cheese",
+        "name": "Cheese slices",
+        "brand": "Lakeview Dairy",
+        "pack": 200,
+        "unit": "g",
+        "price": 12000,
+        "mrp": 13000,
+        "stock": "in",
+        "notes": "10 slices"
+      },
+      {
+        "code": "DB-08",
+        "item": "ghee",
+        "name": "Cow ghee",
+        "brand": "Lakeview Dairy",
+        "pack": 500,
+        "unit": "ml",
+        "price": 33000,
+        "mrp": 34500,
+        "stock": "in",
+        "notes": "Jar"
+      },
+      {
+        "code": "DB-10",
+        "item": "eggs",
+        "name": "Farm eggs",
+        "brand": "Sunny Side",
+        "pack": 6,
+        "unit": "piece",
+        "price": 5400,
+        "mrp": 5400,
+        "stock": "in",
+        "notes": "₹9 each"
+      },
+      {
+        "code": "DB-11",
+        "item": "eggs",
+        "name": "Farm eggs",
+        "brand": "Sunny Side",
+        "pack": 12,
+        "unit": "piece",
+        "price": 10200,
+        "mrp": 10200,
+        "stock": "in",
+        "notes": "₹8.50 each"
+      },
+      {
+        "code": "DB-20",
+        "item": "bread",
+        "name": "White sandwich bread",
+        "brand": "Daily Bake",
+        "pack": 1,
+        "unit": "piece",
+        "price": 4500,
+        "mrp": 4500,
+        "stock": "in",
+        "notes": "400 g loaf"
+      },
+      {
+        "code": "DB-21",
+        "item": "brown-bread",
+        "name": "Brown bread",
+        "brand": "Daily Bake",
+        "pack": 1,
+        "unit": "piece",
+        "price": 5200,
+        "mrp": 5200,
+        "stock": "in",
+        "notes": "400 g loaf"
+      },
+      {
+        "code": "DB-22",
+        "item": "buns",
+        "name": "Soft buns",
+        "brand": "Daily Bake",
+        "pack": 6,
+        "unit": "piece",
+        "price": 3600,
+        "mrp": 3600,
+        "stock": "in",
+        "notes": "Pack of 6, ₹6 each"
+      },
+      {
+        "code": "DB-23",
+        "item": "rusk",
+        "name": "Milk rusk",
+        "brand": "Daily Bake",
+        "pack": 1,
+        "unit": "piece",
+        "price": 6000,
+        "mrp": 6500,
+        "stock": "in",
+        "notes": "300 g box"
+      },
+      {
+        "code": "DB-24",
+        "item": "cake",
+        "name": "Chocolate tea cake",
+        "brand": "Daily Bake",
+        "pack": 1,
+        "unit": "piece",
+        "price": 26000,
+        "mrp": 26000,
+        "stock": "in",
+        "notes": "500 g, needs 2 hours' notice"
+      },
+      {
+        "code": "DB-30",
+        "item": "sugar",
+        "name": "Sugar",
+        "brand": "Sweetleaf",
+        "pack": 1,
+        "unit": "kg",
+        "price": 5200,
+        "mrp": 5200,
+        "stock": "in",
+        "notes": "Packed. ₹6 more than Ravi's, but here in 30 minutes"
+      },
+      {
+        "code": "DB-31",
+        "item": "tea",
+        "name": "Tea powder",
+        "brand": "Nilgiri Mist",
+        "pack": 250,
+        "unit": "g",
+        "price": 15000,
+        "mrp": 15000,
+        "stock": "in",
+        "notes": "At MRP"
+      },
+      {
+        "code": "DB-32",
+        "item": "coffee",
+        "name": "Filter coffee powder",
+        "brand": "Kaapi Kottai",
+        "pack": 200,
+        "unit": "g",
+        "price": 12000,
+        "mrp": 12000,
+        "stock": "low",
+        "notes": "At MRP"
+      }
+    ],
+    "substitutions": {
+      "bread": [
+        "brown-bread",
+        "buns"
+      ],
+      "milk": [
+        "curd"
+      ]
+    },
+    "thanks": "On its way in 30 minutes. — Anita"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "local": {
+    "ravi": "http://127.0.0.1:8081",
+    "greenleaf": "http://localhost:8082",
+    "dailybake": "http://127.0.0.1:8083",
+    "cornernet": "http://[::1]:8084"
+  },
+  "prod": {
+    "ravi": "https://ravi-kirana.pages.dev",
+    "greenleaf": "https://green-leaf-veg.pages.dev",
+    "dailybake": "https://daily-bake-dairy.pages.dev",
+    "cornernet": "https://cornernet.pages.dev"
+  }
+}

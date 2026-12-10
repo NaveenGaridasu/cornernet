@@ -1,0 +1,83 @@
+{
+  "brand": "CornerNet Assistant",
+  "networks": [
+    {
+      "name": "cornernet_basket",
+      "front_man": "cornernet_assistant",
+      "hocon": "./cornernet_basket.network.json",
+      "description": "One shopping list, three neighbourhood shops: CornerNet asks each shop's own agent, with your OK, and works out the cheapest split with delivery fees, slots and substitutions.",
+      "tags": [
+        "agentified-website",
+        "basket-agent",
+        "cornernet"
+      ],
+        "sample_queries": [
+        "toor dal 1kg, rice 5kg, onion 2kg, tomato 1kg, coriander 1 bunch, milk 1L, 6 eggs, bread. Deliver to 560034 by 7 pm.",
+        "Find the best split for my list, cheapest in all.",
+        "I'd rather deal with one shop. Which one covers most of my list?",
+        "What will the shops see about me if I ask you?",
+        "Can you order it all and pay with my card?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    {{ALLOWED_PEERS}}
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the shop sites in allowed_peers only after the visitor agrees on a card, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cornernet_basket",
+    "front_man": "cornernet_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f3d5e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cornernet_basket",
+        "front_man": "cornernet_assistant",
+        "aliases": [
+          "cornernet_basket",
+          "cornernet_assistant"
+        ],
+        "url": "cornernet_basket"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_basket_state",
+      "save_list",
+      "record_quote",
+      "clear_board"
+    ]
+  }
+}

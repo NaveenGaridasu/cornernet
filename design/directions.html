@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CornerNet · Visual directions (Dec 9, 2026)</title>
+<!-- Fonts load from Google here for the comparison only; the product self-hosts them. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Fraunces:opsz,wght@9..144,500..700&family=Nunito:wght@500..800&family=Plus+Jakarta+Sans:wght@500..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0F1B24; --primary: #0F5C56; --accent: #E2A93B; --paper: #F7F4EE; --muted: #5B6770;
+    --success: #1B7346; --warning: #A35F0C; --danger: #B42318; --info: #1D5BA6;
+    --n1: #FBFAF7; --n2: #F0ECE4; --n3: #DED8CC; --n4: #B9B2A6; --n5: #8A867D;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; font-feature-settings: "tnum" 1; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+  h1, h2, h3 { line-height: 1.1; letter-spacing: -0.01em; margin: 0; }
+  h1 { font-size: 36px; font-weight: 700; }
+  h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  h3 { font-size: 18px; font-weight: 650; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .doc-head { padding: 56px 0 28px; border-bottom: 1px solid var(--n3); }
+  .doc-head p { max-width: 760px; margin-top: 10px; }
+  section { padding: 48px 0; border-bottom: 1px solid var(--n3); }
+  .lede { max-width: 820px; margin: 8px 0 24px; }
+
+  /* Side-by-side directions */
+  .directions { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .dir { background: #fff; border: 1px solid var(--n3); border-radius: 16px; overflow: hidden; }
+  .dir-head { padding: 22px 24px 18px; border-bottom: 1px solid var(--n2); display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+  .dir-head .tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+  .dir-body { padding: 22px 24px 26px; display: grid; gap: 22px; }
+  .mock { border: 1px solid var(--n3); border-radius: 12px; overflow: hidden; background: var(--paper); }
+  .mock-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--n5); margin-bottom: 8px; }
+  .says { display: grid; gap: 6px; font-size: 14.5px; }
+  .says b { color: var(--ink); }
+  .pros { margin: 0; padding-left: 18px; font-size: 14.5px; display: grid; gap: 4px; }
+
+  /* ---- Direction A: Editorial calm ---- */
+  .a .hero { padding: 34px 28px 30px; background: var(--paper); display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; align-items: center; }
+  .a .hero h3 { font-size: 30px; font-weight: 560; letter-spacing: -0.02em; line-height: 1.08; }
+  .a .hero p { margin-top: 10px; max-width: 34ch; }
+  .a .btn { display: inline-block; margin-top: 16px; background: var(--primary); color: #fff; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; }
+  .a .trust { margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .a .trust span + span::before { content: "·"; margin: 0 8px; }
+  .receipt { background: #fff; border: 1px solid var(--n3); border-radius: 10px; padding: 14px 16px; font-size: 13.5px; }
+  .receipt .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--n3); }
+  .receipt .row:last-child { border: 0; }
+  .receipt .total { font-size: 20px; font-weight: 700; padding-top: 10px; }
+  .receipt .row > span { white-space: nowrap; flex: none; }
+  .receipt .row > span:first-child { white-space: normal; flex: 1; padding-right: 10px; }
+  .receipt .row .avatars { vertical-align: middle; }
+  .avatars { display: inline-flex; margin-right: 8px; }
+  .av { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; }
+  .av:first-child { margin-left: 0; }
+  .av.r { background: #9C3D24; } .av.g { background: #2C6236; } .av.d { background: #8A2846; }
+  .badge { display: inline-block; white-space: nowrap; font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .badge.save { background: var(--accent); color: var(--ink); }
+  .badge.ok { background: #EFF5F2; color: var(--success); }
+  .badge.warn { background: #F9F4EE; color: var(--warning); }
+  .badge.info { background: #EFF4F9; color: var(--info); }
+  .badge.danger { background: #FAF0EF; color: var(--danger); }
+
+  .a .winner { padding: 24px 26px; background: #fff; }
+  .a .winner .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .a .winner .eyebrow { white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+  .a .winner .total { font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 6px; }
+  .a .winner .why { margin-top: 12px; font-size: 16px; max-width: 46ch; }
+  .a .winner .badges { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .timeline { margin-top: 18px; }
+  .timeline .ruler { position: relative; height: 34px; border-top: 1px solid var(--n3); border-bottom: 1px solid var(--n3); }
+  .timeline .win { position: absolute; top: 7px; height: 20px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #fff; display: grid; place-items: center; padding: 0 6px; white-space: nowrap; }
+  .timeline .need { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--danger); }
+  .timeline .need b { position: absolute; top: -18px; right: 6px; font-size: 11px; color: var(--danger); white-space: nowrap; }
+  .timeline .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--n5); margin-top: 4px; }
+
+  /* ---- Direction B: Warm marketplace ---- */
+  .b .hero { padding: 30px 26px; background: var(--primary); color: #fff; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; position: relative; overflow: hidden; }
+  .b .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(226,169,59,.28), transparent 70%); }
+  .b .hero h3 { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; }
+  .b .hero p { margin-top: 10px; color: rgba(255,255,255,.86); max-width: 32ch; }
+  .b .btn { display: inline-block; margin-top: 16px; background: var(--accent); color: var(--ink); padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+  .b .trust { margin-top: 14px; font-size: 13px; color: rgba(255,255,255,.78); }
+  .b .trust span + span::before { content: "·"; margin: 0 8px; }
+  .card-b { position: relative; background: var(--paper); color: var(--ink); border-radius: 18px; padding: 18px; }
+  .card-b .shops { display: grid; gap: 8px; margin-top: 10px; }
+  .card-b .shop { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 8px 10px; font-size: 13.5px; }
+  .card-b .shop .av { width: 28px; height: 28px; margin: 0; font-size: 12px; }
+  .card-b .shop b { margin-left: auto; }
+  .ribbon { position: absolute; top: -10px; right: 14px; background: var(--accent); color: var(--ink); font-weight: 800; font-size: 12.5px; padding: 5px 10px; border-radius: 999px; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+  .b .winner { padding: 22px 24px; background: #fff; border-radius: 0 0 12px 12px; }
+  .b .winner .head { display: flex; align-items: center; gap: 12px; }
+  .b .winner .total { font-size: 46px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .b .winner .why { margin-top: 10px; font-size: 15.5px; }
+  .b .winner .badges { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .b .baskets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .b .basket { border-radius: 14px; padding: 12px 14px; font-size: 13.5px; background: var(--paper); border: 1px solid var(--n2); }
+  .b .basket .nm { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .b .basket .nm .av { margin: 0; }
+  .b .basket .ln { display: flex; justify-content: space-between; margin-top: 6px; }
+  .b .basket .ln span:first-child { color: var(--muted); }
+
+  /* Chips, shared */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 18px; background: #fff; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--n3); background: var(--n1); padding: 6px 10px 6px 6px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
+  .a .chip { border-radius: 8px; }
+  .chip svg { width: 22px; height: 22px; }
+  .chip .q { color: var(--muted); font-weight: 500; }
+  .chip.unknown { border-color: #E3CFB6; background: #F9F4EE; color: var(--warning); }
+
+  /* Palette strips */
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .sw { border-radius: 10px; overflow: hidden; border: 1px solid var(--n3); background: #fff; }
+  .sw .c { height: 54px; }
+  .sw .t { padding: 8px 10px; font-size: 12px; line-height: 1.35; }
+  .sw .t b { display: block; font-size: 12.5px; }
+  .sw .t code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--muted); }
+  .sem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .sem .s { border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; border: 1px solid; }
+  .contrast { margin-top: 16px; font-size: 13px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+  .contrast div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--n2); padding: 4px 0; }
+  .contrast .lv { font-weight: 700; }
+  .contrast .AAA { color: var(--success); } .contrast .AA { color: var(--success); } .contrast .fail { color: var(--danger); }
+  .neutrals { display: flex; gap: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--n3); margin-top: 12px; }
+  .neutrals div { flex: 1; height: 32px; display: grid; place-items: center; font-size: 10.5px; }
+
+  /* Shops */
+  .shops3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .shop-card { border-radius: var(--r, 12px); overflow: hidden; border: 1px solid var(--n3); background: #fff; }
+  .shop-card .strip { padding: 18px 20px 16px; color: #fff; }
+  .shop-card .strip .name { font-size: 22px; font-weight: 700; line-height: 1.1; }
+  .shop-card .strip .owner { font-size: 13px; opacity: .86; margin-top: 4px; }
+  .shop-card .strip .promise { display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .shop-card .body { padding: 16px 20px 20px; display: grid; gap: 14px; }
+  .shop-card .mood { font-size: 14.5px; }
+  .pcard { border: 1px solid var(--n3); border-radius: var(--r, 12px); padding: 12px; background: var(--sp, #fff); display: grid; gap: 8px; }
+  .pcard .pt { display: flex; gap: 10px; align-items: center; }
+  .pcard .pt svg { width: 40px; height: 40px; flex: none; }
+  .pcard .pt b { font-size: 15px; }
+  .pcard .pt .brand { font-size: 12.5px; color: var(--muted); }
+  .packs { display: flex; gap: 6px; }
+  .pack { flex: 1; border: 1.5px solid var(--n3); border-radius: calc(var(--r, 12px) - 4px); padding: 6px 8px; font-size: 12.5px; line-height: 1.25; background: #fff; }
+  .pack b { display: block; font-size: 13.5px; }
+  .pack small { color: var(--muted); }
+  .pack.on { border-color: var(--sprimary); background: var(--stint); }
+  .pack .val { color: var(--success); font-weight: 700; font-size: 11px; }
+  .price { display: flex; align-items: baseline; gap: 8px; }
+  .price b { font-size: 22px; font-weight: 800; }
+  .price s { color: var(--muted); font-size: 13px; }
+  .pill { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill.in { background: #EFF5F2; color: var(--success); }
+  .pill.today { background: #F9F4EE; color: var(--warning); }
+  .stepper { display: inline-flex; border: 1.5px solid var(--sprimary); border-radius: calc(var(--r, 12px) - 2px); overflow: hidden; font-weight: 700; }
+  .stepper span { padding: 6px 12px; }
+  .stepper span:nth-child(2) { background: var(--sprimary); color: #fff; min-width: 36px; text-align: center; }
+  .shop-card .type { font-size: 13px; color: var(--muted); }
+  .shop-card .pal { display: flex; gap: 6px; }
+  .shop-card .pal div { flex: 1; height: 26px; border-radius: 6px; border: 1px solid rgba(0,0,0,.06); }
+  .mark { width: 44px; height: 44px; }
+
+  .ravi { --sprimary: #9C3D24; --saccent: #E0A52C; --sp: #FBF5EC; --stint: #F6E6DA; --r: 8px; font-family: Inter, sans-serif; }
+  .ravi .name, .ravi .pt b { font-family: Fraunces, Georgia, serif; font-weight: 600; }
+  .ravi .strip { background: #9C3D24; }
+  .ravi .promise { background: #E0A52C; color: #2A1810; }
+  .green { --sprimary: #2C6236; --saccent: #B5D35A; --sp: #F3F7EE; --stint: #E4EFD6; --r: 18px; font-family: Nunito, sans-serif; }
+  .green .strip { background: #2C6236; }
+  .green .promise { background: #B5D35A; color: #13261A; }
+  .bake { --sprimary: #8A2846; --saccent: #F2C14E; --sp: #FFF8EC; --stint: #FBE7D8; --r: 20px; font-family: "Plus Jakarta Sans", sans-serif; }
+  .bake .strip { background: #8A2846; }
+  .bake .promise { background: #F2C14E; color: #2A1520; }
+
+  .decide { background: #fff; border: 1px solid var(--n3); border-radius: 16px; padding: 24px 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .decide ul { margin: 8px 0 0; padding-left: 18px; font-size: 14.5px; display: grid; gap: 4px; }
+  footer { padding: 28px 0 56px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 1000px) { .directions, .shops3, .decide { grid-template-columns: 1fr; } .swatches { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="doc-head">
+    <p class="small muted">CornerNet · design step 2 · Dec 9, 2026</p>
+    <h1>Two visual directions, one palette</h1>
+    <p class="muted">Both use the brief's "midnight ink &amp; marigold" palette exactly. They differ in how the page carries weight: paper and type, or surfaces and avatars. Every mock below shows the same three moments: the hero with the live mini basket, parsed-item chips, and the best-basket winner card. Fonts are loaded from Google here for comparison only; the product self-hosts them.</p>
+  </header>
+
+  <section>
+    <h2>CornerNet</h2>
+    <p class="lede muted">Pick one. The chosen direction sets the rules for every other screen; the shops below keep their own identities under either.</p>
+    <div class="directions">
+
+      <!-- A -->
+      <article class="dir a">
+        <div class="dir-head">
+          <div><div class="tag">Direction A</div><h3>Editorial calm</h3></div>
+          <p class="small muted">Paper, type and hairlines. Marigold once per screen.</p>
+        </div>
+        <div class="dir-body">
+          <div>
+            <div class="mock-label">Hero</div>
+            <div class="mock">
+              <div class="hero">
+                <div>
+                  <h3>Every corner shop, one private basket.</h3>
+                  <p class="muted">Your agent asks the shops that sell what you need, with your OK, and splits the basket fairly, fees included.</p>
+                  <span class="btn">Try the example list</span>
+                  <div class="trust"><span>No commission</span><span>Your list stays in this browser</span><span>Open standard</span></div>
+                </div>
+                <div class="receipt">
+                  <div class="row"><span style="white-space:nowrap"><span class="avatars"><span class="av r">R</span><span class="av g">G</span></span>9 items, 2 shops</span><span class="badge save">₹66 cheaper</span></div>
+                  <div class="row"><span>Ravi Kirana · dal, rice, milk, eggs, bread</span><span>₹608</span></div>
+                  <div class="row"><span>Green Leaf · onion, tomato, potato, mint</span><span>₹140</span></div>
+                  <div class="row"><span>Delivery, both shops</span><span>Free</span></div>
+                  <div class="row total"><span>All by 7 pm</span><span>₹748</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="mock-label">Parsed list</div>
+            <div class="mock">
+              <div class="chips">
+                <span class="chip"><svg viewBox="0 0 24 24"><path d="M6 12c0-4 3-8 6-8s6 4 6 8-2 7-6 7-6-3-6-7z" fill="#C97A4A"/><path d="M12 4c1 2 1 4 0 6M9 5c0 2 0 4 1 6M15 5c0 2 0 4-1 6" stroke="#8A4A24" stroke-width="1.2" fill="none"/></svg>Onion <span class="q">2 kg</span></span>
+                <span class="chip"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="15" rx="2" fill="#E8DCC2"/><rect x="5" y="3" width="14" height="4" rx="1.5" fill="#B9A27A"/><circle cx="12" cy="13" r="3" fill="#fff"/></svg>Toor dal <span class="q">1 kg</span></span>
+                <span class="chip"><svg viewBox="0 0 24 24"><path d="M8 3h8v3l2 3v12H6V9l2-3z" fill="#E9F1F7" stroke="#8FA7B8"/><rect x="8" y="12" width="8" height="5" fill="#1D5BA6"/></svg>Milk <span class="q">1 L</span></span>
+                <span class="chip"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="6" ry="8" fill="#F3E2C4" stroke="#C9A86E"/></svg>Eggs <span class="q">× 6</span></span>
+                <span class="chip"><svg viewBox="0 0 24 24"><path d="M4 11c0-3 3-5 8-5s8 2 8 5v7H4z" fill="#D9A25F"/><path d="M4 11c0-3 3-5 8-5s8 2 8 5" fill="#EFC98A"/></svg>Bread <span class="q">1 loaf</span></span>
+                <span class="chip unknown">unicorn horn 1kg · not sold here</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="mock-label">Best basket</div>
+            <div class="mock">
+              <div class="winner">
+                <div class="top">
+                  <div>
+                    <div class="eyebrow">Best basket · 2 shops</div>
+                    <div class="total">₹748</div>
+                  </div>
+                </div>
+                <p class="why">Cheaper than buying the same items at Ravi Kirana alone, which has no coriander. Everything arrives by 7 pm.</p>
+                <div class="badges"><span class="badge save">₹66 cheaper than one shop</span><span class="badge ok">₹45 in fees avoided</span><span class="badge info">Mint for coriander</span></div>
+                <div class="timeline">
+                  <div class="ruler">
+                    <div class="win" style="left:0%;width:26%;background:#9C3D24">Ravi's 2–4 pm</div>
+                    <div class="win" style="left:60%;width:30%;background:#2C6236">Green Leaf 5–7 pm</div>
+                    <div class="need" style="left:90%"><b>need by 7 pm</b></div>
+                  </div>
+                  <div class="ticks"><span>2 pm</span><span>4 pm</span><span>6 pm</span><span>8 pm</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="says">
+            <b>What it says</b>
+            <span>"We are neutral. We show the bill, we don't sell you anything."</span>
+            <ul class="pros">
+              <li>Closest to Airbnb and Paytm: the number is the hero, everything else steps back.</li>
+              <li>Fastest to make flawless on mobile: one column, hairlines, few surfaces.</li>
+              <li>Risk: can feel cool and quiet; the "neighbourhood" warmth must come from the shops' own colours and the illustrations.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- B -->
+      <article class="dir b">
+        <div class="dir-head">
+          <div><div class="tag">Direction B</div><h3>Warm marketplace</h3></div>
+          <p class="small muted">Teal surfaces, shop avatars, rounded cards. Marigold as the ribbon.</p>
+        </div>
+        <div class="dir-body">
+          <div>
+            <div class="mock-label">Hero</div>
+            <div class="mock">
+              <div class="hero">
+                <div>
+                  <h3>Every corner shop, one private basket.</h3>
+                  <p>Your agent asks only the shops that sell what you need, with your OK, and splits the basket fairly, fees included.</p>
+                  <span class="btn">Try the example list</span>
+                  <div class="trust"><span>No commission</span><span>Your list stays here</span><span>Open standard</span></div>
+                </div>
+                <div class="card-b">
+                  <div class="ribbon">₹66 cheaper · all by 7 pm</div>
+                  <div class="small muted">9 items split across 2 shops</div>
+                  <div class="shops">
+                    <div class="shop"><span class="av r">R</span>Ravi Kirana · 5 items · 2–4 pm<b>₹608</b></div>
+                    <div class="shop"><span class="av g">G</span>Green Leaf · 4 items · 5–7 pm<b>₹140</b></div>
+                    <div class="shop" style="opacity:.55"><span class="av d">D</span>Daily Bake · not needed<b>—</b></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:800;font-size:22px"><span>Total, fees in</span><span>₹748</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="mock-label">Parsed list</div>
+            <div class="mock">
+              <div class="chips">
+                <span class="chip"><svg viewBox="0 0 24 24"><path d="M6 12c0-4 3-8 6-8s6 4 6 8-2 7-6 7-6-3-6-7z" fill="#C97A4A"/><path d="M12 4c1 2 1 4 0 6M9 5c0 2 0 4 1 6M15 5c0 2 0 4-1 6" stroke="#8A4A24" stroke-width="1.2" fill="none"/></svg>Onion <span class="q">2 kg</span><span class="av g" style="margin-left:2px">G</span></span>
+                <span class="chip"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="15" rx="2" fill="#E8DCC2"/><rect x="5" y="3" width="14" height="4" rx="1.5" fill="#B9A27A"/><circle cx="12" cy="13" r="3" fill="#fff"/></svg>Toor dal <span class="q">1 kg</span><span class="av r" style="margin-left:2px">R</span></span>
+                <span class="chip"><svg viewBox="0 0 24 24"><path d="M8 3h8v3l2 3v12H6V9l2-3z" fill="#E9F1F7" stroke="#8FA7B8"/><rect x="8" y="12" width="8" height="5" fill="#1D5BA6"/></svg>Milk <span class="q">1 L</span><span class="av r" style="margin-left:2px">R</span></span>
+                <span class="chip"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="6" ry="8" fill="#F3E2C4" stroke="#C9A86E"/></svg>Eggs <span class="q">× 6</span><span class="av r" style="margin-left:2px">R</span></span>
+                <span class="chip"><svg viewBox="0 0 24 24"><path d="M4 11c0-3 3-5 8-5s8 2 8 5v7H4z" fill="#D9A25F"/><path d="M4 11c0-3 3-5 8-5s8 2 8 5" fill="#EFC98A"/></svg>Bread <span class="q">1 loaf</span><span class="av r" style="margin-left:2px">R</span></span>
+                <span class="chip unknown">unicorn horn 1kg · not sold here</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="mock-label">Best basket</div>
+            <div class="mock">
+              <div class="winner">
+                <div class="head"><span class="avatars"><span class="av r" style="width:30px;height:30px">R</span><span class="av g" style="width:30px;height:30px">G</span></span><div><div class="small muted">Best basket · 2 shops · all by 7 pm</div><div class="total">₹748</div></div></div>
+                <div class="badges"><span class="badge save">₹66 cheaper than one shop</span><span class="badge ok">₹45 in fees avoided</span><span class="badge info">Mint for coriander</span></div>
+                <p class="why">Cheaper than buying the same items at Ravi Kirana alone, which has no coriander.</p>
+                <div class="baskets">
+                  <div class="basket"><div class="nm"><span class="av r">R</span>Ravi Kirana</div><div class="ln"><span>Toor dal 1 kg · ₹139/kg</span><span>₹139</span></div><div class="ln"><span>Rice 5 kg · ₹59/kg</span><span>₹295</span></div><div class="ln"><span>Delivery · free over ₹499</span><span>Free</span></div><div class="ln"><b>2–4 pm</b><b>₹608</b></div></div>
+                  <div class="basket"><div class="nm"><span class="av g">G</span>Green Leaf</div><div class="ln"><span>Onion 2 kg · ₹32/kg</span><span>₹64</span></div><div class="ln"><span>Mint, for coriander</span><span>₹12</span></div><div class="ln"><span>Delivery · free over ₹99</span><span>Free</span></div><div class="ln"><b>5–7 pm</b><b>₹140</b></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="says">
+            <b>What it says</b>
+            <span>"Your neighbourhood, in one place. Shops are people, and you can see them."</span>
+            <ul class="pros">
+              <li>Closest to Instamart, Blinkit and Atlys: faces, ribbons, progress, delight moments land naturally.</li>
+              <li>The "items fly to their shops" moment has a home: every chip already carries its shop avatar.</li>
+              <li>Risk: more surfaces means more to keep consistent; the teal band must stay the only strong fill, or it tips into the "gradient app" look.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>The CornerNet palette, as the brief sets it</h2>
+    <p class="lede muted">Shared by both directions. The accent appears once per screen: the savings. Semantic tints are 7% mixes of each colour into white, with 30% borders. Contrast is computed live on this page; the numbers are the ones `design/check-contrast.mjs` will test.</p>
+    <div class="swatches">
+      <div class="sw"><div class="c" style="background:#0F1B24"></div><div class="t"><b>Ink</b><code>#0F1B24</code></div></div>
+      <div class="sw"><div class="c" style="background:#0F5C56"></div><div class="t"><b>Primary · deep teal</b><code>#0F5C56</code></div></div>
+      <div class="sw"><div class="c" style="background:#E2A93B"></div><div class="t"><b>Accent · marigold</b><code>#E2A93B</code></div></div>
+      <div class="sw"><div class="c" style="background:#F7F4EE;border-bottom:1px solid #DED8CC"></div><div class="t"><b>Paper · ivory</b><code>#F7F4EE</code></div></div>
+      <div class="sw"><div class="c" style="background:#5B6770"></div><div class="t"><b>Muted text</b><code>#5B6770</code></div></div>
+    </div>
+    <div class="neutrals" id="neutrals"></div>
+    <div class="sem">
+      <div class="s" style="background:#EFF5F2;color:#1B7346;border-color:#BBD5C8">Success · in stock, on time, saved</div>
+      <div class="s" style="background:#F9F4EE;color:#A35F0C;border-color:#E3CFB6">Warning · low stock, top-up, today's price</div>
+      <div class="s" style="background:#FAF0EF;color:#B42318;border-color:#E9BDBA">Danger · out of stock, misses your time</div>
+      <div class="s" style="background:#EFF4F9;color:#1D5BA6;border-color:#BBCEE4">Info · substitution offered</div>
+    </div>
+    <div class="contrast" id="contrast-cornernet"></div>
+  </section>
+
+  <section>
+    <h2>The three shops</h2>
+    <p class="lede muted">Each shop keeps its own voice under either direction: its fonts, palette, shape and mark. Below: header strip with the owner line and the delivery promise, the product card with pack chips and ₹/kg, and the palette with contrast.</p>
+    <div class="shops3">
+
+      <article class="shop-card ravi">
+        <div class="strip">
+          <div style="display:flex;gap:12px;align-items:center">
+            <svg class="mark" viewBox="0 0 44 44"><rect x="4" y="16" width="36" height="24" rx="2" fill="#E0A52C"/><path d="M2 16l6-10h28l6 10z" fill="#FBF5EC"/><path d="M2 16h40" stroke="#2A1810" stroke-width="1.5"/><rect x="18" y="26" width="8" height="14" fill="#2A1810"/></svg>
+            <div><div class="name">Ravi Kirana Stores</div><div class="owner">Ravi &amp; Lakshmi · since 1994 · 7 am to 9:30 pm</div></div>
+          </div>
+          <span class="promise">Delivers 2–4 pm · free over ₹499</span>
+        </div>
+        <div class="body">
+          <p class="mood"><b>Turmeric &amp; terracotta.</b> Warm, traditional, trusted for thirty years. Squarer corners, a serif that feels like a hand-painted signboard.</p>
+          <div class="pcard">
+            <div class="pt"><svg viewBox="0 0 40 40"><rect x="8" y="9" width="24" height="26" rx="3" fill="#E8DCC2"/><rect x="8" y="5" width="24" height="7" rx="2" fill="#B9A27A"/><circle cx="20" cy="23" r="6" fill="#fff"/><circle cx="20" cy="23" r="3" fill="#E0A52C"/></svg><div><b>Toor dal</b><div class="brand">Loose, weighed</div></div></div>
+            <div class="packs"><div class="pack"><b>500 g</b>₹78 <small>· ₹156/kg</small></div><div class="pack on"><b>1 kg</b>₹139 <small>· ₹139/kg</small><div class="val">Better value</div></div></div>
+            <div class="price"><b>₹139</b><s>MRP ₹150</s><span class="pill in">In stock</span></div>
+            <div class="stepper"><span>−</span><span>1</span><span>+</span></div>
+          </div>
+          <p class="type">Fraunces (headings) + Inter · radius 8 · elevation by border, not shadow</p>
+          <div class="pal"><div style="background:#2A1810"></div><div style="background:#9C3D24"></div><div style="background:#E0A52C"></div><div style="background:#FBF5EC"></div><div style="background:#6B5446"></div></div>
+          <div class="contrast" id="contrast-ravi" style="grid-template-columns:1fr"></div>
+        </div>
+      </article>
+
+      <article class="shop-card green">
+        <div class="strip">
+          <div style="display:flex;gap:12px;align-items:center">
+            <svg class="mark" viewBox="0 0 44 44"><path d="M8 36C8 20 18 8 36 8c0 18-12 28-28 28z" fill="#B5D35A"/><path d="M10 34C16 26 24 18 34 10" stroke="#13261A" stroke-width="1.6" fill="none"/></svg>
+            <div><div class="name">Green Leaf Vegetables</div><div class="owner">Meena's stall · market fresh every morning</div></div>
+          </div>
+          <span class="promise">Today's prices · delivers 5–7 pm</span>
+        </div>
+        <div class="body">
+          <p class="mood"><b>Morning garden.</b> Fresh, natural, a little dewy. Soft organic shapes, a rounded humanist sans, and a "today's price" tag with a sunrise.</p>
+          <div class="pcard">
+            <div class="pt"><svg viewBox="0 0 40 40"><path d="M10 22c0-7 5-13 10-13s10 6 10 13-4 11-10 11-10-4-10-11z" fill="#C97A4A"/><path d="M20 9c2 3 2 7 0 10M15 10c0 4 0 7 2 9M25 10c0 4 0 7-2 9" stroke="#8A4A24" stroke-width="1.5" fill="none"/></svg><div><b>Onion</b><div class="brand">Nasik, medium</div></div></div>
+            <div class="packs"><div class="pack on"><b>1 kg</b>₹32 <small>· ₹32/kg</small></div><div class="pack"><b>2 kg</b>₹64 <small>· ₹32/kg</small></div></div>
+            <div class="price"><b>₹32</b><span class="pill today">Today's price</span><span class="pill in">In stock</span></div>
+            <div class="stepper"><span>−</span><span>2</span><span>+</span></div>
+          </div>
+          <p class="type">Nunito · radius 18 · soft tints, no hard borders</p>
+          <div class="pal"><div style="background:#13261A"></div><div style="background:#2C6236"></div><div style="background:#B5D35A"></div><div style="background:#F3F7EE"></div><div style="background:#4F6354"></div></div>
+          <div class="contrast" id="contrast-green" style="grid-template-columns:1fr"></div>
+        </div>
+      </article>
+
+      <article class="shop-card bake">
+        <div class="strip">
+          <div style="display:flex;gap:12px;align-items:center">
+            <svg class="mark" viewBox="0 0 44 44"><rect x="6" y="6" width="32" height="32" rx="16" fill="#F2C14E"/><path d="M14 26c0-5 3-9 8-9s8 4 8 9H14z" fill="#8A2846"/><path d="M16 17l2-4 4 3 4-3 2 4" stroke="#8A2846" stroke-width="2" fill="none"/></svg>
+            <div><div class="name">Daily Bake &amp; Dairy</div><div class="owner">Anita's counter · corner of 3rd Cross</div></div>
+          </div>
+          <span class="promise">At your door in 30 minutes</span>
+        </div>
+        <div class="body">
+          <p class="mood"><b>Berry &amp; butter.</b> Bright, quick, friendly. Rounded and playful, a geometric sans, and a 30-minute promise that moves.</p>
+          <div class="pcard">
+            <div class="pt"><svg viewBox="0 0 40 40"><path d="M14 6h12v5l3 4v19H11V15l3-4z" fill="#FFFDF7" stroke="#8FA7B8"/><rect x="14" y="20" width="12" height="7" rx="1" fill="#8A2846"/></svg><div><b>Toned milk</b><div class="brand">Lakeview Dairy, pouch</div></div></div>
+            <div class="packs"><div class="pack"><b>500 ml</b>₹33 <small>· ₹66/L</small></div><div class="pack on"><b>1 L</b>₹64 <small>· ₹64/L</small><div class="val">Better value</div></div></div>
+            <div class="price"><b>₹64</b><span class="pill in">In stock</span></div>
+            <div class="stepper"><span>−</span><span>1</span><span>+</span></div>
+          </div>
+          <p class="type">Plus Jakarta Sans · radius 20 · one soft shadow level</p>
+          <div class="pal"><div style="background:#2A1520"></div><div style="background:#8A2846"></div><div style="background:#F2C14E"></div><div style="background:#FFF8EC"></div><div style="background:#6A5260"></div></div>
+          <div class="contrast" id="contrast-bake" style="grid-template-columns:1fr"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>How to decide</h2>
+    <div class="decide">
+      <div>
+        <h3>Choose A, Editorial calm, if</h3>
+        <ul>
+          <li>the judges should read CornerNet as the neutral referee: the bill, the privacy panel and the receipt are the product;</li>
+          <li>you want the shops to carry all the colour, with CornerNet as the quiet frame around them;</li>
+          <li>mobile polish by Jan 2 matters more than the number of delight moments.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Choose B, Warm marketplace, if</h3>
+        <ul>
+          <li>the first 10 seconds should feel like a neighbourhood, with shop faces on the hero;</li>
+          <li>the signature "items fly to their shops" and the reveal are the heart of the video;</li>
+          <li>you are happy to police the teal so it stays one band, not a theme.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted small" style="margin-top:16px">My recommendation: <b>B for the basket site, with A's receipt discipline inside every card.</b> The hero avatars and ribbons make the mission visible; the winner card and baskets then switch to A's hairline receipts so the money reads like Paytm. The shops keep their identities in either case.</p>
+  </section>
+
+  <footer>Step 3 after your pick: tokens and components in <code>design/tokens.css</code> and <code>design/index.html</code>, with <code>design/check-contrast.mjs</code> in the tests.</footer>
+</div>
+
+<script>
+  // WCAG contrast, computed here so the numbers on this page are the real ones.
+  const lum = (hex) => { const c = hex.replace("#", ""); const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const level = (r, large) => (r >= 7 ? "AAA" : r >= 4.5 ? "AA" : large && r >= 3 ? "AA large" : "fail");
+  const mix = (a, b, t) => { const p = (h) => [0, 2, 4].map((i) => parseInt(h.slice(1 + i, 3 + i), 16)); const [x, y] = [p(a), p(b)]; return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+  function table(id, pairs) {
+    const el = document.getElementById(id);
+    el.innerHTML = pairs.map(([name, fg, bg, large]) => { const r = ratio(fg, bg); const lv = level(r, large); return `<div><span>${name}</span><span class="lv ${lv.split(" ")[0]}">${r.toFixed(1)}:1 ${lv}</span></div>`; }).join("");
+  }
+  table("contrast-cornernet", [
+    ["Ink on paper", "#0F1B24", "#F7F4EE"], ["Muted on paper", "#5B6770", "#F7F4EE"], ["Primary on paper", "#0F5C56", "#F7F4EE"],
+    ["White on primary", "#FFFFFF", "#0F5C56"], ["Ink on accent", "#0F1B24", "#E2A93B"], ["Accent on primary (large)", "#E2A93B", "#0F5C56", true],
+    ["Success on its tint", "#1B7346", "#EFF5F2"], ["Warning on its tint", "#A35F0C", "#F9F4EE"], ["Danger on its tint", "#B42318", "#FAF0EF"], ["Info on its tint", "#1D5BA6", "#EFF4F9"],
+    ["Success on paper", "#1B7346", "#F7F4EE"], ["Danger on paper", "#B42318", "#F7F4EE"],
+  ]);
+  table("contrast-ravi", [["Ink on cream", "#2A1810", "#FBF5EC"], ["Muted on cream", "#6B5446", "#FBF5EC"], ["Terracotta on cream", "#9C3D24", "#FBF5EC"], ["White on terracotta", "#FFFFFF", "#9C3D24"], ["Ink on turmeric", "#2A1810", "#E0A52C"]]);
+  table("contrast-green", [["Ink on dew", "#13261A", "#F3F7EE"], ["Muted on dew", "#4F6354", "#F3F7EE"], ["Forest on dew", "#2C6236", "#F3F7EE"], ["White on forest", "#FFFFFF", "#2C6236"], ["Ink on young leaf", "#13261A", "#B5D35A"]]);
+  table("contrast-bake", [["Ink on milk", "#2A1520", "#FFF8EC"], ["Muted on milk", "#6A5260", "#FFF8EC"], ["Berry on milk", "#8A2846", "#FFF8EC"], ["White on berry", "#FFFFFF", "#8A2846"], ["Ink on butter", "#2A1520", "#F2C14E"]]);
+  // A 9-step warm neutral scale from ink toward paper.
+  const n = document.getElementById("neutrals");
+  n.innerHTML = Array.from({ length: 9 }, (_, i) => { const c = mix("#F7F4EE", "#0F1B24", i / 8); return `<div style="background:${c};color:${i > 4 ? "#F7F4EE" : "#0F1B24"}">${i + 1}<br>${c}</div>`; }).join("");
+</script>
+</body>
+</html>

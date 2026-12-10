@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+// Keyless end-to-end check of the cross-origin flow with the scripted model, in a real
+// browser (Playwright Chromium). Build the sites with the mock router first:
+//   node build.mjs --mock-router [--mock-port 8091]      then  python3 tools/mock_llm.py [port] [--misread]
+// Usage: node tools/e2e-mock.mjs [--basket http://[::1]:8084] [--decline greenleaf] [--shots-prefix mock]
+// It fills the example list, types "get quotes for my list", answers each consent card
+// (Allow, or Decline for --decline), waits for the board, checks the verification chips
+// and the split, and saves screenshots to shots/. It also reads the shops' --log files to
+// prove that nothing reached a shop before its card was answered. Exit code 1 on any failure.
+import { chromium } from "playwright";
+import { readFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
+const BASKET = arg("--basket", "http://[::1]:8084");
+const DECLINE = arg("--decline", "");
+const PREFIX = arg("--shots-prefix", "mock");
+const SHOPS = { ravi: "Ravi Kirana Stores", greenleaf: "Green Leaf Vegetables", dailybake: "Daily Bake & Dairy" };
+const LOGS = Object.fromEntries(Object.keys(SHOPS).map((id) => [id, path.join(process.env.CORNERNET_LOGS || path.join(os.homedir(), "cornernet-logs"), `${id}.log`)]));
+const failures = [];
+const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failures.push(what); };
+
+async function logLines(file) {
+  try { return (await readFile(file, "utf8")).trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)); }
+  catch { return []; }
+}
+const fromBasket = (lines, origin) => lines.filter((l) => (l.origin || "") === origin || (l.path || "").startsWith("/bridge"));
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+page.on("pageerror", (e) => check(false, `page error: ${e.message}`));
+const before = {};
+for (const id of Object.keys(SHOPS)) before[id] = (await logLines(LOGS[id])).length;
+
+await page.goto(`${BASKET}/`);
+await page.waitForFunction(() => /connected/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 20000 });
+check(true, "assistant booted on the mock router");
+const basketOrigin = new URL(BASKET).origin;
+
+// The example list, a full PIN and a time: the shops get the PIN area and the time only.
+await page.click("#list-example");
+await page.fill("#list-pin", "560034");
+await page.dispatchEvent("#list-pin", "change");
+const requests = await page.$$eval("#share-shops .share-request", (nodes) => nodes.map((n) => n.textContent));
+check(requests.length === 3, `three shops get a request (${requests.length})`);
+check(requests.every((r) => r.includes("Deliver to 560 ") && !r.includes("560034") && r.length <= 140), "each request shows the PIN area only and fits the card");
+check(!requests[1].includes("toor-dal") && !requests[2].includes("onion"), "Green Leaf never sees dal; Daily Bake never sees onion");
+
+await page.fill("#ns-input", "get quotes for my list");
+await page.press("#ns-input", "Enter");
+
+// Answer the consent cards one by one, in the order they appear.
+const answered = [];
+for (let i = 0; i < 3; i += 1) {
+  const card = page.locator(".ns-consent").nth(i);
+  await card.waitFor({ timeout: 30000 });
+  const label = (await card.locator(".ns-consent-title b").textContent()).trim();
+  const shown = (await card.locator(".ns-consent-req").textContent()).replace(/[“”]/g, "").trim();
+  const id = Object.keys(SHOPS).find((key) => SHOPS[key] === label);
+  check(Boolean(id), `card ${i + 1} names a shop: ${label}`);
+  check(requests.includes(shown), `card ${i + 1} (${label}) shows the exact request from the privacy panel`);
+  // Nothing has reached this shop yet.
+  const soFar = (await logLines(LOGS[id])).slice(before[id]);
+  check(fromBasket(soFar, basketOrigin).length === 0, `${label}: no request from CornerNet before its card is answered (${soFar.length} other lines)`);
+  if (i === 0) {
+    await card.scrollIntoViewIfNeeded();
+    await card.screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-consent.png`) });
+  }
+  const decline = DECLINE && id === DECLINE;
+  await card.locator(decline ? 'button[data-d="decline"]' : 'button[data-d="allow"]').click();
+  answered.push({ id, label, decline });
+  // The board must say so at once: no row may still read "Waiting for your OK" after its card is answered.
+  const rowState = await page.waitForFunction((name) => {
+    const row = [...document.querySelectorAll("#board-quotes .ask-row")].find((r) => r.textContent.includes(name));
+    return row && !row.className.includes("is-waiting") ? row.className : false;
+  }, label, { timeout: 4000 }).then((h) => h.jsonValue()).catch(() => "still is-waiting");
+  check(decline ? /is-declined/.test(rowState) : /is-(asking|answered|corrected)/.test(rowState), `${label}: its board row updates as soon as the card is answered (${rowState.replace("ask-row ", "")})`);
+}
+
+// Wait for the turn to finish: one quote chip per allowed shop, none pending, and a winner.
+const expected = answered.filter((a) => !a.decline).length;
+await page.waitForFunction((n) => {
+  const rows = [...document.querySelectorAll("#board-quotes .ask-row")];
+  const done = rows.filter((r) => /is-(answered|corrected|unverified)/.test(r.className));
+  return done.length === n && !rows.some((r) => r.className.includes("is-asking")) && !document.querySelector("#board-winner").hidden;
+}, expected, { timeout: 120000 }).catch(async (err) => {
+  // Say what the board looked like, so a failure here can be read without a debugger.
+  const state = await page.evaluate(() => ({
+    chips: [...document.querySelectorAll("#board-quotes .ask-row")].map((c) => `${c.className} | ${c.textContent.trim().slice(0, 80)}`),
+    winnerHidden: document.querySelector("#board-winner")?.hidden,
+    turnActive: document.querySelector(".ns-inputbar")?.dataset.turnActive,
+    lastMessage: [...document.querySelectorAll(".ns-msg, .ns-message")].pop()?.textContent.trim().slice(0, 200),
+  }));
+  console.log("board state at timeout:", JSON.stringify(state, null, 1));
+  throw err;
+});
+await page.waitForFunction(() => document.querySelector(".ns-inputbar")?.dataset.turnActive === "false", null, { timeout: 60000 });
+check(true, `board has ${expected} quote(s)`);
+
+for (const a of answered) {
+  const lines = (await logLines(LOGS[a.id])).slice(before[a.id]);
+  const ours = fromBasket(lines, basketOrigin);
+  if (a.decline) {
+    check(ours.length === 0, `${a.label} declined: its server received zero requests from CornerNet (${lines.length} lines in all)`);
+  } else {
+    check(ours.length > 0 && ours.some((l) => l.path === "/agent-manifest.json"), `${a.label} allowed: manifest and bridge fetched after consent (${ours.length} requests)`);
+    check(!ours.some((l) => l.auth), `${a.label}: no Authorization header reached the shop`);
+  }
+}
+
+const chips = await page.$$eval("#board-quotes .ask-row", (nodes) => nodes.map((n) => ({ className: n.className, text: n.textContent.replace(/\s+/g, " ").trim() })));
+check(chips.length === 3, `the board lists all three shops (${chips.length})`);
+for (const chip of chips) {
+  console.log(`     ${chip.text}`);
+  if (/is-declined/.test(chip.className)) check(Boolean(DECLINE), `declined shop is shown as declined: ${chip.text.slice(0, 40)}`);
+  else check(/is-(answered|corrected)/.test(chip.className), `quote re-checked with the shop's own tool: ${chip.text.slice(0, 40)}`);
+}
+// The total counts up when it lands; read it once it has stopped changing.
+await page.waitForFunction(() => {
+  const now = document.querySelector("#board-winner .winner-total")?.textContent;
+  const same = now && now === window.__lastTotal;
+  window.__lastTotal = now;
+  return same;
+}, null, { timeout: 10000, polling: 700 });
+const winner = await page.$eval("#board-winner", (n) => ({ total: n.querySelector(".winner-total")?.textContent, why: n.querySelector(".winner-why")?.textContent, facts: n.querySelector(".winner-facts")?.textContent }));
+console.log(`     winner: ${winner.total} · ${winner.why}`);
+console.log(`     ${winner.facts.replace(/\s+/g, " ").trim()}`);
+if (!DECLINE) {
+  check(winner.total === "₹748", "the winner is the hand-checked ₹748 split");
+  check(/₹66 cheaper/.test(winner.why), "the why names the ₹66 saving");
+  check(/Mint for coriander/.test(winner.facts), "the coriander substitution shows");
+}
+const baskets = await page.$$eval("#board-baskets .basket", (nodes) => nodes.map((n) => ({ shop: n.querySelector(".basket-shop")?.textContent, link: n.querySelector("a.btn")?.getAttribute("href") })));
+for (const b of baskets) {
+  console.log(`     ${b.shop}: ${b.link}`);
+  check(/#cart=/.test(b.link) && !/560034|Priya|phone/.test(b.link), `${b.shop}: hand-off link carries items only`);
+}
+const receipt = await page.$$eval("#receipt-list li", (nodes) => nodes.map((n) => n.textContent));
+check(receipt.length >= expected * 2, `data receipt lists every contact (${receipt.length} lines)`);
+const answer = await page.locator("#ns-msgs .ns-msg.bot").last().textContent();
+console.log(`     final answer: ${answer.trim().slice(0, 240).replace(/\s+/g, " ")}`);
+
+// Screenshots: the board and the chat with the agents panel.
+await page.locator("#board").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-board.png`) });
+await page.locator("#agent-app").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-chat.png`) });
+
+// Hand-off: open the first shop's cart link and check its cart filled from the hash.
+if (baskets[0]?.link) {
+  const shopPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  await shopPage.goto(baskets[0].link);
+  await shopPage.waitForFunction(() => !document.querySelector("#cart-note")?.hidden, null, { timeout: 15000 });
+  const note = await shopPage.textContent("#cart-note");
+  const badge = await shopPage.textContent("#cart-badge");
+  check(/CornerNet/.test(note) && /₹/.test(badge), `hand-off filled ${baskets[0].shop}'s cart: ${badge}`);
+  await shopPage.locator("#cart").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-handoff.png`) });
+  await shopPage.close();
+}
+await browser.close();
+console.log(failures.length ? `\n${failures.length} failure(s)` : "\nall checks passed");
+process.exit(failures.length ? 1 : 0);

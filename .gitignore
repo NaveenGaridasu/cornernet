@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+# Build output: node build.mjs writes sites/; dist/ is an old prod build
+sites/
+dist/
+# Local-only notes, never published
+private/

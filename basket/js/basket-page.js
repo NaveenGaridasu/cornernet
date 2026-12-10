@@ -1,0 +1,860 @@
+// CornerNet page: the visitor's list and settings (kept on this page), the privacy panel
+// with each shop's exact request, the basket board the assistant fills from the shops'
+// quotes, the split the page works out, hand-off links, and the data receipt.
+// One page object, BasketPage.page. The page's own controls and the assistant's actions
+// (site-actions.js) call the same methods.
+import { PARTNERS } from "./partners.js";
+import { BasketRules, rupees } from "./basket-rules.js";
+import { ITEM_BY_CODE, UNIT_LABEL } from "./item-vocabulary.js";
+import { DemoClock } from "./demo-clock.js";
+import { Motion } from "./motion.js";
+import { illustrationFor, EMPTY_BAG, SHUTTER } from "./illustrations.js";
+
+const ICON_CHECK = `<svg class="ask-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const ICON_CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+const ICON_SEAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.2 1.6 2.7-.3 1 2.5 2.4 1.3-.5 2.7 1.7 2.2-1.7 2.2.5 2.7-2.4 1.3-1 2.5-2.7-.3L12 21.5l-2.2-1.6-2.7.3-1-2.5-2.4-1.3.5-2.7L2.5 12l1.7-2.2-.5-2.7 2.4-1.3 1-2.5 2.7.3z"/><path d="M8.5 12.2l2.3 2.3 4.7-5"/></svg>`;
+const ICON_BASKET = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.5 9h-13z"/><path d="M8 10l3-6M16 10l-3-6"/></svg>`;
+const toMinutes = (text) => Number(String(text).slice(0, 2)) * 60 + Number(String(text).slice(3, 5));
+const hourLabel = (mins) => { const h = Math.floor(mins / 60) % 24; const m = mins % 60; return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`; };
+const clock12 = (hhmm) => (hhmm ? hourLabel(toMinutes(hhmm)) : "");
+const ICON_DOWNLOAD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>`;
+
+/** A span holding inline SVG. The tests' DOM stub has no innerHTML; setting it there is harmless. */
+function art(markup, className) {
+  const node = el("span", className || "chip-art");
+  node.innerHTML = markup;
+  return node;
+}
+
+function avatar(shop, size) {
+  return el("span", `av av-${shop.id}${size ? ` av-${size}` : ""}`, shop.short.slice(0, 1).toUpperCase());
+}
+
+/** Mark a node as part of the page's linked hovers: pointing at it lights every node that lists its key. */
+function hot(node, key, lights) {
+  node.dataset.hot = key;
+  node.dataset.hotFor = lights.join(" ");
+}
+
+/** A shop's request as text, with each item its own span so a list chip can light exactly what that shop is told. */
+function requestLine(text, codes) {
+  const line = el("p", "share-request");
+  const hits = codes.map((code) => ({ code, at: ` ${text}`.indexOf(` ${code} `) })).filter((hit) => hit.at >= 0).sort((a, b) => a.at - b.at);
+  let pos = 0;
+  for (const hit of hits) {
+    if (hit.at < pos) continue;
+    const stops = [text.indexOf(",", hit.at), text.indexOf(". ", hit.at)].filter((at) => at >= 0);
+    const end = stops.length ? Math.min(...stops) : text.length;
+    if (hit.at > pos) line.append(el("span", null, text.slice(pos, hit.at)));
+    const item = el("span", "req-item", text.slice(hit.at, end));
+    item.dataset.hotFor = `item:${hit.code}`;
+    line.append(item);
+    pos = end;
+  }
+  if (pos < text.length) line.append(el("span", null, text.slice(pos)));
+  return line;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    node.textContent = String(text);
+  }
+  return node;
+}
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+export class BasketPage {
+  static page = null;
+  static EXAMPLE = "toor dal 1kg, rice 5kg, onion 2kg, tomato 1kg, potato 1kg, coriander 1 bunch, milk 1L, 6 eggs, bread";
+
+  constructor() {
+    this.listText = "";
+    this.items = [];
+    this.unknown = [];
+    this.settings = { pin: "560", needBy: "19:00", priority: "cheapest" };
+    this.quotes = [];
+    this.contacts = [];
+    this.version = 0;
+    // Set by site.js once the runtime is up: re-checks quotes with the shops' own tools.
+    this.verifier = null;
+    this.now = undefined;
+    // Item codes whose chips have already popped in, so a re-render does not replay it.
+    this.popped = new Set();
+    this.flown = new Set();
+    this.lastRequests = "";
+    this.opened = new Set();
+  }
+
+  // ---------- reads ----------
+
+  /** Everything the page shows: the list, requests, sharing, quotes, the split and the receipt. */
+  getState() {
+    const requests = BasketRules.requests(this.items, this.settings);
+    const split = BasketRules.split(this.items, this.quotes, this.settings.priority, this.settings.needBy);
+    const stale = this.quotes.filter((quote) => BasketRules.isStale(quote, requests));
+    return {
+      list: {
+        text: this.listText,
+        items: this.items.map((entry) => ({ item: entry.item, name: entry.name, qty: BasketRules.qtyLabel(entry.base, entry.item) })),
+        unknown: this.unknown.map((entry) => entry.text),
+      },
+      settings: { ...this.settings, priorityLabel: BasketRules.PRIORITY[this.settings.priority] },
+      requests,
+      unsold: BasketRules.route(this.items).unsold.map((entry) => entry.name),
+      sharing: BasketRules.sharing(this.items, this.settings),
+      shops: PARTNERS.map((shop) => ({ id: shop.id, name: shop.name, tool: shop.networkUrl, pageLink: shop.pageLink, character: shop.character })),
+      quotes: this.quotes.map((quote) => ({
+        shop: quote.shop, shopName: quote.shopName, verification: quote.verification.status, note: quote.verification.note,
+        items: quote.lines.map((line) => `${line.name} ${rupees(line.lineTotalPaise)}`),
+        unavailable: quote.unavailable.map((entry) => `${entry.name}: ${entry.status === "out" ? "out today" : "not sold"}${entry.substitutes.length ? `, substitute ${entry.substitutes.map((sub) => `${sub.name} ${rupees(sub.lineTotalPaise)}`).join(" or ")}` : ""}`),
+        total: rupees(quote.totalPaise), stale: BasketRules.isStale(quote, requests),
+      })),
+      staleQuotes: stale.map((quote) => quote.shopName),
+      note: stale.length ? BasketRules.STALE_NOTE : null,
+      board: split ? BasketPage.describeSplit(split) : null,
+      receipt: this.contacts.map((entry) => ({ ...entry })),
+      clock: { ...DemoClock.now(), stamp: DemoClock.stamp() },
+      version: this.version,
+    };
+  }
+
+  /** The split as plain data for the agent: winner, why, baskets, the other options. */
+  static describeSplit(split) {
+    const basket = (candidate) => ({
+      total: rupees(candidate.totalPaise), shops: candidate.shops, meetsNeedBy: candidate.meetsNeedBy,
+      substitutions: candidate.substitutions,
+      baskets: candidate.baskets.map((sub) => ({
+        shop: sub.shopName, items: sub.lines.map((line) => `${line.name} ${line.qtyLabel}${line.substituted ? ` (for ${line.wantedName.toLowerCase()})` : ""} ${line.cost}`),
+        itemsTotal: sub.items, topUp: sub.topUp, delivery: sub.fee, packing: sub.packing, total: sub.total, slot: sub.slot, cartLink: sub.cartLink,
+      })),
+    });
+    return {
+      winner: basket(split.best),
+      why: split.comparison.why,
+      feesAvoided: split.comparison.feesAvoided,
+      singleShop: split.comparison.single,
+      options: Object.fromEntries(Object.entries(split.options).map(([key, candidate]) => [key, { total: rupees(candidate.totalPaise), shops: candidate.shops, meetsNeedBy: candidate.meetsNeedBy }])),
+      uncovered: split.uncovered,
+    };
+  }
+
+  // ---------- writes ----------
+
+  /** Save the list text and settings. Parses here; refuses bad settings and changes nothing then. */
+  saveList(changes) {
+    const next = { ...this.settings };
+    for (const key of ["pin", "needBy", "priority"]) {
+      if (changes[key] !== undefined) next[key] = changes[key];
+    }
+    const check = BasketRules.checkSettings(next);
+    if (!check.ok) {
+      return check;
+    }
+    if (changes.text !== undefined) {
+      const parsed = BasketRules.parseList(changes.text);
+      this.listText = String(changes.text);
+      this.items = parsed.items;
+      this.unknown = parsed.unknown;
+    }
+    this.settings = check.settings;
+    this.version += 1;
+    this.render();
+    const state = this.getState();
+    return { ok: true, items: state.list.items, unknown: state.list.unknown, unsold: state.unsold, requests: state.requests, version: this.version };
+  }
+
+  /** Record a shop's quote, then re-check it with the shop's own price tool. */
+  async recordQuote(input) {
+    const check = BasketRules.checkQuote(input);
+    if (!check.ok) {
+      return check;
+    }
+    const requests = BasketRules.requests(this.items, this.settings);
+    const request = requests.find((entry) => entry.shop === check.quote.shop);
+    let quote = { ...check.quote, forRequest: request ? request.request : null };
+    this.replaceQuote(quote);
+    quote = BasketRules.verify(quote, ...(await this.checkWithShop(quote)));
+    quote.forRequest = request ? request.request : null;
+    this.replaceQuote(quote);
+    const state = this.getState();
+    return { ok: true, recorded: state.quotes.find((entry) => entry.shop === quote.shop), verification: quote.verification, board: state.board, version: this.version };
+  }
+
+  replaceQuote(quote) {
+    this.quotes = this.quotes.filter((entry) => entry.shop !== quote.shop);
+    this.quotes.push(quote);
+    this.version += 1;
+    this.render();
+  }
+
+  /**
+   * Ask the shop's own shared quote_items for the items this page routed to it (never
+   * the full list), with the PIN area and need-by time. Reads only, after the visitor
+   * allowed that shop. Never throws.
+   *
+   * :return: [ownQuote, reason]: the shop's quote in the page's form, or null and why.
+   */
+  async checkWithShop(quote) {
+    const shop = BasketRules.shop(quote.shop);
+    if (!this.verifier) {
+      return [null, "the assistant is not connected"];
+    }
+    const routed = BasketRules.route(this.items).shops.find((entry) => entry.shop.id === shop.id);
+    const sent = routed ? BasketRules.shopRequest(routed.items, this.settings).sent : [];
+    if (!sent.length) {
+      return [null, "none of your items is routed to it now"];
+    }
+    const args = { items: sent.map((entry) => ({ item: entry.item, qty: entry.base, unit: entry.unit })) };
+    if (this.settings.pin) args.pin = this.settings.pin.slice(0, 3);
+    if (this.settings.needBy) args.needBy = this.settings.needBy;
+    args.now = DemoClock.stamp();
+    try {
+      const own = await this.verifier.read(shop.origin, "quote_items", args);
+      this.logContact({ shop: shop.name, host: new URL(shop.origin).host, what: "quote_items re-check (the shop's own price tool, in your browser)", request: args.items.map((entry) => `${entry.item} ${BasketRules.qtyText(entry.qty, entry.unit)}`).join(", ") + (args.pin ? ` · PIN area ${args.pin}` : "") + (args.needBy ? ` · by ${args.needBy}` : "") + ` · now ${args.now}` });
+      if (!own || own.ok === false) {
+        return [null, own && own.reason ? own.reason : "its price tool refused"];
+      }
+      return [BasketRules.fromShopQuote(shop.id, own), null];
+    } catch (error) {
+      const message = String(error && error.message ? error.message : error);
+      return [null, message === "not contacted" ? "it was not contacted in this session" : `its tool failed: ${message}`];
+    }
+  }
+
+  clearBoard() {
+    this.quotes = [];
+    this.version += 1;
+    this.render();
+    return { ok: true, version: this.version };
+  }
+
+  /** Add a line to the data receipt: who was contacted, with what. */
+  logContact(entry) {
+    this.contacts.push({ at: new Date().toISOString().slice(11, 19), ...entry });
+    this.renderReceipt();
+    // A consent answer changes that shop's row on the board ("Asking…" or "Declined") at once.
+    if (entry.decision) this.renderBoard();
+  }
+
+  // ---------- rendering ----------
+
+  render() {
+    this.renderForm();
+    this.renderList();
+    this.renderSharing();
+    this.renderBoard();
+    this.renderReceipt();
+    this.flyNew();
+  }
+
+  renderForm() {
+    byId("list-text").value = this.listText;
+    byId("list-pin").value = this.settings.pin;
+    byId("list-needby").value = this.settings.needBy;
+    for (const label of byId("list-priority").children) {
+      const input = label.children[0];
+      if (input) input.checked = input.value === this.settings.priority;
+    }
+  }
+
+  renderList() {
+    const parsed = byId("list-parsed");
+    const unknown = byId("list-unknown");
+    if (!this.items.length && !this.unknown.length) {
+      const empty = el("div", "empty");
+      empty.append(art(EMPTY_BAG, "empty-art"), el("b", null, "Paste your list. Your corner shops are listening."), el("span", "small", "Items appear here as chips, each with the shops that sell it."));
+      parsed.replaceChildren(empty);
+      unknown.replaceChildren();
+      unknown.hidden = true;
+      this.popped.clear();
+      return;
+    }
+    const list = el("ul", "chips");
+    const fresh = [];
+    for (const entry of this.items) {
+      const chip = el("li", "chip");
+      chip.dataset.item = entry.item;
+      const sellers = PARTNERS.filter((shop) => shop.items.includes(entry.item));
+      hot(chip, `item:${entry.item}`, [`item:${entry.item}`, ...sellers.map((shop) => `shop:${shop.id}`)]);
+      chip.append(art(illustrationFor(entry.item)), el("span", "chip-name", entry.name), el("span", "chip-qty", BasketRules.qtyLabel(entry.base, entry.item)));
+      if (sellers.length) {
+        const shops = el("span", "chip-shops");
+        shops.setAttribute("title", `Sold by ${sellers.map((shop) => shop.short).join(", ")}`);
+        shops.append(...sellers.map((shop) => avatar(shop)));
+        chip.append(shops);
+      } else {
+        chip.className += " is-unsold";
+        chip.append(el("span", "chip-qty", "· no shop here sells this"));
+      }
+      if (!this.popped.has(entry.item)) {
+        this.popped.add(entry.item);
+        fresh.push(chip);
+      }
+      list.append(chip);
+    }
+    parsed.replaceChildren(list);
+    Motion.popIn(fresh);
+    if (this.unknown.length) {
+      unknown.hidden = false;
+      const chips = el("ul", "chips");
+      for (const entry of this.unknown) {
+        const chip = el("li", "chip is-unknown", `${entry.text} · ${entry.reason}`);
+        chips.append(chip);
+        Motion.wiggle(chip);
+      }
+      unknown.replaceChildren(el("p", "unknown-title", `${this.unknown.length} line${this.unknown.length > 1 ? "s" : ""} I couldn't read. Fix the wording, or ask the assistant.`), chips);
+    } else {
+      unknown.replaceChildren();
+      unknown.hidden = true;
+    }
+  }
+
+  renderSharing() {
+    const sharing = BasketRules.sharing(this.items, this.settings);
+    const shops = byId("share-shops");
+    const routed = BasketRules.route(this.items).shops;
+    if (!sharing.shops.length) {
+      const empty = el("div", "empty");
+      empty.append(el("b", null, "No shop has anything to see yet."), el("span", "small", "Add a list to see exactly what each shop would be asked."));
+      shops.replaceChildren(empty);
+    } else {
+      shops.replaceChildren(...sharing.shops.map((entry) => {
+        const shop = PARTNERS.find((candidate) => candidate.name === entry.name) || PARTNERS.find((candidate) => candidate.id === entry.shop);
+        const mine = routed.find((candidate) => shop && candidate.shop.id === shop.id);
+        const count = mine ? mine.items.length : 0;
+        const block = el("div", "share-shop");
+        if (shop) block.dataset.shop = shop.id;
+        if (shop) hot(block, `shop:${shop.id}`, [`shop:${shop.id}`, ...(mine ? mine.items.map((item) => `item:${item.item}`) : [])]);
+        const head = el("div", "share-shop-head");
+        const names = el("div");
+        names.append(el("p", "share-shop-name", entry.name), el("p", "share-shop-meta", `${count} item${count === 1 ? "" : "s"} · PIN area ${this.settings.pin ? `${this.settings.pin.slice(0, 3)}xxx` : "not given"}${this.settings.needBy ? ` · by ${this.settings.needBy}` : ""}`));
+        if (shop) head.append(avatar(shop));
+        head.append(names);
+        block.append(head, requestLine(entry.request, mine ? mine.items.map((item) => item.item) : []));
+        if (entry.notSent.length) {
+          block.append(el("p", "share-warn", `Too long for one request: ${entry.notSent.join(", ")} not sent. Shorten the list or ask again.`));
+        }
+        return block;
+      }));
+    }
+    const countEl = byId("privacy-count");
+    if (countEl) countEl.textContent = `${sharing.shops.length} shop${sharing.shops.length === 1 ? "" : "s"}`;
+    byId("share-list").replaceChildren(...sharing.shared.map((line) => el("li", null, line)));
+    byId("keep-list").replaceChildren(...sharing.keptOnThisPage.map((line) => el("li", null, line)));
+    const key = sharing.shops.map((entry) => entry.request).join("|");
+    if (key !== this.lastRequests && this.lastRequests) Motion.flash(shops);
+    this.lastRequests = key;
+  }
+
+  /**
+   * The signature moment: each newly recognised item glides from its chip to the card of the
+   * shop that will be asked about it, so "each shop only sees its own items" is visible.
+   * Once per item; nothing under reduced motion or when a side is off screen.
+   */
+  flyNew() {
+    if (Motion.reduced()) return;
+    const parsed = byId("list-parsed");
+    const shops = byId("share-shops");
+    if (!parsed || !shops || typeof parsed.querySelectorAll !== "function") return;
+    const routed = BasketRules.route(this.items).shops;
+    let i = 0;
+    for (const chip of parsed.querySelectorAll(".chip[data-item]")) {
+      const code = chip.dataset.item;
+      if (this.flown.has(code)) continue;
+      this.flown.add(code);
+      const targets = routed.filter((entry) => entry.items.some((item) => item.item === code)).map((entry) => shops.querySelector(`.share-shop[data-shop="${entry.shop.id}"]`)).filter(Boolean);
+      for (const target of targets) {
+        Motion.fly(chip, target, { delay: 360 + i * 70, onLand: () => Motion.flash(target) });
+      }
+      if (targets.length) i += 1;
+    }
+  }
+
+  /** One row per shop: Not needed → Waiting for your OK → Asking → Answered / Declined. */
+  shopRows(requests) {
+    const routed = BasketRules.route(this.items).shops;
+    const rows = [];
+    for (const shop of PARTNERS) {
+      const mine = routed.find((entry) => entry.shop.id === shop.id);
+      const quote = this.quotes.find((entry) => entry.shop === shop.id);
+      const contacts = this.contacts.filter((entry) => entry.shop === shop.name || entry.host === new URL(shop.origin).host);
+      const last = contacts[contacts.length - 1];
+      if (!mine && !quote) {
+        rows.push({ shop, state: "skip", label: "Not needed", meta: "sells none of these" });
+      } else if (quote) {
+        const stale = BasketRules.isStale(quote, requests);
+        const status = quote.verification.status;
+        rows.push({ shop, state: status === "verified" ? "answered" : status, stale, total: rupees(quote.totalPaise),
+          label: stale ? "Quoted for a different list" : status === "verified" ? "Answered · verified" : status === "corrected" ? "Answered · corrected" : "Answered · not re-checked",
+          meta: stale ? "Ask again for the new list." : quote.verification.note });
+      } else if (last && last.decision === "declined") {
+        rows.push({ shop, state: "declined", label: "Declined", meta: "Nothing was sent. Its items stay with the other shops." });
+      } else if (last && last.decision === "allowed") {
+        rows.push({ shop, state: "asking", label: "Asking…", meta: `${mine.items.length} item${mine.items.length === 1 ? "" : "s"} sent, waiting for its answer` });
+      } else {
+        rows.push({ shop, state: "waiting", label: "Waiting for your OK", meta: `${mine.items.length} item${mine.items.length === 1 ? "" : "s"} to ask about` });
+      }
+    }
+    return rows;
+  }
+
+  renderBoard() {
+    const requests = BasketRules.requests(this.items, this.settings);
+    const split = BasketRules.split(this.items, this.quotes, this.settings.priority, this.settings.needBy);
+    byId("board-priority").textContent = BasketRules.PRIORITY[this.settings.priority];
+    byId("board-clear").hidden = this.quotes.length === 0;
+    const empty = byId("board-empty");
+    const winner = byId("board-winner");
+    const baskets = byId("board-baskets");
+    const options = byId("board-options");
+    const quotesBox = byId("board-quotes");
+    const shopRows = this.items.length || this.quotes.length ? this.shopRows(requests) : [];
+    quotesBox.replaceChildren(...shopRows.map((row) => {
+      const li = el("li", `ask-row is-${row.state}${row.stale ? " is-stale" : ""}`);
+      const text = el("div");
+      text.append(el("span", "ask-name", row.shop.name), el("br"), el("span", "ask-meta", row.meta));
+      const state = el("span", "ask-state");
+      if (row.state === "answered" || row.state === "corrected" || row.state === "unverified") state.append(art(ICON_CHECK, "ask-icon"));
+      else if (row.state === "declined") state.append(art(SHUTTER, "ask-icon"));
+      else if (row.state === "asking") state.append(el("span", "skeleton", "asking"));
+      else if (row.state === "waiting") state.append(art(ICON_CLOCK, "ask-icon"));
+      state.append(el("span", null, row.label));
+      if (row.total) state.append(el("span", "ask-total", row.total));
+      li.append(avatar(row.shop, "lg"), text, state);
+      hot(li, `shop:${row.shop.id}`, [`shop:${row.shop.id}`]);
+      return li;
+    }));
+    this.renderTracker(split);
+    if (!split) {
+      if (!this.items.length) {
+        const emptyBox = el("div", "empty");
+        emptyBox.append(art(EMPTY_BAG, "empty-art"), el("b", null, "Nothing to compare yet."), el("span", "small", "Add your list above, then ask the assistant to get quotes."));
+        empty.replaceChildren(emptyBox);
+      } else {
+        empty.replaceChildren(el("p", "muted", "Ask the assistant to get quotes. Each shop's card shows its exact request before anything is sent."));
+      }
+      empty.hidden = false;
+      winner.hidden = true;
+      baskets.replaceChildren();
+      options.replaceChildren();
+      return;
+    }
+    empty.hidden = true;
+    winner.hidden = false;
+    const best = split.best;
+    const c = split.comparison;
+    const stale = this.quotes.some((quote) => BasketRules.isStale(quote, requests));
+    winner.className = stale ? "winner is-stale" : "winner";
+    const head = el("div", "winner-head");
+    const title = el("div");
+    const total = el("p", "winner-total price-hero");
+    Motion.countUp(total, rupees(best.totalPaise), `${best.totalPaise}:${this.quotes.length}`);
+    title.append(el("p", "winner-badge", best.shops > 1 ? `Best split · ${best.shops} shops${best.meetsNeedBy && this.settings.needBy ? ` · all by ${clock12(this.settings.needBy)}` : ""}` : "Best buy · one shop"), total);
+    const badges = el("div", "winner-badges");
+    if (c.single && c.savingPaise > 0 && best.shops > 1) {
+      const save = el("span", "badge-save", `${c.saving} cheaper than one shop`);
+      Motion.shimmer(save, `${best.totalPaise}`);
+      badges.append(save);
+    }
+    if (c.feesAvoidedPaise) badges.append(el("span", "pill pill-success", `${c.feesAvoided} in fees avoided`));
+    if (best.substitutions.length) badges.append(el("span", "pill pill-info", best.substitutions.join("; ")));
+    if (!best.meetsNeedBy && this.settings.needBy) badges.append(el("span", "pill pill-danger", `Misses your ${clock12(this.settings.needBy)}`));
+    head.append(title, badges);
+    const why = el("p", "winner-why", c.why);
+    Motion.rise(winner, `${best.totalPaise}:${this.quotes.length}`);
+    const facts = el("dl", "winner-facts");
+    const rows = [["Items covered", `${c.bestCovers} of ${c.itemCount}`], ["Fees you avoided", c.feesAvoidedPaise ? c.feesAvoided : "None to avoid"]];
+    if (c.single) rows.push([`${c.single.shopName} alone`, `${c.single.total} for ${c.single.covers} of ${c.itemCount}${c.single.missing.length ? ` (no ${c.single.missing.map((name) => name.toLowerCase()).join(", ")})` : ""}`]);
+    if (best.substitutions.length) rows.push(["Substitutions", best.substitutions.join("; ")]);
+    if (split.uncovered.length) rows.push(["Not available anywhere", split.uncovered.join(", ")]);
+    for (const [label, value] of rows) facts.append(el("dt", null, label), el("dd", null, value));
+    winner.replaceChildren(head, why, this.renderTimeline(best), facts);
+    if (stale) winner.append(el("p", "offer-warn", "The list or settings changed since these quotes. Ask the assistant to quote again."));
+    if (!best.meetsNeedBy && this.settings.needBy) winner.append(el("p", "offer-warn", `No slot meets your ${clock12(this.settings.needBy)} time at every shop. The split below shows the slots on offer.`));
+    baskets.replaceChildren(...best.baskets.map((sub) => {
+      const card = el("article", "basket");
+      hot(card, `shop:${sub.shop}`, [`shop:${sub.shop}`]);
+      const shop = BasketRules.shop(sub.shop);
+      const heading = el("h3", "basket-shop");
+      if (shop) heading.append(avatar(shop));
+      heading.append(el("span", null, sub.shopName));
+      card.append(heading);
+      const lines = el("ul", "lines");
+      for (const line of sub.lines) {
+        const row = el("li", line.substituted ? "line is-sub" : "line");
+        const info = ITEM_BY_CODE[line.item];
+        const unit = info && line.base ? `${rupees(Math.round(line.costPaise / line.base))}${UNIT_LABEL[info.baseUnit] ? UNIT_LABEL[info.baseUnit].replace("₹", "") : ""}` : "";
+        const name = el("span");
+        name.append(el("span", "line-name", `${line.name} ${line.qtyLabel}`), el("span", "line-meta", `${line.substituted ? ` · for ${line.wantedName.toLowerCase()}` : ""}${unit ? ` · ${unit}` : ""}`));
+        row.append(name, el("span", "line-amount", line.cost));
+        // Point at a line (or tab to it) to see why it sits with this shop: the other shops' price for it.
+        const why = BasketRules.whyHere(line, sub.shop, this.quotes.filter((quote) => quote.verification.status !== "pending"), this.settings.priority);
+        row.append(el("span", `line-why is-${why.kind}`, why.text));
+        row.setAttribute("tabindex", "0");
+        lines.append(row);
+      }
+      const receipt = el("dl", "receipt");
+      const fees = [["Items", sub.items]];
+      if (sub.topUp) fees.push(["Top-up to minimum order", sub.topUp]);
+      fees.push(["Delivery", sub.fee]);
+      if (sub.packing) fees.push(["Packing", sub.packing]);
+      fees.push(["Slot", sub.slot ? `${sub.slot}${sub.slotDay === "tomorrow" ? " (tomorrow)" : ""}` : "No slot in time"]);
+      fees.push(["Total", sub.total]);
+      for (const [label, value] of fees) {
+        const free = label === "Delivery" && value === "Free";
+        receipt.append(el("dt", label === "Total" ? "receipt-total" : null, label), el("dd", label === "Total" ? "receipt-total" : free ? "is-free" : null, value));
+      }
+      const link = el("a", "btn btn-primary", `Order at ${sub.shopName}`);
+      link.href = sub.cartLink;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.dataset.shop = sub.shop;
+      link.addEventListener("click", BasketPage.onOpenShop);
+      card.append(lines, receipt, link);
+      const note = el("p", "handoff-note", "Opens the shop's page with these items in its cart. You type your address there, never here.");
+      if (this.opened.has(sub.shop)) note.prepend(el("span", "pill pill-success opened", "Opened"));
+      card.append(note);
+      return card;
+    }));
+    const tabs = Object.entries(split.options).map(([key, candidate]) => {
+      const tab = el("button", key === this.settings.priority ? "tab is-active" : "tab", `${BasketPage.shortPriority(key)} · ${rupees(candidate.totalPaise)} · ${candidate.shops} shop${candidate.shops > 1 ? "s" : ""}${candidate.meetsNeedBy ? "" : " · misses your time"}`);
+      tab.type = "button";
+      tab.dataset.priority = key;
+      tab.setAttribute("aria-pressed", key === this.settings.priority ? "true" : "false");
+      tab.addEventListener("click", BasketPage.onPriorityTab);
+      return tab;
+    });
+    options.replaceChildren(...tabs);
+    this.renderAlternatives(split);
+  }
+
+  /**
+   * The delivery timeline: one bar per shop on a shared hour ruler, the "need by" line, a
+   * "now" marker, and anything late or without a slot in danger style.
+   */
+  renderTimeline(best) {
+    const needBy = this.settings.needBy || null;
+    const now = toMinutes(DemoClock.time());
+    const rows = best.baskets.map((sub) => ({
+      sub, shop: BasketRules.shop(sub.shop), today: sub.slotDay !== "tomorrow" && Boolean(sub.slotEnd),
+      start: sub.slotStart ? toMinutes(sub.slotStart) : sub.slotEnd ? toMinutes(sub.slotEnd) - 20 : null, end: sub.slotEnd ? toMinutes(sub.slotEnd) : null,
+      pin: !sub.slotStart,
+    }));
+    const times = [now, needBy ? toMinutes(needBy) : null, ...rows.flatMap((row) => (row.today ? [row.start, row.end] : []))].filter((value) => value !== null);
+    const lo = Math.floor(Math.min(...times) / 60) * 60;
+    const hi = Math.max(lo + 120, Math.ceil((Math.max(...times) + 1) / 60) * 60);
+    const pct = (mins) => `${Math.max(0, Math.min(100, ((mins - lo) / (hi - lo)) * 100)).toFixed(1)}%`;
+    const box = el("div", "timeline");
+    const head = el("div", "timeline-head");
+    head.append(el("span", "timeline-title", "Deliveries"), el("span", "timeline-needby-label", needBy ? `Need by ${hourLabel(toMinutes(needBy))}` : "No time set"));
+    box.append(head);
+    const ruler = el("div", "timeline-ruler");
+    for (let tick = lo; tick <= hi; tick += 60) {
+      const mark = el("span", "timeline-tick", hourLabel(tick));
+      mark.style.left = pct(tick);
+      ruler.append(mark);
+    }
+    box.append(ruler);
+    rows.forEach((row, index) => {
+      const line = el("div", `timeline-row${row.sub.meetsNeedBy && row.sub.slot ? "" : " is-late"}`);
+      hot(line, `shop:${row.sub.shop}`, [`shop:${row.sub.shop}`]);
+      line.style.setProperty?.("--i", String(index));
+      const name = el("span", "timeline-name");
+      if (row.shop) name.append(avatar(row.shop, "sm"));
+      name.append(el("span", null, row.shop ? row.shop.short : row.sub.shopName));
+      const track = el("div", "timeline-track");
+      if (needBy) { const mark = el("span", "timeline-needby"); mark.style.left = pct(toMinutes(needBy)); track.append(mark); }
+      const nowMark = el("span", "timeline-now"); nowMark.style.left = pct(now); track.append(nowMark);
+      if (row.today) {
+        const bar = el("span", "timeline-bar", row.pin ? `by ${hourLabel(row.end)}` : row.sub.slot);
+        bar.style.left = pct(row.start);
+        bar.style.width = `${Math.max(8, ((row.end - row.start) / (hi - lo)) * 100).toFixed(1)}%`;
+        track.append(bar);
+      } else {
+        track.append(el("span", "timeline-bar is-off", row.sub.slot ? `${row.sub.slot}${/tomorrow/i.test(row.sub.slot) ? "" : " tomorrow"}` : "No slot in time"));
+      }
+      line.append(name, track);
+      box.append(line);
+    });
+    return box;
+  }
+
+  /** The single-shop alternatives, collapsed under the split: what one shop alone would cost. */
+  renderAlternatives(split) {
+    const details = byId("board-alts");
+    const list = byId("board-alts-list");
+    const summary = byId("board-alts-summary");
+    if (!details || !list) return;
+    const singles = split.singles || [];
+    if (!singles.length) { details.hidden = true; list.replaceChildren(); return; }
+    details.hidden = false;
+    const best = split.best;
+    summary.textContent = `One shop instead · from ${singles[0].total || rupees(singles[0].totalPaise)}${singles[0].covers < split.comparison.itemCount ? `, ${singles[0].covers} of ${split.comparison.itemCount} items` : ""}`;
+    list.replaceChildren(...singles.map((single) => {
+      const sub = single.baskets[0];
+      const shop = BasketRules.shop(sub.shop);
+      const row = el("li", "alt-row");
+      const name = el("span", "alt-name");
+      if (shop) name.append(avatar(shop));
+      name.append(el("span", null, sub.shopName));
+      const parts = [`${single.covers} of ${split.comparison.itemCount} items`];
+      if (single.missing.length) parts.push(`no ${single.missing.map((item) => item.toLowerCase()).join(", ")}`);
+      parts.push(sub.slot ? `${sub.slot}${sub.slotDay === "tomorrow" ? " tomorrow" : ""}` : "no slot in time");
+      const meta = el("span", "alt-meta", parts.join(" · "));
+      const diff = single.totalPaise - best.totalPaise;
+      const amount = el("span", "alt-amount");
+      amount.append(el("b", null, rupees(single.totalPaise)));
+      if (single.covers === split.comparison.itemCount && diff > 0) amount.append(el("span", "pill pill-neutral", `+${rupees(diff)}`));
+      else if (single.covers < split.comparison.itemCount) amount.append(el("span", "pill pill-danger", `${split.comparison.itemCount - single.covers} missing`));
+      if (!single.meetsNeedBy && this.settings.needBy) amount.append(el("span", "pill pill-danger", "late"));
+      row.append(name, meta, amount);
+      return row;
+    }));
+  }
+
+  renderReceipt() {
+    const list = byId("receipt-list");
+    const download = byId("receipt-download");
+    if (download) download.hidden = !this.contacts.length;
+    if (!this.contacts.length) {
+      const empty = el("li", "empty");
+      empty.append(el("b", null, "No shop has been contacted yet."), el("span", "small", "Each contact appears here with the exact text sent, like a bank statement."));
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...this.contacts.map((entry) => {
+      const row = el("li", "contact-row");
+      const shop = PARTNERS.find((candidate) => candidate.name === entry.shop || new URL(candidate.origin).host === entry.host);
+      const what = el("span", "contact-what");
+      what.append(el("b", null, entry.shop || entry.host), el("span", null, ` · ${entry.what}`));
+      if (entry.decision === "declined") what.append(el("span", "pill pill-neutral", "Declined"));
+      else if (entry.decision) {
+        const sent = String(entry.request || "").replace(/^Quote:\s*/i, "").split(/\.\s*Now\b/i)[0];
+        const count = sent ? sent.split(",").filter((part) => part.trim()).length : 0;
+        const seal = el("span", "seal");
+        seal.append(art(ICON_SEAL, "seal-icon"), el("span", null, `Sent · ${count} item${count === 1 ? "" : "s"}${this.settings.pin ? ` · ${this.settings.pin.slice(0, 3)}xxx` : ""}`));
+        what.append(seal);
+      }
+      what.append(el("code", "receipt-request", entry.request || ""));
+      row.append(el("time", null, entry.at), shop ? avatar(shop) : el("span", "av", "·"), what);
+      return row;
+    }));
+  }
+
+  /** The data receipt as a file the visitor can keep. */
+  static downloadReceipt() {
+    const page = BasketPage.page;
+    const data = { site: "CornerNet", clock: DemoClock.stamp(), contacts: page.contacts, quotes: page.getState().quotes };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "cornernet-data-receipt.json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(link.href);
+  }
+
+  /** The four-step path at the top of the list section. */
+  renderTracker(split) {
+    const tracker = byId("path-tracker");
+    if (!tracker) return;
+    const done = this.items.length ? (split ? 3 : this.quotes.length ? 2 : this.contacts.length ? 1 : 1) : 0;
+    Array.from(tracker.children).forEach((step, index) => {
+      step.className = index < done ? "is-done" : index === done ? "is-current" : "";
+    });
+  }
+
+  static shortPriority(key) {
+    return { cheapest: "Cheapest", fastest: "Fastest", fewest: "Fewest shops" }[key] || key;
+  }
+
+  fillSelects() {
+    byId("list-priority").replaceChildren(...Object.keys(BasketRules.PRIORITY).map((value) => {
+      const label = el("label");
+      const input = el("input");
+      input.type = "radio";
+      input.name = "priority";
+      input.value = value;
+      input.checked = value === this.settings.priority;
+      input.addEventListener("change", BasketPage.onPriorityTab);
+      label.setAttribute("title", BasketRules.PRIORITY[value]);
+      label.append(input, el("span", null, BasketPage.shortPriority(value)));
+      return label;
+    }));
+    byId("partner-list").replaceChildren(...PARTNERS.map((shop) => {
+      const item = el("li");
+      const link = el("a", "partner");
+      link.href = shop.pageLink;
+      link.target = "_blank";
+      link.rel = "noopener";
+      const text = el("span");
+      text.append(el("b", null, shop.name), el("span", "partner-character", shop.character), el("span", "partner-items", `${shop.items.length} of the ${Object.keys(ITEM_BY_CODE).length} list items · has its own agent`));
+      link.append(avatar(shop, "lg"), text);
+      item.append(link);
+      return item;
+    }));
+  }
+
+  // ---------- page handlers ----------
+
+  static onListChange() {
+    const result = BasketPage.page.saveList({
+      text: byId("list-text").value,
+      pin: byId("list-pin").value,
+      needBy: byId("list-needby").value,
+    });
+    const error = byId("list-error");
+    error.hidden = result.ok;
+    error.textContent = result.ok ? "" : result.reason;
+  }
+
+  static onPriorityTab(event) {
+    const target = event.currentTarget;
+    BasketPage.page.saveList({ priority: target.dataset.priority || target.value });
+  }
+
+  static onExample() {
+    BasketPage.finishTyping?.();
+    const box = byId("list-text");
+    if (!byId("list-pin").value) byId("list-pin").value = "560034";
+    byId("list")?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    if (Motion.reduced() || box.value === BasketPage.EXAMPLE || BasketPage.page.quotes.length) {
+      box.value = BasketPage.EXAMPLE;
+      BasketPage.onListChange();
+      return;
+    }
+    BasketPage.typeExample(box);
+  }
+
+  /**
+   * The example list writes itself, and the page reads each item as its comma lands. Any click,
+   * key or focus finishes it at once, so nothing can act on half a list. Presentation only: what
+   * is saved is always the textarea's own text.
+   */
+  static typeExample(box) {
+    const text = BasketPage.EXAMPLE;
+    const events = ["pointerdown", "keydown", "focusin"];
+    let at = 0;
+    let timer = 0;
+    const finish = () => {
+      clearTimeout(timer);
+      for (const name of events) document.removeEventListener(name, finish, true);
+      BasketPage.finishTyping = null;
+      box.classList.remove("is-typing");
+      box.value = text;
+      BasketPage.onListChange();
+    };
+    const step = () => {
+      at += 1;
+      if (at >= text.length) { finish(); return; }
+      box.value = text.slice(0, at);
+      const comma = text[at - 1] === ",";
+      if (comma) BasketPage.onListChange();
+      timer = setTimeout(step, comma ? 50 : 12);
+    };
+    BasketPage.finishTyping = finish;
+    box.value = "";
+    BasketPage.onListChange();
+    box.classList.add("is-typing");
+    for (const name of events) document.addEventListener(name, finish, true);
+    timer = setTimeout(step, 450);
+  }
+
+  static onOpenShop(event) {
+    BasketPage.page.opened.add(event.currentTarget.dataset.shop);
+    const note = event.currentTarget.nextSibling;
+    if (note && !note.children.length) note.prepend(el("span", "pill pill-success opened", "Opened"));
+  }
+
+  /** Parse as you type, a moment after the last keystroke. */
+  static onListInput() {
+    clearTimeout(BasketPage.inputTimer);
+    BasketPage.inputTimer = setTimeout(BasketPage.onListChange, 350);
+  }
+
+  static start() {
+    const page = new BasketPage();
+    BasketPage.page = page;
+    DemoClock.mount(byId("demo-clock"));
+    DemoClock.onChange(() => page.render());
+    page.fillSelects();
+    page.render();
+    for (const id of ["list-text", "list-pin", "list-needby"]) {
+      byId(id).addEventListener("change", BasketPage.onListChange);
+      byId(id).addEventListener("input", BasketPage.onListInput);
+    }
+    byId("list-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      BasketPage.onListChange();
+    });
+    for (const id of ["list-example", "hero-example", "nav-example"]) {
+      byId(id)?.addEventListener("click", (event) => { event.preventDefault?.(); BasketPage.onExample(); });
+    }
+    byId("board-clear").addEventListener("click", () => BasketPage.page.clearBoard());
+    byId("receipt-download")?.addEventListener("click", BasketPage.downloadReceipt);
+    byId("privacy-toggle")?.addEventListener("click", BasketPage.onPrivacyToggle);
+    BasketPage.decorateAgents();
+    BasketPage.linkHovers();
+    return page;
+  }
+
+  /**
+   * Linked hovers: pointing at (or tabbing to) a list item lights the shops that will be told
+   * about it and the exact words they get; pointing at a shop lights its items, its basket and
+   * its delivery bar. Presentation only: it reads data-hot / data-hot-for set while rendering.
+   */
+  static linkHovers() {
+    const main = byId("top");
+    if (!main || typeof main.addEventListener !== "function" || typeof main.querySelectorAll !== "function") return;
+    const light = (key) => {
+      for (const section of main.querySelectorAll("#list, #board")) section.classList.toggle("has-hot", Boolean(key) && Boolean(section.querySelector(`[data-hot="${key}"]`)));
+      for (const node of main.querySelectorAll("[data-hot-for]")) node.classList.toggle("is-hot", Boolean(key) && node.dataset.hotFor.split(" ").includes(key));
+    };
+    const keyOf = (event) => event.target?.closest?.("[data-hot]")?.dataset.hot || null;
+    main.addEventListener("pointerover", (event) => { if (event.pointerType !== "touch") light(keyOf(event)); });
+    main.addEventListener("pointerleave", () => light(null));
+    main.addEventListener("focusin", (event) => light(keyOf(event)));
+    main.addEventListener("focusout", () => light(null));
+  }
+
+  /** On phones the privacy panel folds under its heading; this opens and closes it. */
+  static onPrivacyToggle(event) {
+    const aside = byId("privacy-body")?.parentElement;
+    if (!aside || !aside.classList) return;
+    const open = aside.classList.toggle("is-open");
+    event.currentTarget.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  /**
+   * The runtime draws its "Agents working for you" list with a generic icon per agent.
+   * This swaps each icon for the shop's avatar (a page-side decoration; the runtime is not
+   * edited), as the list is redrawn.
+   */
+  static decorateAgents() {
+    if (typeof MutationObserver === "undefined") return;
+    const app = byId("agent-app");
+    if (!app) return;
+    const decorate = () => {
+      for (const node of app.querySelectorAll(".ns-anode:not([data-av])")) {
+        node.dataset.av = "1";
+        const icon = node.querySelector(".ns-aicon");
+        const name = node.querySelector(".ns-aname")?.textContent?.trim() || "";
+        if (!icon) continue;
+        const shop = PARTNERS.find((candidate) => name.startsWith(candidate.name.slice(0, 8)));
+        icon.replaceChildren(shop ? avatar(shop, "sm") : art(ICON_BASKET, "av av-sm av-home"));
+      }
+    };
+    new MutationObserver(decorate).observe(app, { childList: true, subtree: true });
+    decorate();
+  }
+}
+
+BasketPage.start();

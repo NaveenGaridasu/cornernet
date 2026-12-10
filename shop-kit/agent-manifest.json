@@ -1,0 +1,84 @@
+{
+  "brand": "{{NAME}} Assistant",
+  "networks": [
+    {
+      "name": "{{NETWORK}}",
+      "front_man": "{{AGENT}}",
+      "hocon": "./{{NETWORK}}.network.json",
+      "description": "Ask {{SHORT}} what's in stock and today's prices, price a shopping list with delivery, check delivery to your PIN code, fill the cart and place a demo order.",
+      "tags": [
+        "agentified-website",
+        "neighbourhood-shop",
+        "grocery",
+        "cornernet-shop-kit"
+      ],
+      "sample_queries": [
+        "How much is 1 kg of toor dal, and is the bigger pack cheaper per kg?",
+        "Price 2 kg onion, 1 kg tomato and a bunch of coriander, delivered to 560001 by 7 pm.",
+        "Do you deliver to 560034, and what slots do you have this evening?",
+        "Add 5 kg rice and 1 L oil to my cart.",
+        "Can you pay for this with my card?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network and use its shared reads."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "{{NETWORK}}",
+    "front_man": "{{AGENT}}",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "{{PRIMARY}}"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "{{NETWORK}}",
+        "front_man": "{{AGENT}}",
+        "aliases": [
+          "{{NETWORK}}",
+          "{{AGENT}}"
+        ],
+        "url": "{{NETWORK}}"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shop_state",
+      "quote_items",
+      "check_delivery",
+      "set_cart",
+      "choose_slot",
+      "place_order"
+    ]
+  }
+}

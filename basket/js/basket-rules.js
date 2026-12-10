@@ -1,0 +1,620 @@
+// CornerNet's rules: parse a shopping list with the shared vocabulary, route each item to
+// the shops that stock it, build each shop's short request, check and verify the quotes
+// the assistant records, and work out the best split. Pure functions over the build-time
+// shop list (js/partners.js) and the vocabulary. No DOM, so the page and the Node tests
+// run the same rules. Money inside is integer paise; quotes from shops arrive in rupees.
+import { PARTNERS } from "./partners.js";
+import { ITEMS, ITEM_BY_CODE, toBaseUnits } from "./item-vocabulary.js";
+import { DemoClock } from "./demo-clock.js";
+
+/** "₹748", "₹32.50" from paise. */
+export function rupees(paise) {
+  const sign = paise < 0 ? "-" : "";
+  const abs = Math.abs(Math.round(paise));
+  const whole = Math.floor(abs / 100);
+  const rest = abs % 100;
+  return `${sign}₹${whole.toLocaleString("en-IN")}${rest ? "." + String(rest).padStart(2, "0") : ""}`;
+}
+
+export const toPaise = (value) => Math.round(Number(value) * 100);
+const minutes = (text) => Number(String(text).slice(0, 2)) * 60 + Number(String(text).slice(3, 5));
+const clockLabel = (total) => {
+  const h24 = Math.floor(total / 60) % 24;
+  const m = total % 60;
+  return `${h24 % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h24 < 12 ? "am" : "pm"}`;
+};
+
+export class BasketRules {
+  static PRIORITY = {
+    cheapest: "Cheapest in all, fees included",
+    fastest: "Everything at my door soonest",
+    fewest: "Fewest shops to deal with",
+  };
+  static MAX_REQUEST = 140;
+  static MAX_ITEMS = 40;
+  static SHOP_IDS = PARTNERS.map((shop) => shop.id);
+  static UNIT_WORDS = {
+    kg: ["kg", "kgs", "kilo", "kilos", "kilogram", "kilograms"],
+    g: ["g", "gm", "gms", "gram", "grams"],
+    l: ["l", "ltr", "ltrs", "litre", "litres", "liter", "liters"],
+    ml: ["ml"],
+    piece: ["piece", "pieces", "pc", "pcs", "nos", "no", "pkt", "pkts", "packet", "packets", "pack", "packs", "bunch", "bunches", "loaf", "loaves", "bottle", "bottles", "eggs", "egg"],
+    dozen: ["dozen", "doz"],
+  };
+  static NUMBER_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10, twelve: 12, half: 0.5, "½": 0.5, quarter: 0.25, "¼": 0.25 };
+
+  static shop(id) {
+    return PARTNERS.find((shop) => shop.id === id) || null;
+  }
+
+  // ---------- the list ----------
+
+  /**
+   * Parse a typed or pasted list into vocabulary items with quantities. Deterministic:
+   * no model sees the list. Unknown pieces come back for the visitor to fix.
+   *
+   * :param text: Such as "2kg onion, 1L milk, toor dal 1kg, 6 eggs, bread".
+   * :return: {items: [{item, name, base, unit, qtyText, text}], unknown: [{text, reason}]}
+   */
+  static parseList(text) {
+    const pieces = String(text || "")
+      .replace(/\r/g, "")
+      .split(/\n|,|;|\band\b|&|•|\|/)
+      .map((piece) => piece.trim())
+      .filter(Boolean)
+      .slice(0, BasketRules.MAX_ITEMS);
+    const items = [];
+    const unknown = [];
+    for (const piece of pieces) {
+      const parsed = BasketRules.parsePiece(piece);
+      if (!parsed.ok) {
+        unknown.push({ text: piece, reason: parsed.reason });
+        continue;
+      }
+      const same = items.find((entry) => entry.item === parsed.item);
+      if (same) {
+        same.base += parsed.base;
+        same.qtyText = BasketRules.qtyText(same.base, ITEM_BY_CODE[same.item].baseUnit);
+        same.text += `; ${piece}`;
+      } else {
+        items.push(parsed.entry);
+      }
+    }
+    return { items, unknown };
+  }
+
+  /** One piece of a list: quantity, unit and item. */
+  static parsePiece(piece) {
+    let text = piece.toLowerCase().replace(/[()]/g, " ").replace(/(\d)\s*x\s*/g, "$1 ").replace(/\bx\s*(\d)/g, "$1").replace(/\s+/g, " ").trim();
+    const unitWords = Object.entries(BasketRules.UNIT_WORDS).flatMap(([unit, words]) => words.map((word) => [word, unit]));
+    unitWords.sort((a, b) => b[0].length - a[0].length);
+    const unitPattern = unitWords.map(([word]) => word.replace(".", "\\.")).join("|");
+    const numberPattern = `(\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?|${Object.keys(BasketRules.NUMBER_WORDS).join("|")})`;
+    const quantity = new RegExp(`(?:^|\\s)${numberPattern}\\s*-?\\s*(${unitPattern})?(?=\\s|$)`);
+    let qty = null;
+    let unit = null;
+    const match = text.match(quantity);
+    if (match) {
+      const raw = match[1].replace(",", ".");
+      qty = Object.hasOwn(BasketRules.NUMBER_WORDS, raw) ? BasketRules.NUMBER_WORDS[raw] : raw.includes("/") ? Number(raw.split("/")[0]) / Number(raw.split("/")[1]) : Number(raw);
+      if (match[2]) {
+        unit = unitWords.find(([word]) => word === match[2])[1];
+      }
+      // "eggs" doubles as a unit word; keep it as the item name.
+      const keepWord = match[2] === "eggs" || match[2] === "egg";
+      text = (text.slice(0, match.index) + " " + (keepWord ? match[2] : "") + " " + text.slice(match.index + match[0].length)).replace(/\s+/g, " ").trim();
+    }
+    text = text.replace(/\b(of|some|fresh|pack of|packet of|a few)\b/g, " ").replace(/\s+/g, " ").trim();
+    if (!text) {
+      return { ok: false, reason: "No item name." };
+    }
+    const found = BasketRules.findItem(text);
+    if (!found) {
+      return { ok: false, reason: `"${piece}" is not in the shared item list.` };
+    }
+    const info = ITEM_BY_CODE[found];
+    if (unit === "dozen") {
+      unit = "piece";
+      qty = (qty || 1) * 12;
+    }
+    if (qty === null) {
+      qty = 1;
+    }
+    if (!unit) {
+      // A bare number: pieces for piece items; kg or litres, or grams when it is large.
+      unit = info.baseUnit === "piece" ? "piece" : qty >= 20 ? (info.baseUnit === "kg" ? "g" : "ml") : info.baseUnit;
+    }
+    if (!(qty > 0) || qty > 1000) {
+      return { ok: false, reason: `Give a quantity above 0 for ${info.name}.` };
+    }
+    const base = toBaseUnits(qty, unit, info.baseUnit);
+    if (!Number.isFinite(base)) {
+      return { ok: false, reason: `${BasketRules.plainName(found)} is sold by the ${info.baseUnit === "piece" ? "piece" : info.baseUnit}, not by the ${unit}.` };
+    }
+    if (info.baseUnit === "piece" && !Number.isInteger(base)) {
+      return { ok: false, reason: `${BasketRules.plainName(found)} is sold by the piece: give a whole number.` };
+    }
+    return { ok: true, item: found, base, entry: { item: found, name: BasketRules.plainName(found), base, unit: info.baseUnit, qtyText: BasketRules.qtyText(base, info.baseUnit), text: piece } };
+  }
+
+  /** The vocabulary item whose alias best matches this text, or null. */
+  static findItem(text) {
+    const words = text.split(" ");
+    let best = null;
+    for (const item of ITEMS) {
+      for (const alias of item.aliases) {
+        const aliasWords = alias.split(" ");
+        const whole = text === alias;
+        const contained = whole || BasketRules.containsWords(words, aliasWords) || BasketRules.containsWords(words.map((w) => w.replace(/s$/, "")), aliasWords.map((w) => w.replace(/s$/, "")));
+        if (!contained) continue;
+        const score = (whole ? 1000 : 0) + alias.length;
+        if (!best || score > best.score) {
+          best = { code: item.code, score };
+        }
+      }
+    }
+    return best ? best.code : null;
+  }
+
+  static containsWords(words, aliasWords) {
+    for (let start = 0; start + aliasWords.length <= words.length; start += 1) {
+      if (aliasWords.every((word, index) => words[start + index] === word)) return true;
+    }
+    return false;
+  }
+
+  static plainName(code) {
+    return ITEM_BY_CODE[code].name.replace(/\s*\(.*\)$/, "");
+  }
+
+  /** "2kg", "500g", "1L", "250ml", "x6": short, for requests and hand-off links. */
+  static qtyText(base, baseUnit) {
+    if (baseUnit === "piece") return `x${base}`;
+    if (base < 1) return `${Math.round(base * 1000)}${baseUnit === "kg" ? "g" : "ml"}`;
+    return `${Number(base.toFixed(3))}${baseUnit === "kg" ? "kg" : "L"}`;
+  }
+
+  /** "2 kg", "500 g", "6 pieces", "1 bunch": readable. */
+  static qtyLabel(base, item) {
+    const info = ITEM_BY_CODE[item];
+    if (info.baseUnit !== "piece") return BasketRules.qtyText(base, info.baseUnit).replace(/(\d)([a-zA-Z])/, "$1 $2");
+    const name = info.name;
+    const one = /\(bunch\)/.test(name) ? "bunch" : /\(loaf\)/.test(name) ? "loaf" : item === "eggs" ? "egg" : "piece";
+    return `${base} ${base === 1 ? one : one === "bunch" ? "bunches" : `${one}s`}`;
+  }
+
+  /** Check the rest of the list form. */
+  static checkSettings(settings) {
+    const pin = String(settings.pin || "").trim();
+    if (pin && !/^\d{3}(\d{3})?$/.test(pin)) {
+      return { ok: false, reason: "Enter a 6-digit PIN code, or its first 3 digits, or leave it empty.", field: "pin" };
+    }
+    const needBy = String(settings.needBy || "").trim();
+    if (needBy && !/^([01]\d|2[0-3]):[0-5]\d$/.test(needBy)) {
+      return { ok: false, reason: "Enter the time as HH:MM, or leave it empty.", field: "needBy" };
+    }
+    if (!Object.hasOwn(BasketRules.PRIORITY, settings.priority)) {
+      return { ok: false, reason: "Choose what matters most.", field: "priority" };
+    }
+    return { ok: true, settings: { pin, needBy, priority: settings.priority } };
+  }
+
+  // ---------- routing and requests ----------
+
+  /**
+   * Which shop gets which items: only the items it stocks, by item code from the public
+   * shop configs. A shop that stocks nothing on the list is not asked at all.
+   *
+   * :return: {shops: [{shop, items}], unsold: [items no shop stocks]}
+   */
+  static route(items) {
+    const shops = [];
+    for (const shop of PARTNERS) {
+      const mine = items.filter((entry) => shop.items.includes(entry.item));
+      if (mine.length) {
+        shops.push({ shop, items: mine });
+      }
+    }
+    const unsold = items.filter((entry) => !PARTNERS.some((shop) => shop.items.includes(entry.item)));
+    return { shops, unsold };
+  }
+
+  /**
+   * The only text a shop receives: its own items by code and quantity, the PIN area and
+   * the need-by time. At most 140 characters, never cut mid-item: items that do not fit
+   * are left out and counted.
+   *
+   * :return: {text, sent: [items], notSent: [items]}
+   */
+  static shopRequest(items, settings) {
+    // The neighbourhood clock goes along so the shop prices and picks slots for the same moment.
+    const tail = ` Now ${DemoClock.stamp()}.${settings.pin ? ` Deliver to ${settings.pin.slice(0, 3)}` : " Delivery"}${settings.needBy ? ` by ${settings.needBy}` : ""}?`;
+    const parts = items.map((entry) => `${entry.item} ${entry.qtyText}`);
+    let count = parts.length;
+    while (count > 0) {
+      const more = count < parts.length ? ` (+${parts.length - count} more)` : "";
+      const text = `Quote: ${parts.slice(0, count).join(", ")}${more}.${tail}`;
+      if (text.length <= BasketRules.MAX_REQUEST) {
+        return { text, sent: items.slice(0, count), notSent: items.slice(count) };
+      }
+      count -= 1;
+    }
+    return { text: `Quote?${tail}`, sent: [], notSent: items };
+  }
+
+  /** Every shop's request for this list and settings, for the state and the privacy panel. */
+  static requests(items, settings) {
+    const routed = BasketRules.route(items);
+    return routed.shops.map(({ shop, items: mine }) => {
+      const request = BasketRules.shopRequest(mine, settings);
+      return {
+        shop: shop.id,
+        name: shop.name,
+        tool: shop.networkUrl,
+        pageLink: shop.pageLink,
+        items: mine.map((entry) => `${entry.name} ${BasketRules.qtyLabel(entry.base, entry.item)}`),
+        request: request.text,
+        notSent: request.notSent.map((entry) => entry.name),
+      };
+    });
+  }
+
+  /** What shops see and what stays here, for the privacy panel and the agent. */
+  static sharing(items, settings) {
+    const requests = BasketRules.requests(items, settings);
+    const shared = ["Each shop: only the items it sells, by item code and quantity"];
+    if (settings.pin) shared.push(`PIN area ${settings.pin.slice(0, 3)}xxx`);
+    if (settings.needBy) shared.push(`Need-by time ${clockLabel(minutes(settings.needBy))}`);
+    shared.push(`Neighbourhood time (${DemoClock.label()}${DemoClock.mode === "live" ? ", live" : ", demo clock"})`);
+    const kept = [`Your full list (${items.length} item${items.length === 1 ? "" : "s"})`];
+    if (settings.pin.length === 6) kept.push(`Your full PIN code (${settings.pin})`);
+    kept.push("What matters most to you", "Which other shops you asked, and their quotes", "Your name, phone and address (never asked here; typed on the shop's own page)");
+    return { shops: requests, shared, keptOnThisPage: kept };
+  }
+
+  // ---------- quotes ----------
+
+  /**
+   * Check a quote the assistant wants to record, as the shop's QUOTE line gives it (rupees),
+   * and turn it into the page's form (paise, named items). Refuses an item the shop does
+   * not stock, so a misrouted or invented line never lands on the board.
+   */
+  static checkQuote(input) {
+    const shop = BasketRules.shop(input.shop);
+    if (!shop) {
+      return { ok: false, reason: "Unknown shop.", field: "shop" };
+    }
+    const money = (value, field) => {
+      const n = Number(value ?? 0);
+      if (!Number.isFinite(n) || n < 0 || n > 100000) throw new Error(`${field} must be a number of rupees from 0 to 1,00,000.`);
+      return Math.round(n * 100);
+    };
+    try {
+      const lines = [];
+      for (const line of input.lines || []) {
+        if (!ITEM_BY_CODE[line.item]) return { ok: false, reason: `"${line.item}" is not an item code.`, field: "lines" };
+        if (!shop.items.includes(line.item)) return { ok: false, reason: `${shop.name} does not sell ${BasketRules.plainName(line.item).toLowerCase()}, so this line cannot be recorded.`, field: "lines" };
+        lines.push({
+          item: line.item,
+          name: BasketRules.plainName(line.item),
+          product: String(line.product || "").trim() || null,
+          count: Number.isInteger(line.count) && line.count > 0 ? line.count : 1,
+          pack: String(line.pack || "").trim() || null,
+          lineTotalPaise: money(line.lineTotal, "lineTotal"),
+        });
+      }
+      const unavailable = [];
+      for (const entry of input.unavailable || []) {
+        if (!ITEM_BY_CODE[entry.item]) return { ok: false, reason: `"${entry.item}" is not an item code.`, field: "unavailable" };
+        const substitutes = [];
+        for (const sub of entry.substitutes || []) {
+          if (!ITEM_BY_CODE[sub.item] || !shop.items.includes(sub.item)) continue;
+          substitutes.push({ item: sub.item, name: BasketRules.plainName(sub.item), lineTotalPaise: money(sub.lineTotal, "substitute lineTotal") });
+        }
+        unavailable.push({ item: entry.item, name: BasketRules.plainName(entry.item), status: entry.status === "out" ? "out" : "not-stocked", substitutes });
+      }
+      const itemsTotal = money(input.itemsTotal, "itemsTotal");
+      const quote = {
+        shop: shop.id,
+        shopName: shop.name,
+        pageLink: shop.pageLink,
+        lines,
+        unavailable,
+        itemsTotalPaise: itemsTotal,
+        deliveryFeePaise: money(input.deliveryFee, "deliveryFee"),
+        // 0 from a shop means no threshold or no minimum.
+        freeOverPaise: input.freeDeliveryOver == null ? shop.delivery.freeOver : money(input.freeDeliveryOver, "freeDeliveryOver") || null,
+        minimumOrderPaise: input.minimumOrder == null ? shop.delivery.minimumOrder : money(input.minimumOrder, "minimumOrder"),
+        packingPaise: input.packing == null ? shop.delivery.packing : money(input.packing, "packing"),
+        totalPaise: money(input.total, "total"),
+        slots: (input.slots || []).filter((slot) => slot && /^\d\d:\d\d$/.test(String(slot.end))).map((slot) => ({ id: String(slot.id || ""), label: String(slot.label || slot.end), start: /^\d\d:\d\d$/.test(String(slot.start)) ? String(slot.start) : null, end: String(slot.end), day: slot.day === "tomorrow" ? "tomorrow" : "today" })),
+        verification: { status: "pending", note: "Re-checking with the shop's own price tool…", relayed: null },
+      };
+      return { ok: true, quote };
+    } catch (error) {
+      return { ok: false, reason: error.message, field: "quote" };
+    }
+  }
+
+  /** The shop's own quote_items result, in the page's form, for verify(). */
+  static fromShopQuote(shopId, own) {
+    return BasketRules.checkQuote({ shop: shopId, ...own.quote });
+  }
+
+  /**
+   * Compare a recorded quote with what the shop's own tool says for the same items, and
+   * replace it with the shop's values. Status "verified" (same totals), "corrected" (a
+   * number differed; the relayed values are kept for the receipt) or "unverified" (the
+   * shop could not be asked; the relayed quote stays, flagged).
+   */
+  static verify(quote, own, reason) {
+    if (!own || !own.ok) {
+      return { ...quote, verification: { status: "unverified", note: `Not re-checked with ${quote.shopName}: ${reason || (own && own.reason) || "its price tool could not be reached"}. Check its page before you order.`, relayed: null } };
+    }
+    const diffs = [];
+    const relayed = {};
+    for (const line of own.quote.lines) {
+      const mine = quote.lines.find((entry) => entry.item === line.item);
+      if (!mine) {
+        diffs.push(`${line.name} was missing`);
+      } else if (mine.lineTotalPaise !== line.lineTotalPaise) {
+        diffs.push(`${line.name} ${rupees(mine.lineTotalPaise)} relayed, ${rupees(line.lineTotalPaise)} quoted`);
+        relayed[line.item] = mine.lineTotalPaise;
+      }
+    }
+    for (const mine of quote.lines) {
+      if (!own.quote.lines.some((line) => line.item === mine.item)) diffs.push(`${mine.name} is not available`);
+    }
+    for (const [key, label] of [["itemsTotalPaise", "items total"], ["deliveryFeePaise", "delivery fee"], ["packingPaise", "packing"], ["totalPaise", "total"]]) {
+      if (quote[key] !== own.quote[key]) {
+        diffs.push(`${label} ${rupees(quote[key])} relayed, ${rupees(own.quote[key])} quoted`);
+        relayed[key] = quote[key];
+      }
+    }
+    const status = diffs.length ? "corrected" : "verified";
+    const note = diffs.length
+      ? `Corrected with ${quote.shopName} (its own price tool): ${diffs.join("; ")}.`
+      : `Verified with ${quote.shopName} (its own price tool).`;
+    return { ...own.quote, verification: { status, note, relayed: Object.keys(relayed).length ? relayed : null } };
+  }
+
+  // ---------- the split ----------
+
+  /** Earliest slot in a quote that ends by needBy today (or the first slot when no time). */
+  static slotFor(quote, needBy) {
+    const slots = quote.slots || [];
+    if (!needBy) return slots[0] || null;
+    return slots.find((slot) => slot.day === "today" && minutes(slot.end) <= minutes(needBy)) || null;
+  }
+
+  /** One shop's sub-basket: items, top-up to the minimum, fee, packing, slot. */
+  static subBasket(quote, picks, needBy) {
+    const shop = BasketRules.shop(quote.shop);
+    const items = picks.reduce((sum, pick) => sum + pick.costPaise, 0);
+    const topUp = quote.minimumOrderPaise && items < quote.minimumOrderPaise ? quote.minimumOrderPaise - items : 0;
+    const baseFee = shop.delivery.fee;
+    const fee = quote.freeOverPaise && items + topUp >= quote.freeOverPaise ? 0 : baseFee;
+    const avoided = baseFee && fee === 0 ? baseFee : 0;
+    const packing = quote.packingPaise || 0;
+    const slot = BasketRules.slotFor(quote, needBy);
+    return {
+      shop: quote.shop, shopName: quote.shopName, pageLink: quote.pageLink,
+      lines: picks.map((pick) => ({ item: pick.item, name: pick.name, wanted: pick.wanted, wantedName: pick.wantedName, base: pick.base, qtyLabel: pick.qtyLabel, pack: pick.pack, count: pick.count, costPaise: pick.costPaise, cost: rupees(pick.costPaise), substituted: pick.item !== pick.wanted })),
+      itemsPaise: items, items: rupees(items),
+      topUpPaise: topUp, topUp: topUp ? rupees(topUp) : null,
+      feePaise: fee, fee: fee ? rupees(fee) : "Free",
+      packingPaise: packing, packing: packing ? rupees(packing) : null,
+      avoidedPaise: avoided,
+      totalPaise: items + topUp + fee + packing, total: rupees(items + topUp + fee + packing),
+      slot: slot ? slot.label : null, slotStart: slot ? slot.start : null, slotEnd: slot ? slot.end : null, slotDay: slot ? slot.day : null,
+      meetsNeedBy: needBy ? Boolean(slot) : true,
+      cartLink: `${quote.pageLink}#cart=${picks.map((pick) => `${pick.item}:${BasketRules.qtyText(pick.base, ITEM_BY_CODE[pick.item].baseUnit)}`).join(",")}`,
+    };
+  }
+
+  /** The ways one list item can be bought: the real item at each shop that has it, else substitutes. */
+  static optionsFor(entry, quotes) {
+    const direct = [];
+    const subs = [];
+    for (const quote of quotes) {
+      const line = quote.lines.find((candidate) => candidate.item === entry.item);
+      if (line) {
+        direct.push({ shop: quote.shop, item: entry.item, name: entry.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, entry.item), pack: line.pack, count: line.count, costPaise: line.lineTotalPaise });
+        continue;
+      }
+      const out = quote.unavailable.find((candidate) => candidate.item === entry.item);
+      for (const sub of out ? out.substitutes : []) {
+        subs.push({ shop: quote.shop, item: sub.item, name: sub.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, sub.item), pack: null, count: 1, costPaise: sub.lineTotalPaise });
+      }
+    }
+    return direct.length ? direct : subs;
+  }
+
+  /**
+   * Why one basket line sits with its shop: what the other shops asked for the same item.
+   * Pure arithmetic on the quotes; shown when the visitor points at the line.
+   *
+   * :param line: A line of a sub-basket, from subBasket().
+   * :param shopId: The shop the line was given to.
+   * :param quotes: The quotes the split was made from.
+   * :param priority: The ranking in use ("cheapest", "fastest", "fewest").
+   * :return: {kind, text, others: [{shop, shopName, costPaise, cost}]}.
+   */
+  static whyHere(line, shopId, quotes, priority) {
+    const here = BasketRules.shop(shopId);
+    const hereName = here ? here.short : shopId;
+    const others = quotes.filter((quote) => quote.shop !== shopId).flatMap((quote) => {
+      const same = quote.lines.find((candidate) => candidate.item === line.wanted);
+      const shop = BasketRules.shop(quote.shop);
+      return same ? [{ shop: quote.shop, shopName: shop ? shop.short : quote.shopName, costPaise: same.lineTotalPaise, cost: rupees(same.lineTotalPaise) }] : [];
+    }).sort((a, b) => a.costPaise - b.costPaise);
+    if (line.substituted) {
+      return { kind: "swap", others, text: `No shop asked has ${line.wantedName.toLowerCase()} today. ${line.name} is ${hereName}'s own swap for it.` };
+    }
+    if (!others.length) return { kind: "only", others, text: `Only ${hereName} quoted this.` };
+    const best = others[0];
+    const gap = best.costPaise - line.costPaise;
+    if (gap > 0) return { kind: "cheaper", others, text: `${rupees(gap)} less than at ${best.shopName}, which asked ${best.cost}.` };
+    if (gap === 0) return { kind: "same", others, text: `Same price at ${best.shopName}; kept here to save a delivery.` };
+    const reason = priority === "fastest" ? "this split arrives sooner" : priority === "fewest" ? "this split uses fewer shops" : "the whole basket costs less this way once fees are counted";
+    return { kind: "dearer", others, text: `${best.shopName} asked ${best.cost}, ${rupees(-gap)} less, but ${reason}.` };
+  }
+
+  /** Score a candidate for a priority: lower is better, infeasible last. */
+  static score(candidate, priority) {
+    const late = candidate.meetsNeedBy ? 0 : 1;
+    const ready = candidate.readyMinutes ?? 24 * 60;
+    if (priority === "fastest") return [late, ready, candidate.totalPaise, candidate.shops];
+    if (priority === "fewest") return [late, candidate.shops, candidate.totalPaise, ready];
+    return [late, candidate.totalPaise, candidate.shops, ready];
+  }
+
+  static better(a, b, priority) {
+    const sa = BasketRules.score(a, priority);
+    const sb = BasketRules.score(b, priority);
+    for (let i = 0; i < sa.length; i += 1) {
+      if (sa[i] !== sb[i]) return sa[i] < sb[i];
+    }
+    return false;
+  }
+
+  /** Build a candidate from one pick per item. */
+  static candidate(picks, quotes, needBy) {
+    const byShop = new Map();
+    for (const pick of picks) {
+      if (!byShop.has(pick.shop)) byShop.set(pick.shop, []);
+      byShop.get(pick.shop).push(pick);
+    }
+    const baskets = [...byShop].map(([shop, mine]) => BasketRules.subBasket(quotes.find((quote) => quote.shop === shop), mine, needBy));
+    const ends = baskets.map((basket) => (basket.slotEnd && basket.slotDay === "today" ? minutes(basket.slotEnd) : 24 * 60 + 1));
+    return {
+      baskets,
+      shops: baskets.length,
+      totalPaise: baskets.reduce((sum, basket) => sum + basket.totalPaise, 0),
+      meetsNeedBy: baskets.every((basket) => basket.meetsNeedBy),
+      readyMinutes: Math.max(...ends),
+      substitutions: picks.filter((pick) => pick.item !== pick.wanted).map((pick) => `${pick.name} for ${pick.wantedName.toLowerCase()}`),
+      avoidedPaise: baskets.reduce((sum, basket) => sum + basket.avoidedPaise, 0),
+    };
+  }
+
+  /**
+   * The best way to buy the list from the shops that quoted, by priority. Exhaustive when
+   * the list is small; otherwise each subset of shops gets the cheapest shop per item.
+   *
+   * :return: {best, options: {cheapest, fastest, fewest}, single, comparison, uncovered}
+   *   or null when nothing can be bought yet.
+   */
+  static split(items, quotes, priority, needBy) {
+    const usable = quotes.filter((quote) => quote.verification.status !== "pending");
+    const covered = [];
+    const uncovered = [];
+    for (const entry of items) {
+      const options = BasketRules.optionsFor(entry, usable);
+      if (options.length) covered.push(options);
+      else uncovered.push(entry.name);
+    }
+    if (!covered.length) {
+      return null;
+    }
+    const bests = { cheapest: null, fastest: null, fewest: null };
+    const consider = (picks) => {
+      const candidate = BasketRules.candidate(picks, usable, needBy);
+      for (const key of Object.keys(bests)) {
+        if (!bests[key] || BasketRules.better(candidate, bests[key], key)) bests[key] = candidate;
+      }
+    };
+    const combinations = covered.reduce((product, options) => product * options.length, 1);
+    if (combinations <= 60000) {
+      const walk = (index, picks) => {
+        if (index === covered.length) {
+          consider(picks);
+          return;
+        }
+        for (const option of covered[index]) walk(index + 1, [...picks, option]);
+      };
+      walk(0, []);
+    } else {
+      const shopIds = usable.map((quote) => quote.shop);
+      for (let mask = 1; mask < 2 ** shopIds.length; mask += 1) {
+        const allowed = shopIds.filter((_, index) => mask & (1 << index));
+        const picks = [];
+        for (const options of covered) {
+          const inSubset = options.filter((option) => allowed.includes(option.shop));
+          if (!inSubset.length) { picks.length = 0; break; }
+          picks.push(inSubset.reduce((a, b) => (b.costPaise < a.costPaise ? b : a)));
+        }
+        if (picks.length) consider(picks);
+      }
+    }
+    const best = bests[priority];
+    // One shop only: the shop that covers the most items, cheapest on a tie, real items only.
+    const singles = BasketRules.singles(items, usable, needBy);
+    const single = singles[0] || null;
+    const comparison = BasketRules.compare(best, single, items.length, needBy);
+    return { best, options: bests, single, singles, comparison, uncovered };
+  }
+
+  /**
+   * Every "one shop only" alternative: each shop that answered, with the real items it
+   * covers (no substitutes), most items first and cheapest on a tie. The first one is the
+   * single shop the best split is compared against.
+   */
+  static singles(items, usable, needBy) {
+    const singles = [];
+    for (const quote of usable) {
+      const picks = [];
+      const missing = [];
+      for (const entry of items) {
+        const line = quote.lines.find((candidate) => candidate.item === entry.item);
+        if (line) picks.push({ shop: quote.shop, item: entry.item, name: entry.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, entry.item), pack: line.pack, count: line.count, costPaise: line.lineTotalPaise });
+        else missing.push(entry.name);
+      }
+      if (!picks.length) continue;
+      singles.push({ ...BasketRules.candidate(picks, usable, needBy), covers: picks.length, missing });
+    }
+    return singles.sort((a, b) => b.covers - a.covers || a.totalPaise - b.totalPaise);
+  }
+
+  /** The winner against the cheapest single shop, and the fees it avoided. */
+  static compare(best, single, itemCount, needBy) {
+    const subsPaise = best.baskets.flatMap((basket) => basket.lines).filter((line) => line.substituted).reduce((sum, line) => sum + line.costPaise, 0);
+    const bestCovers = best.baskets.reduce((sum, basket) => sum + basket.lines.length, 0);
+    const out = {
+      bestTotal: rupees(best.totalPaise), bestShops: best.shops, bestCovers, itemCount,
+      feesAvoided: rupees(best.avoidedPaise), feesAvoidedPaise: best.avoidedPaise,
+      single: null, savingPaise: 0, saving: null, why: null,
+    };
+    const ready = best.meetsNeedBy && needBy ? ` Everything arrives by ${clockLabel(minutes(needBy))}.` : best.readyMinutes <= 24 * 60 ? ` Everything is at your door by ${clockLabel(best.readyMinutes)}.` : "";
+    if (single) {
+      const sameItemsPaise = best.totalPaise - subsPaise;
+      const saving = single.totalPaise - sameItemsPaise;
+      out.single = { shop: single.baskets[0].shop, shopName: single.baskets[0].shopName, total: rupees(single.totalPaise), totalPaise: single.totalPaise, covers: single.covers, missing: single.missing, meetsNeedBy: single.meetsNeedBy };
+      out.savingPaise = saving;
+      out.saving = rupees(Math.abs(saving));
+      if (best.shops === 1 && single.baskets[0].shop === best.baskets[0].shop) {
+        out.why = `${best.baskets[0].shopName} alone is the best buy: ${bestCovers} of ${itemCount} items for ${rupees(best.totalPaise)}.${ready}`;
+      } else if (saving > 0) {
+        out.why = `${rupees(saving)} cheaper than buying the same items at ${single.baskets[0].shopName} alone${single.missing.length ? `, which has no ${single.missing.map((name) => name.toLowerCase()).join(" or ")}` : ""}.${ready}`;
+      } else {
+        out.why = `Covers ${bestCovers} of ${itemCount} items${single.missing.length ? ` (${single.baskets[0].shopName} alone has no ${single.missing.map((name) => name.toLowerCase()).join(" or ")})` : ""}.${ready}`;
+      }
+    } else {
+      out.why = `${bestCovers} of ${itemCount} items for ${rupees(best.totalPaise)}.${ready}`;
+    }
+    return out;
+  }
+
+  /** A quote is stale when the request that shop would get now differs from the one it answered. */
+  static isStale(quote, requests) {
+    const current = requests.find((request) => request.shop === quote.shop);
+    return typeof quote.forRequest === "string" && (!current || BasketRules.withoutStamp(current.request) !== BasketRules.withoutStamp(quote.forRequest));
+  }
+
+  /** The request without its clock stamp: in live mode the minute moves, the request does not. */
+  static withoutStamp(text) {
+    return String(text).replace(/ Now [A-Z][a-z]{2} \d\d:\d\d\./, "");
+  }
+
+  static STALE_NOTE = "The list or settings changed since these quotes. Ask the shops again before answering; never answer from a stale quote.";
+}

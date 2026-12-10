@@ -1,0 +1,168 @@
+# CornerNet: the open agentic web for neighbourhood shops
+
+**Your AI agent shouldn't only know the giant apps.** CornerNet lets every corner shop join the
+agentic web, and lets your agent shop them all, privately.
+
+CornerNet is an entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+It is four interconnected open agentic websites, built to the
+[Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md):
+
+| Site | What it is | Network |
+| --- | --- | --- |
+| **Ravi Kirana Stores** | A fictional family-run kirana: cheapest staples, a bit slow | `ravi_kirana` (1 agent, 6 site actions, 3 shared reads) |
+| **Green Leaf Vegetables** | A fictional produce shop: today's prices, morning-first | `green_leaf_veg` (same kit) |
+| **Daily Bake & Dairy** | A fictional bakery and dairy: fast, slightly pricier | `daily_bake_dairy` (same kit) |
+| **CornerNet** | A neutral basket agent that asks each shop's own agent and works out the best split | `cornernet_basket` (2 agents, 4 site actions, 3 partner networks) |
+
+All shops, brands, people, prices and the neighbourhood ("Lakeview Layout", PIN area 560) are
+fictional sample data.
+
+## The problem
+
+If AI agents only ever talk to a few giant platforms, the corner shop disappears from the
+agentic web. A shopping list is also a privacy problem: the big apps see everything you buy and
+where you live. On the open agentic web, **each shop publishes its own agent**, and **your** agent
+asks the shops that sell what you need, on your key, with your consent, sharing only what each
+shop has to know.
+
+## How it works
+
+1. You type your list on CornerNet ("toor dal 1kg, rice 5kg, onion 2kg, 6 eggs, bread…"), your PIN,
+   when you need it and what matters most (cheapest, fastest, fewest shops). The page parses the
+   list with deterministic code and the shared item vocabulary; it shows what it could not read.
+2. CornerNet's page code (not the AI) routes each item by item code to the shops that stock it,
+   from the shops' public catalogs, and builds one short request per shop, such as
+   `Quote: onion 2kg, tomato 1kg, coriander x1. Now Sat 14:00. Deliver to 560 by 19:00?`
+   **A shop only ever sees the items it sells**, the PIN area and the time. The privacy panel shows
+   each request live.
+3. For each shop, a consent card names the shop, its origin and that exact request.
+   **Nothing is fetched from a shop before you click Allow.** (Tested: a declined shop's server
+   receives zero requests.)
+4. Each shop's network runs in your browser, on your router, and answers with **its own tools**:
+   `quote_items` (cheapest pack per quantity, unit prices, stock, substitutes, fees, slots) and
+   `check_delivery`, shared through its action bridge in a hidden frame on the shop's origin.
+5. Each shop's answer ends with one machine-readable line, `QUOTE {...}`, copied from its own
+   `quote_items` result. CornerNet's assistant records it with `record_quote`. **The page then
+   re-checks the quote with that shop's own tool**, only after you allowed that shop. A relayed
+   number that differs is corrected to the shop's value and flagged on the chip.
+6. **The page, not the model, works out the split:** item totals, delivery fees with free-delivery
+   thresholds, minimum-order top-ups, packing, and a slot that meets your time, for every
+   assignment of items to shops. The winner card says why ("₹66 cheaper than buying the same items
+   at Ravi Kirana Stores alone, which has no coriander. Everything arrives by 7 pm."), with
+   "fees you avoided" and the one-shop comparison. An internal **substitution helper** agent explains
+   out-of-stock items and substitutes in plain words, from the quotes only.
+7. Ordering happens on each shop's own site: "Order at Ravi Kirana Stores" opens the shop with that
+   sub-basket in its cart (`#cart=toor-dal:1kg,rice:5kg,...`, no personal data). The shop's own
+   assistant and checkout take it from there; `place_order` is irreversible and asks first.
+
+A shared **neighbourhood clock** (Asia/Kolkata, whatever the viewer's zone) defaults to Saturday
+2:00 pm so slots and the example split come out the same for everyone; each header has a toggle to
+live time. The clock reaches a shop only as the stamp in the request.
+
+## Spec checklist
+
+| Spec item | Where |
+| --- | --- |
+| Public `.network.json` + `agent-manifest.json` with CORS (§2, §3.3) | Every site root; `_headers` sets CORS |
+| Browser runtime, BYOK, no server (§3.1, §4) | `runtime/` (agentify-website runtime), Otari/OpenRouter/any OpenAI-compatible router |
+| Two-agent network, internal delegation (§6) | `cornernet_basket`: `cornernet_assistant` → `substitution_helper` |
+| Grounded capability via registered site actions (§3.1, §6) | `site-actions.js` on every site |
+| Exact named peer networks from other origins after approval (§3.2, §6) | CornerNet → `/ravi_kirana`, `/green_leaf_veg`, `/daily_bake_dairy` |
+| Consent names origin and purpose; closed peer policy (§3.2) | Consent card; `allowed_peers` + `peer_policy.mode: closed` |
+| Private context deny-by-default (§2.2) | Page builds the only text sent; full list, full PIN and address never leave; peers get no chat history |
+| Writes / irreversible actions shown with arguments before running (§5) | `place_order` dialog with items, totals, slot, name, mobile, address |
+| Fail closed; refusals change nothing; stale versions refused | `{ok:false, reason}` everywhere; `expectedVersion` on orders |
+| Discovery files | `.well-known/nsdeploy*.json`, `agent-mcp.json` |
+
+## The shop kit (shared tool)
+
+`shop-kit/` + one JSON config = an agentic shop website. `shops/*.config.json` holds the brand,
+products (item code from the shared vocabulary, pack, unit, price, MRP, stock, substitutes),
+delivery fee, free-delivery threshold, minimum order, packing charge, PIN areas and slots. Any
+shopkeeper could publish a catalog for agents this way, and any basket agent can call it.
+`shop-kit/js/item-vocabulary.js` is the shared item list that makes quotes comparable across shops.
+
+## Run it locally
+
+Needs Node.js 22+ and the challenge repo next to this folder:
+
+```sh
+git clone https://github.com/cognizant-ai-labs/agentic-web ../agentic-web
+node build.mjs                      # builds sites/ for local origins
+S=../agentic-web/skills/agentify-website/scripts
+node $S/serve_site.mjs sites/ravi      --port 8081 --open-as 127.0.0.1 &
+node $S/serve_site.mjs sites/greenleaf --port 8082 --open-as localhost &
+node $S/serve_site.mjs sites/dailybake --port 8083 --open-as 127.0.0.1 &
+node $S/serve_site.mjs sites/cornernet --host ::1 --port 8084 &
+```
+
+Open http://[::1]:8084/, add your key in **⚙ AI model settings** (use one with a low spending
+limit), use the example list and say "get quotes for my list". Afterwards, delete the saved setup
+and close the tab. Each site uses its own host name, so a saved key is never shared with another site.
+
+## Tests
+
+```sh
+npm test      # contrast check, then node --test for ravi, greenleaf, dailybake and cornernet
+```
+
+There are 59 tests. They use the real runtime and the real page code with no LLM calls. They cover:
+network validity and partner tools, manifest/action match, bridge reads-only with no cart or order,
+the cheapest pack and unit prices, stock, substitutes and refusals, delivery PINs and slots, cart
+and slot changes, the order dialog, declined, confirmed and stale orders, list parsing in many
+formats, **the privacy guarantee (no shop ever gets an item it does not stock, never the full PIN,
+every request fits the card uncut)**, quote re-checking (verified, corrected, unverified, a shop
+that was never allowed is never contacted), the split optimizer on handcrafted cases and the
+example list, ranking per priority, stale quotes, the neighbourhood clock across five viewer time
+zones, and live mode flagging a missed time.
+
+Keyless end-to-end checks in a real browser (Playwright, `npm install` first):
+
+```sh
+node build.mjs --mock-router            # TEST ONLY: points the sites at the scripted model
+python3 tools/mock_llm.py &             # a scripted OpenAI-compatible model; add --misread to relay a wrong price
+node tools/e2e-mock.mjs                 # full flow: consent cards, board, re-checks, shop logs, hand-off
+node tools/e2e-mock.mjs --decline greenleaf
+node tools/shots.mjs                    # full-page screenshots at 1440px and 390px into shots/
+node build.mjs                          # back to the real router. Never deploy a mock build.
+```
+
+The end-to-end script proves, from the shops' request logs (serve with `--log`, files in
+`~/cornernet-logs/`), that a shop receives nothing before its consent card is answered, that a
+declined shop receives zero requests, and that no `Authorization` header ever reaches a shop.
+
+## Design system
+
+`design/` holds the shared visual system: `make-tokens.mjs` generates `tokens.css` (one palette
+block per site, selected by `data-site` on `<html>`), `components.css` is the component library,
+`motion.js` the small motion set, and `index.html` shows every token and component in every state
+with a site switcher. `check-contrast.mjs` runs first in `npm test`: every colour pair must pass
+WCAG AA, stylesheets may not use raw hex, and the accent may only colour large numbers, the
+savings ribbon and icons. The report is `design/CONTRAST.md`; the brief is `DESIGN_PROMPT.md`. `tools/audit-shots.mjs` captures every
+screen and state at 1440 and 390 (2×); `tools/delight-frames.mjs` records the motion moments as GIFs
+(needs ffmpeg); `design/REVIEW.md` is the fresh-eyes score sheet with its screens in `shots/review/`. The home's
+line-art scenes are hand-written SVG in `basket/js/scenes.js`; `basket/js/story.js` reveals them on scroll
+and steps the pinned ledger; `tools/shoot-home.mjs` shoots the home's sheets into `shots/heron/`; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in; `basket/js/scrollfx.js` drives the scroll-linked motion (and the counting total in the split sheet) through CSS variables, and `tools/scroll-proof.mjs` proves the motion and the pointer play.
+
+## Deploy (4 origins)
+
+Each site must be on its own origin, so the consent cards and cross-origin bridge are real.
+The demo is live at https://cornernet.pages.dev (shops: `ravi-kirana`, `green-leaf-veg` and
+`daily-bake-dairy` on `pages.dev`), on Cloudflare Pages by direct upload: one zip of each
+`sites/<name>` folder. `_headers` works there too. On Netlify the steps are:
+
+1. Set your four site URLs in `deploy.config.json` → `prod`.
+2. `node build.mjs --env prod`
+3. Drag each of `sites/ravi`, `sites/greenleaf`, `sites/dailybake` and `sites/cornernet` onto
+   https://app.netlify.com/drop (or into each site's **Deploys** tab). `_headers` is included.
+
+## Limits
+
+- Fictional shops and sample data. No real delivery or payment; checkout is a demo order.
+- The patched runtime runs `write` actions (the cart, the basket board) without a dialog. Only
+  `irreversible` actions ask first. This is a known gap from the spec, documented by the agentify skill.
+- Quote numbers are relayed by the model from shop answers, then re-checked against the shop's
+  own tool. The re-check contacts a shop again (its items, PIN area, time and the clock stamp
+  only), after you allowed that shop. The page computes totals itself, and every basket links to
+  the shop.
+- Each partner call runs on the visitor's key and costs more than the card's token estimate.

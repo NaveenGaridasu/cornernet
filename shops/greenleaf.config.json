@@ -1,0 +1,287 @@
+{
+  "id": "greenleaf",
+  "network": "green_leaf_veg",
+  "agent": "greenleaf_assistant",
+  "orderPrefix": "GL",
+  "brand": {
+    "name": "Green Leaf Vegetables",
+    "short": "Green Leaf",
+    "tagline": "Picked this morning. Priced today.",
+    "pitch": "Fresh vegetables, greens and fruit from the Lakeview morning market. Prices change daily, so what you see is today's price. Free delivery over ₹99.",
+    "primary": "#2C6236",
+    "primaryDark": "#224C2A",
+    "accent": "#B5D35A",
+    "accentInk": "#13261A",
+    "surface": "#F3F7EE",
+    "logoMark": "leaf",
+    "ink": "#13261A",
+    "paper": "#F3F7EE",
+    "muted": "#4F6354",
+    "owner": "Meena's stall · market fresh every morning",
+    "about": "Meena buys at the Lakeview wholesale market at 6 am and prices what she brings back the same morning. What you see is today's price; greens can run out by evening."
+  },
+  "data": {
+    "id": "greenleaf",
+    "name": "Green Leaf Vegetables",
+    "character": "Fresh produce, morning-first. Cheap to deliver.",
+    "address": "Stall 12, Lakeview Layout Market",
+    "pinArea": "560",
+    "deliveryPins": [
+      "560"
+    ],
+    "categories": [
+      "vegetables",
+      "herbs",
+      "fruit"
+    ],
+    "priceDate": "today",
+    "delivery": {
+      "fee": 2000,
+      "freeOver": 9900,
+      "minimumOrder": 0,
+      "packing": 0,
+      "slotNote": "Morning slot is packed from the 6 am market. Evening slot from what is left, so greens may run out.",
+      "slots": [
+        {
+          "id": "morn",
+          "label": "7–9 am (tomorrow)",
+          "start": "07:00",
+          "end": "09:00",
+          "nextDay": true
+        },
+        {
+          "id": "eve",
+          "label": "5–7 pm",
+          "start": "17:00",
+          "end": "19:00"
+        }
+      ]
+    },
+    "support": {
+      "phone": "080-555-0137",
+      "hours": "Every day, 6 am to 8 pm"
+    },
+    "policies": [
+      "Prices are today's market prices and change every morning.",
+      "Delivery ₹20, free on orders over ₹99.",
+      "Vegetables are sold loose by weight; greens by the bunch.",
+      "If an item runs out before packing, we message you and refund it (demo: shown in the order).",
+      "Demo shop: no payment is taken and nothing is delivered."
+    ],
+    "products": [
+      {
+        "code": "GL-01",
+        "item": "onion",
+        "name": "Onion",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 3200,
+        "mrp": 3200,
+        "stock": "in"
+      },
+      {
+        "code": "GL-02",
+        "item": "tomato",
+        "name": "Tomato (hybrid)",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 3400,
+        "mrp": 3400,
+        "stock": "in"
+      },
+      {
+        "code": "GL-03",
+        "item": "potato",
+        "name": "Potato",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 3000,
+        "mrp": 3000,
+        "stock": "in"
+      },
+      {
+        "code": "GL-04",
+        "item": "carrot",
+        "name": "Ooty carrot",
+        "brand": "Loose",
+        "pack": 500,
+        "unit": "g",
+        "price": 2500,
+        "mrp": 2500,
+        "stock": "in"
+      },
+      {
+        "code": "GL-05",
+        "item": "beans",
+        "name": "French beans",
+        "brand": "Loose",
+        "pack": 500,
+        "unit": "g",
+        "price": 3500,
+        "mrp": 3500,
+        "stock": "in"
+      },
+      {
+        "code": "GL-06",
+        "item": "cucumber",
+        "name": "Cucumber",
+        "brand": "Loose",
+        "pack": 500,
+        "unit": "g",
+        "price": 1800,
+        "mrp": 1800,
+        "stock": "in"
+      },
+      {
+        "code": "GL-07",
+        "item": "capsicum",
+        "name": "Green capsicum",
+        "brand": "Loose",
+        "pack": 500,
+        "unit": "g",
+        "price": 3000,
+        "mrp": 3000,
+        "stock": "low"
+      },
+      {
+        "code": "GL-08",
+        "item": "ginger",
+        "name": "Ginger",
+        "brand": "Loose",
+        "pack": 100,
+        "unit": "g",
+        "price": 1200,
+        "mrp": 1200,
+        "stock": "in"
+      },
+      {
+        "code": "GL-09",
+        "item": "garlic",
+        "name": "Garlic",
+        "brand": "Loose",
+        "pack": 250,
+        "unit": "g",
+        "price": 4500,
+        "mrp": 4500,
+        "stock": "in"
+      },
+      {
+        "code": "GL-10",
+        "item": "green-chilli",
+        "name": "Green chilli",
+        "brand": "Loose",
+        "pack": 100,
+        "unit": "g",
+        "price": 800,
+        "mrp": 800,
+        "stock": "in"
+      },
+      {
+        "code": "GL-11",
+        "item": "lemon",
+        "name": "Lemon",
+        "brand": "Loose",
+        "pack": 4,
+        "unit": "piece",
+        "price": 2000,
+        "mrp": 2000,
+        "stock": "in",
+        "notes": "₹5 each"
+      },
+      {
+        "code": "GL-20",
+        "item": "coriander",
+        "name": "Coriander",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "piece",
+        "price": 1500,
+        "mrp": 1500,
+        "stock": "out",
+        "notes": "Bunch. Sold out today; back in the morning slot"
+      },
+      {
+        "code": "GL-21",
+        "item": "mint",
+        "name": "Mint",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "piece",
+        "price": 1200,
+        "mrp": 1200,
+        "stock": "in",
+        "notes": "Bunch"
+      },
+      {
+        "code": "GL-22",
+        "item": "curry-leaves",
+        "name": "Curry leaves",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "piece",
+        "price": 800,
+        "mrp": 800,
+        "stock": "in",
+        "notes": "Bunch"
+      },
+      {
+        "code": "GL-23",
+        "item": "spinach",
+        "name": "Spinach (palak)",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "piece",
+        "price": 2000,
+        "mrp": 2000,
+        "stock": "in",
+        "notes": "Bunch, about 250 g"
+      },
+      {
+        "code": "GL-30",
+        "item": "banana",
+        "name": "Elaichi banana",
+        "brand": "Loose",
+        "pack": 12,
+        "unit": "piece",
+        "price": 4800,
+        "mrp": 4800,
+        "stock": "in",
+        "notes": "Dozen, ₹4 each"
+      },
+      {
+        "code": "GL-31",
+        "item": "apple",
+        "name": "Shimla apple",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "kg",
+        "price": 16000,
+        "mrp": 16000,
+        "stock": "in"
+      },
+      {
+        "code": "GL-32",
+        "item": "papaya",
+        "name": "Papaya (medium)",
+        "brand": "Loose",
+        "pack": 1,
+        "unit": "piece",
+        "price": 4500,
+        "mrp": 4500,
+        "stock": "in"
+      }
+    ],
+    "substitutions": {
+      "coriander": [
+        "mint"
+      ],
+      "capsicum": [
+        "beans"
+      ]
+    },
+    "thanks": "Fresh from the morning market. Enjoy! — Meena"
+  }
+}

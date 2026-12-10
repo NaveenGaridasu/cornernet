@@ -1,0 +1,162 @@
+# CornerNet progress
+
+Deadline: Jan 11, 2027, 16:00 UTC. Freeze: Jan 10. Updated: Dec 9, 2026 (late night).
+
+## Where things stand
+
+| Phase | Due | Status |
+| --- | --- | --- |
+| Setup | — | Done Dec 9 |
+| 1. Prove it live | Dec 14 | Mock e2e green (allow, decline, misread). **Live run green on Dec 10** with the free OpenRouter model: three consent cards, three verified quotes, ₹748 split, "pay for me" refused |
+| 2. Deploy for real | Dec 17 | Live Dec 10 on four origins (see "Published"); live-model run on the live sites still to do |
+| 3. Signature features | Jan 2 | Unit prices, fees avoided, one-shop comparison, data receipt and cart hand-off are in; design system and first redesign pass done; fourth shop, hero and board from Figma pending |
+| 4. Contribute to the standard | Jan 6 | Not started |
+| 5. Submission assets | Jan 10 | Not started |
+
+## Done (Dec 9)
+
+- Shop data layer: shared item vocabulary (`shop-kit/js/item-vocabulary.js`), three shop configs in `shops/`, `tools/check-shops.mjs` review tables, `tools/hero-demo.mjs` reference optimizer. Decisions and the hero demo result are in `shops/REVIEW.md`: cheapest split ₹748 (Ravi's + Green Leaf, mint for coriander) vs ₹802 at Ravi's alone, ₹66 cheaper on the same items, ₹45 of fees avoided, everything by 7 pm.
+- Shop kit (`shop-kit/`): rules (`shop-rules.js`: cheapest pack per quantity, unit prices, stock and substitutes, delivery fee, free-delivery gap, minimum order, packing, PIN areas, fixed and rolling slots), page (`shop-page.js`: category tabs, product cards with steppers, delivery check, slot picker, cart receipt, checkout, order), actions `get_shop_state`, `quote_items`, `check_delivery`, `set_cart`, `choose_slot`, `place_order`; bridge shares the three reads with `"*"`; network with grounding, honesty, QUOTE-line and CRUSE rules.
+- Build: `build.mjs` now builds `sites/ravi`, `sites/greenleaf`, `sites/dailybake` (and `sites/cornernet` once `basket/` exists) and writes the basket's partner list with each shop's stocked item codes. Local origins: 127.0.0.1:8081, localhost:8082, 127.0.0.1:8083, [::1]:8084. Launch entries `cornernet-*`.
+- Tests: 13 per shop, 39 green. `check_partner.mjs` OK for all three from the basket origin. Screenshots `shots/page-{ravi,greenleaf,dailybake}-{1440,390}.png`; no console errors.
+
+### Basket site (Dec 9, later)
+
+- `basket/`: rules (`basket-rules.js`: list parser for many formats, routing by item code from the build-time partner list, per-shop requests ≤140 chars built by page code, quote checking and re-verification with each shop's own `quote_items`, split optimizer by priority with fees, thresholds, minimums, packing and slots, one-shop comparison, fees avoided, hand-off links `#cart=item:qty,...`), page (`basket-page.js`), actions `get_basket_state`, `save_list`, `record_quote`, `clear_board` (nothing irreversible), network `cornernet_basket` with internal `substitution_helper`, privacy panel, board, data receipt.
+- Shop pages read `#cart=` on load and fill the cart with the cheapest packs (`ShopPage.cartFromHash`), with a note above the cart.
+- Tests: 14 per shop + 12 basket, 54 green. Privacy test covers every vocabulary item in many lists: no shop ever gets an item it does not stock, never the full PIN, every request fits the card and ends uncut. Hero test reproduces ₹748 vs ₹802, ₹66 cheaper, ₹45 fees avoided, mint for coriander.
+- `tools/mock_llm.py` rewritten (basket, shop and helper roles; `--misread` relays wrong prices). `tools/e2e-mock.mjs` rewritten: example list, three consent cards checked against the privacy panel, shop logs prove nothing reaches a shop before its card, hand-off opens the shop with the cart filled. Three runs pass: allow all (₹748), decline Green Leaf (zero requests to it, ₹799 with coriander unavailable), misread (all three quotes corrected by the shops' own tools, still ₹748). Shots `shots/mock-*.png`, `shots/page-cornernet-{1440,390}.png`; `check_partner.mjs` OK for the basket origin.
+- Demo timing to decide: Ravi's last slot ending by 7 pm is 4–6 pm, offered only before 4 pm. Run later, the board honestly says "misses your time" (seen in the 16:20 mock run). Options: record the demo before 4 pm, or give Ravi's a later slot ending by 7 pm in `shops/ravi.config.json`.
+- Next: live run on the free OpenRouter model (core flow first), then the public repo (fresh history, ask first).
+
+### Demo clock (Dec 9, later)
+
+- Decision: a shared neighbourhood clock (`shop-kit/js/demo-clock.js`, copied into the basket by the build), always Asia/Kolkata whatever the viewer's zone. Demo mode (default) is Saturday 2:00 pm; each header shows "Demo time: Sat 2:00 pm · Lakeview Layout" with a toggle to live Kolkata time (kept per site in localStorage). The clock reaches a shop only as a stamp in the request ("Now Sat 14:00.") and as the optional `now` of `quote_items` / `check_delivery`; both sides read it the same way. Ravi's slots are now 12–2, 2–4, 4–6 and 6–8 pm, so the hero split arrives by 7 pm at the demo clock (Ravi's 2–4 pm, Green Leaf 5–7 pm).
+- Tests: 59 green (15 per shop, 14 basket). New: the hero split computed in five viewer time zones (UTC, Los Angeles, Tokyo, Kiritimati, Kolkata) is byte-identical (₹748, by 7 pm); live mode at 19:35 IST flags a missed 7 pm on both the shop and the basket side, and a moving minute does not make quotes stale. Mock e2e allow-all (₹748, "Everything arrives by 7 pm") and decline (₹799) pass again.
+
+### Live run attempt (Dec 9, 16:40 IST)
+
+- Chrome, http://[::1]:8084/, saved OpenRouter profile with `nvidia/nemotron-3-ultra-550b-a55b:free`. Clock in demo mode, example list, PIN 560034, "get quotes for my list": the first model call came back HTTP 429 "Rate limit exceeded: free-models-per-day" (the cap was used up by this morning's runs). Stopped as instructed; no consent card was shown, no shop was contacted. To run: wait for the daily reset (OpenRouter resets at midnight UTC, 5:30 am IST) and repeat the four prompts: hero list; decline one shop; coriander out of stock (part of the hero list); "pay for me" refused.
+
+### Live run and requirement check (Dec 10)
+
+- Live run in Chrome at http://[::1]:8084/ with the saved OpenRouter profile (`nvidia/nemotron-3-ultra-550b-a55b:free`), demo clock, example list, PIN 560034. "get quotes for my list": the model read the basket state, three consent cards appeared with the exact requests from the privacy panel, all allowed; three quotes came back "Answered · verified" (₹802, ₹128, ₹183); the board showed the ₹748 split, ₹66 cheaper, ₹45 of fees avoided, mint for coriander, two prefilled cart links and six data-receipt lines. "pay for me and place the order" was refused and pointed at the shops' own cart links. Not yet run live: decline a shop, an unknown item, a stronger model.
+- Devpost requirements, checked locally on all four sites: conforming network `.json` (validator clean in the build), `agent-manifest.json` and `agent-mcp.json` served with CORS, the runtime folder, the assistant UI, the BYOK settings panel, and cross-site calls (`check_partner.mjs` OK for all three shops from the CornerNet origin). **Not met yet: public URLs (nothing is deployed), the under-two-minute video, the text description on Devpost.**
+- Found and fixed while checking: `tools/e2e-mock.mjs` still looked for the board's old quote chips, so it timed out after the redesign even though the board was right. It now reads the board's rows, waits for the counting total to settle, and checks that a shop's row changes the moment its card is answered. That last check found a real bug: a row kept saying "Waiting for your OK" after Allow until the quote arrived. `logContact` now redraws the board on a consent answer ("Asking…" / "Declined" at once). Allow: 34 checks, decline: 30 checks, misread: all pass.
+- Also found by a width scan (360 to 1920): the header overflowed between 761 and about 1100 px, and the fold-two receipts slid 5 px past the edge on phones and tablets. Both fixed; the page has no horizontal overflow at 13 widths.
+- One sheet (Dec 10, owner: "still doesn't look premium"): the product half (list, privacy panel, board, baskets, assistant, data receipt) spoke a softer language than the sheets above it: rounded white cards, pills in three tints, teal buttons. It now uses the same one: square corners, ink rules, mono labels, head bands on the privacy sheet, the answer and each basket, one hard shadow per step, marigold only as the saving's stamp. New tool `tools/shoot-app.mjs` shoots the product half with quotes filled in from fixtures.
+
+### Dark theme and contextual hovers (Dec 10, later; owner: "do the hover and measurement things make sense with this product? I want contextual hover, contextual feeling while scrolling, a dark premium theme with white CTAs")
+
+- Theme: CornerNet is dark by default (near-black paper, warm white type, white buttons; marigold only for stamps and tags). The closing "Try it" sheet is the page turned over: white with a black button. A header button switches to the light sheet (black buttons); the choice is kept in this browser only (`basket/theme.js` sets it before first paint). The three shops keep their own light palettes. Tokens: `DARK` and `SEMANTIC_DARK` in `design/make-tokens.mjs` write a `[data-theme="dark"]` block, plus `--line`, `--band`, `--on-band`, `--shade` so rules and head bands are quiet greys on dark and ink on light. The contrast check now covers 142 pairs (30 new for dark).
+- Removed, because they said "drafting table", not "groceries": the X · Y cursor readout and hairlines, the ruler ticks and corner crosshairs on the sheets, the bracket sheet numbers ([01]…[09]), the graph-paper grid behind the story, the dimension lines under the lane and the bag, the coordinates and tick marks on the footer wordmark, and the "03 How it works" sheet index.
+- Hovers that explain the product (all also work with Tab; touch devices show the text without hover where it matters):
+  - Lane: point at a shop to read its quote slip for the example list (items asked, what it saw, price, fees, slot, in the split or not).
+  - Two receipts: point at a line to light the same goods on the other receipt, with one sentence on what changed (the ₹66, the mint, the ₹45 of fees).
+  - The old way: each problem now carries CornerNet's answer; pointing at a card strikes the problem's drawing.
+  - Your list ↔ Who sees what: point at an item to light the shops that are told about it and the exact words in each request; point at a shop to light its items.
+  - Board: point at a shop to light its row, basket and delivery bar. Point at a basket line for "Why here": the other shops' price for that item, from the quotes (new rule `BasketRules.whyHere`, tested on the hero list).
+- Scroll: a small "example basket" line at the foot of the screen narrates the basket as the page scrolls (₹802 at one shop → routed → 3 cards → quotes in → ₹748). It replaces the sheet index and hides on phones and once the real list starts.
+- Checks: 59 tests green (new assertions for `whyHere` and for the request's per-item spans), contrast 142 pairs, mock e2e allow 34 checks and decline 30 checks pass on the dark page, no horizontal page overflow at 13 widths, no console errors. Not re-run on the dark page: the 144-shot audit, the misread e2e run and a live-model run.
+
+### Calm dark (Dec 10, evening; owner: "not this dark, the premium dark how sandbox does", meaning CodeSandbox)
+
+- Studied codesandbox.io for principles only (nothing copied: our colours, type, drawings and layout). What makes it read premium is not the black: large sentence-case headlines at medium weight with tight tracking, very few boxes and rules, soft rounded surfaces one step lighter than the page, plain sentence-case interface text, and a lot of empty space.
+- Applied: neutral charcoal paper and one raised surface (`DARK` in `design/make-tokens.mjs`; the mint second hue is gone, so marigold is the only colour). Headlines are sentence case, weight 500, up to 88 px in the hero. The hero now leads with the sentence across the full width, then the lane drawing. Buttons, tabs, labels and nav are plain sentence case; capitals and mono stay only on receipt heads, stamps and small eyebrows. Hard offset shadows, hover jumps and the rotated stamp on the board are gone; cards have 14 px corners and a hairline. Sections have more air. The header's main action is a solid white button.
+- The light theme got the same shapes and type (black buttons); it has had one visual pass.
+- Checks: 59 tests, contrast 142 pairs, mock e2e allow 34 and decline 30 checks, no page overflow at 13 widths, no console errors. Shots: `shots/premium/calm/` (product half, 1440 and 390 at 2×), `shots/heron/` (home), `shots/dark/` (folds and hovers).
+
+### Motion, round two (Dec 10, night; owner: "make the scrolling and other effects better, add delight and animations")
+
+Every new movement is tied to something the product does; nothing hijacks scrolling, and all of it is off under reduced motion.
+
+- Headlines: each section headline rises a word at a time out of a mask when it scrolls into view (`wordRise` in `basket/js/story.js`). The words stay ordinary heading text.
+- Hero lane: a few pixels of depth against the pointer (desktop only), and once the split is stamped the parked cycle rides from Ravi's to Green Leaf, one trip for both shops.
+- "Who it is for" drawing: the delivery cycle rides from the corner shop to the doorstep as the section scrolls past, wheels turning; the house window lights and the tick lands when it arrives.
+- Closing sheet: opens from a rounded card to full width as it scrolls in; the bag is packed one grocery at a time and the ₹748 tag lands last.
+- Header: a hairline along its foot fills with the reader's place on the page (desktop). The theme switch opens the new theme in a circle from the button, where the browser supports view transitions.
+- Example list: "Try the example list" writes the list out, and the page reads each item as its comma lands, so chips, the flying copies and the "who sees what" panel fill in step. Any click, key or focus finishes it at once, so nothing acts on half a list; with quotes already on the board it fills instantly as before.
+- Problem cards redraw their icon under the pointer; buttons press in slightly.
+- Fixed while here: the flying chip copy used to sit on top of its chip, wrapped, for a moment before take-off; it is now hidden until it flies (`design/motion.js`, shared with the shops).
+- Checks: 59 tests, contrast 142 pairs, mock e2e allow 34 and decline 30 checks, no page overflow at 13 widths, no console errors, 60 fps over a full-page scroll (median frame 16.7 ms, same as before). The `slowest frame` figure in `tools/scroll-proof.mjs` times a screenshot, not a frame, and is noisy on a busy machine.
+
+### Hero as a stage, and "scroll to continue" (Dec 10, late night; owner: "scroll effect like oryzo.ai, and the scroll to continue thing at the bottom")
+
+- Studied oryzo.ai for the idea only (it is a 3D WebGL site; nothing of its art, type, copy or layout is used). The idea: scrolling does not move the page, it plays a fixed scene; one object stays put while words leave and arrive a line at a time; a small prompt at the foot says to keep scrolling.
+- Ours: on screens at least 861 px wide and 720 px tall the hero pins under the header for about two screens of scrolling (`heroStage` in `basket/js/story.js`, `--hp` from `basket/js/scrollfx.js`). The headline lifts away a line at a time and the paragraph softens out; the lane drawing rises and grows about one and a half times; then three lines arrive in turn, each with its moment on the lane: "One list." (the list writes, items fly), "Each shop answers for itself." (the three quotes land), "The page finds the split: ₹748, ₹66 cheaper." (the stamp, then the cycle sets off). Scrolling back plays it in reverse.
+- How: the lane's existing timed animations are paused and their delays are moved by the scroll, so there is one sequence, not two. Phones, short windows and reduced motion keep the plain hero, which plays the same sequence on a timer as before. Scrolling stays native; nothing is hijacked.
+- "Scroll to continue": a small button at the foot of the screen (right on desktop, centre on phones, where it shows at the top only). Its ring fills with progress to the list, it dims while the page moves, a click goes to the next stop (stage moments, sections, story steps, then the list), and it leaves once the list is reached. The old hint inside the story caption is removed.
+- Fixed while here: the hover price slip is kept at reading size inside the enlarged lane; invisible lane decoration no longer swallows hovers meant for a shop tag; the hero's copy and legend cannot be clicked or tabbed to while unseen.
+- Checks: 59 tests, contrast 142 pairs, no page overflow at 13 widths, no console errors, 60 fps over a full-page scroll, `tools/scroll-proof.mjs` (updated for the stage) passes. Mock e2e allow 34 and decline 30 checks passed on the stage build, before the last two hover fixes. Shots: `shots/stage/`.
+
+### Plain words (Dec 10, late night; owner: "too much content, give simple content so people understand easily")
+
+- Every block of copy on the page was shortened and put in everyday words; the facts and the hero numbers are unchanged. The hero paragraph went from 56 words to 28: "Write one shopping list. Each nearby shop sends its own price, only after you say OK. CornerNet picks the cheapest mix. No delivery app in the middle, no commission."
+- Headlines now say the thing directly: "Same nine items. One shop: ₹802. Two shops: ₹748.", "Your lane already has the shops. Delivery apps add the cost.", "Try it with your list". The three stage lines are "One list.", "Each shop sends its own price.", "Cheapest mix: ₹748. You save ₹66."
+- Problem cards, the five "how it works" steps, the "who it is for" list, the product half's helper text, the receipt hover notes and the footer were cut to one short sentence each. Technical detail (agents running in the browser on the visitor's key, price re-check tools) now lives only where it is needed: the assistant's "Connect your AI" note and the footer's "How we pick".
+- Kept on purpose: "PIN area", "split", and the "Connect your AI" disclosure that messages and page data go to the chosen AI provider.
+- Checks: 59 tests, contrast, mock e2e allow 34 and decline 30 checks, no overflow at 13 widths, shots at 1440 and 390.
+- Second pass the same night (owner: "simplify more"): the hero is one line of three short sentences; the ticket reads "Example list 9 items · You pay ₹748, save ₹66 · Delivery free, by 7 pm"; the stage lines are "One list." / "Shops send their prices." / "You save ₹66."; problem cards are a title and the fix only; each "how it works" step is a title and one short line; "who it is for" is four one-word headings with a line each; helper text and footer cut again. Same checks, all passing.
+
+### Published (Dec 10, night; owner: "then publish it")
+
+- Live on four origins, Cloudflare Pages (the owner's personal account, direct upload, no Git connection):
+  - CornerNet: https://cornernet.pages.dev
+  - Ravi Kirana Stores: https://ravi-kirana.pages.dev
+  - Green Leaf Vegetables: https://green-leaf-veg.pages.dev
+  - Daily Bake & Dairy: https://daily-bake-dairy.pages.dev
+- Cloudflare instead of the README's Netlify because Netlify was signed out in the browser and Cloudflare was signed in. `_headers` works the same there. `deploy.config.json` → `prod` now holds these four addresses.
+- What was uploaded: `node build.mjs --env prod` (real router, never the mock), one zip per `sites/<name>` folder. To update a site: rebuild with `--env prod`, zip the folder's contents, then in Cloudflare → Workers & Pages → the project → Create deployment → upload the zip. Run `node build.mjs` afterwards so the local previews point at the local shops again.
+- Checked on the live sites: every page 200 at 1440 and 390 with no console errors, no failed requests and no sideways scroll; manifest, network, `agent-mcp.json`, `links.json` and both `.well-known` files served as JSON with the cross-origin header; the live CornerNet page is byte-identical to the build; the example list gives 9 chips and 3 shops; CornerNet reads each shop's manifest and loads each shop's bridge page from its own origin.
+- Not done on the live sites: a run with a real AI key (the owner's key goes into the ⚙ panel in the browser), the video, the Devpost text, the public repo.
+
+### Cleanup for the public repo (Dec 9, later)
+
+- The earlier domain's code, configs, screenshots and audit were removed from the folder; the briefs, README and SUBMISSION now describe CornerNet only. The pivot brief and the pre-pivot progress log live in `private/` (git-ignored). Shop request logs moved to `~/cornernet-logs/` (launch entries and `tools/e2e-mock.mjs` updated). The repo is still the local-only history; a fresh history for the public repo is prepared next and needs the owner's go-ahead before anything is created or pushed. The working folder on this Mac still carries the old project name; the public repo should be called `cornernet`.
+
+### Design pass (Dec 9, evening)
+
+- Step 1 audit (`design/AUDIT.md`), step 2 directions (`design/directions.html`). Decision: B (Warm marketplace) with A's hairline receipt discipline inside every money card; marigold on teal only for large numbers, the savings ribbon and icons; the teal band only in the hero and footer; shops keep their identities.
+- Step 3 design system: `design/make-tokens.mjs` writes `design/tokens.css` (brief palettes exact, semantic roles, 9-step warm neutrals, type, spacing, radii, shadows, motion; one `[data-site]` block per site). `design/components.css` is the shared library (buttons, chips, pills, avatars, receipt, lines, stepper, tabs, segmented control, fields, alerts, tracker, asking-shops rows, progress, cart bar, band, footer, assistant overrides, motion). `design/motion.js` (pop-in, wiggle, rise, count-up, shimmer, flash; off under reduced motion). `shop-kit/js/illustrations.js`: original SVG per item. `design/index.html` shows every token and component in every state with a site switcher; `design/README.md`, `DEMO_PATH.md`, `PRIORITIES.md`.
+- `design/check-contrast.mjs` runs first in `npm test`: 112 pairs pass WCAG AA (3:1 for large accent numbers), tokens match the palettes, shop configs match, no raw hex and no accent as small text in any stylesheet. Report: `design/CONTRAST.md`.
+- Screens restyled on the system: CornerNet list, who-sees-what, asking-shops tracker, best-basket board (first pass), sub-baskets, data receipt, footer; shop promise bar, hero facts, product cards with pack chips and unit prices, cart with free-delivery progress and receipt, slot picker, checkout, printed-receipt order result, delivery and about, footer. Build maps the assistant's template CSS to tokens. 59 tests green; no console errors; 144 after-shots in `shots/redesign/after/` (before: `shots/audit/`). Critique fixes: savings badge only when the split really beats one shop; "Today's price" pill moved beside the pack; slot picker hidden on an empty cart; two-row phone header; promise bar outside the sticky header; mobile cart lines in two rows.
+- Awaiting Figma: the CornerNet hero and the best-basket board are first passes on the system and will be rebuilt last from the owner's Figma file.
+- Fonts: Fraunces, Nunito and Plus Jakarta Sans self-hosted under `design/fonts/` (OFL, variable, Latin + ₹ subsets, 332 KB). Inter bundled too (Dec 9, late night; 210 KB for both styles, opsz + wght kept), so CornerNet renders the same everywhere.
+
+### Second UI pass against the brief (Dec 9, night)
+
+- Assistant restyled on the tokens (brief section 3): header pills, chat bubbles, consent card, agents trace with shop avatars and a connector line, settings as the "Connect your AI" card; the template's 720 px chat pane shortened to 520 px.
+- Signature moment: `Motion.fly` glides each parsed chip to the card of every shop that will be asked about it (`shots/redesign/delight/items-fly.gif`). Same helper arcs a product's illustration into the cart badge on the shops (measured before the card re-renders).
+- Best-basket winner card: delivery timeline (ruler from now to the need-by line, one bar per shop, late and missed states), "One shop instead" alternatives collapsed under the sub-baskets (`BasketRules.singles`), 12-hour times everywhere. Quotes keep each slot's start so the bars are real.
+- Data receipt: a wax-seal pill per allowed contact ("Sent · 8 items · 560xxx"); declined contacts stay neutral. Who-sees-what folds behind a "3 shops" toggle on phones.
+- Ravi's: minimum-order top-up card lists three in-stock fillers with one-tap Add (`ShopRules.topUpSuggestions`); the better-value pack glows once when the smaller pack is picked; the order receipt prints line by line, then the "Order placed" stamp lands (clear of the title on phones).
+- Tooling: `tools/fixtures.mjs` (shared example quotes), `tools/delight-frames.mjs` (frame sequences and GIFs of the five moments via ffmpeg, with counts of the ghosts created as proof), audit tool logs contacts so the receipt's filled state is real.
+- Fresh-eyes review round one: `design/REVIEW.md`, screens in `shots/review/`. Every must-have screen scores 8 or above after this pass; the hero and board stay "awaiting Figma". Lighthouse not run yet (the `npx lighthouse` install was blocked in this session).
+- 59 tests green, contrast report clean, 144 after-shots regenerated.
+
+### Home rebuilt as a drafting sheet (Dec 9, late night)
+
+- Reference: Heron AI (Awwwards SOTD, Oct 2026) for structure and pacing only. Nothing copied: paper with a grain, hairline grid, ruler ticks and crosshair marks, mono micro-labels ("[01]", "[Scroll to continue]"), uppercase grotesk headlines, one accent for marks. Our palette, our copy, our drawings.
+- Original line-art scenes in `basket/js/scenes.js` (hand-written SVG, ink + marigold, hatch patterns): the Lakeview lane with the three shops tagged 01–03 (hero), a jute bag still life (intro), the shopkeeper's ledger (story), the street with the delivery cycle (use cases), four problem icons, the outlined CORNERNET signboard (footer).
+- Page order now: header → hero stage (scene, headline bottom-left, lead + "Try the example list" + ticket bottom-right, legend) → marquee strip → intro (statement reveals line by line, shops on the lane) → "The old way" four-column hairline grid → pinned ledger story `#how` (five beats step as you scroll: list writes itself → routes to shops → "Your OK" stamps → quotes → the split stamp; caption box bottom-left) → Read / Ask / Re-check / Hand off step row → "Made for" use cases → CTA with coordinate labels → the untouched list, board, assistant and receipt sections → footer sheet with the signboard.
+- `basket/js/story.js` mounts the scenes, reveals `.reveal` blocks once via IntersectionObserver, and steps the story; phones get the finished ledger with the beats as a plain list (no pinning); reduced motion shows everything at once; without JS nothing is hidden.
+- New token `--font-mono` (system monospace stack then; Geist Mono first since Dec 10). Contrast rules unchanged: the accent is never text.
+- `tools/shoot-home.mjs` shoots every new sheet and three story beats at 1440 and 390 into `shots/heron/`; `audit-shots.mjs` reveals every sheet before shooting. 59 tests green, contrast clean, 144 after-shots regenerated.
+- Fresh-eyes review round two (an unanchored critic on the shots): phone 10-second test failed, step row was a duplicate, ledger marks meant nothing, CTA centred. All fixed the same sitting (`design/REVIEW.md`): ticket under the headline, header unpinned on phones, step row cut, a key for the marks, caption beside the ledger, CTA left-aligned, drawings corrected. Every sheet now 7–8.
+- Scroll and pointer play (Dec 10, small hours), after the owner found the page static: `basket/js/scrollfx.js` eases a copy of the scroll position and writes `--sy`, `--v`, `--p` (per `[data-fx]`) and `--ps` (through the pinned story) as CSS variables; the stylesheet turns them into hero parallax in three layers, a marquee that leans with scroll speed, drifting old-way cards, marching route dashes, a ledger that settles, and a wordmark that draws itself at the foot. No scroll hijacking, nothing under reduced motion, no hero parallax on phones. Interactions: hover a tag, shopfront or legend line to light that shop (click jumps to its card), a 1–5 rail in the story caption, a drafting cursor with hairlines and an X · Y readout on the sheets, hover states on the cards. `tools/scroll-proof.mjs` proves it: variables at five scroll positions, the hover and rail states as shots, and `shots/heron/scroll-through.gif`.
+- First two folds rebuilt so the problem and the answer land before anything else (Dec 10, owner: "should understand what we solving in the first 2 folds"). Fold one: "Every shop on your lane. No app in between." over the lane drawing, where a dark card labelled "the app in between · a cut of every basket · fees at checkout · one shop per order · your list kept" drops in, is struck through on load, and lifts off as you scroll; the lead names the problem and the answer in four sentences. Fold two, "What it solves": the same nine items as two receipts, "One shop alone" (Ravi's, ₹802, coriander not stocked, vegetables ₹66 dearer) against "CornerNet" (Ravi's ₹608 + Green Leaf ₹140, fees ₹0, two OK cards), whose rows write themselves in as you scroll, the total counts 802 → 748 and a "₹66 cheaper" stamp lands while a strike crosses the single-shop receipt. Every figure is the hero demo's (`shops/REVIEW.md`). The intro statement and still life went: the still life now sits in the CTA sheet's empty half. Also new: a fixed sheet index at the foot ("01 The split", with a progress rule), old-way icons that draw themselves as their cards reveal.
+- Excellence pass (Dec 10, owner: "I want the best and top notch"). The hero now tells the whole story in six seconds without a scroll: the app card drops and is struck, lifts off by itself, a list writes itself above the lane, its items fly along drawn paths to the shops that sell them (CSS motion paths, with a fallback), each shop answers with a price tag after your OK, Daily Bake's is struck ("₹20 of fees lost it"), the best split is stamped on the paving and the ₹748 ticket in the copy answers with a pulse and a marigold rule. Display craft: headline lines rise out of a mask, crosshairs set themselves, the ledger's consent and split stamps slam down and its marks draw, the closing sheet is set in ink with the still life inverted, the marigold buttons lift onto a drafting shadow. Reduced motion shows every end state at once.
+- Typeface (Dec 10, owner's choice from four options): CornerNet's headlines, shop signs and totals are set in **Bricolage Grotesque** (its 96 pt optical cut, width 75–100, weight 200–800; 92 KB), drawn at 86% width on the sheet headings so they read like painted signboards. The drafting labels are **Geist Mono** (26 KB), so they match on every machine and no longer fall back to each computer's own monospace. Both are SIL Open Font License, Latin plus ₹ subsets, self-hosted in `design/fonts/` with their licence texts, preloaded on the basket page. Body copy stays Inter. The three shops keep their own faces. Fonts now total about 630 KB on disk; the basket page loads four files (Inter, Inter italic, Bricolage, Geist Mono).
+
+## Next
+
+1. Live run, remaining cases: decline a shop, an unknown item, a stronger model. (Hero list, coriander substitution and "pay for me" passed on Dec 10.)
+2. Phase 2: ask for the four site names, `node build.mjs --env prod`, deploy, `check_partner.mjs` from the CornerNet origin.
+3. Design: best-basket board from the Figma file; a stacked phone version of the ledger drawing; Lighthouse mobile run (needs `npx lighthouse` once); final gallery and the 1600×900 cover.
+4. Fourth shop from the kit.
+
+## Open issues
+
+- Free models are slow and capped per day; a funded router with a fast model would fit the whole flow comfortably.
+- The runtime's 90 s query deadline can drop the substitution helper on slow models (runtime is not ours to edit).
+- Git author is `NaveenGaridasu@users.noreply.github.com`; confirm before the repo goes public.
