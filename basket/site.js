@@ -48,6 +48,7 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       BasketPage.page.verifier = new QuoteVerifier(booted.engine.actions);
+      AssistantMount.watchTurns();
       // Without a key the chat cannot answer yet. This is the same test as the
       // runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
@@ -65,6 +66,26 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * Tell the page when the assistant's turn ends, so a shop that never answered stops
+   * showing "Asking…". The runtime marks a running turn with the class "busy" on its
+   * status line. The class can blink off between steps, so wait a moment before deciding.
+   */
+  static watchTurns() {
+    const status = document.querySelector("#agent-app #ns-status");
+    if (!status) return;
+    let wasBusy = status.classList.contains("busy");
+    let timer = 0;
+    new MutationObserver(() => {
+      const busy = status.classList.contains("busy");
+      clearTimeout(timer);
+      if (wasBusy && !busy) {
+        timer = setTimeout(() => { if (!status.classList.contains("busy")) BasketPage.page.turnEnded(); }, 2500);
+      }
+      wasBusy = busy;
+    }).observe(status, { attributes: true, attributeFilter: ["class"] });
   }
 
   /**

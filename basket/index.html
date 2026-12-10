@@ -22,7 +22,7 @@
   <a class="skip" href="#list">Skip to your list</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="logo" href="#top" aria-label="CornerNet home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--primary)"/><path d="M7 14h18l-2 10H9Z" fill="var(--accent)"/><path d="M11 14l3-6M21 14l-3-6" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17v4M16 17v4M20 17v4" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round"/></svg><span class="logo-text">CornerNet<small>Lakeview Layout</small></span></a>
+      <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--primary)"/><path d="M7 14h18l-2 10H9Z" fill="var(--accent)"/><path d="M11 14l3-6M21 14l-3-6" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17v4M16 17v4M20 17v4" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round"/></svg><span class="logo-text">CornerNet<small>Lakeview Layout</small></span></a>
       <div class="clock" id="demo-clock" aria-live="polite"></div>
       <nav aria-label="Main" class="mono-nav">
         <a href="#how">How it works</a>
@@ -34,7 +34,7 @@
   </header>
 
   <aside class="ticker" id="ticker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.6 9H5.6Z"/><path d="M8 10l3-5M16 10l-3-5"/></svg><span class="ticker-label">The example basket</span><span class="ticker-text" id="ticker-text"></span></aside>
-  <button type="button" class="scroll-cue" id="scroll-cue" aria-label="Scroll on to the next part of the page">
+  <button type="button" class="scroll-cue" id="scroll-cue" aria-label="Scroll to continue: the next part of the page">
     <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="cue-track" cx="16" cy="16" r="13" stroke-width="1.2"/><circle class="cue-ring" cx="16" cy="16" r="13" stroke-width="1.6" pathLength="1" transform="rotate(-90 16 16)"/><path class="cue-arrow" d="M11.5 14.5 L16 19 L20.5 14.5" stroke-width="1.6"/></svg>
     <span id="scroll-cue-text">Scroll to continue</span>
   </button>
@@ -49,7 +49,7 @@
           <dl class="hero-ticket" id="hero-ticket" aria-label="The example basket">
             <div><dt>Example list</dt><dd>9 items</dd></div>
             <div><dt>You pay</dt><dd><span class="num-accent">₹748</span> · save ₹66</dd></div>
-            <div><dt>Delivery</dt><dd>free · by 7 pm</dd></div>
+            <div><dt>Delivery</dt><dd>all by 7 pm</dd></div>
           </dl>
         </div>
         <div class="hero-side reveal" style="--d: 120ms">
@@ -61,9 +61,9 @@
         </div>
       </div>
       <div class="hero-legend wrap" aria-label="Shops on the lane">
-        <button type="button" class="legend-shop" data-shop="01"><i class="tagn">01</i>Ravi Kirana · staples · ₹608</button>
+        <button type="button" class="legend-shop" data-shop="01"><i class="tagn">01</i>Ravi Kirana · staples · ₹476</button>
         <button type="button" class="legend-shop" data-shop="02"><i class="tagn">02</i>Green Leaf · produce · ₹140</button>
-        <button type="button" class="legend-shop" data-shop="03"><i class="tagn">03</i>Daily Bake · not needed this time</button>
+        <button type="button" class="legend-shop" data-shop="03"><i class="tagn">03</i>Daily Bake · milk, bread · ₹132</button>
         <span class="hero-legend-links"><a href="agent-manifest.json">Manifest</a> · <a href="cornernet_basket.network.json">Network</a></span>
       </div>
       <div class="hero-lines wrap" aria-hidden="true">
@@ -82,37 +82,40 @@
       </div>
     </div>
 
-    <section class="split" aria-labelledby="split-heading" data-fx data-sheet="The split" data-ticker="9 items · ₹802 at one shop · ₹748 across the lane">
+    <section class="split" aria-labelledby="split-heading" data-fx data-sheet="The split" data-ticker="9 items · ₹802 the usual way · ₹748 with CornerNet">
       <div class="wrap">
         <div class="split-head reveal">
           <p class="micro">The difference</p>
-          <h2 id="split-heading">Same nine items.<br>One shop: ₹802.<br>Two shops: ₹748.</h2>
+          <h2 id="split-heading">Same nine items.<br>The usual way: ₹802.<br>With CornerNet: ₹748.</h2>
           <p class="lead">Here is what each way costs.</p>
         </div>
         <div class="split-grid">
-          <article class="rcpt rcpt-old reveal" aria-label="One shop alone">
-            <p class="rcpt-head"><span>One shop alone</span><span>Ravi's · 2–4 pm</span></p>
+          <article class="rcpt rcpt-old reveal" aria-label="The usual way">
+            <p class="rcpt-head"><span>The usual way</span><span>Kirana first, then the rest</span></p>
             <ul class="rcpt-rows">
-              <li style="--row: 0" data-link="staples" tabindex="0"><span>dal, rice, milk, eggs, bread</span><b>₹608</b></li>
-              <li style="--row: 1" data-link="veg" tabindex="0"><span>onion, tomato, potato · pricier here</span><b>₹194</b></li>
-              <li style="--row: 2" data-link="coriander" tabindex="0"><span>coriander</span><b>not stocked</b></li>
-              <li style="--row: 3" data-link="delivery" tabindex="0"><span>delivery</span><b>free</b></li>
+              <li style="--row: 0" data-link="staples" tabindex="0"><span>Ravi's · dal, rice, eggs</span><b>₹476</b></li>
+              <li style="--row: 1" data-link="veg" tabindex="0"><span>Ravi's · onion, potato · pricier here</span><b>₹140</b></li>
+              <li style="--row: 2" data-link="dairy" tabindex="0"><span>Daily Bake · milk, bread</span><b>₹112</b></li>
+              <li style="--row: 3" data-link="tomato" tabindex="0"><span>Green Leaf · tomato</span><b>₹34</b></li>
+              <li style="--row: 4" data-link="coriander" tabindex="0"><span>coriander</span><b>no shop has it</b></li>
+              <li style="--row: 5" data-link="delivery" tabindex="0"><span>delivery and packing · two shops charge</span><b>₹40</b></li>
             </ul>
             <p class="rcpt-total"><span>Total</span><b>₹802</b></p>
-            <p class="rcpt-note">8 of 9 items. Vegetables cost more here.</p>
+            <p class="rcpt-note">8 of 9 items. Two delivery fees.</p>
             <i class="rcpt-strike" aria-hidden="true"></i>
           </article>
           <div class="split-arrow reveal" aria-hidden="true"><svg viewBox="0 0 160 60"><path d="M8 28 H146 M126 10 l20 18 -20 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><text x="78" y="52" text-anchor="middle" font-family="var(--font-mono)" font-size="9" letter-spacing="1.6" fill="currentColor">THE PAGE SPLITS IT</text></svg></div>
           <article class="rcpt rcpt-new reveal" aria-label="CornerNet's split">
-            <p class="rcpt-head"><span>CornerNet</span><span>2 shops · all by 7 pm</span></p>
+            <p class="rcpt-head"><span>CornerNet</span><span>3 shops · all by 7 pm</span></p>
             <ul class="rcpt-rows">
-              <li style="--row: 0" data-link="staples" tabindex="0"><span><i class="tagn">01</i>Ravi's · dal, rice, milk, eggs, bread</span><b>₹608</b></li>
-              <li style="--row: 1" data-link="veg coriander" tabindex="0"><span><i class="tagn">02</i>Green Leaf · onion, tomato, potato, mint for coriander</span><b>₹140</b></li>
-              <li style="--row: 2" data-link="delivery" tabindex="0"><span>delivery · free at both shops</span><b>₹0</b></li>
-              <li style="--row: 3" data-link="ok" tabindex="0"><span>asked only after your OK</span><b>2 shops</b></li>
+              <li style="--row: 0" data-link="staples" tabindex="0"><span><i class="tagn">01</i>Ravi's · dal, rice, eggs</span><b>₹476</b></li>
+              <li style="--row: 1" data-link="veg tomato coriander" tabindex="0"><span><i class="tagn">02</i>Green Leaf · onion, tomato, potato, mint for coriander</span><b>₹140</b></li>
+              <li style="--row: 2" data-link="dairy" tabindex="0"><span><i class="tagn">03</i>Daily Bake · milk, bread</span><b>₹112</b></li>
+              <li style="--row: 3" data-link="delivery" tabindex="0"><span>delivery and packing · Daily Bake only</span><b>₹20</b></li>
+              <li style="--row: 4" data-link="ok" tabindex="0"><span>asked only after your OK</span><b>3 shops</b></li>
             </ul>
             <p class="rcpt-total"><span>Total</span><b><span class="num-accent" data-count="802,748">₹802</span></b></p>
-            <p class="rcpt-note">All 9 items. No fees.</p>
+            <p class="rcpt-note">All 9 items. One ₹20 fee, shown up front.</p>
             <span class="rcpt-stamp" aria-hidden="true">₹66 cheaper</span>
           </article>
         </div>
@@ -140,31 +143,31 @@
     <section id="how" class="story" aria-labelledby="how-heading" data-beat="0" data-sheet="How it works">
       <div class="story-stage">
         <div class="story-scene" id="story-scene"></div>
-        <aside class="story-caption" aria-live="polite">
+        <div class="story-caption" aria-live="polite">
           <p class="story-caption-head"><span id="story-step">How it works</span></p>
           <div class="story-bar" aria-hidden="true"><i></i></div>
           <p id="story-text">Type it any way you like.</p>
           <p id="story-key" class="story-key" hidden></p>
           <ol class="story-rail" id="story-rail" aria-label="Jump to a step"></ol>
-        </aside>
+        </div>
       </div>
       <ol class="story-beats" aria-label="How it works, step by step">
         <li class="beat" data-step="1 · Your list" data-ticker="List read · 9 items · nothing sent yet" data-text="Write your list. Type it any way you like."><h2 id="how-heading" class="sr-only">How it works</h2><h3>Write your list</h3><p>Type it any way you like.</p></li>
-        <li class="beat" data-step="2 · Sorting" data-ticker="Sorted · Ravi's 8 items · Green Leaf 4 · Daily Bake 3" data-text="Each shop sees only its items. Nothing is sent yet."><h3>Each shop sees only its items</h3><p>Nothing is sent yet.</p></li>
+        <li class="beat" data-step="2 · Sorting" data-ticker="Sorted · Ravi's 5 items · Green Leaf 4 · Daily Bake 3" data-text="Each shop sees only its items. Nothing is sent yet."><h3>Each shop sees only its items</h3><p>Nothing is sent yet.</p></li>
         <li class="beat" data-step="3 · Your OK" data-ticker="Your OK · 3 cards · PIN area only" data-text="You say OK to each shop. Shops get your PIN area, never your address."><h3>You say OK to each shop</h3><p>Shops get your PIN area, never your address.</p></li>
-        <li class="beat" data-step="4 · Prices" data-ticker="Prices in · ₹802 · ₹128 · ₹183" data-text="Shops send their prices. Today's price, fees and delivery time."><h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p></li>
-        <li class="beat" data-step="5 · The split" data-ticker="Best split · ₹748 · ₹66 cheaper · all by 7 pm" data-text="You get the cheapest mix. The page checks each price and picks the best split." data-key="Struck: cheaper elsewhere · Crossed: not needed · Underlined: chosen"><h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p></li>
+        <li class="beat" data-step="4 · Prices" data-ticker="Prices in · ₹616 · ₹128 · ₹186" data-text="Shops send their prices. Today's price, fees and delivery time."><h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p></li>
+        <li class="beat" data-step="5 · The split" data-ticker="Best split · ₹748 · ₹66 cheaper · all by 7 pm" data-text="You get the cheapest mix. The page checks each price and picks the best split." data-key="Struck: cheaper elsewhere · Underlined: the three chosen"><h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p></li>
       </ol>
     </section>
 
-    <section class="uses grid-2" aria-labelledby="uses-heading" data-sheet="Who it is for" data-ticker="₹748 · 2 shops · no commission · list never left the page">
+    <section class="uses grid-2" aria-labelledby="uses-heading" data-sheet="Who it is for" data-ticker="₹748 · 3 shops · no commission · list never left the page">
       <div class="uses-scene reveal" id="uses-scene" data-fx></div>
       <div class="uses-copy">
         <p class="micro reveal">Who it is for</p>
         <h2 id="uses-heading" class="reveal">Made for the people<br>on the lane</h2>
         <ul class="use-list">
           <li class="reveal"><h3>Families</h3><p>One list instead of three.</p></li>
-          <li class="reveal"><h3>Shopkeepers</h3><p>No commission, nothing to host.</p></li>
+          <li class="reveal"><h3>Shopkeepers</h3><p>No commission. Free to host.</p></li>
           <li class="reveal"><h3>Private shoppers</h3><p>Your full list stays on your device.</p></li>
           <li class="reveal"><h3>Builders</h3><p>An open example of site agents working together.</p></li>
         </ul>
@@ -223,7 +226,7 @@
               </div>
             </form>
           </div>
-          <aside class="privacy" aria-labelledby="privacy-panel-title">
+          <section class="privacy" aria-labelledby="privacy-panel-title">
             <div class="privacy-head">
               <h3 id="privacy-panel-title">Who sees what</h3>
               <button id="privacy-toggle" class="btn btn-quiet btn-sm privacy-toggle" type="button" aria-expanded="false" aria-controls="privacy-body"><span id="privacy-count">0 shops</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -242,7 +245,7 @@
               </div>
             </div>
             </div>
-          </aside>
+          </section>
         </div>
       </div>
     </section>
@@ -281,10 +284,20 @@
             <p id="assistant-status" role="status">Connecting the assistant…</p>
           </div>
           <div class="ai-card">
-            <h3>Connect your AI</h3>
-            <p>Paste your own Otari or OpenRouter key in the settings below. A free OpenRouter model works, but slowly.</p>
-            <p class="assistant-note">Your messages and this page's data go to that AI provider. Each shop gets only what its approval card shows.</p>
+            <h3>Try it in 60 seconds</h3>
+            <ol class="ai-steps">
+              <li>Open <b>⚙ AI model settings</b> below and press <b>Connect with OpenRouter</b>.</li>
+              <li>Sign in there (a free account works) and approve. Nothing to copy or paste.</li>
+              <li>Press <b>Try the example list</b>, then type <b>get quotes for my list</b>.</li>
+            </ol>
+            <p>It uses a free model with a daily limit, so answers can be slow. Already have an Otari or OpenRouter key? Paste it in the same settings.</p>
+            <p class="assistant-note">Your key is saved only in this browser. On OpenRouter you can set a spending limit on it, or revoke it. Your messages and this page's data go to that AI provider. Each shop gets only what its approval card shows.</p>
           </div>
+          <details class="ai-walk">
+            <summary>See a run first (20 seconds)</summary>
+            <img src="media/walkthrough.gif" width="960" height="640" loading="lazy" alt="Seven steps: the example list with what each shop will be asked; typing get quotes for my list; an approval card for Ravi Kirana Stores; three verified quotes; the best split, ₹748 across three shops; one basket per shop; and Ravi's cart filled on its own site.">
+            <p class="assistant-note">Recorded with the project's scripted test model. A real run shows the same steps on your own AI key and takes longer.</p>
+          </details>
         </div>
         <div id="agent-app">
           <div data-ns-slot="header"></div>

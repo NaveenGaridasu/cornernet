@@ -114,4 +114,4 @@ for (const shop of shops) {
 const ravi = shops.find((s) => s.id === "ravi");
 const raviOnly = basket(ravi, LIST.map((w) => priceAt(ravi, w.item, w.qty)).filter(Boolean));
 const splitSame = cheapest.baskets.reduce((s, b) => s + b.total, 0) - cheapest.baskets.flatMap((b) => b.lines).filter((l) => l.sub).reduce((s, l) => s + l.cost, 0);
-console.log(`\n**Headline:** cheapest split ${rs(cheapest.total)} vs Ravi's alone ${rs(raviOnly.total)} for the ${LIST.length - 1} items Ravi's stocks → the split is **${rs(raviOnly.total - splitSame)} cheaper on the same items**, adds a coriander substitute for ${rs(cheapest.total - splitSame)}, and everything arrives by ${NEED_BY}. Fees avoided: ${rs(cheapest.baskets.reduce((s, b) => s + b.avoided, 0))}.`);
+console.log(`\n**Headline:** cheapest split ${rs(cheapest.total)} vs Ravi's alone ${rs(raviOnly.total)} for the items Ravi's stocks → the split is **${rs(raviOnly.total - splitSame)} cheaper on the same items**, adds a coriander substitute for ${rs(cheapest.total - splitSame)}, and everything arrives by ${NEED_BY}. Fees avoided: ${rs(cheapest.baskets.reduce((s, b) => s + b.avoided, 0))}.`);

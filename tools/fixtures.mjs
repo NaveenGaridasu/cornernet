@@ -8,9 +8,9 @@ export function quotes() {
     return { shop, lines: lines.map(([item, lineTotal]) => ({ item, lineTotal, count: 1, pack: "1" })), unavailable, itemsTotal, deliveryFee, freeDeliveryOver: freeOver, minimumOrder: min, shortfall: Math.max(0, min - itemsTotal), packing, total: itemsTotal + deliveryFee + packing, slots };
   };
   return [
-    q("ravi", [["toor-dal", 139], ["rice", 295], ["onion", 96], ["tomato", 54], ["potato", 44], ["milk", 78], ["eggs", 42], ["bread", 54]], 25, 499, 200, 0, [{ item: "coriander", status: "not-stocked", substitutes: [] }], [{ id: "aft", label: "2–4 pm", start: "14:00", end: "16:00", day: "today" }, { id: "eve-1", label: "4–6 pm", start: "16:00", end: "18:00", day: "today" }, { id: "eve-2", label: "6–8 pm", start: "18:00", end: "20:00", day: "today" }]),
+    q("ravi", [["toor-dal", 139], ["rice", 295], ["onion", 96], ["potato", 44], ["eggs", 42]], 25, 399, 200, 0, [], [{ id: "aft", label: "2–4 pm", start: "14:00", end: "16:00", day: "today" }, { id: "eve-1", label: "4–6 pm", start: "16:00", end: "18:00", day: "today" }, { id: "eve-2", label: "6–8 pm", start: "18:00", end: "20:00", day: "today" }]),
     q("greenleaf", [["onion", 64], ["tomato", 34], ["potato", 30]], 20, 99, 0, 0, [{ item: "coriander", status: "out", substitutes: [{ item: "mint", lineTotal: 12 }] }], [{ id: "eve", label: "5–7 pm", start: "17:00", end: "19:00", day: "today" }, { id: "morn", label: "7–9 am (tomorrow)", start: "07:00", end: "09:00", day: "tomorrow" }]),
-    q("dailybake", [["milk", 64], ["eggs", 54], ["bread", 45]], 15, 0, 0, 5, [], [{ id: "t1430", label: "2:30–3 pm", start: "14:30", end: "15:00", day: "today" }]),
+    q("dailybake", [["milk", 64], ["eggs", 54], ["bread", 48]], 15, 0, 0, 5, [], [{ id: "t1430", label: "2:30–3 pm", start: "14:30", end: "15:00", day: "today" }]),
   ];
 }
 

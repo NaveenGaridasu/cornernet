@@ -150,9 +150,9 @@ export function lane() {
       <rect x="330" y="6" width="214" height="96" fill="var(--paper)" ${S} stroke-width="1.4"/>
       <path d="M330 6 h214 v16 H330 Z" fill="url(#lane-h)" stroke="none"/>
       <text x="344" y="18" font-family="var(--font-mono)" font-size="7.5" letter-spacing="1.5" fill="currentColor">YOUR LIST · SAT · BY 7 PM</text>
-      ${[["toor dal", "1 kg"], ["rice", "5 kg"], ["onion", "2 kg"], ["tomato", "1 kg"]].map(([n, q], i) => `<text x="344" y="${39 + i * 17}" font-family="var(--font-heading)" font-size="11" font-weight="600" fill="currentColor">${n}</text><text x="530" y="${39 + i * 17}" text-anchor="end" font-family="var(--font-mono)" font-size="8" fill="currentColor" opacity="0.75">${q}</text><path class="lane-list-write" d="M344 ${42 + i * 17} h${150 + (i * 23) % 40}" ${S} stroke-width="0.6" opacity="0.4" pathLength="1" style="--i:${i}"/>`).join("")}
+      ${[["toor dal", "1 kg"], ["onion", "2 kg"], ["tomato", "1 kg"], ["milk", "1 L"]].map(([n, q], i) => `<text x="344" y="${39 + i * 17}" font-family="var(--font-heading)" font-size="11" font-weight="600" fill="currentColor">${n}</text><text x="530" y="${39 + i * 17}" text-anchor="end" font-family="var(--font-mono)" font-size="8" fill="currentColor" opacity="0.75">${q}</text><path class="lane-list-write" d="M344 ${42 + i * 17} h${150 + (i * 23) % 40}" ${S} stroke-width="0.6" opacity="0.4" pathLength="1" style="--i:${i}"/>`).join("")}
     </g>`;
-  const fly = [["DAL", "M330 38 C 270 44, 230 96, 212 140", 212, 140], ["RICE", "M330 55 C 300 80, 280 118, 262 140", 262, 140], ["ONION", "M544 72 C 590 70, 600 104, 585 136", 585, 136], ["TOMATO", "M544 89 C 640 76, 672 106, 655 136", 655, 136]]
+  const fly = [["DAL", "M330 38 C 270 44, 230 96, 236 140", 236, 140], ["ONION", "M544 55 C 590 56, 600 100, 585 136", 585, 136], ["TOMATO", "M544 72 C 640 64, 672 102, 655 136", 655, 136], ["MILK", "M544 89 C 700 66, 880 76, 930 128", 930, 128]]
     .map(([n, d, ex, ey], i) => `<g class="lane-fly" style="--i:${i}; --path: path('${d}'); --ex:${ex}px; --ey:${ey}px"><rect x="-26" y="-8" width="52" height="16" fill="var(--accent)"/><text x="0" y="4" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" letter-spacing="1" fill="var(--on-accent)">${n}</text></g>`).join("");
   const price = (x, y, main, sub, i, struck) => `
     <g class="lane-price${struck ? " is-struck" : ""}" style="--i:${i}">
@@ -161,14 +161,14 @@ export function lane() {
       <text x="${x}" y="${y + 10}" text-anchor="middle" font-family="var(--font-mono)" font-size="6.5" letter-spacing="1" fill="currentColor" opacity="0.75" transform="rotate(-2 ${x} ${y})">${sub}</text>
       ${struck ? `<path class="lane-price-x" d="M${x - 54} ${y + 12} L${x + 54} ${y - 10}" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" pathLength="1"/>` : ""}
     </g>`;
-  const prices = price(235, 236, "₹608 · 5 ITEMS", "YOUR OK · QUOTED 2–4 PM", 0) + price(620, 212, "₹140 · 4 ITEMS", "YOUR OK · QUOTED 5–7 PM", 1) + price(980, 236, "₹183 · 3 ITEMS", "ASKED · ₹20 OF FEES LOST IT", 2, true);
+  const prices = price(235, 236, "₹476 · 3 ITEMS", "YOUR OK · QUOTED 2–4 PM", 0) + price(620, 212, "₹140 · 4 ITEMS", "YOUR OK · QUOTED 5–7 PM", 1) + price(980, 236, "₹132 · 2 ITEMS", "YOUR OK · QUOTED 2:30 PM", 2);
   const stamp = `
     <g class="lane-stamp">
       <rect x="470" y="438" width="260" height="46" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.2" transform="rotate(-2 600 461)"/>
-      <text x="600" y="455" text-anchor="middle" font-family="var(--font-mono)" font-size="8" letter-spacing="2" fill="currentColor" opacity="0.75" transform="rotate(-2 600 461)">BEST SPLIT · 2 SHOPS · ALL BY 7 PM</text>
+      <text x="600" y="455" text-anchor="middle" font-family="var(--font-mono)" font-size="8" letter-spacing="2" fill="currentColor" opacity="0.75" transform="rotate(-2 600 461)">BEST SPLIT · 3 SHOPS · ALL BY 7 PM</text>
       <text x="600" y="476" text-anchor="middle" font-family="var(--font-heading)" font-size="19" font-weight="800" letter-spacing="-0.3" fill="currentColor" transform="rotate(-2 600 461)">₹748 · ₹66 cheaper</text>
     </g>`;
-  return `<svg class="scene scene-lane" viewBox="0 0 1200 540" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, each tagged 01, 02, 03. A dark card labelled 'the app in between: a cut of every basket' hangs over the lane, is struck through and lifts away. Then a shopping list writes itself, its items fly to the shops that sell them, each shop answers with a price after your OK, and the best split is stamped on the paving: ₹748, ₹66 cheaper.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${app}${list}<g class="lane-flight">${fly}</g><g class="lane-prices">${prices}</g>${stamp}</svg>`;
+  return `<svg class="scene scene-lane" viewBox="0 0 1200 540" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, each tagged 01, 02, 03. A dark card labelled 'the app in between: a cut of every basket' hangs over the lane, is struck through and lifts away. Then a shopping list writes itself, its items fly to the shops that sell them, each shop answers with a price after your OK, and the best split across all three shops is stamped on the paving: ₹748, ₹66 cheaper.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${app}${list}<g class="lane-flight">${fly}</g><g class="lane-prices">${prices}</g>${stamp}</svg>`;
 }
 
 /**
@@ -177,7 +177,7 @@ export function lane() {
  */
 export function ledger() {
   const a = defs("led");
-  const items = [["toor dal", "1 kg", "R"], ["rice", "5 kg", "R"], ["onion", "2 kg", "RG"], ["tomato", "1 kg", "RG"], ["potato", "1 kg", "RG"], ["coriander", "1 bunch", "G"], ["milk", "1 L", "RD"], ["eggs", "6", "RD"], ["bread", "1 loaf", "RD"]];
+  const items = [["toor dal", "1 kg", "R"], ["rice", "5 kg", "R"], ["onion", "2 kg", "RG"], ["tomato", "1 kg", "G"], ["potato", "1 kg", "RG"], ["coriander", "1 bunch", "G"], ["milk", "1 L", "D"], ["eggs", "6", "RD"], ["bread", "1 loaf", "D"]];
   const colX = { R: 760, G: 920, D: 1080 };
   const rowY = (i) => 150 + i * 36;
 
@@ -225,19 +225,19 @@ export function ledger() {
       <text x="${x + 70}" y="${252 + lines2.length * 24}" text-anchor="end" font-family="var(--font-heading)" font-size="16" font-weight="800" fill="currentColor">${total}</text>
     </g>`;
 
-  const cols = col(760, "01", "RAVI'S", "staples · 2–4 pm", 4, [["dal 1kg", "139"], ["rice 5kg", "295"], ["onion 2kg", "96"], ["tomato", "54"], ["potato", "44"], ["milk 1L", "78"], ["eggs ×6", "42"], ["bread", "54"], ["delivery", "free"]], "₹802", "8 items · 560xxx")
+  const cols = col(760, "01", "RAVI'S", "staples · 2–4 pm", 4, [["dal 1kg", "139"], ["rice 5kg", "295"], ["onion 2kg", "96"], ["potato", "44"], ["eggs ×6", "42"], ["delivery", "free"]], "₹616", "5 items · 560xxx")
     + col(920, "02", "GREEN LEAF", "produce · 5–7 pm", 4, [["onion 2kg", "64"], ["tomato", "34"], ["potato", "30"], ["coriander", "out"], ["mint", "12"], ["delivery", "free"]], "₹140", "4 items · 560xxx")
-    + col(1080, "03", "DAILY BAKE", "bakery · 2:30 pm", 4, [["milk 1L", "64"], ["eggs ×6", "54"], ["bread", "45"], ["packing", "5"], ["delivery", "15"]], "₹183", "3 items · 560xxx");
+    + col(1080, "03", "DAILY BAKE", "bakery · 2:30 pm", 4, [["milk 1L", "64"], ["eggs ×6", "54"], ["bread", "48"], ["packing", "5"], ["delivery", "15"]], "₹186", "3 items · 560xxx");
 
-  // The split: strike what loses, circle what wins, stamp the total on the page.
+  // The split: strike what is cheaper elsewhere, underline the three chosen, stamp the total on the page.
   const split = `
     <g class="led-split" data-beat="5">
-      <path class="led-mark" style="--i:0" d="M706 266 l112 -3 M706 290 l112 -3 M706 314 l112 -3" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" pathLength="1"/>
-      <path class="led-mark" style="--i:1" d="M1030 212 L1144 372 M1144 212 L1030 372" stroke="var(--accent)" stroke-width="2" pathLength="1"/>
-      <path class="led-mark" style="--i:2" d="M706 ${262 + 9 * 24 + 8} q56 10 112 0 M866 ${262 + 6 * 24 + 8} q56 10 112 0" stroke="var(--accent)" stroke-width="2.4" fill="none" stroke-linecap="round" pathLength="1"/>
+      <path class="led-mark" style="--i:0" d="M706 266 l112 -3 M706 290 l112 -3" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" pathLength="1"/>
+      <path class="led-mark" style="--i:1" d="M1026 242 l112 -3" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" pathLength="1"/>
+      <path class="led-mark" style="--i:2" d="M706 ${262 + 6 * 24 + 8} q56 10 112 0 M866 ${262 + 6 * 24 + 8} q56 10 112 0 M1026 ${262 + 5 * 24 + 8} q56 10 112 0" stroke="var(--accent)" stroke-width="2.4" fill="none" stroke-linecap="round" pathLength="1"/>
       <g class="led-stamp">
       <rect x="150" y="440" width="300" height="56" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.2" transform="rotate(-2 300 468)"/>
-      <text x="300" y="462" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="2" fill="var(--accent)" transform="rotate(-2 300 468)">BEST SPLIT · 2 SHOPS · ALL BY 7 PM</text>
+      <text x="300" y="462" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="2" fill="var(--accent)" transform="rotate(-2 300 468)">BEST SPLIT · 3 SHOPS · ALL BY 7 PM</text>
       <text x="300" y="487" text-anchor="middle" font-family="var(--font-heading)" font-size="24" font-weight="800" letter-spacing="-0.5" fill="currentColor" transform="rotate(-2 300 468)">₹748 · ₹66 cheaper</text>
       </g>
     </g>`;

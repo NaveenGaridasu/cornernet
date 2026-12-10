@@ -263,32 +263,33 @@ test("record_quote refuses an item the shop does not sell, re-checks with the sh
 test("the split: fees, thresholds and minimum orders decide; one shop can be cheapest overall", async () => {
   await run("clear_board", {});
   await run("save_list", { text: "milk 1L, 6 eggs, bread", pin: "560", needBy: "", priority: "cheapest" });
-  // Daily Bake: 64 + 54 + 45 = 163, fee 15, packing 5 -> 183. Ravi's: 78 + 42 + 54 = 174 under the
-  // ₹200 minimum (top-up 26), fee 25 -> 225. Any split sends eggs to Ravi's, which then needs a big top-up.
-  await run("record_quote", quoteFor("dailybake", [["milk", 64], ["eggs", 54], ["bread", 45]], { slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] }));
-  await run("record_quote", quoteFor("ravi", [["milk", 78], ["eggs", 42], ["bread", 54]], { slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }] }));
+  // Daily Bake: 64 + 54 + 48 = 166, fee 15, packing 5 -> 186. Ravi's has only the eggs: 42, under the
+  // ₹200 minimum (top-up 158), fee 25 -> 225. Any split sends eggs to Ravi's, which then needs that big top-up.
+  await run("record_quote", quoteFor("dailybake", [["milk", 64], ["eggs", 54], ["bread", 48]], { slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] }));
+  await run("record_quote", quoteFor("ravi", [["eggs", 42]], { slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }] }));
   let board = BasketPage.page.getState().board;
-  assert.equal(board.winner.total, "₹183");
+  assert.equal(board.winner.total, "₹186");
   assert.equal(board.winner.shops, 1);
   assert.equal(board.winner.baskets[0].shop, "Daily Bake & Dairy");
   assert.match(board.why, /Daily Bake & Dairy alone is the best buy/);
-  assert.equal(board.options.cheapest.total, "₹183");
-  assert.equal(board.options.fewest.total, "₹183");
-  assert.equal(board.options.fastest.total, "₹183");
+  assert.equal(board.options.cheapest.total, "₹186");
+  assert.equal(board.options.fewest.total, "₹186");
+  assert.equal(board.options.fastest.total, "₹186");
   // The one-shop comparison names the single shop with the cheapest full cover.
   assert.equal(board.singleShop.shopName, "Daily Bake & Dairy");
   // Now a list where the split beats one shop, and the priorities disagree.
   await run("clear_board", {});
-  await run("save_list", { text: "onion 2kg, milk 1L", pin: "560", needBy: "", priority: "cheapest" });
-  // Ravi's: 96 + 78 = 174, top-up 26, fee 25 -> 225. Green Leaf onion 64 + fee 20 -> 84. Daily Bake milk 64 + 15 + 5 -> 84. Split 168.
-  await run("record_quote", quoteFor("ravi", [["onion", 96], ["milk", 78]], { slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }] }));
+  await run("save_list", { text: "onion 2kg, 6 eggs", pin: "560", needBy: "", priority: "cheapest" });
+  // Ravi's: 96 + 42 = 138, top-up 62, fee 25 -> 225. Green Leaf onion 64 + fee 20 -> 84. Daily Bake eggs 54 + 15 + 5 -> 74. Split 158.
+  await run("record_quote", quoteFor("ravi", [["onion", 96], ["eggs", 42]], { slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }] }));
   await run("record_quote", quoteFor("greenleaf", [["onion", 64]], { slots: [{ id: "eve", label: "5–7 pm", end: "19:00", day: "today" }] }));
-  await run("record_quote", quoteFor("dailybake", [["milk", 64]], { slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] }));
+  await run("record_quote", quoteFor("dailybake", [["eggs", 54]], { slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] }));
   board = BasketPage.page.getState().board;
-  assert.equal(board.winner.total, "₹168");
+  assert.equal(board.winner.total, "₹158");
   assert.equal(board.winner.shops, 2);
   assert.deepEqual(board.winner.baskets.map((b) => b.shop).sort(), ["Daily Bake & Dairy", "Green Leaf Vegetables"]);
-  assert.match(board.why, /₹57 cheaper than buying the same items at Ravi Kirana Stores alone/);
+  assert.match(board.why, /₹67 cheaper than buying the same items at Ravi Kirana Stores alone/);
+  assert.equal(board.usualWay, null, "one shop has everything on this list, so it is the comparison");
   assert.equal(board.singleShop.total, "₹225");
   assert.equal(board.feesAvoided, "₹0", "no threshold was crossed");
   assert.equal(board.options.fewest.shops, 1);
@@ -302,7 +303,7 @@ test("the split: fees, thresholds and minimum orders decide; one shop can be che
   await run("save_list", { priority: "fastest" });
   board = BasketPage.page.getState().board;
   assert.deepEqual(board.winner.baskets.map((b) => b.shop), ["Ravi Kirana Stores"]);
-  assert.equal(board.winner.total, "₹225", "milk and onion at Ravi's, done by 6 pm; Daily Bake would not shorten it");
+  assert.equal(board.winner.total, "₹225", "eggs and onion at Ravi's, done by 6 pm; Daily Bake would not shorten it");
   // A need-by time no slot meets: flagged, not hidden.
   await run("save_list", { priority: "cheapest", needBy: "15:00" });
   board = BasketPage.page.getState().board;
@@ -326,13 +327,13 @@ test("substitutes are used only when no shop has the item, and the hand-off link
   assert.deepEqual(BasketPage.page.getState().board.winner.substitutions, ["Mint for coriander"], "Ravi's does not sell coriander either");
 });
 
-test("the hero list matches the hand-checked reference: ₹748 split vs ₹802 at Ravi's alone, ₹66 cheaper, ₹45 of fees avoided, mint for coriander, all by 7 pm", async () => {
+test("the hero list matches the hand-checked reference: ₹748 across all three shops vs ₹802 the usual way (Ravi's first, the rest elsewhere), ₹66 cheaper, ₹45 of fees avoided, mint for coriander, all by 7 pm", async () => {
   await run("clear_board", {});
   await run("save_list", { text: HERO, pin: "560034", needBy: "19:00", priority: "cheapest" });
   const quotes = {
-    ravi: { lines: [["toor-dal", 139], ["rice", 295], ["onion", 96], ["tomato", 54], ["potato", 44], ["milk", 78], ["eggs", 42], ["bread", 54]], unavailable: [{ item: "coriander", status: "not-stocked", substitutes: [] }], slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }, { id: "eve-2", label: "6–8 pm", end: "20:00", day: "today" }] },
+    ravi: { lines: [["toor-dal", 139], ["rice", 295], ["onion", 96], ["potato", 44], ["eggs", 42]], unavailable: [], slots: [{ id: "eve-1", label: "4–6 pm", end: "18:00", day: "today" }, { id: "eve-2", label: "6–8 pm", end: "20:00", day: "today" }] },
     greenleaf: { lines: [["onion", 64], ["tomato", 34], ["potato", 30]], unavailable: [{ item: "coriander", status: "out", substitutes: [{ item: "mint", lineTotal: 12 }] }], slots: [{ id: "morn", label: "7–9 am (tomorrow)", end: "09:00", day: "tomorrow" }, { id: "eve", label: "5–7 pm", end: "19:00", day: "today" }] },
-    dailybake: { lines: [["milk", 64], ["eggs", 54], ["bread", 45]], unavailable: [], slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] },
+    dailybake: { lines: [["milk", 64], ["eggs", 54], ["bread", 48]], unavailable: [], slots: [{ id: "t1530", label: "3:30–4 pm", end: "16:00", day: "today" }] },
   };
   for (const [id, q] of Object.entries(quotes)) {
     const receipt = await run("record_quote", quoteFor(id, q.lines, { unavailable: q.unavailable, slots: q.slots }));
@@ -340,17 +341,31 @@ test("the hero list matches the hand-checked reference: ₹748 split vs ₹802 a
   }
   const board = BasketPage.page.getState().board;
   assert.equal(board.winner.total, "₹748");
-  assert.equal(board.winner.shops, 2);
+  assert.equal(board.winner.shops, 3, "every shop on the lane wins part of the basket");
   assert.equal(board.winner.meetsNeedBy, true);
   assert.deepEqual(board.winner.substitutions, ["Mint for coriander"]);
   assert.equal(board.singleShop.shopName, "Ravi Kirana Stores");
-  assert.equal(board.singleShop.total, "₹802");
-  assert.deepEqual(board.singleShop.missing, ["Coriander"]);
+  // Ravi's alone has five of the nine: 139 + 295 + 96 + 44 + 42 = 616, delivery free over ₹399.
+  assert.equal(board.singleShop.total, "₹616");
+  assert.equal(board.singleShop.covers, 5);
+  assert.deepEqual(board.singleShop.missing, ["Tomato", "Coriander", "Milk", "Bread"]);
+  // The usual way: Ravi's first (616), then milk and bread at Daily Bake (112 + 15 + 5 = 132), then tomato
+  // at Green Leaf (34, under its ₹99 free-delivery line, + 20 = 54). 802 for eight items; nobody has coriander.
+  assert.equal(board.usualWay.total, "₹802");
+  assert.equal(board.usualWay.shops, 3);
+  assert.equal(board.usualWay.covers, 8);
+  assert.equal(board.usualWay.first, "Ravi Kirana Stores");
+  assert.deepEqual(board.usualWay.order, ["Ravi Kirana Stores", "Daily Bake & Dairy", "Green Leaf Vegetables"]);
+  assert.deepEqual(board.usualWay.missing, ["Coriander"]);
+  assert.deepEqual(board.usualWay.baskets.map((b) => [b.shop, b.total]), [["Ravi Kirana Stores", "₹616"], ["Daily Bake & Dairy", "₹132"], ["Green Leaf Vegetables", "₹54"]]);
   assert.equal(board.feesAvoided, "₹45");
-  assert.match(board.why, /^₹66 cheaper than buying the same items at Ravi Kirana Stores alone, which has no coriander\. Everything arrives by 7 pm\.$/);
+  assert.match(board.why, /^₹66 cheaper, for the same items, than filling up at Ravi Kirana Stores first and buying the rest elsewhere\. Everything arrives by 7 pm\.$/);
   const ravi = board.winner.baskets.find((b) => b.shop === "Ravi Kirana Stores");
   const greenleaf = board.winner.baskets.find((b) => b.shop === "Green Leaf Vegetables");
-  assert.equal(ravi.total, "₹608");
+  const dailybake = board.winner.baskets.find((b) => b.shop === "Daily Bake & Dairy");
+  assert.equal(ravi.total, "₹476", "dal, rice and eggs");
+  assert.equal(dailybake.total, "₹132", "milk and bread, plus its flat ₹15 delivery and ₹5 packing");
+  assert.equal(dailybake.delivery, "₹15");
   assert.equal(ravi.delivery, "Free");
   assert.equal(ravi.slot, "4–6 pm");
   assert.equal(greenleaf.total, "₹140");
@@ -362,12 +377,12 @@ test("the hero list matches the hand-checked reference: ₹748 split vs ₹802 a
   const why = (shopId, item) => BasketRules.whyHere(lineAt(shopId, item), shopId, BasketPage.page.quotes, "cheapest");
   assert.equal(why("greenleaf", "onion").text, "₹32 less than at Ravi's, which asked ₹96.");
   assert.equal(why("ravi", "toor-dal").text, "Only Ravi's quoted this.");
-  assert.equal(why("ravi", "milk").text, "Daily Bake asked ₹64, ₹14 less, but the whole basket costs less this way once fees are counted.");
+  assert.equal(why("ravi", "eggs").text, "₹12 less than at Daily Bake, which asked ₹54.");
+  assert.equal(why("dailybake", "milk").text, "Only Daily Bake quoted this.");
   assert.equal(why("greenleaf", "mint").text, "No shop asked has coriander today. Mint is Green Leaf's own swap for it.");
-  assert.equal(why("ravi", "milk").kind, "dearer");
-  // The page shows it: winner card, two baskets with cart links, three quote chips.
+  // The page shows it: winner card, three baskets with cart links, three quote chips.
   assert.equal(document.getElementById("board-winner").hidden, false);
-  assert.equal(document.getElementById("board-baskets").children.length, 2);
+  assert.equal(document.getElementById("board-baskets").children.length, 3);
   assert.equal(document.getElementById("board-quotes").children.length, 3);
   assert.equal(rupees(74800), "₹748");
 });
@@ -439,7 +454,8 @@ test("the neighbourhood clock: demo time is Sat 2:00 pm in Asia/Kolkata for ever
   assert.deepEqual(results[0].live, { day: "Sat", time: "14:00" });
   assert.equal(results[0].total, "₹748");
   assert.equal(results[0].meets, true);
-  assert.deepEqual(results[0].baskets, [["Ravi Kirana Stores", "₹608", "2–4 pm"], ["Green Leaf Vegetables", "₹140", "5–7 pm"]]);
+  assert.deepEqual(results[0].baskets, [["Ravi Kirana Stores", "₹476", "2–4 pm"], ["Green Leaf Vegetables", "₹140", "5–7 pm"], ["Daily Bake & Dairy", "₹132", "2:30 pm–3 pm"]]);
+  assert.match(results[0].why, /^₹66 cheaper, for the same items, than filling up at Ravi Kirana Stores first/);
   assert.ok(results[0].requests.every((r) => r.includes(" Now Sat 14:00. ") && r.length <= 140), "every request carries the stamp and fits");
 });
 

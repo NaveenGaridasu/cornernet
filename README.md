@@ -17,6 +17,32 @@ It is four interconnected open agentic websites, built to the
 All shops, brands, people, prices and the neighbourhood ("Lakeview Layout", PIN area 560) are
 fictional sample data.
 
+## Try it in 60 seconds
+
+The live site is **https://cornernet.pages.dev**. The assistant runs in your browser on your own
+AI key, so it needs one. The quickest free way:
+
+1. Open the site, scroll to **Ask CornerNet**, open **⚙ AI model settings** and press
+   **Connect with OpenRouter**.
+2. Sign in on OpenRouter (a free account works) and approve. There is nothing to copy or paste, and
+   you come back to the page connected to a free model.
+3. Press **Try the example list**, then type **get quotes for my list**. Allow each shop when its
+   approval card appears. The best basket should read **₹748 across three shops, ₹66 cheaper**.
+
+Good to know:
+
+- The free model has a daily limit and can be slow. If you already have an Otari or OpenRouter key,
+  paste it in the same settings for a faster run.
+- The key is saved only in your browser. On OpenRouter's keys page you can set a spending limit on
+  it or revoke it at any time.
+- No key? The list, the "who sees what" panel, the shop pages and every price work without one.
+  Only the chat and the cross-shop quotes need the assistant.
+
+![A seven-step walkthrough: the example list, one approval card, the quotes, the best basket and the shop's cart](basket/media/walkthrough.gif)
+
+*The walkthrough was recorded with the project's scripted test model (`tools/mock_llm.py`), which the
+tests use. A real run shows the same steps on your own key and takes longer.*
+
 ## The problem
 
 If AI agents only ever talk to a few giant platforms, the corner shop disappears from the
@@ -47,9 +73,10 @@ shop has to know.
    number that differs is corrected to the shop's value and flagged on the chip.
 6. **The page, not the model, works out the split:** item totals, delivery fees with free-delivery
    thresholds, minimum-order top-ups, packing, and a slot that meets your time, for every
-   assignment of items to shops. The winner card says why ("₹66 cheaper than buying the same items
-   at Ravi Kirana Stores alone, which has no coriander. Everything arrives by 7 pm."), with
-   "fees you avoided" and the one-shop comparison. An internal **substitution helper** agent explains
+   assignment of items to shops. The winner card says why ("₹66 cheaper, for the same items,
+   than filling up at Ravi Kirana Stores first and buying the rest elsewhere. Everything arrives by
+   7 pm."), with "fees you avoided" and the usual-way comparison. In the example, all three shops
+   win part of the list and no shop is asked about anything it does not sell. An internal **substitution helper** agent explains
    out-of-stock items and substitutes in plain words, from the quotes only.
 7. Ordering happens on each shop's own site: "Order at Ravi Kirana Stores" opens the shop with that
    sub-basket in its cart (`#cart=toor-dal:1kg,rice:5kg,...`, no personal data). The shop's own

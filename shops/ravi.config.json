@@ -23,7 +23,7 @@
   "data": {
     "id": "ravi",
     "name": "Ravi Kirana Stores",
-    "character": "Family-run. Cheapest staples, pricier vegetables and packaged milk. A bit slow.",
+    "character": "Family-run. Cheapest staples. Stocks onions, potatoes and eggs too, pricier than the market. A bit slow.",
     "address": "Shop 4, Lakeview Layout Main Road",
     "pinArea": "560",
     "deliveryPins": [
@@ -37,13 +37,11 @@
       "snacks",
       "household",
       "vegetables",
-      "eggs",
-      "dairy",
-      "bakery"
+      "eggs"
     ],
     "delivery": {
       "fee": 2500,
-      "freeOver": 49900,
+      "freeOver": 39900,
       "minimumOrder": 20000,
       "packing": 0,
       "slotNote": "Afternoon and evening slots. Order before 5 pm for same-day.",
@@ -80,8 +78,8 @@
     },
     "policies": [
       "Minimum order ₹200. Smaller orders need a top-up; the cart tells you how much.",
-      "Delivery ₹25, free on orders over ₹499.",
-      "Staples are below MRP and the bigger pack is cheaper per kg. Vegetables, milk and bread are stocked for convenience and cost more than the market.",
+      "Delivery ₹25, free on orders over ₹399.",
+      "Staples are below MRP and the bigger pack is cheaper per kg. Onions and potatoes are stocked for convenience and cost more than the market.",
       "Loose items (rice, dal, sugar) are weighed in the shop; packed items carry the printed MRP.",
       "Demo shop: no payment is taken and nothing is delivered."
     ],
@@ -425,18 +423,6 @@
         "stock": "in"
       },
       {
-        "code": "RK-182",
-        "item": "tomato",
-        "name": "Tomato",
-        "brand": "Loose",
-        "pack": 1,
-        "unit": "kg",
-        "price": 5400,
-        "mrp": 5400,
-        "stock": "in",
-        "notes": "Small stock, market is cheaper"
-      },
-      {
         "code": "RK-190",
         "item": "eggs",
         "name": "Eggs",
@@ -447,30 +433,6 @@
         "mrp": 4200,
         "stock": "low",
         "notes": "Tray of 6, ₹7 each. Few left today"
-      },
-      {
-        "code": "RK-191",
-        "item": "milk",
-        "name": "UHT toned milk (tetra)",
-        "brand": "Lakeview Dairy",
-        "pack": 1,
-        "unit": "l",
-        "price": 7800,
-        "mrp": 7800,
-        "stock": "in",
-        "notes": "Long-life pack, at MRP"
-      },
-      {
-        "code": "RK-192",
-        "item": "bread",
-        "name": "Packaged sandwich bread",
-        "brand": "Chotu",
-        "pack": 1,
-        "unit": "piece",
-        "price": 5400,
-        "mrp": 5400,
-        "stock": "in",
-        "notes": "400 g, packaged, 3-day shelf life"
       }
     ],
     "substitutions": {

@@ -81,6 +81,8 @@ export class BasketPage {
     this.settings = { pin: "560", needBy: "19:00", priority: "cheapest" };
     this.quotes = [];
     this.contacts = [];
+    // Shops that were allowed and asked but had sent no quote when the assistant's turn ended.
+    this.silent = new Set();
     this.version = 0;
     // Set by site.js once the runtime is up: re-checks quotes with the shops' own tools.
     this.verifier = null;
@@ -140,6 +142,7 @@ export class BasketPage {
       why: split.comparison.why,
       feesAvoided: split.comparison.feesAvoided,
       singleShop: split.comparison.single,
+      usualWay: split.comparison.usual,
       options: Object.fromEntries(Object.entries(split.options).map(([key, candidate]) => [key, { total: rupees(candidate.totalPaise), shops: candidate.shops, meetsNeedBy: candidate.meetsNeedBy }])),
       uncovered: split.uncovered,
     };
@@ -240,7 +243,27 @@ export class BasketPage {
     this.contacts.push({ at: new Date().toISOString().slice(11, 19), ...entry });
     this.renderReceipt();
     // A consent answer changes that shop's row on the board ("Asking…" or "Declined") at once.
-    if (entry.decision) this.renderBoard();
+    if (entry.decision) {
+      const again = PARTNERS.find((shop) => shop.name === entry.shop || entry.host === new URL(shop.origin).host);
+      if (again) this.silent.delete(again.id);
+      this.renderBoard();
+    }
+  }
+
+  /**
+   * The assistant's turn is over. A shop that was allowed and asked but sent no quote
+   * (its site is down, or its agent gave up) stops saying "Asking…": its row says so
+   * plainly, and the split goes on with the shops that did answer. Called by site.js.
+   */
+  turnEnded() {
+    const before = this.silent.size;
+    for (const shop of PARTNERS) {
+      const contacts = this.contacts.filter((entry) => entry.decision && (entry.shop === shop.name || entry.host === new URL(shop.origin).host));
+      const last = contacts[contacts.length - 1];
+      const quoted = this.quotes.some((entry) => entry.shop === shop.id);
+      if (last && last.decision === "allowed" && !quoted) this.silent.add(shop.id);
+    }
+    if (this.silent.size !== before) this.renderBoard();
   }
 
   // ---------- rendering ----------
@@ -396,6 +419,8 @@ export class BasketPage {
           meta: stale ? "Ask again for the new list." : quote.verification.note });
       } else if (last && last.decision === "declined") {
         rows.push({ shop, state: "declined", label: "Declined", meta: "Nothing was sent. Its items stay with the other shops." });
+      } else if (last && last.decision === "allowed" && this.silent.has(shop.id)) {
+        rows.push({ shop, state: "silent", label: "No answer", meta: "It did not answer this time, so its items are left out. Ask again to retry." });
       } else if (last && last.decision === "allowed") {
         rows.push({ shop, state: "asking", label: "Asking…", meta: `${mine.items.length} item${mine.items.length === 1 ? "" : "s"} sent, waiting for its answer` });
       } else {
@@ -422,7 +447,7 @@ export class BasketPage {
       text.append(el("span", "ask-name", row.shop.name), el("br"), el("span", "ask-meta", row.meta));
       const state = el("span", "ask-state");
       if (row.state === "answered" || row.state === "corrected" || row.state === "unverified") state.append(art(ICON_CHECK, "ask-icon"));
-      else if (row.state === "declined") state.append(art(SHUTTER, "ask-icon"));
+      else if (row.state === "declined" || row.state === "silent") state.append(art(SHUTTER, "ask-icon"));
       else if (row.state === "asking") state.append(el("span", "skeleton", "asking"));
       else if (row.state === "waiting") state.append(art(ICON_CLOCK, "ask-icon"));
       state.append(el("span", null, row.label));
@@ -459,7 +484,7 @@ export class BasketPage {
     title.append(el("p", "winner-badge", best.shops > 1 ? `Best split · ${best.shops} shops${best.meetsNeedBy && this.settings.needBy ? ` · all by ${clock12(this.settings.needBy)}` : ""}` : "Best buy · one shop"), total);
     const badges = el("div", "winner-badges");
     if (c.single && c.savingPaise > 0 && best.shops > 1) {
-      const save = el("span", "badge-save", `${c.saving} cheaper than one shop`);
+      const save = el("span", "badge-save", c.usual ? `${c.saving} cheaper than the usual way` : `${c.saving} cheaper than one shop`);
       Motion.shimmer(save, `${best.totalPaise}`);
       badges.append(save);
     }
@@ -471,7 +496,8 @@ export class BasketPage {
     Motion.rise(winner, `${best.totalPaise}:${this.quotes.length}`);
     const facts = el("dl", "winner-facts");
     const rows = [["Items covered", `${c.bestCovers} of ${c.itemCount}`], ["Fees you avoided", c.feesAvoidedPaise ? c.feesAvoided : "None to avoid"]];
-    if (c.single) rows.push([`${c.single.shopName} alone`, `${c.single.total} for ${c.single.covers} of ${c.itemCount}${c.single.missing.length ? ` (no ${c.single.missing.map((name) => name.toLowerCase()).join(", ")})` : ""}`]);
+    if (c.usual) rows.push(["The usual way", `${c.usual.total} for ${c.usual.covers} of ${c.itemCount}: ${c.usual.first} first, the rest elsewhere`]);
+    else if (c.single) rows.push([`${c.single.shopName} alone`, `${c.single.total} for ${c.single.covers} of ${c.itemCount}${c.single.missing.length ? ` (no ${c.single.missing.map((name) => name.toLowerCase()).join(", ")})` : ""}`]);
     if (best.substitutions.length) rows.push(["Substitutions", best.substitutions.join("; ")]);
     if (split.uncovered.length) rows.push(["Not available anywhere", split.uncovered.join(", ")]);
     for (const [label, value] of rows) facts.append(el("dt", null, label), el("dd", null, value));

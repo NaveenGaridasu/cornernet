@@ -17,7 +17,7 @@
   <a class="skip" href="#prices">Skip to today's prices</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="logo" href="#top" aria-label="{{NAME}} home">{{LOGO_SVG}}<span class="logo-text">{{NAME}}<small>{{OWNER}}</small></span></a>
+      <a class="logo" href="#top">{{LOGO_SVG}}<span class="logo-text">{{NAME}}<small>{{OWNER}}</small></span></a>
       <div class="clock" id="demo-clock" aria-live="polite"></div>
       <nav aria-label="Main">
         <a href="#prices">Today's prices</a>
@@ -42,11 +42,11 @@
           </p>
           <p class="agent-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Open agentic website · <a href="agent-manifest.json">manifest</a> · <a href="{{NETWORK}}.network.json">network</a></p>
         </div>
-        <aside class="hero-card" aria-labelledby="hero-card-title">
+        <section class="hero-card" aria-labelledby="hero-card-title">
           <h2 id="hero-card-title">Today at {{SHORT}}</h2>
           <dl id="hero-facts" class="hero-facts"></dl>
           <p class="hero-card-foot">Your basket agent can ask us too: prices, stock, fees and slots are published as an open agent, and your cart and order stay on this page.</p>
-        </aside>
+        </section>
       </div>
     </section>
 
@@ -106,7 +106,7 @@
             <div id="delivery-result" class="check-result" aria-live="polite" hidden></div>
           </form>
         </div>
-        <aside class="about card" aria-labelledby="about-heading">
+        <section class="about card" aria-labelledby="about-heading">
           <h3 id="about-heading">About {{SHORT}}</h3>
           <p class="about-owner">{{OWNER}}</p>
           <p>{{ABOUT}}</p>
@@ -115,7 +115,7 @@
             <dt>Hours</dt><dd id="support-hours"></dd>
             <dt>Call</dt><dd id="support-phone"></dd>
           </dl>
-        </aside>
+        </section>
       </div>
     </section>
 

@@ -86,7 +86,7 @@ browser runtime (nsdeploy-based), Neuro SAN HOCON, Node.js test runner, Playwrig
 | 0:27 | CornerNet "Your list" + privacy panel | "On CornerNet I paste my list. This panel shows exactly what each shop will be asked: only the items it sells, my PIN area and the time. My full list and address never leave the page." |
 | 0:45 | Type "get quotes for my list"; consent card | "Before anything is sent, it asks me: contact Ravi's, at this origin, with this exact request. I allow it." |
 | 1:00 | Agents panel, board fills | "Each shop's own agent runs in my browser, on my key, using that shop's live price and delivery tools. The page re-checks every quote against the shop's own tool and the answers land on the board." |
-| 1:15 | Winner card, baskets, fees avoided | "The page does the math, not the AI: the cheapest split is ₹748, ₹66 less than one shop, ₹45 of fees avoided, everything by 7 pm. Green Leaf is out of coriander, so it offers mint." |
+| 1:15 | Winner card, baskets, fees avoided | "The page does the math, not the AI: the cheapest split is ₹748 across all three shops, ₹66 less than the usual way of filling up at the kirana first, everything by 7 pm. Green Leaf is out of coriander, so it offers mint." |
 | 1:35 | "Order at Ravi Kirana Stores" → shop cart, order dialog | "Ordering happens on the shop's own site, with the basket already in the cart and a confirmation that shows every fee." |
 | 1:43 | Back to CornerNet | "Shops publish, your agent compares, and no middleman owns the customer. That's the open agentic web. Thanks!" |
 

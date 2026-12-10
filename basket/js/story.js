@@ -126,9 +126,9 @@ function laneHover() {
   };
   // What each shop answered for the example list, shown on its shopfront. The hero demo's own numbers.
   const SLIPS = {
-    "01": { name: "Ravi Kirana Stores", asked: "Asked about 8 items · saw PIN area only", rows: [["Dal, rice, milk, eggs, bread", "₹608"], ["Onion, tomato, potato", "₹66 less next door"], ["Coriander", "not stocked"]], foot: "Delivery free over ₹499 · 2–4 pm", verdict: "In the split · ₹608", used: true },
+    "01": { name: "Ravi Kirana Stores", asked: "Asked about 5 items · saw PIN area only", rows: [["Dal, rice, eggs", "₹476"], ["Onion, potato", "₹46 less next door"]], foot: "Delivery free over ₹399 · 2–4 pm", verdict: "In the split · ₹476", used: true },
     "02": { name: "Green Leaf Vegetables", asked: "Asked about 4 items · saw PIN area only", rows: [["Onion, tomato, potato", "₹128"], ["Coriander is out: mint instead", "₹12"]], foot: "Delivery free over ₹99 · 5–7 pm", verdict: "In the split · ₹140", used: true },
-    "03": { name: "Daily Bake & Dairy", asked: "Asked about 3 items · saw PIN area only", rows: [["Milk, eggs, bread", "₹163"], ["Delivery ₹15 + packing ₹5", "₹20"]], foot: "₹183 in all · Ravi's has the same three for ₹174", verdict: "Not needed this time", used: false },
+    "03": { name: "Daily Bake & Dairy", asked: "Asked about 3 items · saw PIN area only", rows: [["Milk, bread", "₹112"], ["Eggs", "₹12 less at Ravi's"], ["Delivery ₹15 + packing ₹5", "₹20"]], foot: "Any half hour · next 2:30 pm", verdict: "In the split · ₹132", used: true },
   };
   const scene = byId("hero-scene");
   const slip = document.createElement("div");
@@ -180,11 +180,13 @@ function receiptLinks() {
   const note = byId("split-note");
   if (!grid || !note) return;
   const NOTES = {
-    staples: "Dal, rice, milk, eggs and bread cost ₹608 at Ravi's either way.",
-    veg: "Onion, tomato and potato: ₹194 at Ravi's, ₹128 at Green Leaf. That is the ₹66 saved.",
-    coriander: "Ravi's has no coriander. Green Leaf is out today and offers mint for ₹12.",
-    delivery: "Delivery is free at both shops, so ₹45 of fees never appear.",
-    ok: "You said OK twice. Each shop got only its own items and your PIN area.",
+    staples: "Dal, rice and eggs cost ₹476 at Ravi's either way.",
+    veg: "Onion and potato: ₹140 at Ravi's, ₹94 at Green Leaf. That saves ₹46.",
+    tomato: "Only Green Leaf has tomato. ₹34 either way.",
+    dairy: "Only Daily Bake has milk and bread. ₹112 either way.",
+    coriander: "No shop has coriander today. Green Leaf offers mint for ₹12.",
+    delivery: "With all the vegetables in one basket, Green Leaf delivers free. That saves ₹20. Daily Bake's ₹20 is the same either way.",
+    ok: "You said OK three times. Each shop got only its own items and your PIN area.",
   };
   const rows = [...grid.querySelectorAll("li[data-link]")];
   const light = (keys) => {
