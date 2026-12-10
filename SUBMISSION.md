@@ -7,7 +7,7 @@ Design, Potential Impact, Quality of the Idea.
 
 - [x] Deploy the 4 sites to 4 origins: https://cornernet.pages.dev, https://ravi-kirana.pages.dev, https://green-leaf-veg.pages.dev, https://daily-bake-dairy.pages.dev (Dec 10).
 - [ ] Try one real run on the live site with your own key.
-- [ ] Public GitHub repo with this folder (no keys in it, fresh history).
+- [x] Public GitHub repo with this folder (no keys in it, fresh history): https://github.com/NaveenGaridasu/cornernet (Dec 10).
 - [ ] Record the video (<2 min, **your own voice**, in a browser, no music) → YouTube, Public.
 - [ ] Screenshots: `shots/` (see list below).
 - [ ] If you use Otari for the live run: your Otari account email + 1–2 sentences on a problem you hit.

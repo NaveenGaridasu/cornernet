@@ -74,6 +74,8 @@ live time. The clock reaches a shop only as the stamp in the request.
 | Fail closed; refusals change nothing; stale versions refused | `{ok:false, reason}` everywhere; `expectedVersion` on orders |
 | Discovery files | `.well-known/nsdeploy*.json`, `agent-mcp.json` |
 
+<a id="publish-your-shop"></a>
+
 ## The shop kit (shared tool)
 
 `shop-kit/` + one JSON config = an agentic shop website. `shops/*.config.json` holds the brand,
