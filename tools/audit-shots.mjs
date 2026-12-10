@@ -39,7 +39,7 @@ for (const width of [1440, 390]) {
 
   // ---- CornerNet ----
   await page.goto(`${CORNERNET}/`);
-  await page.waitForSelector("#demo-clock b");
+  await page.waitForSelector("#demo-clock[data-mounted] b");
   // The home reveals its copy and the ledger story on scroll; the audit shows every sheet read.
   await page.waitForTimeout(6200); // let the hero's load sequence finish
   await page.evaluate(() => {
@@ -91,15 +91,15 @@ for (const width of [1440, 390]) {
   await page.dispatchEvent("#list-text", "change");
   await settle();
   await shot("cornernet-board-stale", "#board");
-  await page.click("#demo-clock button");
+  await page.click("#demo-clock[data-mounted] button");
   await settle();
   await shot("cornernet-header-live", "header.topbar");
-  await page.click("#demo-clock button");
+  await page.click("#demo-clock[data-mounted] button");
 
   // ---- Shops ----
   for (const [id, shop] of Object.entries(SHOPS)) {
     await page.goto(`${shop.url}/`);
-    await page.waitForSelector("#demo-clock b");
+    await page.waitForSelector("#demo-clock[data-mounted] b");
     await settle();
     await shot(`${id}-home-full`);
     await shot(`${id}-header`, "header.topbar");
@@ -127,12 +127,12 @@ for (const width of [1440, 390]) {
     // A small cart (under Ravi's minimum), then the hand-off cart from CornerNet.
     await page.goto(`${shop.url}/${shop.small}`);
     await page.reload();
-    await page.waitForSelector("#demo-clock b");
+    await page.waitForSelector("#demo-clock[data-mounted] b");
     await settle();
     await shot(`${id}-cart-small`, "#cart");
     await page.goto(`${shop.url}/${shop.cart}`);
     await page.reload();
-    await page.waitForSelector("#demo-clock b");
+    await page.waitForSelector("#demo-clock[data-mounted] b");
     await settle();
     await shot(`${id}-cart-handoff`, "#cart");
     await shot(`${id}-prices-in-cart`, "#prices");

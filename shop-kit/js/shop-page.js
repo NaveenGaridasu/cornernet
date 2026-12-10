@@ -6,13 +6,12 @@ import { SHOP, ORDER_PREFIX } from "./shop-data.js";
 import { ShopRules, rupees } from "./shop-rules.js";
 import { CATEGORIES, ITEM_BY_CODE, toBaseUnits } from "./item-vocabulary.js";
 import { DemoClock } from "./demo-clock.js";
+import { PROMISE_ICONS, promiseParts, heroFacts } from "./promise.js";
 import { Motion } from "./motion.js";
 import { illustrationFor } from "./illustrations.js";
 
 const ICON_RIBBON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7 21l5-2.5L17 21l-2-7.5"/></svg>`;
 const ICON_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
-const ICON_CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
-const ICON_TRUCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>`;
 
 /** A span holding inline SVG. The tests' DOM stub has no innerHTML; setting it there is harmless. */
 function art(markup, className) {
@@ -450,28 +449,18 @@ export class ShopPage {
 
   /** The delivery promise under the header and the "Today at" card in the hero, from the slots on offer now. */
   renderPromise(slots) {
-    const next = slots[0];
-    const d = SHOP.delivery;
     const bar = byId("promise-bar");
-    const nextText = next ? `Next slot ${next.label}${next.day === "tomorrow" ? "" : " today"}` : "No more slots today";
-    const feeText = d.freeOver ? `Free delivery over ${rupees(d.freeOver)}` : d.fee ? `${rupees(d.fee)} delivery` : "Free delivery";
-    const minText = d.minimumOrder ? `Minimum order ${rupees(d.minimumOrder)}` : "No minimum order";
     if (bar) {
-      const parts = [[ICON_CLOCK, nextText, "promise-next"], [ICON_TRUCK, feeText], [null, minText]];
-      bar.replaceChildren(...parts.map(([icon, text, cls]) => {
+      bar.replaceChildren(...promiseParts(slots).map(({ icon, text, cls }) => {
         const span = el("span", cls || null);
-        if (icon) span.append(art(icon, "promise-icon"));
+        if (icon) span.append(art(PROMISE_ICONS[icon], "promise-icon"));
         span.append(el("span", null, text));
         return span;
       }));
     }
     const facts = byId("hero-facts");
     if (facts) {
-      const rows = [["Next slot", next ? `${next.label}${next.day === "tomorrow" || /tomorrow/i.test(next.label) ? "" : " today"}` : "Tomorrow morning", "is-next"], ["Delivery", d.fee ? `${rupees(d.fee)}${d.freeOver ? `, free over ${rupees(d.freeOver)}` : ""}` : "Free"]];
-      if (d.minimumOrder) rows.push(["Minimum order", rupees(d.minimumOrder)]);
-      if (d.packing) rows.push(["Packing", rupees(d.packing)]);
-      rows.push(["Open", SHOP.support.hours.replace(/^Every day, /, "")]);
-      facts.replaceChildren(...rows.flatMap(([k, v, cls]) => [el("dt", null, k), el("dd", cls || null, v)]));
+      facts.replaceChildren(...heroFacts(slots).flatMap(({ label, value, cls }) => [el("dt", null, label), el("dd", cls || null, value)]));
     }
   }
 

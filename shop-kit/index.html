@@ -18,7 +18,7 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="logo" href="#top">{{LOGO_SVG}}<span class="logo-text">{{NAME}}<small>{{OWNER}}</small></span></a>
-      <div class="clock" id="demo-clock" aria-live="polite"></div>
+      <div class="clock" id="demo-clock" aria-live="polite">{{CLOCK_HTML}}</div>
       <nav aria-label="Main">
         <a href="#prices">Today's prices</a>
         <a href="#delivery">Delivery</a>
@@ -27,7 +27,7 @@
       </nav>
     </div>
   </header>
-  <div class="promise-bar"><div class="wrap" id="promise-bar" aria-live="polite"></div></div>
+  <div class="promise-bar"><div class="wrap" id="promise-bar" aria-live="polite">{{PROMISE_HTML}}</div></div>
 
   <main id="top">
     <section class="hero band band-glow on-primary">
@@ -44,7 +44,7 @@
         </div>
         <section class="hero-card" aria-labelledby="hero-card-title">
           <h2 id="hero-card-title">Today at {{SHORT}}</h2>
-          <dl id="hero-facts" class="hero-facts"></dl>
+          <dl id="hero-facts" class="hero-facts">{{HERO_FACTS_HTML}}</dl>
           <p class="hero-card-foot">Your basket agent can ask us too: prices, stock, fees and slots are published as an open agent, and your cart and order stay on this page.</p>
         </section>
       </div>

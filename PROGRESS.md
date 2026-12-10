@@ -134,6 +134,15 @@ Every new movement is tied to something the product does; nothing hijacks scroll
 - **Lighthouse mobile (PageSpeed Insights, Dec 10):** CornerNet 83 performance / 100 accessibility / 100 best practices / 91 SEO; Ravi's 86 / 100 / 100 / 91; Daily Bake 100 / 100 / 100 / 91; Green Leaf's run did not finish on Google's side in two tries (same kit as the other two shops). Target was 95. Two causes, not fixed yet: (1) layout shift while the web font arrives (CornerNet 0.358 on `<main>`, Ravi's 0.271 on the hero and the hero card; Daily Bake got 0.043 on the same kit, so it depends on timing); (2) no `robots.txt`, so Cloudflare serves the home page in its place and the SEO check fails.
 - **Not verified:** real-model runs on the live sites (allow, decline, injection through a shop's product notes, "pay for me"). They need a key connected on `cornernet.pages.dev` in the visitor's own browser. The decline path is proven with the scripted model only (zero requests reach the declined shop).
 
+### Lighthouse fixes: layout shift and robots.txt (Dec 10, late night)
+
+- **Cause of the layout shift:** not the fonts. The header clock, the shops' delivery strip and the "Today at" hero card were empty in the HTML and filled in by script. When the scripts arrived after the first paint, the page jumped. Reproduced locally by delaying scripts 1.2 s on a 412 px phone: CornerNet 0.357 (PageSpeed had said 0.358), Ravi's 0.259, Daily Bake 0.043.
+- **Fix:** `build.mjs` now writes the demo-time content into each page (`{{CLOCK_HTML}}`, `{{PROMISE_HTML}}`, `{{HERO_FACTS_HTML}}`), from the same functions the page scripts use (`DemoClock.parts()`, and `promiseParts()` / `heroFacts()` in the new `shop-kit/js/promise.js`). The scripts then draw the identical thing and wire the button; the mounted clock carries `data-mounted`, which the screenshot tools now wait for. The shops' product grid holds 70vh while empty so the cart section no longer jumps on desktop.
+- **robots.txt:** `build.mjs` writes `User-agent: *` / `Allow: /` into every site.
+- **Checked:** the prebuilt HTML is character-for-character what the scripts draw, on all four sites. 59 of 59 unit tests pass. With late scripts, layout shift is 0.000 on the three shops and 0.025 on CornerNet (the hero legend moving when the scroll scene starts) at 412 and 360 px, and 0.004 to 0.035 on desktop (font swap).
+- **Redeployed and re-run on live (PageSpeed Insights, mobile, Dec 10):** CornerNet, Ravi's, Green Leaf and Daily Bake each score 100 performance / 100 accessibility / 100 best practices / 100 SEO. Layout shift: 0.025, 0.027, 0.001, 0.002.
+- **Not scored, still listed by PageSpeed:** "llms.txt does not follow recommendations" and "ARD manifest is invalid" (there is no `llms.txt`, so the host answers with the home page).
+
 ### Cleanup for the public repo (Dec 9, later)
 
 - The earlier domain's code, configs, screenshots and audit were removed from the folder; the briefs, README and SUBMISSION now describe CornerNet only. The pivot brief and the pre-pivot progress log live in `private/` (git-ignored). Shop request logs moved to `~/cornernet-logs/` (launch entries and `tools/e2e-mock.mjs` updated). The repo is still the local-only history; a fresh history for the public repo is prepared next and needs the owner's go-ahead before anything is created or pushed. The working folder on this Mac still carries the old project name; the public repo should be called `cornernet`.
@@ -176,7 +185,7 @@ Every new movement is tied to something the product does; nothing hijacks scroll
 
 1. Live run on the deployed sites with a real key (the owner's step: connect in ⚙ AI model settings on cornernet.pages.dev), then: decline a shop, an unknown item, an injection line in the list, "pay for me". (Hero list, coriander substitution and "pay for me" passed on Dec 10.)
 2. Phase 2: ask for the four site names, `node build.mjs --env prod`, deploy, `check_partner.mjs` from the CornerNet origin.
-3. Lighthouse: stop the layout shift on load (reserve the hero's height, steadier font loading) and add a `robots.txt` to each site, then redeploy. Design: best-basket board from the Figma file; a stacked phone version of the ledger drawing; final gallery and the 1600×900 cover.
+3. Design: best-basket board from the Figma file; a stacked phone version of the ledger drawing; final gallery and the 1600×900 cover.
 4. Fourth shop from the kit.
 
 ## Open issues

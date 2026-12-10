@@ -91,28 +91,47 @@ export class DemoClock {
     return `${DemoClock.mode === "live" ? "Live time" : "Demo time"}: ${DemoClock.label()} · ${PLACE}`;
   }
 
+  /**
+   * The words the header clock shows in a mode. build.mjs writes the demo ones into each
+   * page's HTML, so the header is complete on first paint and nothing moves when this
+   * script arrives; mount() then draws the same thing and wires the button.
+   */
+  static parts(mode = DemoClock.mode) {
+    const live = mode === "live";
+    const when = live ? DemoClock.kolkata(DemoClock.dateNow()) : DemoClock.DEMO;
+    return {
+      text: `${live ? "Live time" : "Demo time"}: ${DemoClock.label(when)}`,
+      place: ` · ${PLACE}`,
+      button: live ? "Use demo time" : "Use live time",
+      title: live ? "Back to the fixed demo clock, Saturday 2:00 pm in Lakeview Layout." : "Switch to the real time in Lakeview Layout (Asia/Kolkata).",
+    };
+  }
+
   /** Render the clock and its toggle into a header container, and keep it current. */
   static mount(container) {
     if (!container || typeof document === "undefined") return;
     const draw = () => {
+      const parts = DemoClock.parts();
       container.textContent = "";
       const text = document.createElement("span");
       text.className = "clock-text";
       const strong = document.createElement("b");
-      strong.textContent = `${DemoClock.mode === "live" ? "Live time" : "Demo time"}: ${DemoClock.label()}`;
+      strong.textContent = parts.text;
       text.appendChild(strong);
       const place = document.createElement("span");
       place.className = "clock-place";
-      place.textContent = ` · ${PLACE}`;
+      place.textContent = parts.place;
       text.appendChild(place);
       const button = document.createElement("button");
       button.type = "button";
       button.className = "clock-toggle";
-      button.textContent = DemoClock.mode === "live" ? "Use demo time" : "Use live time";
-      button.title = DemoClock.mode === "live" ? "Back to the fixed demo clock, Saturday 2:00 pm in Lakeview Layout." : "Switch to the real time in Lakeview Layout (Asia/Kolkata).";
+      button.textContent = parts.button;
+      button.title = parts.title;
       button.addEventListener("click", DemoClock.toggle);
       container.appendChild(text);
       container.appendChild(button);
+      // The HTML already holds the demo clock; this marks the one whose button works.
+      if (typeof container.setAttribute === "function") container.setAttribute("data-mounted", "");
     };
     draw();
     DemoClock.onChange(draw);

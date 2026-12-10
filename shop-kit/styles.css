@@ -29,6 +29,8 @@
 
 /* Storefront */
 .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--s-4); }
+/* Until the script fills the grid, hold its space so the sections below do not jump into view and out again. */
+.product-grid:empty { min-height: 70vh; }
 .product { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--n2); border-radius: var(--radius-lg); padding: var(--s-4); background: var(--card); transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
 .product:hover { box-shadow: var(--shadow-2); }
 .product.in-cart { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent); }

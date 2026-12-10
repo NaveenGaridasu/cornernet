@@ -46,7 +46,7 @@ page.on("pageerror", (e) => console.log(`page error: ${e.message}`));
 
 // 1. The list comes alive and the items fly to their shops.
 await page.goto(`${CORNERNET}/`);
-await page.waitForSelector("#demo-clock b");
+await page.waitForSelector("#demo-clock[data-mounted] b");
 await page.locator("#list").scrollIntoViewIfNeeded();
 await page.evaluate(() => window.scrollTo(0, document.querySelector("#list").offsetTop - 80));
 await page.waitForTimeout(300);
@@ -78,7 +78,7 @@ await reveal;
 // 3. Ravi: the add-to-cart arc, the better-value glow, then the printing receipt.
 await page.goto("http://127.0.0.1:8081/#cart=toor-dal:1kg,rice:5kg,milk:1L,eggs:x6,bread:x1");
 await page.reload();
-await page.waitForSelector("#demo-clock b");
+await page.waitForSelector("#demo-clock[data-mounted] b");
 await page.evaluate(() => window.scrollTo(0, document.querySelector("#prices").offsetTop - 70));
 await page.waitForTimeout(300);
 const arcCount = page.evaluate(() => new Promise((resolve) => {
