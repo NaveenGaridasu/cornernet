@@ -168,3 +168,10 @@ The demo is live at https://cornernet.pages.dev (shops: `ravi-kirana`, `green-le
   only), after you allowed that shop. The page computes totals itself, and every basket links to
   the shop.
 - Each partner call runs on the visitor's key and costs more than the card's token estimate.
+
+## Licence
+
+[MIT](LICENSE) for the code, drawings and sample data in this repository. The typefaces in
+`design/fonts/` keep their own SIL Open Font Licence (the `OFL-*.txt` files beside them). The
+agent runtime is not part of this repository: the build copies it from the challenge's
+`agentic-web` checkout, under that project's own licence.

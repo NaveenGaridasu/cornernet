@@ -1,6 +1,7 @@
 {
   "name": "cornernet",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "description": "CornerNet: three neighbourhood shops and one basket agent, open agentic websites for the Open Agentic Web Challenge",
