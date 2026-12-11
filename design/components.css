@@ -50,7 +50,8 @@ svg { display: inline-block; vertical-align: middle; }
   .clock-toggle { font-size: 11px; padding: 3px 7px; }
   .topbar nav a:not(.nav-cta) { display: none; }
   .topbar-inner { gap: 6px 8px; min-height: 56px; flex-wrap: wrap; padding: 8px 0; }
-  .logo { font-size: var(--fs-16); gap: 8px; flex: 1 1 0; min-width: 0; }
+  /* The logo keeps its own width, so the clock drops to a second row instead of squeezing the name to a sliver. */
+  .logo { font-size: var(--fs-16); gap: 8px; flex: 1 1 auto; min-width: 0; }
   .logo svg { width: 28px; height: 28px; }
   .logo-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; min-width: 0; }
   .logo-text small { display: none; }

@@ -143,6 +143,14 @@ Every new movement is tied to something the product does; nothing hijacks scroll
 - **Redeployed and re-run on live (PageSpeed Insights, mobile, Dec 10):** CornerNet, Ravi's, Green Leaf and Daily Bake each score 100 performance / 100 accessibility / 100 best practices / 100 SEO. Layout shift: 0.025, 0.027, 0.001, 0.002.
 - **Not scored, still listed by PageSpeed:** "llms.txt does not follow recommendations" and "ARD manifest is invalid" (there is no `llms.txt`, so the host answers with the home page).
 
+### Submission assets, first pass (Dec 11)
+
+- `SUBMISSION.md` rewritten as a field-by-field Devpost kit: name, pitch (172 characters), "About the project" under Devpost's headings, built-with tags, shared tools, gallery table with captions, and a video script (about 235 words) with a recording checklist.
+- `tools/gallery.mjs` makes the gallery from the live sites with no model and no key: hero, list and "who sees what", the shop cart from the winning hand-off link (3 items, ₹476), a three-shops board, a phone board, and `cover-1600x900.png`. Output is in `shots/gallery/`.
+- The consent card, best basket, baskets and data receipt need a real run. Stand-ins from the local scripted-model run are in `shots/gallery/stand-ins/` (local addresses, scripted model; not for upload).
+- Found while making the shop board: on phones the shop header squeezed the shop's name to a sliver (and at 360 px the logo sat under the Cart button). Fixed in `design/components.css`: the name shows in full and the clock sits on a second row. Local only so far; not deployed.
+- Not done: the real-key run, the four run images, the video (must be the owner's voice), the Otari fields.
+
 ### Cleanup for the public repo (Dec 9, later)
 
 - The earlier domain's code, configs, screenshots and audit were removed from the folder; the briefs, README and SUBMISSION now describe CornerNet only. The pivot brief and the pre-pivot progress log live in `private/` (git-ignored). Shop request logs moved to `~/cornernet-logs/` (launch entries and `tools/e2e-mock.mjs` updated). The repo is still the local-only history; a fresh history for the public repo is prepared next and needs the owner's go-ahead before anything is created or pushed. The working folder on this Mac still carries the old project name; the public repo should be called `cornernet`.
