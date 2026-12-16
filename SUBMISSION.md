@@ -179,7 +179,7 @@ Upload in this order. Devpost shows images at 3:2; each file is 2160×1440 and u
 | 5 | `stand-ins/05-baskets-per-shop.scripted.png` | One basket per shop, every fee shown. | **Retake from your run** |
 | 6 | `06-order-at-the-shop.png` | Ordering happens on the shop's own site, with the basket already in the cart. | Final, from live |
 | 7 | `stand-ins/07-data-receipt.scripted.png` | The data receipt: exactly what each shop was sent. | **Retake from your run** |
-| 8 | `08-three-shops.png` | Three shops from one kit, each an open agentic website. | From live; retake after the phone-header fix is deployed |
+| 8 | `08-three-shops.png` | Three shops from one kit, each an open agentic website. | Final, from live |
 | 9 | `09-on-a-phone.png` | The same path on a phone. | Final, from live |
 
 The stand-ins come from the local build driven by the project's scripted test model. They show

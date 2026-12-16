@@ -148,7 +148,7 @@ Every new movement is tied to something the product does; nothing hijacks scroll
 - `SUBMISSION.md` rewritten as a field-by-field Devpost kit: name, pitch (172 characters), "About the project" under Devpost's headings, built-with tags, shared tools, gallery table with captions, and a video script (about 235 words) with a recording checklist.
 - `tools/gallery.mjs` makes the gallery from the live sites with no model and no key: hero, list and "who sees what", the shop cart from the winning hand-off link (3 items, ₹476), a three-shops board, a phone board, and `cover-1600x900.png`. Output is in `shots/gallery/`.
 - The consent card, best basket, baskets and data receipt need a real run. Stand-ins from the local scripted-model run are in `shots/gallery/stand-ins/` (local addresses, scripted model; not for upload).
-- Found while making the shop board: on phones the shop header squeezed the shop's name to a sliver (and at 360 px the logo sat under the Cart button). Fixed in `design/components.css`: the name shows in full and the clock sits on a second row. Local only so far; not deployed.
+- Found while making the shop board: on phones the shop header squeezed the shop's name to a sliver (and at 360 px the logo sat under the Cart button). Fixed in `design/components.css`: the name shows in full and the clock sits on a second row. Deployed to the three shops on Dec 16 (CornerNet's copy of the shared stylesheet, where it changes nothing visible, goes with its next deploy); on live the name shows in full with no overlap at 360, 390 and 412 px, and `08-three-shops.png` was retaken.
 - Not done: the real-key run, the four run images, the video (must be the owner's voice), the Otari fields.
 
 ### Cleanup for the public repo (Dec 9, later)
