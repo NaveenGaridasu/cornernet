@@ -6,6 +6,7 @@
 import { PARTNERS } from "./partners.js";
 import { ITEMS, ITEM_BY_CODE, toBaseUnits } from "./item-vocabulary.js";
 import { DemoClock } from "./demo-clock.js";
+import { SpokenList } from "./spoken-list.js";
 
 /** "₹748", "₹32.50" from paise. */
 export function rupees(paise) {
@@ -59,25 +60,35 @@ export class BasketRules {
   static parseList(text) {
     const pieces = String(text || "")
       .replace(/\r/g, "")
-      .split(/\n|,|;|\band\b|&|•|\|/)
+      .replace(/\bhundred\s+and\b/gi, "hundred")
+      .replace(/\band\s+(?:a\s+)?half\b/gi, "+half")
+      .split(/\n|,|;|\band\b|&|•|\||।|॥/)
       .map((piece) => piece.trim())
       .filter(Boolean)
       .slice(0, BasketRules.MAX_ITEMS);
     const items = [];
     const unknown = [];
     for (const piece of pieces) {
-      const parsed = BasketRules.parsePiece(piece);
-      if (!parsed.ok) {
-        unknown.push({ text: piece, reason: parsed.reason });
-        continue;
-      }
-      const same = items.find((entry) => entry.item === parsed.item);
-      if (same) {
-        same.base += parsed.base;
-        same.qtyText = BasketRules.qtyText(same.base, ITEM_BY_CODE[same.item].baseUnit);
-        same.text += `; ${piece}`;
-      } else {
-        items.push(parsed.entry);
+      // Spoken lists run items together and may be in Telugu, Hindi or Kannada: the spoken reader
+      // takes those, and every plain piece it fully understands. The rest stay with parsePiece.
+      const spoken = SpokenList.read(piece);
+      const results = spoken.use
+        ? spoken.parts.map((part) => (part.code ? { text: part.text, ...BasketRules.entryFor(part.text, part.code, part.qty, part.unit, part.heard) } : { ok: false, text: part.text, reason: part.reason }))
+        : [{ text: piece, ...BasketRules.parsePiece(piece) }];
+      for (const parsed of results) {
+        if (!parsed.ok) {
+          unknown.push({ text: parsed.text, reason: parsed.reason });
+          continue;
+        }
+        const same = items.find((entry) => entry.item === parsed.item);
+        if (same) {
+          same.base += parsed.base;
+          same.qtyText = BasketRules.qtyText(same.base, ITEM_BY_CODE[same.item].baseUnit);
+          same.text += `; ${parsed.text}`;
+          if (!same.heard && parsed.entry.heard) Object.assign(same, { heard: parsed.entry.heard, heardLang: parsed.entry.heardLang });
+        } else if (items.length < BasketRules.MAX_ITEMS) {
+          items.push(parsed.entry);
+        }
       }
     }
     return { items, unknown };
@@ -112,6 +123,11 @@ export class BasketRules {
     if (!found) {
       return { ok: false, reason: `"${piece}" is not in the shared item list.` };
     }
+    return BasketRules.entryFor(piece, found, qty, unit);
+  }
+
+  /** The list entry for an item with its quantity and unit, or why it can't be read. */
+  static entryFor(piece, found, qty, unit, heard = null) {
     const info = ITEM_BY_CODE[found];
     if (unit === "dozen") {
       unit = "piece";
@@ -134,7 +150,7 @@ export class BasketRules {
     if (info.baseUnit === "piece" && !Number.isInteger(base)) {
       return { ok: false, reason: `${BasketRules.plainName(found)} is sold by the piece: give a whole number.` };
     }
-    return { ok: true, item: found, base, entry: { item: found, name: BasketRules.plainName(found), base, unit: info.baseUnit, qtyText: BasketRules.qtyText(base, info.baseUnit), text: piece } };
+    return { ok: true, item: found, base, entry: { item: found, name: BasketRules.plainName(found), base, unit: info.baseUnit, qtyText: BasketRules.qtyText(base, info.baseUnit), text: piece, ...(heard ? { heard: heard.text, heardLang: heard.lang } : {}) } };
   }
 
   /** The vocabulary item whose alias best matches this text, or null. */

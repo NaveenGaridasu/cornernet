@@ -203,7 +203,29 @@
               <div class="field">
                 <label for="list-text">Shopping list</label>
                 <textarea id="list-text" rows="4" placeholder="2kg onion, 1L milk, toor dal 1kg, 6 eggs, bread…"></textarea>
-                <span class="hint">Any format works: "2kg onion", "half kg dal", "1 dozen eggs".</span>
+                <span class="hint">Any format works: "2kg onion", "half kg dal", "1 dozen eggs". Telugu, Hindi and Kannada words work too.</span>
+                <div class="voice" id="voice" hidden>
+                  <div class="voice-row">
+                    <button type="button" class="btn btn-sm voice-mic" id="voice-mic" aria-pressed="false" aria-keyshortcuts="Alt+Shift+V" title="Speak your list (Alt+Shift+V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg><span id="voice-mic-label">Speak your list</span></button>
+                    <label class="voice-lang" for="voice-lang"><span>I will speak in</span>
+                      <select id="voice-lang"></select>
+                    </label>
+                  </div>
+                  <div class="voice-note" id="voice-note" role="group" aria-labelledby="voice-note-text" hidden>
+                    <p id="voice-note-text">Voice is converted to text by your browser's speech service (in Chrome, Google). Only the text stays on this page.</p>
+                    <div class="voice-note-actions">
+                      <button type="button" class="btn btn-sm voice-choice" id="voice-ok">Use voice</button>
+                      <button type="button" class="btn btn-sm voice-choice" id="voice-type">Type instead</button>
+                    </div>
+                  </div>
+                  <div class="voice-live" id="voice-live" hidden>
+                    <span class="voice-dot" aria-hidden="true"></span>
+                    <canvas class="voice-wave" id="voice-wave" width="192" height="32" aria-hidden="true"></canvas>
+                    <p class="voice-words"><span id="voice-heard" aria-live="polite"></span> <span class="voice-interim" id="voice-interim"></span></p>
+                  </div>
+                  <p class="hint voice-status" id="voice-status" role="status"></p>
+                </div>
+                <span class="hint" id="voice-unsupported" hidden>Speaking your list works in Chrome and Edge. In this browser, type or paste it.</span>
               </div>
               <p id="list-error" class="form-error" role="alert" hidden></p>
               <div id="list-parsed" class="list-parsed" aria-live="polite"></div>

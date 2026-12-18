@@ -935,3 +935,29 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
   .replay-bar .replay-toggle { min-width: 0; }
   [data-replay="on"] body { padding-bottom: 190px; }
 }
+
+/* Speak your list: the mic, the language picker, the one-time note and the listening state. */
+.voice { display: grid; gap: var(--s-3); margin-top: var(--s-3); min-width: 0; }
+.voice-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
+.voice-mic { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); max-width: 100%; }
+.voice-mic:hover { background: var(--ink); color: var(--paper); }
+.voice-mic[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.voice-lang { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-14); color: var(--muted); min-width: 0; }
+.voice-lang select { width: auto; min-width: 0; max-width: 100%; padding: 8px 12px; }
+.voice-note { border: 1.5px solid var(--line); background: var(--card); border-radius: var(--radius); padding: var(--s-4); display: grid; gap: var(--s-3); }
+.voice-note p { margin: 0; font-size: var(--fs-14); }
+.voice-note-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.voice-choice { flex: 1 1 140px; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
+.voice-choice:hover { background: var(--ink); color: var(--paper); }
+.voice-live { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); min-width: 0; }
+.voice-dot { width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--n4); flex: none; }
+.voice[data-listening="on"] .voice-dot { background: var(--danger); animation: voice-pulse 1.2s var(--ease) infinite; }
+.voice-wave { color: var(--ink); width: 96px; height: 32px; flex: none; display: none; }
+.voice-wave[data-live="on"] { display: block; }
+.voice-words { margin: 0; font-size: var(--fs-14); min-width: 0; overflow-wrap: anywhere; flex: 1 1 200px; }
+.voice-interim { color: var(--muted); }
+.voice-status { min-height: 1.4em; }
+.chip .chip-name:has(.chip-heard) { display: inline-flex; flex-direction: column; line-height: 1.25; text-align: left; }
+.chip .chip-heard { font-size: var(--fs-12); font-weight: 500; color: var(--muted); }
+@keyframes voice-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .voice[data-listening="on"] .voice-dot { animation: none; } }

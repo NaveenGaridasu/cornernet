@@ -5,6 +5,7 @@
 // (site-actions.js) call the same methods.
 import { PARTNERS } from "./partners.js";
 import { BasketRules, rupees } from "./basket-rules.js";
+import { VoiceInput } from "./voice-input.js";
 import { ITEM_BY_CODE, UNIT_LABEL } from "./item-vocabulary.js";
 import { DemoClock } from "./demo-clock.js";
 import { Motion } from "./motion.js";
@@ -306,7 +307,14 @@ export class BasketPage {
       chip.dataset.item = entry.item;
       const sellers = PARTNERS.filter((shop) => shop.items.includes(entry.item));
       hot(chip, `item:${entry.item}`, [`item:${entry.item}`, ...sellers.map((shop) => `shop:${shop.id}`)]);
-      chip.append(art(illustrationFor(entry.item)), el("span", "chip-name", entry.name), el("span", "chip-qty", BasketRules.qtyLabel(entry.base, entry.item)));
+      const name = el("span", "chip-name", entry.name);
+      if (entry.heard) {
+        // The word as it was said or typed, under the English name it was matched to.
+        const heard = el("span", "chip-heard", entry.heard);
+        if (entry.heardLang) heard.setAttribute("lang", entry.heardLang);
+        name.append(heard);
+      }
+      chip.append(art(illustrationFor(entry.item)), name, el("span", "chip-qty", BasketRules.qtyLabel(entry.base, entry.item)));
       if (sellers.length) {
         const shops = el("span", "chip-shops");
         shops.setAttribute("title", `Sold by ${sellers.map((shop) => shop.short).join(", ")}`);
@@ -801,6 +809,15 @@ export class BasketPage {
   }
 
   /** Parse as you type, a moment after the last keystroke. */
+  /** A phrase from the mic: added to the list box as text, then read like anything typed. */
+  static onSpoken(words) {
+    BasketPage.finishTyping?.();
+    const box = byId("list-text");
+    const before = box.value.trim();
+    box.value = before ? `${before.replace(/[,;]$/, "")}, ${words}` : words;
+    BasketPage.onListChange();
+  }
+
   static onListInput() {
     clearTimeout(BasketPage.inputTimer);
     BasketPage.inputTimer = setTimeout(BasketPage.onListChange, 350);
@@ -827,6 +844,7 @@ export class BasketPage {
     byId("board-clear").addEventListener("click", () => BasketPage.page.clearBoard());
     byId("receipt-download")?.addEventListener("click", BasketPage.downloadReceipt);
     byId("privacy-toggle")?.addEventListener("click", BasketPage.onPrivacyToggle);
+    VoiceInput.mount({ onText: BasketPage.onSpoken });
     BasketPage.decorateAgents();
     BasketPage.linkHovers();
     return page;
