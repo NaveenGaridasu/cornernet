@@ -1,0 +1,79 @@
+# Hourly check that the four live sites are up and still work together.
+# What it checks and how to act on a failure: RUNBOOK.md. The check itself: tools/site-check.mjs.
+# It only reads the public sites. It never deploys and holds no secrets beyond the built-in token,
+# which it uses to open, update or close one issue titled "Site check failed".
+name: Site check
+
+on:
+  schedule:
+    - cron: "23 * * * *" # every hour, off the busy :00
+  workflow_dispatch:
+    inputs:
+      origins_override:
+        description: 'Test only: check another address for a site, as JSON, e.g. {"cornernet":"https://abc123.cornernet.pages.dev"}'
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AGENTIC_WEB: ${{ github.workspace }}/agentic-web
+      ISSUE_TITLE: Site check failed
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The challenge's own partner check, at the commit the live runtime was built from.
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: 349b090563e414c23acffd620d690e30dfa60952
+          path: agentic-web
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Check the sites
+        id: check
+        env:
+          SITE_CHECK_ORIGINS: ${{ inputs.origins_override }}
+        run: node tools/site-check.mjs --env prod --report site-check.md
+
+      - name: Open or update the issue
+        if: failure() && steps.check.conclusion == 'failure'
+        run: |
+          [ -s site-check.md ] || echo "The check stopped before it could write a report." > site-check.md
+          printf '\n[Run log](%s)\n' "$RUN_URL" >> site-check.md
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file site-check.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --body-file site-check.md
+          fi
+
+      - name: Close the issue when the sites are healthy again
+        if: success() && inputs.origins_override == ''
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
+          if [ -n "$number" ]; then
+            printf 'Healthy again: %s\n\n[Run log](%s)\n' "$(cat site-check.md)" "$RUN_URL" > recovered.md
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "$(cat recovered.md)"
+          fi

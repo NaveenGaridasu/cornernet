@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+// Checks that the deployed sites are up and still work together. Run by hand or by the hourly
+// GitHub Actions workflow (.github/workflows/uptime.yml). It changes nothing on any site.
+//
+// Usage: node tools/site-check.mjs [--env prod|local] [--no-flow] [--report <file.md>]
+//        SITE_CHECK_ORIGINS='{"<site>":"<origin>"}' overrides one site's address for a test.
+//
+// For every origin in deploy.config.json:
+//   1. the home page answers 200 and is the right site;
+//   2. agent-manifest.json, the network JSON it names, links.json and agent-mcp.json parse;
+//   3. the files a calling site reads are readable from another origin (CORS header), and the
+//      shop's action bridge page loads;
+//   4. the challenge's own check_partner.mjs passes for each shop, called from CornerNet's origin
+//      (needs the agentic-web repo next to this folder, or AGENTIC_WEB=<path>);
+//   5. the example list still gives the hand-checked best basket: a headless browser opens the
+//      live CornerNet page and runs the whole flow (three consent cards, three quotes re-checked
+//      with each shop's own tool, the split, the hand-off link) with the scripted test model
+//      (tools/mock_llm.py). The scripted model is wired in for that one test browser only.
+// Exit code 1 when anything fails. The report is Markdown, for the GitHub issue.
+import { spawn } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
+const ENV = arg("--env", "prod");
+const REPORT = arg("--report", "");
+const FLOW = !process.argv.includes("--no-flow");
+const MOCK_PORT = arg("--mock-port", "8097");
+const AGENTIC_WEB = process.env.AGENTIC_WEB || path.resolve(ROOT, "../agentic-web");
+const CHECK_PARTNER = path.join(AGENTIC_WEB, "skills/agentify-website/scripts/check_partner.mjs");
+const SITES = {
+  cornernet: { name: "CornerNet", marker: "CornerNet" },
+  ravi: { name: "Ravi Kirana Stores", marker: "Ravi Kirana Stores" },
+  greenleaf: { name: "Green Leaf Vegetables", marker: "Green Leaf Vegetables" },
+  dailybake: { name: "Daily Bake & Dairy", marker: "Daily Bake" },
+};
+
+const origins = JSON.parse(await readFile(path.join(ROOT, "deploy.config.json"), "utf8"))[ENV];
+if (!origins) {
+  console.error(`deploy.config.json has no "${ENV}" block`);
+  process.exit(2);
+}
+// SITE_CHECK_ORIGINS='{"cornernet":"https://abc123.cornernet.pages.dev"}' checks another address for a
+// site, such as a Cloudflare preview deployment of a deliberately broken build. Production is not touched.
+if (process.env.SITE_CHECK_ORIGINS) {
+  for (const [id, origin] of Object.entries(JSON.parse(process.env.SITE_CHECK_ORIGINS))) {
+    if (!(id in SITES) || !/^https?:\/\/[^/]+$/.test(origin)) {
+      console.error(`SITE_CHECK_ORIGINS: "${id}" must be one of ${Object.keys(SITES).join(", ")} with an origin like https://example.pages.dev`);
+      process.exit(2);
+    }
+    origins[id] = origin;
+    console.log(`note: checking ${id} at ${origin} (override)`);
+  }
+}
+const results = [];
+const note = (ok, site, what, detail = "") => {
+  results.push({ ok, site, what, detail });
+  console.log(`${ok ? "ok  " : "FAIL"} ${site.padEnd(10)} ${what}${detail ? ` (${detail})` : ""}`);
+};
+
+/** Fetch with three tries, so one dropped connection is not an alarm. */
+async function get(url, headers = {}) {
+  let last;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(url, { headers, redirect: "follow", signal: AbortSignal.timeout(20000) });
+      if (response.status < 500) return response;
+      last = new Error(`HTTP ${response.status}`);
+    } catch (error) {
+      last = error;
+    }
+    await new Promise((done) => setTimeout(done, attempt * 2000));
+  }
+  throw last;
+}
+
+async function json(url, headers) {
+  const response = await get(url, headers);
+  if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
+  return { data: JSON.parse(await response.text()), response };
+}
+
+function run(command, args, options = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(command, args, { cwd: ROOT, ...options });
+    let out = "";
+    child.stdout?.on("data", (d) => { out += d; });
+    child.stderr?.on("data", (d) => { out += d; });
+    const timer = setTimeout(() => child.kill("SIGKILL"), options.timeoutMs || 240000);
+    child.on("close", (code) => { clearTimeout(timer); resolve({ code, out }); });
+    child.on("error", (error) => { clearTimeout(timer); resolve({ code: 1, out: String(error) }); });
+  });
+}
+
+const caller = origins.cornernet;
+for (const [id, site] of Object.entries(SITES)) {
+  const origin = origins[id];
+  if (!origin) continue;
+  // 1. The home page.
+  try {
+    const response = await get(`${origin}/`);
+    const html = await response.text();
+    note(response.status === 200 && html.includes(site.marker), id, "home page answers 200 and is the right site", `HTTP ${response.status}, ${html.length} bytes`);
+  } catch (error) {
+    note(false, id, "home page answers", error.message);
+  }
+  // 2. and 3. The public agent files, read the way another site reads them.
+  let networkFile = "";
+  let bridge = "";
+  for (const file of ["agent-manifest.json", "(network)", "links.json", "agent-mcp.json"]) {
+    const name = file === "(network)" ? networkFile : file;
+    if (!name) {
+      note(false, id, "network JSON parses", "the manifest names no network file");
+      continue;
+    }
+    try {
+      const { data, response } = await json(`${origin}/${name}`, { Origin: caller });
+      const allow = response.headers.get("access-control-allow-origin");
+      const filled = data && typeof data === "object" && Object.keys(data).length > 0;
+      note(filled, id, `${name} parses`);
+      note(allow === "*" || allow === caller, id, `${name} is readable from another origin`, `Access-Control-Allow-Origin: ${allow}`);
+      if (file === "agent-manifest.json") {
+        networkFile = String(data.networks?.[0]?.hocon || "").replace(/^\.\//, "");
+        bridge = String(data.actions?.bridge || "").replace(/^\.\//, "");
+        note(!/127\.0\.0\.1|localhost|scripted-model|\[::1\]/.test(JSON.stringify(data.llm_router || {})) || ENV !== "prod", id, "the manifest points at a real router, not a test one", data.llm_router?.base_url);
+      }
+    } catch (error) {
+      note(false, id, `${name} parses`, error.message);
+    }
+  }
+  if (bridge) {
+    try {
+      const response = await get(`${origin}/${bridge}`);
+      note(response.status === 200, id, "the action bridge page loads", `HTTP ${response.status}`);
+    } catch (error) {
+      note(false, id, "the action bridge page loads", error.message);
+    }
+  }
+}
+
+// 4. The challenge's partner check, for each shop, from CornerNet's origin.
+if (existsSync(CHECK_PARTNER)) {
+  for (const id of ["ravi", "greenleaf", "dailybake"]) {
+    try {
+      const { data } = await json(`${origins[id]}/links.json`);
+      const network = Object.keys(data.networks || {})[0];
+      const { code, out } = await run(process.execPath, [CHECK_PARTNER, `${origins[id]}/${network}`, "--origin", caller], { timeoutMs: 90000 });
+      const errors = out.split("\n").filter((line) => /^\s*(error|ERROR)\b/.test(line)).slice(0, 3).join("; ");
+      note(code === 0, id, "check_partner.mjs passes from CornerNet's origin", code === 0 ? "" : errors || out.trim().split("\n").slice(-3).join(" | "));
+    } catch (error) {
+      note(false, id, "check_partner.mjs passes from CornerNet's origin", error.message);
+    }
+  }
+} else {
+  note(false, "all", "check_partner.mjs is available", `not found at ${CHECK_PARTNER}; clone the agentic-web repo next to this folder or set AGENTIC_WEB`);
+}
+
+// 5. The example list, end to end, on the deployed pages with the scripted model.
+if (FLOW) {
+  const mock = spawn("python3", [path.join(ROOT, "tools/mock_llm.py"), MOCK_PORT], { stdio: "ignore" });
+  await new Promise((done) => setTimeout(done, 1200));
+  let flow = { code: 1, out: "not run" };
+  for (let attempt = 1; attempt <= 2 && flow.code !== 0; attempt += 1) {
+    flow = await run(process.execPath, [path.join(ROOT, "tools/e2e-mock.mjs"), "--basket", caller, "--route-mock", MOCK_PORT, "--no-logs", "--no-shots"], { timeoutMs: 300000 });
+  }
+  mock.kill();
+  const lines = flow.out.split("\n");
+  const passed = lines.filter((line) => line.startsWith("ok  ")).length;
+  const failed = lines.filter((line) => line.startsWith("FAIL")).map((line) => line.slice(5));
+  note(flow.code === 0, "cornernet", "the example list gives the hand-checked ₹748 split, end to end with the scripted model", flow.code === 0 ? `${passed} checks` : failed.slice(0, 4).join("; ") || lines.filter(Boolean).slice(-2).join(" | ").slice(0, 300));
+}
+
+const failed = results.filter((r) => !r.ok);
+const when = `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`;
+const table = (rows) => ["| Site | Check | Detail |", "| --- | --- | --- |", ...rows.map((r) => `| ${r.site} | ${r.what} | ${String(r.detail).replace(/\|/g, "/") || " "} |`)].join("\n");
+const report = failed.length
+  ? `**${failed.length} of ${results.length} checks failed** on ${when} (${ENV}).\n\n${table(failed)}\n\nWhat to do: see \`RUNBOOK.md\` in the repository.\n`
+  : `All ${results.length} checks passed on ${when} (${ENV}).\n`;
+if (REPORT) await writeFile(REPORT, report);
+console.log(`\n${failed.length ? `${failed.length} of ${results.length} checks FAILED` : `all ${results.length} checks passed`}`);
+process.exit(failed.length ? 1 : 0);

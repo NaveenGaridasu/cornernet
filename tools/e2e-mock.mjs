@@ -7,6 +7,14 @@
 // (Allow, or Decline for --decline), waits for the board, checks the verification chips
 // and the split, and saves screenshots to shots/. It also reads the shops' --log files to
 // prove that nothing reached a shop before its card was answered. Exit code 1 on any failure.
+//
+// Against the live sites, without changing anything that is deployed:
+//   node tools/e2e-mock.mjs --basket https://cornernet.pages.dev --route-mock 8091 --no-logs --no-shots
+// --route-mock <port> points this one test browser at the scripted model on that port: it rewrites
+// the router address in each agent-manifest.json as the browser reads it and answers the model
+// calls from tools/mock_llm.py. The sites, their files and every other visitor are untouched.
+// --no-logs skips the shops' server logs (there are none for a hosted site); the browser's own
+// request list is checked instead. --no-shots saves no screenshots.
 import { chromium } from "playwright";
 import { readFile } from "node:fs/promises";
 import os from "node:os";
@@ -18,19 +26,41 @@ const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i
 const BASKET = arg("--basket", "http://[::1]:8084");
 const DECLINE = arg("--decline", "");
 const PREFIX = arg("--shots-prefix", "mock");
+const ROUTE_MOCK = arg("--route-mock", "");
+const NO_LOGS = process.argv.includes("--no-logs");
+const NO_SHOTS = process.argv.includes("--no-shots");
+const SCRIPTED = "https://scripted-model.test/v1";
 const SHOPS = { ravi: "Ravi Kirana Stores", greenleaf: "Green Leaf Vegetables", dailybake: "Daily Bake & Dairy" };
 const LOGS = Object.fromEntries(Object.keys(SHOPS).map((id) => [id, path.join(process.env.CORNERNET_LOGS || path.join(os.homedir(), "cornernet-logs"), `${id}.log`)]));
 const failures = [];
 const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failures.push(what); };
 
 async function logLines(file) {
+  if (NO_LOGS) return [];
   try { return (await readFile(file, "utf8")).trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)); }
   catch { return []; }
 }
 const fromBasket = (lines, origin) => lines.filter((l) => (l.origin || "") === origin || (l.path || "").startsWith("/bridge"));
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+if (ROUTE_MOCK) {
+  await context.route("**/agent-manifest.json", async (route) => {
+    const response = await route.fetch();
+    const manifest = await response.json();
+    manifest.llm_router = { base_url: SCRIPTED, publisher_funded: true, mock: false, byok_router: manifest.llm_router?.byok_router };
+    await route.fulfill({ response, json: manifest });
+  });
+  await context.route(`${new URL(SCRIPTED).origin}/**`, async (route) => {
+    const request = route.request();
+    const answer = await fetch(`http://127.0.0.1:${ROUTE_MOCK}${new URL(request.url()).pathname}`, { method: request.method(), headers: { "content-type": "application/json" }, body: request.postData() ?? undefined });
+    await route.fulfill({ status: answer.status, headers: { "content-type": answer.headers.get("content-type") || "text/event-stream", "access-control-allow-origin": "*" }, body: await answer.text() });
+  });
+}
+// Every request this browser makes, by origin, so "nothing before your OK" can be read from the browser too.
+const sent = [];
+context.on("request", (request) => { try { sent.push(new URL(request.url()).origin); } catch { /* not a URL */ } });
+const page = await context.newPage();
 page.on("pageerror", (e) => check(false, `page error: ${e.message}`));
 const before = {};
 for (const id of Object.keys(SHOPS)) before[id] = (await logLines(LOGS[id])).length;
@@ -39,6 +69,9 @@ await page.goto(`${BASKET}/`);
 await page.waitForFunction(() => /connected/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 20000 });
 check(true, "assistant booted on the mock router");
 const basketOrigin = new URL(BASKET).origin;
+const shopOrigin = await page.evaluate(async () => Object.fromEntries((await import("/js/partners.js")).PARTNERS.map((p) => [p.id, p.origin])));
+const sentTo = (id) => sent.filter((origin) => origin === shopOrigin[id]).length;
+check(Object.keys(SHOPS).every((id) => sentTo(id) === 0), "the page has sent nothing to any shop before the list is filled");
 
 // The example list, a full PIN and a time: the shops get the PIN area and the time only.
 await page.click("#list-example");
@@ -64,8 +97,8 @@ for (let i = 0; i < 3; i += 1) {
   check(requests.includes(shown), `card ${i + 1} (${label}) shows the exact request from the privacy panel`);
   // Nothing has reached this shop yet.
   const soFar = (await logLines(LOGS[id])).slice(before[id]);
-  check(fromBasket(soFar, basketOrigin).length === 0, `${label}: no request from CornerNet before its card is answered (${soFar.length} other lines)`);
-  if (i === 0) {
+  check(fromBasket(soFar, basketOrigin).length === 0 && sentTo(id) === 0, `${label}: no request from CornerNet before its card is answered (${NO_LOGS ? "browser request list" : `${soFar.length} other log lines`})`);
+  if (i === 0 && !NO_SHOTS) {
     await card.scrollIntoViewIfNeeded();
     await card.screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-consent.png`) });
   }
@@ -103,6 +136,9 @@ check(true, `board has ${expected} quote(s)`);
 for (const a of answered) {
   const lines = (await logLines(LOGS[a.id])).slice(before[a.id]);
   const ours = fromBasket(lines, basketOrigin);
+  if (a.decline) check(sentTo(a.id) === 0, `${a.label} declined: the browser sent it zero requests`);
+  else check(sentTo(a.id) > 0, `${a.label} allowed: the browser fetched its files after consent (${sentTo(a.id)} requests)`);
+  if (NO_LOGS) continue;
   if (a.decline) {
     check(ours.length === 0, `${a.label} declined: its server received zero requests from CornerNet (${lines.length} lines in all)`);
   } else {
@@ -144,18 +180,20 @@ const answer = await page.locator("#ns-msgs .ns-msg.bot").last().textContent();
 console.log(`     final answer: ${answer.trim().slice(0, 240).replace(/\s+/g, " ")}`);
 
 // Screenshots: the board and the chat with the agents panel.
-await page.locator("#board").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-board.png`) });
-await page.locator("#agent-app").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-chat.png`) });
+if (!NO_SHOTS) {
+  await page.locator("#board").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-board.png`) });
+  await page.locator("#agent-app").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-chat.png`) });
+}
 
 // Hand-off: open the first shop's cart link and check its cart filled from the hash.
 if (baskets[0]?.link) {
-  const shopPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const shopPage = await context.newPage();
   await shopPage.goto(baskets[0].link);
   await shopPage.waitForFunction(() => !document.querySelector("#cart-note")?.hidden, null, { timeout: 15000 });
   const note = await shopPage.textContent("#cart-note");
   const badge = await shopPage.textContent("#cart-badge");
   check(/CornerNet/.test(note) && /₹/.test(badge), `hand-off filled ${baskets[0].shop}'s cart: ${badge}`);
-  await shopPage.locator("#cart").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-handoff.png`) });
+  if (!NO_SHOTS) await shopPage.locator("#cart").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-handoff.png`) });
   await shopPage.close();
 }
 await browser.close();
