@@ -961,3 +961,10 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
 .chip .chip-heard { font-size: var(--fs-12); font-weight: 500; color: var(--muted); }
 @keyframes voice-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
 @media (prefers-reduced-motion: reduce) { .voice[data-listening="on"] .voice-dot { animation: none; } }
+
+/* Small laptops: the list column is too narrow for PIN, time and priority side by side (the PIN
+   box shrank to 36 px at 1024). Priority drops to its own row, as it already does on phones. */
+@media (max-width: 1260px) {
+  .settings-row { grid-template-columns: 1fr 1fr; }
+  .settings-row .field:last-child { grid-column: 1 / -1; }
+}
