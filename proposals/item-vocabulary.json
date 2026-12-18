@@ -1,0 +1,1404 @@
+{
+  "$schema": "./item-vocabulary.schema.json",
+  "vocabulary": "cornernet-grocery",
+  "version": "0.2.0",
+  "domain": "grocery",
+  "license": "MIT",
+  "note": "Sample vocabulary from CornerNet, a demo with fictional shops. Telugu, Hindi and Kannada words were written by a non-native speaker and are still to be checked by native speakers.",
+  "units": {
+    "kg": "weight, in kilograms",
+    "l": "volume, in litres",
+    "piece": "counted, whole numbers only"
+  },
+  "categories": {
+    "staples": "Rice, atta and dal",
+    "oil": "Cooking oil and ghee",
+    "spices": "Spices and salt",
+    "beverages": "Tea, coffee and sugar",
+    "snacks": "Biscuits and snacks",
+    "household": "Soap and cleaning",
+    "vegetables": "Vegetables",
+    "fruit": "Fruit",
+    "herbs": "Greens and herbs",
+    "dairy": "Milk, curd and paneer",
+    "eggs": "Eggs",
+    "bakery": "Bread, buns and cakes"
+  },
+  "items": [
+    {
+      "code": "rice",
+      "name": "Rice (sona masoori)",
+      "category": "staples",
+      "baseUnit": "kg",
+      "aliases": [
+        "rice",
+        "sona masoori",
+        "chawal"
+      ],
+      "spoken": {
+        "te": [
+          "బియ్యం",
+          "biyyam"
+        ],
+        "hi": [
+          "चावल",
+          "chawal",
+          "chaval"
+        ],
+        "kn": [
+          "ಅಕ್ಕಿ",
+          "akki"
+        ]
+      }
+    },
+    {
+      "code": "basmati-rice",
+      "name": "Basmati rice",
+      "category": "staples",
+      "baseUnit": "kg",
+      "aliases": [
+        "basmati",
+        "basmati rice"
+      ],
+      "spoken": {
+        "te": [
+          "బాస్మతి బియ్యం",
+          "basmati biyyam"
+        ],
+        "hi": [
+          "बासमती चावल",
+          "basmati chawal"
+        ],
+        "kn": [
+          "ಬಾಸ್ಮತಿ ಅಕ್ಕಿ",
+          "basmati akki"
+        ]
+      }
+    },
+    {
+      "code": "atta",
+      "name": "Wheat atta",
+      "category": "staples",
+      "baseUnit": "kg",
+      "aliases": [
+        "atta",
+        "wheat flour",
+        "chapati flour",
+        "wheat atta"
+      ],
+      "spoken": {
+        "te": [
+          "గోధుమ పిండి",
+          "గోధుమపిండి",
+          "godhuma pindi"
+        ],
+        "hi": [
+          "आटा",
+          "गेहूं का आटा",
+          "aata"
+        ],
+        "kn": [
+          "ಗೋಧಿ ಹಿಟ್ಟು",
+          "godhi hittu"
+        ]
+      }
+    },
+    {
+      "code": "toor-dal",
+      "name": "Toor dal",
+      "category": "staples",
+      "baseUnit": "kg",
+      "aliases": [
+        "toor dal",
+        "tur dal",
+        "arhar dal",
+        "toor",
+        "arhar",
+        "dal"
+      ],
+      "spoken": {
+        "te": [
+          "కందిపప్పు",
+          "కంది పప్పు",
+          "kandipappu",
+          "kandi pappu"
+        ],
+        "hi": [
+          "तूर दाल",
+          "अरहर दाल",
+          "तुअर दाल",
+          "arhar ki dal"
+        ],
+        "kn": [
+          "ತೊಗರಿ ಬೇಳೆ",
+          "ತೊಗರಿಬೇಳೆ",
+          "togari bele"
+        ]
+      }
+    },
+    {
+      "code": "moong-dal",
+      "name": "Moong dal",
+      "category": "staples",
+      "baseUnit": "kg",
+      "aliases": [
+        "moong dal",
+        "moong",
+        "mung dal"
+      ],
+      "spoken": {
+        "te": [
+          "పెసరపప్పు",
+          "పెసర పప్పు",
+          "pesarapappu",
+          "pesara pappu"
+        ],
+        "hi": [
+          "मूंग दाल",
+          "मूँग दाल"
+        ],
+        "kn": [
+          "ಹೆಸರು ಬೇಳೆ",
+          "ಹೆಸರುಬೇಳೆ",
+          "hesaru bele"
+        ]
+      }
+    },
+    {
+      "code": "chana-dal",
+      "name": "Chana dal",
+      "category": "staples",
+      "baseUnit": "kg",
+      "aliases": [
+        "chana dal",
+        "chana"
+      ],
+      "spoken": {
+        "te": [
+          "శనగపప్పు",
+          "శనగ పప్పు",
+          "senagapappu",
+          "senaga pappu"
+        ],
+        "hi": [
+          "चना दाल"
+        ],
+        "kn": [
+          "ಕಡಲೆ ಬೇಳೆ",
+          "ಕಡಲೆಬೇಳೆ",
+          "kadale bele"
+        ]
+      }
+    },
+    {
+      "code": "rava",
+      "name": "Rava (sooji)",
+      "category": "staples",
+      "baseUnit": "kg",
+      "aliases": [
+        "rava",
+        "sooji",
+        "suji",
+        "semolina"
+      ],
+      "spoken": {
+        "te": [
+          "రవ్వ",
+          "ఉప్మా రవ్వ",
+          "ravva"
+        ],
+        "hi": [
+          "सूजी",
+          "रवा",
+          "suji"
+        ],
+        "kn": [
+          "ರವೆ",
+          "rave"
+        ]
+      }
+    },
+    {
+      "code": "poha",
+      "name": "Poha",
+      "category": "staples",
+      "baseUnit": "kg",
+      "aliases": [
+        "poha",
+        "flattened rice",
+        "avalakki"
+      ],
+      "spoken": {
+        "te": [
+          "అటుకులు",
+          "atukulu"
+        ],
+        "hi": [
+          "पोहा",
+          "चिवड़ा"
+        ],
+        "kn": [
+          "ಅವಲಕ್ಕಿ",
+          "avalakki"
+        ]
+      }
+    },
+    {
+      "code": "sunflower-oil",
+      "name": "Sunflower oil",
+      "category": "oil",
+      "baseUnit": "l",
+      "aliases": [
+        "sunflower oil",
+        "oil",
+        "cooking oil",
+        "refined oil"
+      ],
+      "spoken": {
+        "te": [
+          "సన్‌ఫ్లవర్ ఆయిల్",
+          "సన్‌ఫ్లవర్ నూనె",
+          "sunflower noone"
+        ],
+        "hi": [
+          "सूरजमुखी तेल",
+          "सनफ्लावर तेल",
+          "surajmukhi tel"
+        ],
+        "kn": [
+          "ಸೂರ್ಯಕಾಂತಿ ಎಣ್ಣೆ",
+          "suryakanti enne"
+        ]
+      }
+    },
+    {
+      "code": "groundnut-oil",
+      "name": "Groundnut oil",
+      "category": "oil",
+      "baseUnit": "l",
+      "aliases": [
+        "groundnut oil",
+        "peanut oil"
+      ],
+      "spoken": {
+        "te": [
+          "వేరుశెనగ నూనె",
+          "పల్లీ నూనె",
+          "verusenaga noone",
+          "palli noone"
+        ],
+        "hi": [
+          "मूंगफली का तेल",
+          "मूंगफली तेल",
+          "moongphali tel"
+        ],
+        "kn": [
+          "ಕಡಲೆಕಾಯಿ ಎಣ್ಣೆ",
+          "kadalekayi enne"
+        ]
+      }
+    },
+    {
+      "code": "ghee",
+      "name": "Ghee",
+      "category": "dairy",
+      "baseUnit": "l",
+      "aliases": [
+        "ghee",
+        "cow ghee"
+      ],
+      "spoken": {
+        "te": [
+          "నెయ్యి",
+          "neyyi"
+        ],
+        "hi": [
+          "घी"
+        ],
+        "kn": [
+          "ತುಪ್ಪ",
+          "tuppa"
+        ]
+      }
+    },
+    {
+      "code": "salt",
+      "name": "Salt",
+      "category": "spices",
+      "baseUnit": "kg",
+      "aliases": [
+        "salt",
+        "iodised salt",
+        "namak"
+      ],
+      "spoken": {
+        "te": [
+          "ఉప్పు",
+          "uppu"
+        ],
+        "hi": [
+          "नमक",
+          "namak"
+        ],
+        "kn": [
+          "ಉಪ್ಪು"
+        ]
+      }
+    },
+    {
+      "code": "turmeric",
+      "name": "Turmeric powder",
+      "category": "spices",
+      "baseUnit": "kg",
+      "aliases": [
+        "turmeric",
+        "haldi",
+        "turmeric powder"
+      ],
+      "spoken": {
+        "te": [
+          "పసుపు",
+          "pasupu"
+        ],
+        "hi": [
+          "हल्दी",
+          "haldi"
+        ],
+        "kn": [
+          "ಅರಿಶಿನ",
+          "arishina"
+        ]
+      }
+    },
+    {
+      "code": "chilli-powder",
+      "name": "Red chilli powder",
+      "category": "spices",
+      "baseUnit": "kg",
+      "aliases": [
+        "chilli powder",
+        "red chilli powder",
+        "mirchi powder",
+        "chili powder"
+      ],
+      "spoken": {
+        "te": [
+          "కారం",
+          "కారం పొడి",
+          "karam",
+          "karam podi"
+        ],
+        "hi": [
+          "लाल मिर्च पाउडर",
+          "मिर्च पाउडर",
+          "lal mirch powder",
+          "mirchi powder"
+        ],
+        "kn": [
+          "ಖಾರದ ಪುಡಿ",
+          "kharada pudi"
+        ]
+      }
+    },
+    {
+      "code": "mustard-seeds",
+      "name": "Mustard seeds",
+      "category": "spices",
+      "baseUnit": "kg",
+      "aliases": [
+        "mustard",
+        "mustard seeds",
+        "rai"
+      ],
+      "spoken": {
+        "te": [
+          "ఆవాలు",
+          "aavalu"
+        ],
+        "hi": [
+          "राई",
+          "सरसों",
+          "sarson",
+          "rai"
+        ],
+        "kn": [
+          "ಸಾಸಿವೆ",
+          "sasive"
+        ]
+      }
+    },
+    {
+      "code": "cumin",
+      "name": "Cumin seeds",
+      "category": "spices",
+      "baseUnit": "kg",
+      "aliases": [
+        "cumin",
+        "jeera",
+        "cumin seeds"
+      ],
+      "spoken": {
+        "te": [
+          "జీలకర్ర",
+          "jeelakarra"
+        ],
+        "hi": [
+          "जीरा",
+          "jeera",
+          "zeera"
+        ],
+        "kn": [
+          "ಜೀರಿಗೆ",
+          "jeerige"
+        ]
+      }
+    },
+    {
+      "code": "tea",
+      "name": "Tea powder",
+      "category": "beverages",
+      "baseUnit": "kg",
+      "aliases": [
+        "tea",
+        "tea powder",
+        "chai",
+        "chai patti"
+      ],
+      "spoken": {
+        "te": [
+          "టీ పొడి",
+          "టీపొడి",
+          "tea podi"
+        ],
+        "hi": [
+          "चाय पत्ती",
+          "चायपत्ती",
+          "चाय",
+          "chai patti",
+          "chai"
+        ],
+        "kn": [
+          "ಚಹಾ ಪುಡಿ",
+          "ಟೀ ಪುಡಿ",
+          "chaha pudi"
+        ]
+      }
+    },
+    {
+      "code": "coffee",
+      "name": "Filter coffee powder",
+      "category": "beverages",
+      "baseUnit": "kg",
+      "aliases": [
+        "coffee",
+        "coffee powder",
+        "filter coffee"
+      ],
+      "spoken": {
+        "te": [
+          "కాఫీ పొడి",
+          "coffee podi"
+        ],
+        "hi": [
+          "कॉफी",
+          "कॉफ़ी"
+        ],
+        "kn": [
+          "ಕಾಫಿ ಪುಡಿ",
+          "coffee pudi"
+        ]
+      }
+    },
+    {
+      "code": "sugar",
+      "name": "Sugar",
+      "category": "beverages",
+      "baseUnit": "kg",
+      "aliases": [
+        "sugar",
+        "sakkare",
+        "cheeni"
+      ],
+      "spoken": {
+        "te": [
+          "చక్కెర",
+          "పంచదార",
+          "chakkera",
+          "panchadara"
+        ],
+        "hi": [
+          "चीनी",
+          "शक्कर",
+          "cheeni",
+          "chini",
+          "shakkar"
+        ],
+        "kn": [
+          "ಸಕ್ಕರೆ",
+          "sakkare"
+        ]
+      }
+    },
+    {
+      "code": "biscuits",
+      "name": "Biscuits",
+      "category": "snacks",
+      "baseUnit": "piece",
+      "aliases": [
+        "biscuits",
+        "biscuit",
+        "glucose biscuits",
+        "cookies"
+      ],
+      "spoken": {
+        "te": [
+          "బిస్కెట్లు",
+          "బిస్కెట్"
+        ],
+        "hi": [
+          "बिस्कुट",
+          "बिस्किट"
+        ],
+        "kn": [
+          "ಬಿಸ್ಕತ್",
+          "ಬಿಸ್ಕೆಟ್"
+        ]
+      }
+    },
+    {
+      "code": "mixture",
+      "name": "Namkeen mixture",
+      "category": "snacks",
+      "baseUnit": "kg",
+      "aliases": [
+        "mixture",
+        "namkeen",
+        "khara"
+      ]
+    },
+    {
+      "code": "bath-soap",
+      "name": "Bath soap",
+      "category": "household",
+      "baseUnit": "piece",
+      "aliases": [
+        "soap",
+        "bath soap",
+        "bathing soap"
+      ],
+      "spoken": {
+        "te": [
+          "సబ్బు",
+          "sabbu"
+        ],
+        "hi": [
+          "साबुन",
+          "sabun"
+        ],
+        "kn": [
+          "ಸೋಪು",
+          "ಸಾಬೂನು"
+        ]
+      }
+    },
+    {
+      "code": "detergent",
+      "name": "Detergent powder",
+      "category": "household",
+      "baseUnit": "kg",
+      "aliases": [
+        "detergent",
+        "washing powder",
+        "surf"
+      ]
+    },
+    {
+      "code": "dish-soap",
+      "name": "Dishwash bar",
+      "category": "household",
+      "baseUnit": "piece",
+      "aliases": [
+        "dishwash",
+        "dish soap",
+        "dishwash bar",
+        "vim"
+      ]
+    },
+    {
+      "code": "onion",
+      "name": "Onion",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "onion",
+        "onions",
+        "pyaz",
+        "eerulli"
+      ],
+      "spoken": {
+        "te": [
+          "ఉల్లిపాయ",
+          "ఉల్లిపాయలు",
+          "ఉల్లిగడ్డ",
+          "ఉల్లిగడ్డలు",
+          "ullipaya",
+          "ullipayalu",
+          "ulligadda",
+          "ulligaddalu"
+        ],
+        "hi": [
+          "प्याज",
+          "प्याज़",
+          "pyaaz",
+          "pyaz",
+          "pyaj",
+          "kanda"
+        ],
+        "kn": [
+          "ಈರುಳ್ಳಿ",
+          "eerulli",
+          "irulli"
+        ]
+      }
+    },
+    {
+      "code": "tomato",
+      "name": "Tomato",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "tomato",
+        "tomatoes",
+        "tamatar"
+      ],
+      "spoken": {
+        "te": [
+          "టమాటా",
+          "టమాటాలు",
+          "టమోటా",
+          "టమాట",
+          "టొమాటో",
+          "tamata",
+          "tamatalu"
+        ],
+        "hi": [
+          "टमाटर",
+          "tamatar"
+        ],
+        "kn": [
+          "ಟೊಮೆಟೊ",
+          "ಟೊಮ್ಯಾಟೊ",
+          "ಟೊಮೇಟೊ"
+        ]
+      }
+    },
+    {
+      "code": "potato",
+      "name": "Potato",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "potato",
+        "potatoes",
+        "aloo",
+        "alu"
+      ],
+      "spoken": {
+        "te": [
+          "బంగాళాదుంప",
+          "బంగాళాదుంపలు",
+          "బంగాళదుంప",
+          "బంగాళదుంపలు",
+          "ఆలుగడ్డ",
+          "ఆలుగడ్డలు",
+          "bangaladumpa",
+          "bangaladumpalu",
+          "alugadda",
+          "alugaddalu"
+        ],
+        "hi": [
+          "आलू",
+          "aalu"
+        ],
+        "kn": [
+          "ಆಲೂಗಡ್ಡೆ",
+          "ಆಲೂಗೆಡ್ಡೆ",
+          "aloogadde",
+          "alugadde"
+        ]
+      }
+    },
+    {
+      "code": "carrot",
+      "name": "Carrot",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "carrot",
+        "carrots",
+        "gajar"
+      ],
+      "spoken": {
+        "te": [
+          "క్యారెట్",
+          "క్యారెట్లు"
+        ],
+        "hi": [
+          "गाजर",
+          "gajar"
+        ],
+        "kn": [
+          "ಕ್ಯಾರೆಟ್",
+          "gajjari"
+        ]
+      }
+    },
+    {
+      "code": "beans",
+      "name": "French beans",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "beans",
+        "french beans",
+        "green beans"
+      ],
+      "spoken": {
+        "te": [
+          "బీన్స్"
+        ],
+        "hi": [
+          "बीन्स",
+          "फ्रेंच बीन्स"
+        ],
+        "kn": [
+          "ಬೀನ್ಸ್",
+          "ಹುರುಳಿಕಾಯಿ",
+          "hurulikayi"
+        ]
+      }
+    },
+    {
+      "code": "cucumber",
+      "name": "Cucumber",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "cucumber",
+        "cucumbers",
+        "kheera"
+      ],
+      "spoken": {
+        "te": [
+          "దోసకాయ",
+          "దోసకాయలు",
+          "కీరదోస",
+          "dosakaya",
+          "keera dosa"
+        ],
+        "hi": [
+          "खीरा",
+          "ककड़ी",
+          "kheera",
+          "kakdi"
+        ],
+        "kn": [
+          "ಸೌತೆಕಾಯಿ",
+          "southekayi"
+        ]
+      }
+    },
+    {
+      "code": "capsicum",
+      "name": "Capsicum",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "capsicum",
+        "bell pepper",
+        "shimla mirch"
+      ],
+      "spoken": {
+        "te": [
+          "క్యాప్సికం",
+          "క్యాప్సికమ్"
+        ],
+        "hi": [
+          "शिमला मिर्च",
+          "shimla mirch"
+        ],
+        "kn": [
+          "ಕ್ಯಾಪ್ಸಿಕಂ",
+          "ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ",
+          "donne menasinakayi"
+        ]
+      }
+    },
+    {
+      "code": "ginger",
+      "name": "Ginger",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "ginger",
+        "adrak"
+      ],
+      "spoken": {
+        "te": [
+          "అల్లం",
+          "allam"
+        ],
+        "hi": [
+          "अदरक",
+          "adrak"
+        ],
+        "kn": [
+          "ಶುಂಠಿ",
+          "shunti"
+        ]
+      }
+    },
+    {
+      "code": "garlic",
+      "name": "Garlic",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "garlic",
+        "lasun",
+        "lehsun"
+      ],
+      "spoken": {
+        "te": [
+          "వెల్లుల్లి",
+          "vellulli"
+        ],
+        "hi": [
+          "लहसुन",
+          "lahsun",
+          "lehsun"
+        ],
+        "kn": [
+          "ಬೆಳ್ಳುಳ್ಳಿ",
+          "bellulli"
+        ]
+      }
+    },
+    {
+      "code": "green-chilli",
+      "name": "Green chilli",
+      "category": "vegetables",
+      "baseUnit": "kg",
+      "aliases": [
+        "green chilli",
+        "green chillies",
+        "chilli",
+        "chillies",
+        "hari mirch",
+        "green chili"
+      ],
+      "spoken": {
+        "te": [
+          "పచ్చిమిర్చి",
+          "పచ్చి మిర్చి",
+          "పచ్చిమిరపకాయలు",
+          "pachimirchi",
+          "pachi mirchi"
+        ],
+        "hi": [
+          "हरी मिर्च",
+          "hari mirch",
+          "hari mirchi"
+        ],
+        "kn": [
+          "ಹಸಿ ಮೆಣಸಿನಕಾಯಿ",
+          "ಹಸಿಮೆಣಸಿನಕಾಯಿ",
+          "hasi menasinakayi"
+        ]
+      }
+    },
+    {
+      "code": "lemon",
+      "name": "Lemon",
+      "category": "vegetables",
+      "baseUnit": "piece",
+      "aliases": [
+        "lemon",
+        "lemons",
+        "lime",
+        "nimbu"
+      ],
+      "spoken": {
+        "te": [
+          "నిమ్మకాయ",
+          "నిమ్మకాయలు",
+          "nimmakaya",
+          "nimmakayalu"
+        ],
+        "hi": [
+          "नींबू",
+          "निम्बू",
+          "nimbu",
+          "nimboo"
+        ],
+        "kn": [
+          "ನಿಂಬೆಹಣ್ಣು",
+          "ನಿಂಬೆ ಹಣ್ಣು",
+          "ನಿಂಬೆ",
+          "nimbe hannu",
+          "nimbehannu"
+        ]
+      }
+    },
+    {
+      "code": "coriander",
+      "name": "Coriander (bunch)",
+      "category": "herbs",
+      "baseUnit": "piece",
+      "aliases": [
+        "coriander",
+        "dhania",
+        "cilantro",
+        "kothambari"
+      ],
+      "spoken": {
+        "te": [
+          "కొత్తిమీర",
+          "కొత్తిమీర కట్ట",
+          "kothimeera",
+          "kottimeera",
+          "kothimira"
+        ],
+        "hi": [
+          "धनिया",
+          "हरा धनिया",
+          "धनिया पत्ती",
+          "dhaniya",
+          "hara dhaniya",
+          "dhania"
+        ],
+        "kn": [
+          "ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು",
+          "ಕೊತ್ತಂಬರಿ",
+          "kottambari soppu",
+          "kottambari"
+        ]
+      }
+    },
+    {
+      "code": "mint",
+      "name": "Mint (bunch)",
+      "category": "herbs",
+      "baseUnit": "piece",
+      "aliases": [
+        "mint",
+        "pudina"
+      ],
+      "spoken": {
+        "te": [
+          "పుదీనా",
+          "pudina"
+        ],
+        "hi": [
+          "पुदीना",
+          "पोदीना",
+          "pudina"
+        ],
+        "kn": [
+          "ಪುದೀನ",
+          "ಪುದೀನಾ",
+          "pudina"
+        ]
+      }
+    },
+    {
+      "code": "curry-leaves",
+      "name": "Curry leaves (bunch)",
+      "category": "herbs",
+      "baseUnit": "piece",
+      "aliases": [
+        "curry leaves",
+        "curry leaf",
+        "kadi patta"
+      ],
+      "spoken": {
+        "te": [
+          "కరివేపాకు",
+          "karivepaku"
+        ],
+        "hi": [
+          "करी पत्ता",
+          "कड़ी पत्ता",
+          "kari patta",
+          "kadi patta"
+        ],
+        "kn": [
+          "ಕರಿಬೇವು",
+          "karibevu"
+        ]
+      }
+    },
+    {
+      "code": "spinach",
+      "name": "Spinach (bunch)",
+      "category": "herbs",
+      "baseUnit": "piece",
+      "aliases": [
+        "spinach",
+        "palak"
+      ],
+      "spoken": {
+        "te": [
+          "పాలకూర",
+          "palakura"
+        ],
+        "hi": [
+          "पालक",
+          "palak"
+        ],
+        "kn": [
+          "ಪಾಲಕ್ ಸೊಪ್ಪು",
+          "ಪಾಲಕ್",
+          "palak soppu"
+        ]
+      }
+    },
+    {
+      "code": "banana",
+      "name": "Banana",
+      "category": "fruit",
+      "baseUnit": "piece",
+      "aliases": [
+        "banana",
+        "bananas",
+        "kela"
+      ],
+      "spoken": {
+        "te": [
+          "అరటిపండు",
+          "అరటిపండ్లు",
+          "అరటి పండ్లు",
+          "aratipandu",
+          "aratipandlu",
+          "arati pandlu"
+        ],
+        "hi": [
+          "केला",
+          "केले",
+          "kela",
+          "kele"
+        ],
+        "kn": [
+          "ಬಾಳೆಹಣ್ಣು",
+          "ಬಾಳೆ ಹಣ್ಣು",
+          "balehannu",
+          "bale hannu"
+        ]
+      }
+    },
+    {
+      "code": "apple",
+      "name": "Apple",
+      "category": "fruit",
+      "baseUnit": "kg",
+      "aliases": [
+        "apple",
+        "apples"
+      ],
+      "spoken": {
+        "te": [
+          "యాపిల్",
+          "ఆపిల్",
+          "యాపిల్స్"
+        ],
+        "hi": [
+          "सेब",
+          "seb"
+        ],
+        "kn": [
+          "ಸೇಬು",
+          "sebu"
+        ]
+      }
+    },
+    {
+      "code": "papaya",
+      "name": "Papaya",
+      "category": "fruit",
+      "baseUnit": "piece",
+      "aliases": [
+        "papaya"
+      ],
+      "spoken": {
+        "te": [
+          "బొప్పాయి",
+          "boppayi"
+        ],
+        "hi": [
+          "पपीता",
+          "papita"
+        ],
+        "kn": [
+          "ಪಪ್ಪಾಯಿ",
+          "pappayi"
+        ]
+      }
+    },
+    {
+      "code": "milk",
+      "name": "Milk",
+      "category": "dairy",
+      "baseUnit": "l",
+      "aliases": [
+        "milk",
+        "doodh",
+        "haalu",
+        "toned milk",
+        "full cream milk"
+      ],
+      "spoken": {
+        "te": [
+          "పాలు",
+          "paalu",
+          "palu"
+        ],
+        "hi": [
+          "दूध",
+          "doodh",
+          "dudh"
+        ],
+        "kn": [
+          "ಹಾಲು",
+          "haalu",
+          "halu"
+        ]
+      }
+    },
+    {
+      "code": "curd",
+      "name": "Curd",
+      "category": "dairy",
+      "baseUnit": "kg",
+      "aliases": [
+        "curd",
+        "dahi",
+        "yogurt",
+        "yoghurt",
+        "mosaru"
+      ],
+      "spoken": {
+        "te": [
+          "పెరుగు",
+          "perugu"
+        ],
+        "hi": [
+          "दही",
+          "dahi"
+        ],
+        "kn": [
+          "ಮೊಸರು",
+          "mosaru"
+        ]
+      }
+    },
+    {
+      "code": "paneer",
+      "name": "Paneer",
+      "category": "dairy",
+      "baseUnit": "kg",
+      "aliases": [
+        "paneer",
+        "cottage cheese"
+      ],
+      "spoken": {
+        "te": [
+          "పనీర్"
+        ],
+        "hi": [
+          "पनीर"
+        ],
+        "kn": [
+          "ಪನೀರ್"
+        ]
+      }
+    },
+    {
+      "code": "butter",
+      "name": "Butter",
+      "category": "dairy",
+      "baseUnit": "kg",
+      "aliases": [
+        "butter"
+      ],
+      "spoken": {
+        "te": [
+          "వెన్న",
+          "venna"
+        ],
+        "hi": [
+          "मक्खन",
+          "makhan",
+          "makkhan"
+        ],
+        "kn": [
+          "ಬೆಣ್ಣೆ",
+          "benne"
+        ]
+      }
+    },
+    {
+      "code": "cheese",
+      "name": "Cheese slices",
+      "category": "dairy",
+      "baseUnit": "kg",
+      "aliases": [
+        "cheese",
+        "cheese slices"
+      ]
+    },
+    {
+      "code": "eggs",
+      "name": "Eggs",
+      "category": "eggs",
+      "baseUnit": "piece",
+      "aliases": [
+        "eggs",
+        "egg",
+        "ande",
+        "anda"
+      ],
+      "spoken": {
+        "te": [
+          "గుడ్లు",
+          "గుడ్డు",
+          "కోడిగుడ్లు",
+          "కోడి గుడ్లు",
+          "gudlu",
+          "guddu",
+          "kodi gudlu",
+          "kodiguddu"
+        ],
+        "hi": [
+          "अंडे",
+          "अंडा",
+          "अण्डे",
+          "अण्डा",
+          "anda",
+          "ande"
+        ],
+        "kn": [
+          "ಮೊಟ್ಟೆ",
+          "ಮೊಟ್ಟೆಗಳು",
+          "motte",
+          "mottegalu"
+        ]
+      }
+    },
+    {
+      "code": "bread",
+      "name": "Bread (loaf)",
+      "category": "bakery",
+      "baseUnit": "piece",
+      "aliases": [
+        "bread",
+        "white bread",
+        "sandwich bread",
+        "loaf"
+      ],
+      "spoken": {
+        "te": [
+          "బ్రెడ్",
+          "బ్రెడ్డు"
+        ],
+        "hi": [
+          "ब्रेड",
+          "डबल रोटी",
+          "double roti"
+        ],
+        "kn": [
+          "ಬ್ರೆಡ್"
+        ]
+      }
+    },
+    {
+      "code": "brown-bread",
+      "name": "Brown bread (loaf)",
+      "category": "bakery",
+      "baseUnit": "piece",
+      "aliases": [
+        "brown bread",
+        "wheat bread",
+        "whole wheat bread"
+      ]
+    },
+    {
+      "code": "buns",
+      "name": "Buns",
+      "category": "bakery",
+      "baseUnit": "piece",
+      "aliases": [
+        "buns",
+        "bun",
+        "pav"
+      ],
+      "spoken": {
+        "te": [
+          "బన్",
+          "బన్నులు"
+        ],
+        "hi": [
+          "बन",
+          "पाव रोटी"
+        ],
+        "kn": [
+          "ಬನ್"
+        ]
+      }
+    },
+    {
+      "code": "cake",
+      "name": "Cake",
+      "category": "bakery",
+      "baseUnit": "piece",
+      "aliases": [
+        "cake",
+        "chocolate cake",
+        "tea cake"
+      ],
+      "spoken": {
+        "te": [
+          "కేక్"
+        ],
+        "hi": [
+          "केक"
+        ],
+        "kn": [
+          "ಕೇಕ್"
+        ]
+      }
+    },
+    {
+      "code": "rusk",
+      "name": "Rusk",
+      "category": "bakery",
+      "baseUnit": "piece",
+      "aliases": [
+        "rusk",
+        "toast",
+        "rusks"
+      ],
+      "spoken": {
+        "te": [
+          "రస్క్"
+        ],
+        "hi": [
+          "रस्क",
+          "टोस्ट"
+        ],
+        "kn": [
+          "ರಸ್ಕ್"
+        ]
+      }
+    }
+  ]
+}

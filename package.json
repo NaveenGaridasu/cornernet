@@ -7,7 +7,7 @@
   "description": "CornerNet: three neighbourhood shops and one basket agent, open agentic websites for the Open Agentic Web Challenge",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node design/check-contrast.mjs && for s in ravi greenleaf dailybake cornernet; do [ -d \"sites/$s/tests\" ] || continue; node --test \"sites/$s/tests/*.test.mjs\" || exit 1; done",
+    "test": "node design/check-contrast.mjs && for s in ravi greenleaf dailybake cornernet; do [ -d \"sites/$s/tests\" ] || continue; node --test \"sites/$s/tests/*.test.mjs\" || exit 1; done && node --test \"proposals/*.test.mjs\"",
     "shots": "node tools/shots.mjs",
     "check-shops": "node tools/check-shops.mjs",
     "tokens": "node design/make-tokens.mjs",

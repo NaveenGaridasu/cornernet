@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NaveenGaridasu/cornernet/blob/main/proposals/item-vocabulary.schema.json",
+  "title": "Item vocabulary for agent baskets",
+  "description": "A shared list of item codes that shops map their products to, so an agent on another origin can ask several shops for the same thing and compare the answers. Draft proposal 0.2.",
+  "type": "object",
+  "required": ["vocabulary", "version", "domain", "units", "categories", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "vocabulary": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$", "description": "A stable name for this vocabulary." },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Semantic version. Codes are never removed or given a new meaning within a major version." },
+    "domain": { "type": "string", "minLength": 1, "description": "What kind of goods this covers, such as grocery." },
+    "license": { "type": "string", "minLength": 1 },
+    "note": { "type": "string" },
+    "units": {
+      "type": "object",
+      "description": "The base units an item can be priced in. Quantities in requests are given in an item's base unit or a fraction of it.",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z]{1,12}$" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "categories": {
+      "type": "object",
+      "description": "Category code to a plain name. A shop can say which categories it stocks.",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,30}$" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+    },
+    "item": {
+      "type": "object",
+      "required": ["code", "name", "category", "baseUnit", "aliases"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "maxLength": 40, "description": "The stable id shops and agents exchange. Lower case, hyphenated, never reused." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Plain English name shown to people." },
+        "category": { "type": "string", "description": "A key of categories." },
+        "baseUnit": { "type": "string", "description": "A key of units: how the item is measured and how unit prices are compared." },
+        "aliases": { "$ref": "#/$defs/words", "description": "What people type for this item, lower case." },
+        "spoken": {
+          "type": "object",
+          "description": "What people say or type in other languages, keyed by BCP 47 language code, in the language's own script and in Latin letters.",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+          "additionalProperties": { "$ref": "#/$defs/words" }
+        }
+      }
+    }
+  }
+}
