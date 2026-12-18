@@ -262,6 +262,19 @@ async function buildBasket(shops) {
   await writeHeaders(dest, "cornernet_basket");
   await writeRobots(dest);
   await useMockRouter(dest);
+  await copyReplays(dest);
+}
+
+// Recorded real runs for "Watch a real run" (replays/, added by tools/replay-add.mjs). With none,
+// an empty index is written, so the page's one lookup never fails.
+async function copyReplays(dest) {
+  const src = path.join(ROOT, "replays");
+  await mkdir(path.join(dest, "replays"), { recursive: true });
+  if (existsSync(path.join(src, "index.json"))) {
+    await cp(src, path.join(dest, "replays"), { recursive: true, filter: (file) => !path.basename(file).startsWith(".") && (!path.extname(file) || file.endsWith(".json")) });
+  } else {
+    await writeFile(path.join(dest, "replays/index.json"), `${JSON.stringify({ runs: [] })}\n`);
+  }
 }
 
 // Old build outputs from before the CornerNet pivot are removed, so nothing stale is served.

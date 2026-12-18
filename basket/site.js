@@ -49,6 +49,7 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       BasketPage.page.verifier = new QuoteVerifier(booted.engine.actions);
       AssistantMount.watchTurns();
+      AssistantMount.replays(booted);
       // Without a key the chat cannot answer yet. This is the same test as the
       // runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
@@ -65,6 +66,23 @@ export class AssistantMount {
       status.textContent = "The assistant could not load. You can still use the page directly.";
       console.error("Assistant startup failed", error);
       return null;
+    }
+  }
+
+  /**
+   * The recorded-run player, and for the developer the recorder (address ends in ?record=1).
+   * Both are optional: the page works the same if either fails to load.
+   */
+  static async replays(booted) {
+    try {
+      if (new URLSearchParams(location.search).get("record") === "1") {
+        const { RunRecorder } = await import("./js/run-recorder.js");
+        RunRecorder.start(booted.engine, booted.trace, BasketPage.page);
+      }
+      const { RunReplay } = await import("./js/run-replay.js");
+      await RunReplay.mount({ engine: booted.engine, trace: booted.trace, defaultConsent: AssistantMount.defaultConsent });
+    } catch (error) {
+      console.warn("Replay tools did not load", error);
     }
   }
 
