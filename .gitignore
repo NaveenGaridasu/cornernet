@@ -5,3 +5,8 @@ sites/
 dist/
 # Local-only notes, never published
 private/
+
+# Real shop: the owner's consent record, filled intake sheets, photos and recordings stay private
+real-shop/CONSENT.md
+real-shop/private/
+real-shop/*filled*
