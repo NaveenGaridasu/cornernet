@@ -192,7 +192,9 @@ Every new movement is tied to something the product does; nothing hijacks scroll
 ## Winning features (brief of Dec 18)
 
 Order of work: F4 uptime → F3 replay → F1 real shop → F2 voice → F5 standard → F6 quick wins.
-All of this was pushed to `origin/main` on Dec 18 (`73209f0`). **Nothing is deployed**: the live sites still match `712c2b0`.
+All of this was pushed to `origin/main` on Dec 18. **CornerNet's own site was deployed on Dec 18 (about 8:50 pm IST) from `c3e5790`, with the owner's yes.** The three shops were not redeployed: each differs from the repository's build by one file, `js/item-vocabulary.js` (the added spoken words, which the shops do not use).
+
+Deploy checks on the live site: 91 of 91 comparable files match the build; `tools/site-check.mjs --env prod` 48 of 48; `tools/voice-check.mjs --basket https://cornernet.pages.dev` all pass (stand-in speech service); at 360, 390, 1024 and 1440 px no sideways scroll, no console errors, mic present, mixed Telugu and Hindi typing reads into chips, and no replay button (no real recording yet).
 
 | Feature | Status on Dec 18 | Still needed, and from whom |
 | --- | --- | --- |
