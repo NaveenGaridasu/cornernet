@@ -162,6 +162,9 @@ This proves a broken build opens the issue, without touching the live sites.
 4. Run the workflow again with the box empty: it should pass and close the issue.
 5. Delete the preview deployment in Cloudflare.
 
+Done once on Dec 18, 2026 with the preview `alert-test.cornernet.pages.dev`: the run failed 3 of 44
+checks, issue 1 opened, and the next normal run closed it.
+
 Locally, the same check was shown to fail on Dec 18, 2026 for: a site that does not answer, the
 wrong site at a shop's address, and a local build with one changed bread price (the ₹748 run
 failed, everything else passed).

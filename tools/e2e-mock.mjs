@@ -47,7 +47,14 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 900 
 if (ROUTE_MOCK) {
   await context.route("**/agent-manifest.json", async (route) => {
     const response = await route.fetch();
-    const manifest = await response.json();
+    let manifest = null;
+    try {
+      manifest = await response.json();
+    } catch {
+      // A missing or broken manifest is the site's fault, not the test's: say so plainly and stop.
+      console.log(`FAIL ${new URL(route.request().url()).origin}/agent-manifest.json is not valid JSON (status ${response.status()})`);
+      process.exit(1);
+    }
     manifest.llm_router = { base_url: SCRIPTED, publisher_funded: true, mock: false, byok_router: manifest.llm_router?.byok_router };
     await route.fulfill({ response, json: manifest });
   });
