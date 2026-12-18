@@ -132,10 +132,10 @@ and close the tab. Each site uses its own host name, so a saved key is never sha
 ## Tests
 
 ```sh
-npm test      # contrast check, then node --test for ravi, greenleaf, dailybake and cornernet
+npm test      # contrast check, then node --test for ravi, greenleaf, dailybake, cornernet and proposals/
 ```
 
-There are 59 tests. They use the real runtime and the real page code with no LLM calls. They cover:
+There are 146 tests. They use the real runtime and the real page code with no LLM calls. They cover:
 network validity and partner tools, manifest/action match, bridge reads-only with no cart or order,
 the cheapest pack and unit prices, stock, substitutes and refusals, delivery PINs and slots, cart
 and slot changes, the order dialog, declined, confirmed and stale orders, list parsing in many
@@ -143,7 +143,9 @@ formats, **the privacy guarantee (no shop ever gets an item it does not stock, n
 every request fits the card uncut)**, quote re-checking (verified, corrected, unverified, a shop
 that was never allowed is never contacted), the split optimizer on handcrafted cases and the
 example list, ranking per priority, stale quotes, the neighbourhood clock across five viewer time
-zones, and live mode flagging a missed time.
+zones, live mode flagging a missed time, 68 spoken phrases in English, Telugu, Hindi and Kannada
+(every phrase not in English is marked as still needing a native speaker's check), the replay
+format's key and secret scan, and the draft item-vocabulary schema.
 
 Keyless end-to-end checks in a real browser (Playwright, `npm install` first):
 
@@ -155,6 +157,18 @@ node tools/e2e-mock.mjs --decline greenleaf
 node tools/shots.mjs                    # full-page screenshots at 1440px and 390px into shots/
 node build.mjs                          # back to the real router. Never deploy a mock build.
 ```
+
+More browser checks, none of which need a key or change the build:
+
+```sh
+node tools/site-check.mjs --env local   # or --env prod: all four sites, partner checks and the ₹748 flow (48 checks)
+node tools/replay-check.mjs             # records a scripted run, replays it, proves zero requests during playback
+node tools/voice-check.mjs              # the mic controls, with a stand-in for the browser's speech service
+```
+
+`voice-check` proves the page's side of "Speak your list" (the one-time note, text into the list,
+chips with the spoken word, no audio kept or sent by the page). It does not prove that a real
+voice is understood; that needs a person at a microphone.
 
 The end-to-end script proves, from the shops' request logs (serve with `--log`, files in
 `~/cornernet-logs/`), that a shop receives nothing before its consent card is answered, that a

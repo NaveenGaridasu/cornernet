@@ -3,8 +3,8 @@
 //
 // Usage: node tools/replay-add.mjs <recording.json>
 //
-// The recording comes from the live CornerNet page opened with ?record=1 (see RUNBOOK-style steps
-// in README, "Watch a real run"). This tool refuses anything that is not a genuine run on the
+// The recording comes from the live CornerNet page opened with ?record=1 (see RUNBOOK.md,
+// "Record a real run"). This tool refuses anything that is not a genuine run on the
 // deployed sites: a scripted-model run, a local address, a file that fails the format check, or a
 // file holding anything that looks like a key, token or header. It then copies the exact bytes to
 // replays/<date>-<model>.json and records its SHA-256 in replays/index.json. It publishes nothing:

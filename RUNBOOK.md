@@ -85,6 +85,24 @@ Tested end to end on Dec 18, 2026 with the CornerNet site: package, upload, depl
 If Cloudflare has signed you out, sign in first; that is the slow part, so stay signed in during
 the judging week.
 
+## Record a real run for "Watch a real run" (about 10 minutes; needs your AI key connected)
+
+The site shows the "Watch a real run" button only when a real recording is published. A scripted
+or local run is refused by the tool, so a test can never be shown as real.
+
+1. Open `https://cornernet.pages.dev/?record=1` in Chrome, with your AI connected in the ⚙ panel.
+   A small "Recording this run" panel appears.
+2. Press "Try the example list" (PIN 560034) and ask the assistant for the best basket. Answer the
+   three consent cards. Wait for the final answer.
+3. Press "Save recording". A JSON file downloads. Keys and headers are never recorded; the list,
+   the PIN and what you typed in the chat are, and the file is published, so use the example list.
+4. In the project folder: `node tools/replay-add.mjs ~/Downloads/<the file>.json`. It checks the
+   file (real run, live origins, no secrets), copies it to `replays/` and writes its SHA-256 to
+   `replays/index.json`.
+5. `node build.mjs`, `npm test`, `node tools/replay-check.mjs`.
+6. Deploy CornerNet's own site (the section above), then open the live page and press
+   "Watch a real run": the banner shows the date and model, and the hash matches the file.
+
 ## After the deadline: what is allowed
 
 The rules: "Once the Submission Period has ended, you may not make any changes or alterations to

@@ -1,6 +1,6 @@
 # CornerNet progress
 
-Deadline: Jan 11, 2027, 16:00 UTC. Freeze: Jan 10. Updated: Dec 9, 2026 (late night).
+Deadline: Jan 11, 2027, 16:00 UTC (9:30 pm IST). Feature freeze: Jan 7. Submit by Jan 8. Updated: Dec 18, 2026.
 
 ## Where things stand
 
@@ -10,7 +10,7 @@ Deadline: Jan 11, 2027, 16:00 UTC. Freeze: Jan 10. Updated: Dec 9, 2026 (late ni
 | 1. Prove it live | Dec 14 | Mock e2e green (allow, decline, misread). **Live run green on Dec 10** with the free OpenRouter model: three consent cards, three verified quotes, ₹748 split, "pay for me" refused |
 | 2. Deploy for real | Dec 17 | Live Dec 10 on four origins (see "Published"); live-model run on the live sites still to do |
 | 3. Signature features | Jan 2 | Unit prices, fees avoided, one-shop comparison, data receipt and cart hand-off are in; design system and first redesign pass done; fourth shop, hero and board from Figma pending |
-| 4. Contribute to the standard | Jan 6 | Not started |
+| 4. Contribute to the standard | Jan 6 | Draft ready in `proposals/` (Dec 18); not posted, waiting on the owner's review |
 | 5. Submission assets | Jan 10 | Not started |
 
 ## Done (Dec 9)
@@ -189,12 +189,70 @@ Every new movement is tied to something the product does; nothing hijacks scroll
 - Excellence pass (Dec 10, owner: "I want the best and top notch"). The hero now tells the whole story in six seconds without a scroll: the app card drops and is struck, lifts off by itself, a list writes itself above the lane, its items fly along drawn paths to the shops that sell them (CSS motion paths, with a fallback), each shop answers with a price tag after your OK, Daily Bake's is struck ("₹20 of fees lost it"), the best split is stamped on the paving and the ₹748 ticket in the copy answers with a pulse and a marigold rule. Display craft: headline lines rise out of a mask, crosshairs set themselves, the ledger's consent and split stamps slam down and its marks draw, the closing sheet is set in ink with the still life inverted, the marigold buttons lift onto a drafting shadow. Reduced motion shows every end state at once.
 - Typeface (Dec 10, owner's choice from four options): CornerNet's headlines, shop signs and totals are set in **Bricolage Grotesque** (its 96 pt optical cut, width 75–100, weight 200–800; 92 KB), drawn at 86% width on the sheet headings so they read like painted signboards. The drafting labels are **Geist Mono** (26 KB), so they match on every machine and no longer fall back to each computer's own monospace. Both are SIL Open Font License, Latin plus ₹ subsets, self-hosted in `design/fonts/` with their licence texts, preloaded on the basket page. Body copy stays Inter. The three shops keep their own faces. Fonts now total about 630 KB on disk; the basket page loads four files (Inter, Inter italic, Bricolage, Geist Mono).
 
+## Winning features (brief of Dec 18)
+
+Order of work: F4 uptime → F3 replay → F1 real shop → F2 voice → F5 standard → F6 quick wins.
+All of this is committed locally on `main` (6 commits ahead of origin, `dc4ee9c` to the latest).
+**Nothing is pushed or deployed**: the live sites still match `712c2b0`.
+
+| Feature | Status on Dec 18 | Still needed, and from whom |
+| --- | --- | --- |
+| F4 Uptime | Built, tested locally (`5e7dd5d`) | Owner's yes to push (that starts the hourly workflow); then the alert-path test with a broken Preview deployment; 3 green days; owner sets up the outside monitor (`RUNBOOK.md`) |
+| F3 Replay | Built, tested with a scripted run (`b68e6e4`) | A real recording: owner connects the key on cornernet.pages.dev, then `RUNBOOK.md` "Record a real run"; then a deploy (ask first) |
+| F1 Real shop | Intake sheet (`real-shop/INTAKE.pdf`, 6 pages), private consent template, PDF tool (`42f26c1`) | Owner's shop visit and consent. Cut rule: no owner by Dec 28 → cut, record a 20-second clip of publishing a shop with the kit |
+| F2 Voice | Built, tested with a stand-in speech service (`7aa71da`) | Live mic tests by a person in Chrome desktop and Android, English and Telugu; a native speaker's check of the Telugu, Hindi and Kannada phrases. Cut rule: Telugu unreliable by Jan 2 → ship English and Hindi, keep Telugu typing |
+| F5 Standard | Drafted (`proposals/`), not posted | Owner reviews, fills the Devpost team name, posts; then links go into README and `SUBMISSION.md` |
+| F6 Quick wins | Not started (only after F1–F5 are done or cut) | — |
+
+### F4 results
+
+- `node tools/site-check.mjs` on the live sites: 48 of 48 checks pass (home pages, manifests, network files, CORS, bridges, partner checks, and the ₹748 flow with a scripted model routed in the test browser; nothing deployed is changed).
+- It fails when it should: wrong site at a shop's address (1 failure), a dead origin (6), a changed bread price (the ₹748 flow check).
+- `tools/package-sites.mjs`: zips for all four, "live already matches this build" for all four on Dec 18.
+- Not verified: the workflow on GitHub (not pushed), the issue being opened, three green days.
+- Devpost rules read on Dec 18: no changes to the Submission after the deadline; the Project must stay free and available to judges until judging ends (Jan 18, 5 pm PT). `RUNBOOK.md` says restore only.
+
+### F3 results
+
+- `node tools/replay-check.mjs` at 1440, 390 and 360 px: a scripted run is recorded (112 events) and replayed; banner visible from start to end; list and chat locked; pause, rewind, jump, speed and "End replay" work; the board ends at ₹748 with 6 receipt lines; **zero requests leave the page during playback**; a file that does not match its hash is refused; with no recording there is no button.
+- The key scan catches 9 kinds of secret and the recorder keeps a fixed list of fields, never headers or request bodies.
+- `tools/replay-add.mjs` refuses the scripted test recording (5 problems), so a test can never be published as real.
+- Decision: the button's text and banner change to "scripted test run" if a recording is not from a real model on the live origins. Decision: no `replays/` folder until a real recording exists, so the live page shows no button until then.
+- Not verified: a real recording, and playback on the live site.
+
+### F1 preparation
+
+- `real-shop/INTAKE.md` → `node tools/intake-pdf.mjs` → `real-shop/INTAKE.pdf`: shop details, delivery, a yes/no table of what may be shown (phone and exact address default to not shown), all 53 shared items as a tick-and-price table, the owner's quote, photos, and what the owner is told and agrees to.
+- `real-shop/CONSENT.template.md` is the private record; `real-shop/CONSENT.md`, `real-shop/private/` and filled sheets are git-ignored.
+
+### F2 results
+
+- The reader (`basket/js/spoken-list.js`) understands unpunctuated spoken runs in four languages, native script and Latin letters, number words, half/quarter/one-and-a-half, hundreds, local units and "pav kilo". It pairs each quantity with its item by which units fit ("milk 2 kg onion 1 kg potato" reads as milk, 2 kg onion, 1 kg potato).
+- 68 phrases tested (16 English, 18 Telugu, 18 Hindi, 16 Kannada), all pass. **Every Telugu, Hindi and Kannada phrase was written by Claude, not a native speaker, and is marked `"check": "native"` in `basket/tests/spoken-phrases.json`; 8 are marked `"sure": false` as the most likely to be said differently.**
+- `node tools/voice-check.mjs`: 52 checks pass on desktop, two phone sizes, reduced motion and a browser without speech recognition: the note is shown once with two equal buttons, nothing listens before "Use voice", words go into the list box as text, chips show the English item with the spoken word beneath, the language is remembered, the page sends no request and creates no recorder while listening, and the meter's microphone closes on stop.
+- Typed lists read as before (all earlier parser tests pass), and "seven eggs" now reads as 7 (it used to read as 1).
+- Decision: on phones the page does not open the microphone for the level meter, because Android gives the microphone to one user at a time; a pulsing dot shows instead.
+- **Live voice not verified.** One automated try with Chrome's real speech service and a synthesized voice returned "play music", which was not the test sentence. So either the test file was not what Chrome listened to (it may have listened to this Mac's real microphone for about 8 seconds) or it was misheard. The try was stopped and not repeated. It did show the real service's words arriving in the page and going into the list.
+
+### F5 results
+
+- `proposals/item-vocabulary.md` (898 words, 2 printed pages), `item-vocabulary.schema.json`, `item-vocabulary.json` (exported by `tools/vocabulary-export.mjs`), and 5 tests: the sample passes the schema, the export is up to date, broken vocabularies are refused.
+- `proposals/agentic-websites-pr.md`: four rows in the upstream table's format as of Dec 18 (183 rows upstream; CornerNet is not on the list yet). The Devpost team name is a blank for the owner.
+
+### Checks after all of the above (Dec 18, local build)
+
+- `npm test`: contrast 142 pairs; 15 + 15 + 15 + 96 + 5 = 146 tests, 0 fail.
+- `tools/site-check.mjs --env local`: 48 of 48. `tools/e2e-mock.mjs --decline greenleaf` (route-mock): all pass. `tools/replay-check.mjs`, `tools/voice-check.mjs`: all pass. `tools/check-shops.mjs`: all shop configs valid.
+- Intended screen changes: the list box has a longer hint and the mic row, so gallery images that show it need retaking at final integration.
+- Not in the repository as the brief names them: `qa/QA_REPORT.md` and `QA_PROMPT.md` do not exist (only `shots/qa-2026-12-10/`); the "Amma's List" video script is not in the project.
+
 ## Next
 
-1. Live run on the deployed sites with a real key (the owner's step: connect in ⚙ AI model settings on cornernet.pages.dev), then: decline a shop, an unknown item, an injection line in the list, "pay for me". (Hero list, coriander substitution and "pay for me" passed on Dec 10.)
-2. Phase 2: ask for the four site names, `node build.mjs --env prod`, deploy, `check_partner.mjs` from the CornerNet origin.
-3. Design: best-basket board from the Figma file; a stacked phone version of the ledger drawing; final gallery and the 1600×900 cover.
-4. Fourth shop from the kit.
+1. Owner: say yes to pushing `main` (starts the hourly site check), then the alert-path test from `RUNBOOK.md`.
+2. Owner: connect the AI key on cornernet.pages.dev (⚙ panel, never in chat). Then: three live runs and one with a shop declined, retake gallery images 03, 04, 05 and 07, and record the real run for the replay.
+3. Owner: shop visit with `real-shop/INTAKE.pdf` before Dec 28; live mic tests in English and Telugu; a native speaker's look at `basket/tests/spoken-phrases.json`.
+4. Owner: review `proposals/`, fill the Devpost team name, post.
+5. Then F6 quick wins, and the final integration checklist by Jan 7 (DEMO_PATH, video script, screenshots from live, README sections, full QA rerun, 3 green days).
 
 ## Open issues
 
