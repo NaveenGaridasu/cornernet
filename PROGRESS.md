@@ -192,12 +192,11 @@ Every new movement is tied to something the product does; nothing hijacks scroll
 ## Winning features (brief of Dec 18)
 
 Order of work: F4 uptime → F3 replay → F1 real shop → F2 voice → F5 standard → F6 quick wins.
-All of this is committed locally on `main` (6 commits ahead of origin, `dc4ee9c` to the latest).
-**Nothing is pushed or deployed**: the live sites still match `712c2b0`.
+All of this was pushed to `origin/main` on Dec 18 (`73209f0`). **Nothing is deployed**: the live sites still match `712c2b0`.
 
 | Feature | Status on Dec 18 | Still needed, and from whom |
 | --- | --- | --- |
-| F4 Uptime | Built, tested locally (`5e7dd5d`) | Owner's yes to push (that starts the hourly workflow); then the alert-path test with a broken Preview deployment; 3 green days; owner sets up the outside monitor (`RUNBOOK.md`) |
+| F4 Uptime | Built, pushed Dec 18, first workflow run green | The alert-path test with a broken Preview deployment; 3 green days; owner sets up the outside monitor (`RUNBOOK.md`) |
 | F3 Replay | Built, tested with a scripted run (`b68e6e4`) | A real recording: owner connects the key on cornernet.pages.dev, then `RUNBOOK.md` "Record a real run"; then a deploy (ask first) |
 | F1 Real shop | Intake sheet (`real-shop/INTAKE.pdf`, 6 pages), private consent template, PDF tool (`42f26c1`) | Owner's shop visit and consent. Cut rule: no owner by Dec 28 → cut, record a 20-second clip of publishing a shop with the kit |
 | F2 Voice | Built, tested with a stand-in speech service (`7aa71da`) | Live mic tests by a person in Chrome desktop and Android, English and Telugu; a native speaker's check of the Telugu, Hindi and Kannada phrases. Cut rule: Telugu unreliable by Jan 2 → ship English and Hindi, keep Telugu typing |
@@ -209,7 +208,8 @@ All of this is committed locally on `main` (6 commits ahead of origin, `dc4ee9c`
 - `node tools/site-check.mjs` on the live sites: 48 of 48 checks pass (home pages, manifests, network files, CORS, bridges, partner checks, and the ₹748 flow with a scripted model routed in the test browser; nothing deployed is changed).
 - It fails when it should: wrong site at a shop's address (1 failure), a dead origin (6), a changed bread price (the ₹748 flow check).
 - `tools/package-sites.mjs`: zips for all four, "live already matches this build" for all four on Dec 18.
-- Not verified: the workflow on GitHub (not pushed), the issue being opened, three green days.
+- Dec 18, 2:47 pm IST: `main` pushed (`712c2b0..73209f0`) with the owner's yes. First run of the "Site check" workflow on GitHub (started by hand, run 50264771049): green in 1 min 3 s, 48 of 48 checks, no issue opened. The hourly schedule (minute 23) is now active.
+- Not verified yet: a scheduled run, the issue being opened by a broken test build (needs a Preview deployment on Cloudflare; ask first), three green days. GitHub warns that `actions/checkout@v4` and `actions/setup-node@v4` target Node 20; they still run, and can be bumped before the freeze.
 - Devpost rules read on Dec 18: no changes to the Submission after the deadline; the Project must stay free and available to judges until judging ends (Jan 18, 5 pm PT). `RUNBOOK.md` says restore only.
 
 ### F3 results
@@ -248,7 +248,7 @@ All of this is committed locally on `main` (6 commits ahead of origin, `dc4ee9c`
 
 ## Next
 
-1. Owner: say yes to pushing `main` (starts the hourly site check), then the alert-path test from `RUNBOOK.md`.
+1. Alert-path test from `RUNBOOK.md` (a deliberately broken Preview deployment; needs the owner's yes and a Cloudflare sign-in), then watch for 3 green days.
 2. Owner: connect the AI key on cornernet.pages.dev (⚙ panel, never in chat). Then: three live runs and one with a shop declined, retake gallery images 03, 04, 05 and 07, and record the real run for the replay.
 3. Owner: shop visit with `real-shop/INTAKE.pdf` before Dec 28; live mic tests in English and Telugu; a native speaker's look at `basket/tests/spoken-phrases.json`.
 4. Owner: review `proposals/`, fill the Devpost team name, post.
