@@ -6,7 +6,7 @@
   "brand": {
     "name": "Daily Bake & Dairy",
     "short": "Daily Bake",
-    "tagline": "Milk, eggs and bread at your door in 30 minutes.",
+    "tagline": "Milk, eggs and bread at your door within the hour.",
     "pitch": "Fresh dairy and bakery from the corner of 3rd Cross. A bit pricier than the market, but we deliver any half hour from 7 am to 9 pm, ₹15 flat.",
     "primary": "#8A2846",
     "primaryDark": "#6B1F36",
@@ -247,7 +247,7 @@
         "price": 5200,
         "mrp": 5200,
         "stock": "in",
-        "notes": "Packed. ₹6 more than Ravi's, but here in 30 minutes"
+        "notes": "Packed. ₹6 more than Ravi's, but here within the hour"
       },
       {
         "code": "DB-31",

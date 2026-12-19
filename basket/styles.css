@@ -29,6 +29,10 @@
 .lead { font-size: var(--fs-18); max-width: 44ch; color: var(--muted); margin: 0 0 var(--s-4); }
 .hero-actions { display: flex; gap: var(--s-5); flex-wrap: wrap; align-items: center; margin: 0 0 var(--s-5); }
 .hero-watch { background: none; border: 0; padding: 0; cursor: pointer; }
+.hero-note { margin: var(--s-3) 0 0; color: var(--muted); font-size: var(--fs-14); max-width: 62ch; }
+.rcpt-rows li.rcpt-same { font-weight: 700; border-bottom-style: solid; border-bottom-color: var(--line); }
+.rcpt-rows li.rcpt-same .num-accent { font-family: var(--font-heading); font-size: var(--fs-18); font-weight: 800; }
+.share-provider { margin: var(--s-3) 0 0; }
 .hero-watch:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .ai-walk { scroll-margin-top: calc(var(--bar, 64px) + var(--s-4)); }
 .hero-ticket { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--s-8); margin: var(--s-5) 0 0; padding: var(--s-3) 0 0; border-top: 1px solid var(--n3); font-size: var(--fs-14); }

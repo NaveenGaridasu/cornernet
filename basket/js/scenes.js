@@ -139,7 +139,7 @@ export function lane() {
       <circle cx="272" cy="167" r="5" fill="var(--paper)" opacity="0.5"/><circle cx="290" cy="167" r="5" fill="var(--paper)" opacity="0.3"/><circle cx="308" cy="167" r="5" fill="var(--paper)" opacity="0.2"/>
       <text x="600" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="11" letter-spacing="3" fill="var(--paper)" opacity="0.8">THE APP IN BETWEEN</text>
       <text x="600" y="226" text-anchor="middle" font-family="var(--font-heading)" font-size="30" font-weight="800" letter-spacing="-0.5" fill="var(--paper)">A CUT OF EVERY BASKET</text>
-      <text x="600" y="262" text-anchor="middle" font-family="var(--font-mono)" font-size="12" letter-spacing="2.5" fill="var(--paper)" opacity="0.75">FEES AT CHECKOUT · ONE SHOP PER ORDER · YOUR LIST KEPT</text>
+      <text x="600" y="262" text-anchor="middle" font-family="var(--font-mono)" font-size="11" letter-spacing="1.6" fill="var(--paper)" opacity="0.75">ON MANY APPS: FEES AT CHECKOUT · ONE SHOP PER ORDER · YOUR LIST KEPT</text>
       <path class="lane-app-strike" d="M268 290 L930 160" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" pathLength="1"/>
       <path class="lane-app-strike" d="M268 160 L930 290" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" pathLength="1"/>
     </g></g>`;
@@ -161,7 +161,7 @@ export function lane() {
       <text x="${x}" y="${y + 10}" text-anchor="middle" font-family="var(--font-mono)" font-size="6.5" letter-spacing="1" fill="currentColor" opacity="0.75" transform="rotate(-2 ${x} ${y})">${sub}</text>
       ${struck ? `<path class="lane-price-x" d="M${x - 54} ${y + 12} L${x + 54} ${y - 10}" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" pathLength="1"/>` : ""}
     </g>`;
-  const prices = price(235, 236, "₹476 · 3 ITEMS", "YOUR OK · QUOTED 2–4 PM", 0) + price(620, 212, "₹140 · 4 ITEMS", "YOUR OK · QUOTED 5–7 PM", 1) + price(980, 236, "₹132 · 2 ITEMS", "YOUR OK · QUOTED 2:30 PM", 2);
+  const prices = price(235, 236, "₹476 · 3 ITEMS", "DELIVERS 2–4 PM", 0) + price(620, 212, "₹140 · 4 ITEMS", "DELIVERS 5–7 PM", 1) + price(980, 236, "₹132 · 2 ITEMS", "DELIVERS 2:30–3 PM", 2);
   const stamp = `
     <g class="lane-stamp">
       <rect x="470" y="438" width="260" height="46" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.2" transform="rotate(-2 600 461)"/>
@@ -267,7 +267,7 @@ export function stillLife() {
     <g class="sl-item" style="--k:4"><path d="M318 148 q-6 -40 10 -56 q20 -8 24 30 q6 -34 24 -26 q10 24 -10 54" fill="var(--paper)" ${S} stroke-width="1.5"/></g>
     <g class="sl-item" style="--k:5"><circle cx="372" cy="146" r="18" fill="var(--paper)" ${S} stroke-width="1.5"/><path d="M372 128 q-4 -10 6 -14" ${S} stroke-width="1.5"/><circle cx="372" cy="146" r="18" fill="url(#sl-dots)" stroke="none" opacity="0.6"/></g>
     <g class="sl-item" style="--k:6"><circle cx="410" cy="160" r="14" fill="var(--paper)" ${S} stroke-width="1.5"/><path d="M396 160 q14 -8 28 0" ${S} stroke-width="0.9"/></g>
-    <text x="300" y="502" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="1.5" fill="currentColor" opacity="0.7">ONE BAG · TWO SHOPS · DELIVERED BY 7 PM</text>
+    <text x="300" y="502" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="1.5" fill="currentColor" opacity="0.7">THREE SHOPS · THREE SMALL DELIVERIES · ALL BY 7 PM</text>
   </svg>`;
 }
 

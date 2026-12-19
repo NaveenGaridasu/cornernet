@@ -145,6 +145,7 @@ export class BasketPage {
       singleShop: split.comparison.single,
       usualWay: split.comparison.usual,
       howWeCompare: split.comparison.how,
+      sameItems: split.comparison.like,
       options: Object.fromEntries(Object.entries(split.options).map(([key, candidate]) => [key, { total: rupees(candidate.totalPaise), shops: candidate.shops, meetsNeedBy: candidate.meetsNeedBy }])),
       uncovered: split.uncovered,
     };
@@ -294,7 +295,7 @@ export class BasketPage {
     const unknown = byId("list-unknown");
     if (!this.items.length && !this.unknown.length) {
       const empty = el("div", "empty");
-      empty.append(art(EMPTY_BAG, "empty-art"), el("b", null, "Paste your list. Your corner shops are listening."), el("span", "small", "Items appear here as chips, each with the shops that sell it."));
+      empty.append(art(EMPTY_BAG, "empty-art"), el("b", null, "Paste or speak your list. No shop sees it until you say OK."), el("span", "small", "Items appear here as chips, each with the shops that sell it."));
       parsed.replaceChildren(empty);
       unknown.replaceChildren();
       unknown.hidden = true;
@@ -366,7 +367,7 @@ export class BasketPage {
         if (shop) hot(block, `shop:${shop.id}`, [`shop:${shop.id}`, ...(mine ? mine.items.map((item) => `item:${item.item}`) : [])]);
         const head = el("div", "share-shop-head");
         const names = el("div");
-        names.append(el("p", "share-shop-name", entry.name), el("p", "share-shop-meta", `${count} item${count === 1 ? "" : "s"} · PIN area ${this.settings.pin ? `${this.settings.pin.slice(0, 3)}xxx` : "not given"}${this.settings.needBy ? ` · by ${this.settings.needBy}` : ""}`));
+        names.append(el("p", "share-shop-name", entry.name), el("p", "share-shop-meta", `${count} item${count === 1 ? "" : "s"} · PIN area ${this.settings.pin ? `${this.settings.pin.slice(0, 3)}xxx` : "not given"}${this.settings.needBy ? ` · by ${clock12(this.settings.needBy)}` : ""}`));
         if (shop) head.append(avatar(shop));
         head.append(names);
         block.append(head, requestLine(entry.request, mine ? mine.items.map((item) => item.item) : []));
@@ -379,7 +380,9 @@ export class BasketPage {
     const countEl = byId("privacy-count");
     if (countEl) countEl.textContent = `${sharing.shops.length} shop${sharing.shops.length === 1 ? "" : "s"}`;
     byId("share-list").replaceChildren(...sharing.shared.map((line) => el("li", null, line)));
-    byId("keep-list").replaceChildren(...sharing.keptOnThisPage.map((line) => el("li", null, line)));
+    byId("keep-list").replaceChildren(...sharing.keptFromShops.map((line) => el("li", null, line)));
+    const provider = byId("share-provider");
+    if (provider) provider.textContent = sharing.aiProvider;
     const key = sharing.shops.map((entry) => entry.request).join("|");
     if (key !== this.lastRequests && this.lastRequests) Motion.flash(shops);
     this.lastRequests = key;
@@ -457,7 +460,7 @@ export class BasketPage {
   renderBoard() {
     const requests = BasketRules.requests(this.items, this.settings);
     const split = BasketRules.split(this.items, this.quotes, this.settings.priority, this.settings.needBy);
-    byId("board-priority").textContent = BasketRules.PRIORITY[this.settings.priority];
+    byId("board-priority").textContent = BasketRules.RANKED[this.settings.priority];
     byId("board-clear").hidden = this.quotes.length === 0;
     const empty = byId("board-empty");
     const winner = byId("board-winner");
@@ -508,7 +511,7 @@ export class BasketPage {
     title.append(el("p", "winner-badge", best.shops > 1 ? `Best split · ${best.shops} shops${best.meetsNeedBy && this.settings.needBy ? ` · all by ${clock12(this.settings.needBy)}` : ""}` : "Best buy · one shop"), total);
     const badges = el("div", "winner-badges");
     if (c.single && c.savingPaise > 0 && best.shops > 1) {
-      const save = el("span", "badge-save", c.usual ? `${c.saving} cheaper than the usual way` : `${c.saving} cheaper than one shop`);
+      const save = el("span", "badge-save", `${c.saving} less on the same ${c.like.items} item${c.like.items === 1 ? "" : "s"}`);
       Motion.shimmer(save, `${best.totalPaise}`);
       badges.append(save);
     }
@@ -520,8 +523,7 @@ export class BasketPage {
     Motion.rise(winner, `${best.totalPaise}:${this.quotes.length}`);
     const facts = el("dl", "winner-facts");
     const rows = [["Items covered", `${c.bestCovers} of ${c.itemCount}`], ["Fees you avoided", c.feesAvoidedPaise ? c.feesAvoided : "None to avoid"]];
-    if (c.usual) rows.push(["The usual way", `${c.usual.total} for ${c.usual.covers} of ${c.itemCount}: ${c.usual.first} first, the rest elsewhere`]);
-    else if (c.single && c.like && c.like.totalPaise !== c.single.totalPaise) rows.push([`${c.single.shopName} alone`, `${c.like.total} for the same ${c.like.covers} items (${c.single.total} without ${c.like.substitutions.join(" and ").toLowerCase()})`]);
+    if (c.usual) rows.push(["One shop first, then filling the gaps", `${c.usual.total} for ${c.usual.covers} of ${c.itemCount}: ${c.usual.first} first, then the other shops`]);
     else if (c.single) rows.push([`${c.single.shopName} alone`, `${c.single.total} for ${c.single.covers} of ${c.itemCount}${c.single.missing.length ? ` (no ${c.single.missing.map((name) => name.toLowerCase()).join(", ")})` : ""}`]);
     if (best.substitutions.length) rows.push(["Substitutions", best.substitutions.join("; ")]);
     if (c.how && c.savingPaise > 0 && best.shops > 1) rows.push(["How we compare", c.how]);
@@ -763,7 +765,7 @@ export class BasketPage {
       link.target = "_blank";
       link.rel = "noopener";
       const text = el("span");
-      text.append(el("b", null, shop.name), el("span", "partner-character", shop.character), el("span", "partner-items", `${shop.items.length} of the ${Object.keys(ITEM_BY_CODE).length} list items · has its own agent`));
+      text.append(el("b", null, shop.name), el("span", "partner-character", shop.character), el("span", "partner-items", `Sells ${shop.items.length} of the ${Object.keys(ITEM_BY_CODE).length} everyday items CornerNet knows · has its own agent`));
       link.append(avatar(shop, "lg"), text);
       item.append(link);
       return item;

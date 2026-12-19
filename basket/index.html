@@ -59,6 +59,7 @@
             <button class="link-arrow hero-watch" type="button" id="hero-watch">Watch a test run</button>
             <a class="link-arrow" href="#how">How it works</a>
           </p>
+          <p class="hero-note">CornerNet takes no cut and keeps no list. It runs in your browser.</p>
         </div>
       </div>
       <div class="hero-legend wrap" aria-label="Shops on the lane">
@@ -78,46 +79,48 @@
 
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>No commission</span><span>No hidden fees</span><span>Three shops, one list</span><span>You say OK first</span><span>Your list stays with you</span>
-        <span>No commission</span><span>No hidden fees</span><span>Three shops, one list</span><span>You say OK first</span><span>Your list stays with you</span>
+        <span>No commission</span><span>No hidden fees</span><span>Three shops, one list</span><span>You say OK first</span><span>No shop sees your full list</span>
+        <span>No commission</span><span>No hidden fees</span><span>Three shops, one list</span><span>You say OK first</span><span>No shop sees your full list</span>
       </div>
     </div>
 
-    <section class="split" aria-labelledby="split-heading" data-fx data-sheet="The split" data-ticker="9 items · ₹814 the usual way · ₹748 with CornerNet">
+    <section class="split" aria-labelledby="split-heading" data-fx data-sheet="The split" data-ticker="Same 8 items · ₹802 kirana first · ₹736 here">
       <div class="wrap">
         <div class="split-head reveal">
           <p class="micro">The difference</p>
-          <h2 id="split-heading">Same nine items.<br>The usual way: ₹814.<br>With CornerNet: ₹748.</h2>
-          <p class="lead">Here is what each way costs. No shop has coriander today, so both take mint instead. ₹814 − ₹748 = ₹66.</p>
+          <h2 id="split-heading">Same 8 items.<br>One kirana first: ₹802.<br>With CornerNet: ₹736.</h2>
+          <p class="lead">Same 8 items: ₹802 vs ₹736, ₹66 less. CornerNet also found mint for the missing coriander, so you pay ₹748 for all nine.</p>
         </div>
         <div class="split-grid">
-          <article class="rcpt rcpt-old reveal" aria-label="The usual way">
-            <p class="rcpt-head"><span>The usual way</span><span>Kirana first, then the rest</span></p>
+          <article class="rcpt rcpt-old reveal" aria-label="Buying from one kirana first, then filling the gaps">
+            <p class="rcpt-head"><span>Buying from one kirana first, then filling the gaps</span></p>
             <ul class="rcpt-rows">
               <li style="--row: 0" data-link="staples" tabindex="0"><span>Ravi's · dal, rice, eggs</span><b>₹476</b></li>
               <li style="--row: 1" data-link="veg" tabindex="0"><span>Ravi's · onion, potato · pricier here</span><b>₹140</b></li>
               <li style="--row: 2" data-link="dairy" tabindex="0"><span>Daily Bake · milk, bread</span><b>₹112</b></li>
               <li style="--row: 3" data-link="tomato" tabindex="0"><span>Green Leaf · tomato</span><b>₹34</b></li>
-              <li style="--row: 4" data-link="coriander" tabindex="0"><span>Green Leaf · mint for coriander</span><b>₹12</b></li>
+              <li style="--row: 4" data-link="coriander" tabindex="0"><span>coriander</span><b>no shop has it</b></li>
               <li style="--row: 5" data-link="delivery" tabindex="0"><span>delivery and packing · two shops charge</span><b>₹40</b></li>
             </ul>
-            <p class="rcpt-total"><span>Total</span><b>₹814</b></p>
-            <p class="rcpt-note">All 9 items, mint for coriander. Two delivery fees.</p>
+            <p class="rcpt-total"><span>Total · 8 items</span><b>₹802</b></p>
+            <p class="rcpt-note">8 of the 9 items: no coriander. Two delivery fees.</p>
             <i class="rcpt-strike" aria-hidden="true"></i>
           </article>
           <div class="split-arrow reveal" aria-hidden="true"><svg viewBox="0 0 160 60"><path d="M8 28 H146 M126 10 l20 18 -20 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><text x="78" y="52" text-anchor="middle" font-family="var(--font-mono)" font-size="9" letter-spacing="1.6" fill="currentColor">THE PAGE SPLITS IT</text></svg></div>
           <article class="rcpt rcpt-new reveal" aria-label="CornerNet's split">
-            <p class="rcpt-head"><span>CornerNet</span><span>3 shops · all by 7 pm</span></p>
+            <p class="rcpt-head"><span>CornerNet</span></p>
             <ul class="rcpt-rows">
               <li style="--row: 0" data-link="staples" tabindex="0"><span><i class="tagn">01</i>Ravi's · dal, rice, eggs</span><b>₹476</b></li>
-              <li style="--row: 1" data-link="veg tomato coriander" tabindex="0"><span><i class="tagn">02</i>Green Leaf · onion, tomato, potato, mint for coriander</span><b>₹140</b></li>
+              <li style="--row: 1" data-link="veg tomato" tabindex="0"><span><i class="tagn">02</i>Green Leaf · onion, tomato, potato</span><b>₹128</b></li>
               <li style="--row: 2" data-link="dairy" tabindex="0"><span><i class="tagn">03</i>Daily Bake · milk, bread</span><b>₹112</b></li>
               <li style="--row: 3" data-link="delivery" tabindex="0"><span>delivery and packing · Daily Bake only</span><b>₹20</b></li>
-              <li style="--row: 4" data-link="ok" tabindex="0"><span>asked only after your OK</span><b>3 shops</b></li>
+              <li style="--row: 4" class="rcpt-same" data-link="same" tabindex="0"><span>The same 8 items</span><b><span class="num-accent" data-count="802,736">₹736</span></b></li>
+              <li style="--row: 5" data-link="coriander" tabindex="0"><span>plus · Green Leaf's mint for the missing coriander</span><b>₹12</b></li>
+              <li style="--row: 6" data-link="ok" tabindex="0"><span>asked only after your OK</span><b>3 shops</b></li>
             </ul>
-            <p class="rcpt-total"><span>Total</span><b><span class="num-accent" data-count="814,748">₹748</span></b></p>
-            <p class="rcpt-note">The same 9 items. One ₹20 fee, shown up front.</p>
-            <span class="rcpt-stamp" aria-hidden="true">₹66 cheaper</span>
+            <p class="rcpt-total"><span>You pay · 9 items</span><b>₹748</b></p>
+            <p class="rcpt-note">3 shops, all by 7 pm. The same 8 items for ₹66 less, plus mint. One ₹20 fee, shown up front.</p>
+            <span class="rcpt-stamp" aria-hidden="true">₹66 less · same 8 items</span>
           </article>
         </div>
         <p class="split-note" id="split-note" aria-live="polite" data-rest="Point at a line to compare the two.">Point at a line to compare the two.</p>
@@ -126,17 +129,17 @@
       </div>
     </section>
 
-    <section class="problems" aria-labelledby="problems-heading" data-fx data-sheet="The old way" data-ticker="On an app: one shop, fees at checkout, a cut on top">
+    <section class="problems" aria-labelledby="problems-heading" data-fx data-sheet="The old way" data-ticker="On many apps: one shop per order, fees at checkout, a cut for the app">
       <div class="wrap">
         <div class="problems-head reveal">
           <p class="micro">The old way</p>
-          <h2 id="problems-heading">Delivery apps cost you more.</h2>
+          <h2 id="problems-heading">Many delivery apps take a cut, add fees and keep your list.</h2>
         </div>
         <ul class="problem-grid">
-          <li class="reveal" style="--d: 0ms"><p class="micro">Commission</p><div class="problem-art" data-icon="commission"></div><h3>A cut of every order</h3><p class="problem-fix"><b>Here</b>No commission.</p></li>
-          <li class="reveal" style="--d: 80ms"><p class="micro">Hidden fees</p><div class="problem-art" data-icon="hidden"></div><h3>Fees that show up late</h3><p class="problem-fix"><b>Here</b>Every fee shown up front.</p></li>
-          <li class="reveal" style="--d: 160ms"><p class="micro">One shop</p><div class="problem-art" data-icon="oneshop"></div><h3>One shop per order</h3><p class="problem-fix"><b>Here</b>One list, many shops.</p></li>
-          <li class="reveal" style="--d: 240ms"><p class="micro">Your data</p><div class="problem-art" data-icon="leaky"></div><h3>Your list gets stored</h3><p class="problem-fix"><b>Here</b>Each shop sees only its own items.</p></li>
+          <li class="reveal" style="--d: 0ms"><p class="micro">Commission</p><div class="problem-art" data-icon="commission"></div><h3>Many apps take a cut of every order</h3><p class="problem-fix"><b>Here</b>No commission.</p></li>
+          <li class="reveal" style="--d: 80ms"><p class="micro">Hidden fees</p><div class="problem-art" data-icon="hidden"></div><h3>On many apps, fees show up at checkout</h3><p class="problem-fix"><b>Here</b>Every fee shown up front.</p></li>
+          <li class="reveal" style="--d: 160ms"><p class="micro">One shop</p><div class="problem-art" data-icon="oneshop"></div><h3>On many apps, each shop is a separate order</h3><p class="problem-fix"><b>Here</b>One list, many shops.</p></li>
+          <li class="reveal" style="--d: 240ms"><p class="micro">Your data</p><div class="problem-art" data-icon="leaky"></div><h3>Many apps keep your list</h3><p class="problem-fix"><b>Here</b>Each shop sees only its own items.</p></li>
         </ul>
       </div>
     </section>
@@ -161,7 +164,7 @@
       </ol>
     </section>
 
-    <section class="uses grid-2" aria-labelledby="uses-heading" data-sheet="Who it is for" data-ticker="₹748 · 3 shops · no commission · list never left the page">
+    <section class="uses grid-2" aria-labelledby="uses-heading" data-sheet="Who it is for" data-ticker="₹748 · 3 shops · no commission · no shop saw the full list">
       <div class="uses-scene reveal" id="uses-scene" data-fx></div>
       <div class="uses-copy">
         <p class="micro reveal">Who it is for</p>
@@ -169,7 +172,7 @@
         <ul class="use-list">
           <li class="reveal"><h3>Families</h3><p>One list instead of three.</p></li>
           <li class="reveal"><h3>Shopkeepers</h3><p>No commission. Free to host.</p></li>
-          <li class="reveal"><h3>Private shoppers</h3><p>Your full list stays on your device.</p></li>
+          <li class="reveal"><h3>Private shoppers</h3><p>No shop ever sees your full list.</p></li>
           <li class="reveal"><h3>Builders</h3><p>An open example of site agents working together.</p></li>
         </ul>
       </div>
@@ -259,14 +262,15 @@
             <div id="share-shops" class="share-shops"></div>
             <div class="leaves-stays">
               <div>
-                <p class="privacy-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Leaves this page</p>
+                <p class="privacy-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Each shop gets</p>
                 <ul id="share-list" class="share-list"></ul>
               </div>
               <div>
-                <p class="privacy-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Stays on this page</p>
+                <p class="privacy-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>No shop gets</p>
                 <ul id="keep-list" class="keep-list"></ul>
               </div>
             </div>
+            <p class="muted small share-provider" id="share-provider"></p>
             </div>
           </section>
         </div>
@@ -280,11 +284,11 @@
           <div>
             <p class="micro">The answer</p>
             <h2 id="board-heading">Best basket</h2>
-            <p class="muted">Ranked by <strong id="board-priority"></strong>. All fees included.</p>
+            <p class="muted">Ranked by: <strong id="board-priority"></strong>.</p>
           </div>
           <button id="board-clear" class="btn btn-quiet btn-sm" type="button" hidden>Clear quotes</button>
         </div>
-        <h3 class="board-sub">Asking the shops</h3>
+        <h3 class="board-sub">The shops</h3>
         <ul id="board-quotes" class="ask-rows" aria-live="polite"></ul>
         <div id="board-empty" class="board-empty"></div>
         <div id="board-winner" class="winner" aria-live="polite" hidden></div>

@@ -31,7 +31,7 @@ test("the secret scan leaves ordinary run content alone", () => {
     "Quote: toor-dal 1kg, rice 5kg, onion 2kg, potato 1kg, eggs x6. Now Sat 14:00. Deliver to 560 by 19:00?",
     "https://ravi-kirana.pages.dev/#cart=toor-dal:1kg,rice:5kg,eggs:x6",
     '{"tool":"website_quote_items","args":{"items":[{"item":"onion","qty":2000,"unit":"g"}],"pin":"560","needBy":"19:00"}}',
-    "₹66 cheaper, for the same items, than filling up at Ravi Kirana Stores first and buying the rest elsewhere.",
+    "₹66 cheaper on the same 8 items than buying from Ravi Kirana Stores first, then filling the gaps (₹802 vs ₹736).",
     '{"model":"nvidia/nemotron-3-ultra-550b-a55b:free","routerHost":"openrouter.ai","est":{"totalTokens":5400}}',
     "The assistant asks for your authorization before it contacts a shop.",
   ];

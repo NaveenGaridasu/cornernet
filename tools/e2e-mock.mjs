@@ -191,7 +191,7 @@ if (DECLINE) check(without.some((line) => line.startsWith(`You declined ${SHOPS[
 if (!DECLINE && !DOWN) {
   check(without.length === 0, "no shop is reported missing when all three answered");
   check(winner.total === "₹748", "the winner is the hand-checked ₹748 split");
-  check(/₹814 − ₹748 = ₹66/.test(winner.facts), "the two totals shown subtract to the saving: ₹814 − ₹748 = ₹66");
+  check(/Same 8 items: ₹802 vs ₹736, ₹66 less\./.test(winner.facts) && /\(₹12\), so you pay ₹748\./.test(winner.facts), "the numbers shown agree: same 8 items ₹802 vs ₹736 is ₹66 less, plus ₹12 mint is the ₹748 you pay");
   check(/₹66 cheaper/.test(winner.why), "the why names the ₹66 saving");
   check(/Mint for coriander/.test(winner.facts), "the coriander substitution shows");
 }

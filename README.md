@@ -73,10 +73,10 @@ shop has to know.
    number that differs is corrected to the shop's value and flagged on the chip.
 6. **The page, not the model, works out the split:** item totals, delivery fees with free-delivery
    thresholds, minimum-order top-ups, packing, and a slot that meets your time, for every
-   assignment of items to shops. The winner card says why ("₹66 cheaper, for the same items,
-   than filling up at Ravi Kirana Stores first and buying the rest elsewhere. Everything arrives by
-   7 pm."), with "fees you avoided", the usual-way comparison and a "How we compare" line (both
-   totals are for the same items, so ₹814 − ₹748 = ₹66). A shop that does not answer is shown as
+   assignment of items to shops. The winner card says why ("₹66 cheaper on the same 8 items than
+   buying from Ravi Kirana Stores first, then filling the gaps (₹802 vs ₹736). Everything arrives
+   by 7 pm."), with "fees you avoided" and a "How we compare" line: same 8 items, ₹802 vs ₹736,
+   ₹66 less; the ₹12 mint for the missing coriander is extra, so you pay ₹748. A shop that does not answer is shown as
    "No answer" and the best basket is built without it. In the example, all three shops
    win part of the list and no shop is asked about anything it does not sell. An internal **substitution helper** agent explains
    out-of-stock items and substitutes in plain words, from the quotes only.

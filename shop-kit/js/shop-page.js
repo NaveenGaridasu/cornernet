@@ -226,12 +226,13 @@ export class ShopPage {
       card.id = `product-${item}`;
       const head = el("div", "product-head");
       const names = el("div");
-      names.append(el("h3", "product-name", d.name), el("p", "product-meta", d.brand));
+      const title = el("h3", "product-name", d.name);
+      names.append(title, el("p", "product-meta", d.brand));
       head.append(art(illustrationFor(item)), names);
       const body = el("div", "product-body");
       card.append(head, body);
       cards.push(card);
-      this.cards.set(item, { card, body, products });
+      this.cards.set(item, { card, body, products, title });
     }
     grid.replaceChildren(...cards);
     this.renderCards();
@@ -246,17 +247,21 @@ export class ShopPage {
 
   /** The pack chips, price row, stock pill and the add button or stepper on each visible card. */
   renderCards() {
-    for (const [item, { card, body, products }] of this.cards) {
+    for (const [item, { card, body, products, title }] of this.cards) {
       const product = this.chosenProduct(item, products);
       const d = ShopRules.describeProduct(product);
       const count = this.cart.items[product.code] || 0;
       const children = [];
       if (products.length > 1) {
         const packs = el("div", "packs");
-        const inStock = products.filter((p) => p.stock !== "out");
-        const best = inStock.length > 1 ? inStock.reduce((a, b) => (ShopRules.unitPricePaise(b) < ShopRules.unitPricePaise(a) ? b : a)) : null;
-        const worst = inStock.length > 1 ? inStock.reduce((a, b) => (ShopRules.unitPricePaise(b) > ShopRules.unitPricePaise(a) ? b : a)) : null;
+        // One card can hold different products of the same item (toned and full cream milk): each
+        // pack then says which it is, and "better value" compares packs of the same product only.
+        const mixed = new Set(products.map((p) => p.name)).size > 1;
+        if (mixed && title) title.textContent = d.name;
         for (const p of products) {
+          const inStock = products.filter((q) => q.stock !== "out" && q.name === p.name);
+          const best = inStock.length > 1 ? inStock.reduce((a, b) => (ShopRules.unitPricePaise(b) < ShopRules.unitPricePaise(a) ? b : a)) : null;
+          const worst = inStock.length > 1 ? inStock.reduce((a, b) => (ShopRules.unitPricePaise(b) > ShopRules.unitPricePaise(a) ? b : a)) : null;
           const dp = ShopRules.describeProduct(p);
           const chip = el("button", `pack${p.code === product.code ? " is-on" : ""}${p.stock === "out" ? " is-out" : ""}`);
           chip.type = "button";
@@ -264,7 +269,7 @@ export class ShopPage {
           chip.dataset.product = p.code;
           chip.setAttribute("aria-pressed", p.code === product.code ? "true" : "false");
           chip.addEventListener("click", ShopPage.onPack);
-          chip.append(el("b", null, dp.pack), el("small", null, `${dp.price} · ${dp.unitPrice}`));
+          chip.append(el("b", null, mixed ? `${dp.pack} · ${p.name}` : dp.pack), el("small", null, `${dp.price} · ${dp.unitPrice}`));
           if (best && worst && p.code === best.code && ShopRules.unitPricePaise(worst) > ShopRules.unitPricePaise(best)) {
             chip.append(el("span", "pack-value", `Better value, saves ${rupees(Math.round(ShopRules.unitPricePaise(worst) - ShopRules.unitPricePaise(best)))}${ShopRules.unitPriceText(p).replace(/^[^/]*/, "")}`));
           }

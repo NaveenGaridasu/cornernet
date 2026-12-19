@@ -184,8 +184,9 @@ function receiptLinks() {
     veg: "Onion and potato: ₹140 at Ravi's, ₹94 at Green Leaf. That saves ₹46.",
     tomato: "Only Green Leaf has tomato. ₹34 either way.",
     dairy: "Only Daily Bake has milk and bread. ₹112 either way.",
-    coriander: "No shop has coriander today. Green Leaf offers mint for ₹12, and both ways take it.",
+    coriander: "No shop has coriander today. CornerNet found Green Leaf's mint for ₹12, on top of the same 8 items.",
     delivery: "With all the vegetables in one basket, Green Leaf delivers free. That saves ₹20. Daily Bake's ₹20 is the same either way.",
+    same: "The same 8 items cost ₹736 here: ₹66 less than ₹802. Every fee is counted on both sides.",
     ok: "You said OK three times. Each shop got only its own items and your PIN area.",
   };
   const rows = [...grid.querySelectorAll("li[data-link]")];
