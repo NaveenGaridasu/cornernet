@@ -18,7 +18,7 @@ const check = (ok, label, detail = "") => {
   if (!ok) failures += 1;
   console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && detail ? ` (${detail})` : ""}`);
 };
-const NOTE = "Voice is converted to text by your browser's speech service (in Chrome, Google). CornerNet does not record or send the audio. The text becomes your list.";
+const NOTE = "CornerNet doesn't record or keep your audio. Your browser turns speech into text, and in Chrome that uses Google's speech service. Only the text becomes your list.";
 
 const STAND_IN = () => {
   const log = { made: 0, started: [], recorders: 0, micOpened: 0, tracks: [] };
@@ -101,9 +101,11 @@ const shot = async (page, name) => {
   const langs = await page.$$eval("#voice-lang option", (nodes) => nodes.map((node) => node.value));
   check(JSON.stringify(langs) === JSON.stringify(["en-IN", "te-IN", "hi-IN", "kn-IN"]), "four languages to pick from: English, Telugu, Hindi, Kannada", langs.join(","));
 
+  check(await page.isVisible("#voice-type-row") && (await page.textContent("#voice-type-row")).trim() === "Type instead" && await page.isHidden("#voice-note"), "'Type instead' is offered beside the mic before anything is clicked");
   await page.click("#voice-mic");
   check(await page.isVisible("#voice-note") && (await page.textContent("#voice-note-text")).trim() === NOTE, "the first click shows the note about the browser's speech service, word for word");
-  check(await page.evaluate(() => window.__speech.made) === 0, "nothing starts listening before the visitor chooses");
+  check(await page.evaluate(() => window.__speech.made === 0 && window.__speech.micOpened === 0), "the note comes before the mic: nothing listens and the microphone is not opened until the visitor chooses");
+  check(await page.isVisible("#voice-type") && await page.isHidden("#voice-type-row"), "while the note is open it carries 'Type instead' itself, once");
   const looks = await page.$$eval(".voice-choice", (nodes) => nodes.map((node) => {
     const style = getComputedStyle(node);
     const box = node.getBoundingClientRect();
@@ -113,6 +115,7 @@ const shot = async (page, name) => {
   await page.click("#voice-type");
   check(await page.isHidden("#voice-note") && await page.evaluate(() => document.activeElement.id === "list-text" && window.__speech.made === 0), "'Type instead' closes the note, puts the cursor in the list box and starts nothing");
 
+  check(await page.isVisible("#voice-type-row"), "and 'Type instead' is back beside the mic");
   await page.click("#voice-mic");
   check(await page.isVisible("#voice-note"), "the note comes back until voice is accepted");
   const before = sent.length;
@@ -140,6 +143,12 @@ const shot = async (page, name) => {
   check(audio.recorders === 0, "no audio recorder was ever created");
   check(audio.opened === 1 && audio.live === 0, "the meter's microphone is closed when listening stops", JSON.stringify(audio));
   check(sent.length === before, "the page sent no request at all while listening", sent.slice(before).join(", "));
+  await page.click("#voice-mic");
+  await page.waitForFunction(() => document.getElementById("voice-mic").getAttribute("aria-pressed") === "true");
+  check(await page.isVisible("#voice-type-row"), "'Type instead' stays beside the mic while listening");
+  await page.click("#voice-type-row");
+  await page.waitForFunction(() => document.getElementById("voice-mic").getAttribute("aria-pressed") === "false");
+  check(await page.evaluate(() => document.activeElement.id === "list-text"), "pressing it stops listening and puts the cursor in the list box");
 
   await page.selectOption("#voice-lang", "te-IN");
   await page.click("#voice-mic");
@@ -173,6 +182,7 @@ for (const width of [390, 360]) {
   console.log(`\nAndroid phone, ${width} px (speech service: stand-in)`);
   const { context, page, errors } = await open({ viewport: { width, height: 800 }, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" });
   check(await page.isVisible("#voice-mic") && await noSideScroll(page), "the mic shows and the page does not scroll sideways");
+  check(await page.isVisible("#voice-type-row"), "'Type instead' is offered beside the mic");
   await page.click("#voice-mic");
   check(await noSideScroll(page), "the note fits");
   await page.click("#voice-ok");

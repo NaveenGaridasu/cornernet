@@ -1,7 +1,7 @@
 # CornerNet: the open agentic web for neighbourhood shops
 
 **Your AI agent shouldn't only know the giant apps.** CornerNet lets every corner shop join the
-agentic web, and lets your agent shop them all, privately.
+agentic web, and lets your agent shop them all, with no shop seeing your full list.
 
 CornerNet is an entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 It is four interconnected open agentic websites, built to the
@@ -46,7 +46,7 @@ tests use. A real run shows the same steps on your own key and takes longer.*
 ## The problem
 
 If AI agents only ever talk to a few giant platforms, the corner shop disappears from the
-agentic web. A shopping list is also a privacy problem: the big apps see everything you buy and
+agentic web. A shopping list is also a privacy problem: many apps see everything you buy and
 where you live. On the open agentic web, **each shop publishes its own agent**, and **your** agent
 asks the shops that sell what you need, on your key, with your consent, sharing only what each
 shop has to know.

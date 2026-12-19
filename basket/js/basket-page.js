@@ -445,7 +445,7 @@ export class BasketPage {
           label: stale ? "Quoted for a different list" : status === "verified" ? "Answered · verified" : status === "corrected" ? "Answered · corrected" : "Answered · not re-checked",
           meta: stale ? "Ask again for the new list." : quote.verification.note });
       } else if (last && last.decision === "declined") {
-        rows.push({ shop, state: "declined", label: "Declined", meta: "Nothing was sent. The basket is built from the other shops." });
+        rows.push({ shop, state: "declined", label: "Declined", meta: "Nothing was sent to this shop. The basket is built from the other shops." });
       } else if (last && last.decision === "allowed" && this.silent.has(shop.id)) {
         rows.push({ shop, state: "silent", label: "No answer", meta: "It did not answer this time, so its items are left out. Ask again to retry." });
       } else if (last && last.decision === "allowed") {

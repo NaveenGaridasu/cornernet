@@ -341,6 +341,35 @@ Stale until retaken: `shots/gallery/` cover image still reads "Your list never l
 
 Deploy (owner's yes, Dec 19 evening): all four sites, shops first, as Production on Cloudflare Pages, from commit `4a603e5`. After: every comparable file on all four origins matches the build; `site-check --env prod` 48 of 48; `voice-check` on live passes; the new card, page description, voice note and shop card lines were read back from the live pages.
 
+## Cover, voice note and a second privacy sweep (Dec 19, night: local only, not deployed, not pushed)
+
+The owner asked for four things: retake the cover with the tagline; keep the tagline; make the voice note honest about the browser, shown before the first use of the mic, with "Type instead" always offered; and align any privacy claim stronger than the privacy panel on the four sites, the README and `SUBMISSION.md`.
+
+1. **Cover** (`tools/gallery.mjs`, `shots/gallery/cover-1600x900.png`): now reads "Every corner shop, one private basket" with "No shop sees your full list" under it. "Your list never leaves the page" is gone from the tool, every gallery image, `SUBMISSION.md` and `design/DEMO_PATH.md`; it now appears only in this log's history.
+2. **Tagline** kept: "Every corner shop, one private basket".
+3. **Voice note**: "CornerNet doesn't record or keep your audio. Your browser turns speech into text, and in Chrome that uses Google's speech service. Only the text becomes your list." It opens on the first press of the mic (button or Alt+Shift+V), before anything listens and before the microphone is opened; `voice-check` now proves both. **"Type instead" is always offered**: a button beside the mic at all times (it also stops listening and puts the cursor in the list box), and inside the note while the note is open.
+4. **Stronger-than-the-panel lines aligned** (the panel says: each shop gets only its items, PIN area and time; no shop gets the full list, full PIN or address; the AI provider you connect receives the list, PIN and quotes; CornerNet keeps nothing):
+
+| Where | Was | Now |
+|---|---|---|
+| CornerNet, top of "Who sees what" | "Nothing is sent until you say OK." | "Nothing is sent to a shop until you say OK." |
+| CornerNet, how it works, step 1 ticker | "nothing sent yet" | "no shop asked yet" |
+| CornerNet, how it works, step 2 | "Nothing is sent yet." | "No shop has been asked yet." |
+| CornerNet, how it works, step 3 | "Shops get your PIN area, never your address." | "For a quote, a shop gets your PIN area, not your address." (you do type the address at the shop to order) |
+| CornerNet, a declined shop's row | "Nothing was sent." | "Nothing was sent to this shop." |
+| Shop pages, checkout | "Your address is typed here only." | "You type your address here, on the shop's own page." |
+| `README.md`, first paragraph | "shop them all, privately" | "shop them all, with no shop seeing your full list" |
+| `README.md`, `SUBMISSION.md` | "the big apps see everything you buy" | "many apps see…" |
+| `SUBMISSION.md`, spec notes and a caption | "the only text that leaves"; "Nothing is sent until you allow it" | "the only text a shop receives"; "Nothing is sent to a shop until you allow it" |
+| `SUBMISSION.md`, video script 0:44 | "Before anything is sent, it asks me." | "Before anything is sent to a shop, it asks me." (owner to read) |
+| `design/DEMO_PATH.md`, beat 1 | "the list never leaves the browser" | "no shop sees the full list" |
+
+Read and left, because they match the panel or are true as they stand: "CornerNet takes no cut and keeps no list. It runs in your browser."; "Your key is saved only in this browser."; the replay's "nothing is being sent now" (the replay check proves zero requests); "You type your address there, never here."; "0 MIDDLEMEN" in the lane drawing (about commission, not data).
+
+Checks (local build): `npm test` 147 tests, 0 fail, contrast 142 pairs; shop configs valid; `e2e-mock` three ways all pass; `site-check` 48 of 48; `replay-check` passes; `voice-check` passes with six new checks; no sideways scroll or page errors at 1440 and 390 on all four sites.
+
+Gallery: `node tools/gallery.mjs` retook the cover and images 01, 02, 06, 08, 09 from the live sites. Images 02 and 09 show the "Who sees what" panel, whose first line changes with this work, so retake them once this is deployed. The scripted stand-ins (03, 04, 05, 07) are unchanged and still wait for the owner's real run.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

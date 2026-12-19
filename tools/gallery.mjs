@@ -122,12 +122,12 @@ await cover.evaluate(([sceneUrl, logoSvg, site]) => {
   <div style="position:fixed;inset:0;z-index:99999;background:var(--paper);color:var(--ink);overflow:hidden">
     <div style="position:absolute;left:80px;top:60px;display:flex;align-items:center;gap:14px;font:600 30px/1 var(--font-heading);letter-spacing:-.02em"><span style="width:44px;height:44px;display:block">${logoSvg.replace("<svg ", '<svg width="44" height="44" ')}</span>CornerNet</div>
     <div style="position:absolute;right:80px;top:74px;${mono}">Four open agentic websites · one basket</div>
-    <h1 style="position:absolute;left:76px;top:150px;margin:0;font:500 112px/0.98 var(--font-heading);letter-spacing:-.04em;color:var(--ink)">Every shop on your lane.<br>No app in between.</h1>
-    <p style="position:absolute;left:80px;top:408px;width:640px;margin:0;font:400 25px/1.4 var(--font-body);color:var(--muted)">One shopping list. Each corner shop's own agent quotes it, with your OK. You get the cheapest split, every fee counted.</p>
+    <h1 style="position:absolute;left:76px;top:150px;margin:0;font:500 112px/0.98 var(--font-heading);letter-spacing:-.04em;color:var(--ink)">Every corner shop,<br>one private basket</h1>
+    <p style="position:absolute;left:80px;top:388px;margin:0;font:500 34px/1.2 var(--font-heading);letter-spacing:-.02em;color:var(--accent)">No shop sees your full list</p>
+    <p style="position:absolute;left:80px;top:444px;width:700px;margin:0;font:400 22px/1.4 var(--font-body);color:var(--muted)">One shopping list. Each corner shop's own agent quotes it, with your OK. You get the cheapest split, every fee counted.</p>
     <div style="position:absolute;right:80px;top:414px;display:flex;gap:56px">${stat("Example list", "9 items")}${stat("You pay", '<span style="color:var(--accent)">₹748</span> · save ₹66')}${stat("Delivery", "all by 7 pm")}</div>
     <img src="${sceneUrl}" style="position:absolute;left:240px;top:520px;width:1120px;height:360px">
     <div style="position:absolute;left:80px;bottom:34px;${mono};font-size:13px">${site}</div>
-    <div style="position:absolute;right:80px;bottom:34px;${mono};font-size:13px">No shop sees your full list</div>
   </div>`;
   return document.fonts.ready;
 }, [scene, logo, host("cornernet")]);

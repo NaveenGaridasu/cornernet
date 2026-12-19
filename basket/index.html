@@ -156,9 +156,9 @@
         </div>
       </div>
       <ol class="story-beats" aria-label="How it works, step by step">
-        <li class="beat" data-step="1 · Your list" data-ticker="List read · 9 items · nothing sent yet" data-text="Write your list. Type it any way you like."><h2 id="how-heading" class="sr-only">How it works</h2><h3>Write your list</h3><p>Type it any way you like.</p></li>
-        <li class="beat" data-step="2 · Sorting" data-ticker="Sorted · Ravi's 5 items · Green Leaf 4 · Daily Bake 3" data-text="Each shop sees only its items. Nothing is sent yet."><h3>Each shop sees only its items</h3><p>Nothing is sent yet.</p></li>
-        <li class="beat" data-step="3 · Your OK" data-ticker="Your OK · 3 cards · PIN area only" data-text="You say OK to each shop. Shops get your PIN area, never your address."><h3>You say OK to each shop</h3><p>Shops get your PIN area, never your address.</p></li>
+        <li class="beat" data-step="1 · Your list" data-ticker="List read · 9 items · no shop asked yet" data-text="Write your list. Type it any way you like."><h2 id="how-heading" class="sr-only">How it works</h2><h3>Write your list</h3><p>Type it any way you like.</p></li>
+        <li class="beat" data-step="2 · Sorting" data-ticker="Sorted · Ravi's 5 items · Green Leaf 4 · Daily Bake 3" data-text="Each shop sees only its items. No shop has been asked yet."><h3>Each shop sees only its items</h3><p>No shop has been asked yet.</p></li>
+        <li class="beat" data-step="3 · Your OK" data-ticker="Your OK · 3 cards · PIN area only" data-text="You say OK to each shop. For a quote, a shop gets your PIN area, not your address."><h3>You say OK to each shop</h3><p>For a quote, a shop gets your PIN area, not your address.</p></li>
         <li class="beat" data-step="4 · Prices" data-ticker="Prices in · ₹616 · ₹128 · ₹186" data-text="Shops send their prices. Today's price, fees and delivery time."><h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p></li>
         <li class="beat" data-step="5 · The split" data-ticker="Best split · ₹748 · ₹66 cheaper · all by 7 pm" data-text="You get the cheapest mix. The page checks each price and picks the best split." data-key="Struck: cheaper elsewhere · Underlined: the three chosen"><h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p></li>
       </ol>
@@ -211,12 +211,13 @@
                 <div class="voice" id="voice" hidden>
                   <div class="voice-row">
                     <button type="button" class="btn btn-sm voice-mic" id="voice-mic" aria-pressed="false" aria-keyshortcuts="Alt+Shift+V" title="Speak your list (Alt+Shift+V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg><span id="voice-mic-label">Speak your list</span></button>
+                    <button type="button" class="btn btn-quiet btn-sm voice-type-row" id="voice-type-row">Type instead</button>
                     <label class="voice-lang" for="voice-lang"><span>I will speak in</span>
                       <select id="voice-lang"></select>
                     </label>
                   </div>
                   <div class="voice-note" id="voice-note" role="group" aria-labelledby="voice-note-text" hidden>
-                    <p id="voice-note-text">Voice is converted to text by your browser's speech service (in Chrome, Google). CornerNet does not record or send the audio. The text becomes your list.</p>
+                    <p id="voice-note-text">CornerNet doesn't record or keep your audio. Your browser turns speech into text, and in Chrome that uses Google's speech service. Only the text becomes your list.</p>
                     <div class="voice-note-actions">
                       <button type="button" class="btn btn-sm voice-choice" id="voice-ok">Use voice</button>
                       <button type="button" class="btn btn-sm voice-choice" id="voice-type">Type instead</button>
@@ -258,7 +259,7 @@
               <button id="privacy-toggle" class="btn btn-quiet btn-sm privacy-toggle" type="button" aria-expanded="false" aria-controls="privacy-body"><span id="privacy-count">0 shops</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             </div>
             <div id="privacy-body" class="privacy-body">
-            <p class="muted small privacy-lead">Nothing is sent until you say OK.</p>
+            <p class="muted small privacy-lead">Nothing is sent to a shop until you say OK.</p>
             <div id="share-shops" class="share-shops"></div>
             <div class="leaves-stays">
               <div>

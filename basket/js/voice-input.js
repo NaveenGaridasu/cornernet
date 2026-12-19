@@ -80,13 +80,17 @@ export class VoiceInput {
     byId("voice-ok").addEventListener("click", () => {
       this.noted = true;
       remember(KEY_NOTED, "1");
-      byId("voice-note").hidden = true;
+      this.note(false);
       this.start();
     });
-    byId("voice-type").addEventListener("click", () => {
-      byId("voice-note").hidden = true;
+    // Typing is always offered: in the note while it is open, beside the mic the rest of the time.
+    const typeInstead = () => {
+      this.note(false);
+      if (this.listening) this.stop();
       byId("list-text").focus();
-    });
+    };
+    byId("voice-type").addEventListener("click", typeInstead);
+    byId("voice-type-row").addEventListener("click", typeInstead);
     document.addEventListener("keydown", (event) => {
       if (document.documentElement.dataset.replay === "on") return;
       if (event.altKey && event.shiftKey && event.code === "KeyV") {
@@ -107,11 +111,17 @@ export class VoiceInput {
     byId("voice-status").textContent = text;
   }
 
+  /** Open or close the note about the browser's speech service. It carries its own "Type instead". */
+  note(open) {
+    byId("voice-note").hidden = !open;
+    byId("voice-type-row").hidden = open;
+  }
+
   toggle() {
     if (this.listening) {
       this.stop();
     } else if (!this.noted) {
-      byId("voice-note").hidden = false;
+      this.note(true);
       byId("voice-ok").focus();
     } else {
       this.start();

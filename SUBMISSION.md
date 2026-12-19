@@ -50,7 +50,7 @@ Paste from here to the line before "Built with". Devpost reads Markdown.
 ## Inspiration
 
 If AI agents only ever talk to a few giant platforms, the corner shop disappears from the agentic
-web. The big apps also see your whole list and where you live, and the real cost hides in
+web. Many apps also see your whole list and where you live, and the real cost hides in
 delivery fees, minimum orders and packing charges.
 
 The open agentic web allows a different market. A kirana, a vegetable stall and a bakery can each
@@ -122,7 +122,7 @@ A data receipt on the page lists exactly what each shop was sent, and can be dow
   OpenAI-compatible router), and registers its site actions. CornerNet is a two-agent network (the
   assistant and an internal substitution helper) that calls the three shop networks as exactly
   named peers, after consent, under a closed peer policy with `allowed_peers`. Private context is
-  deny-by-default: the page builds the only text that leaves, and peers get no chat history.
+  deny-by-default: the page builds the only text a shop receives, and peers get no chat history.
 - **Rules in page code, not in the prompt.** Parsing, routing, quote verification and the split
   maths are deterministic functions shared by the page, the action bridge and the tests.
 - **The shop kit.** One JSON config (brand, products, fees, PIN areas, slots) becomes a complete
@@ -200,7 +200,7 @@ Upload in this order. Devpost shows images at 3:2; each file is 2160×1440 and u
 | --- | --- | --- | --- |
 | 1 | `01-cornernet-hero.png` | CornerNet: every shop on your lane, no app in between. | Final, from live |
 | 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what no shop gets. | Final, from live |
-| 3 | `stand-ins/03-consent-card.scripted.png` | Nothing is sent until you allow it: the card names the shop, its origin and the exact request. | **Retake from your run** (shows local addresses) |
+| 3 | `stand-ins/03-consent-card.scripted.png` | Nothing is sent to a shop until you allow it: the card names the shop, its origin and the exact request. | **Retake from your run** (shows local addresses) |
 | 4 | `stand-ins/04b-best-basket-winner.scripted.png` | The page does the maths: ₹748 across three shops, ₹66 less on the same 8 items, all by 7 pm. | **Retake from your run** |
 | 5 | `stand-ins/05-baskets-per-shop.scripted.png` | One basket per shop, every fee shown. | **Retake from your run** |
 | 6 | `06-order-at-the-shop.png` | Ordering happens on the shop's own site, with the basket already in the cart. | Final, from live |
@@ -235,7 +235,7 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
 | 0:00 | CornerNet hero | "Your AI agent shouldn't only know the giant apps. I'm Naveen, a product designer, and this is CornerNet: every corner shop on the agentic web, with no app in between." |
 | 0:12 | The three shop sites, one after another | "These are three fictional neighbourhood shops. Each is its own open agentic website, built from one JSON file: a storefront, an assistant, and a public agent that other sites can call." |
 | 0:26 | CornerNet, press "Try the example list"; point at "Who sees what" | "On CornerNet I write one list. The page reads it, no AI yet, and shows exactly what each shop will be asked: only the items it sells, my PIN area and the time. No shop sees my full list or my address." |
-| 0:44 | Type "get quotes for my list"; the first consent card | "Before anything is sent, it asks me. This shop, at this address, with this exact request. I allow it." |
+| 0:44 | Type "get quotes for my list"; the first consent card | "Before anything is sent to a shop, it asks me. This shop, at this address, with this exact request. I allow it." |
 | 0:56 | Allow the other two; the agents panel; quotes landing on the board | "Each shop's own agent answers in my browser, on my key. The page re-checks every quote against the shop's own price tool." |
 | 1:10 | The winner card, then the three baskets | "The page does the maths, not the AI. Seven hundred and forty-eight rupees across all three shops. On the same eight items that's sixty-six less than buying from one kirana first, and everything arrives by seven. No shop has coriander, so it found mint." |
 | 1:30 | Press "Order at Ravi Kirana Stores"; the shop's cart | "I order on the shop's own site. The basket is already in the cart, and my address is typed here, never on CornerNet." |
