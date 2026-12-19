@@ -84,9 +84,31 @@ and a demo checkout), its own assistant, and a public agent network that other s
 6. Ordering happens on the shop's own site. "Order at Ravi Kirana Stores" opens the shop with
    that part of the basket already in its cart. Your address is typed there and never on CornerNet.
 
-In the example, nine items cost ₹748 across the three shops. That is ₹66 less than the usual way
-of filling up at the kirana first and buying the rest elsewhere, with ₹45 in fees avoided and
-everything delivered by 7 pm. Green Leaf is out of coriander and offers mint.
+In the example, nine items cost ₹748 across the three shops. The usual way, filling up at the
+kirana first and buying the rest elsewhere, costs ₹814 for the same nine items. That is ₹66 less
+(₹814 − ₹748), with ₹45 in fees avoided and everything delivered by 7 pm. No shop has coriander,
+so both ways take Green Leaf's mint, and the page says so next to the totals.
+
+If a shop does not answer, the board says "No answer" for that shop, names the items that are left
+out, and still gives the best basket from the shops that did answer.
+
+### Where it fits: ONDC, WhatsApp and quick delivery
+
+India already has ONDC, an open network that connects buyer apps and seller apps through one shared
+protocol. CornerNet is not a replacement for it. It is about the step after: AI assistants that talk
+to each shop's own agent directly, where each shop sees only the items it sells and the shopper
+approves every shop. The two can work together. A shop that is already listed on an open network
+could publish the same prices through a CornerNet-style agent.
+
+Three limits I know about, and what I would try first:
+
+- **Shopkeepers run on WhatsApp, not websites.** A real version has to take price and stock
+  updates from a WhatsApp message or a photo of the price list. That is the riskiest assumption and
+  the first thing to test with a real shop.
+- **Three shops can mean three deliveries.** For a weekly staples list many families will trade
+  speed for savings, but it is a real cost. One runner collecting from the lane is the next step.
+- **The shops here are fictional.** The four websites and the agents are live and real; the shops,
+  prices and orders are a demo.
 
 A data receipt on the page lists exactly what each shop was sent, and can be downloaded as JSON.
 
@@ -140,7 +162,10 @@ agents talking. It is deciding what each one is allowed to see, and proving it o
 
 ## What's next for CornerNet
 
-- A fourth shop from the kit, and a hosted form that turns a price list into a shop site.
+- A fourth shop from the kit, and price updates by WhatsApp message or a photo of the price list,
+  so a shopkeeper never has to edit a website.
+- A small pilot on one lane: five shops, twenty households, two weeks. Measure how stale prices
+  get, orders per shop and repeat use.
 - Proposing the shared item vocabulary as a small open convention, so quotes from any shop are
   comparable.
 - Real shops, with payment handled by each shop.
@@ -227,4 +252,6 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
    done and I will retake gallery images 3, 4, 5 and 7 from that run.
 2. Record the video. It has to be your voice.
 3. The Otari fields, if you used Otari.
-4. Read the "About the project" text and change anything that does not sound like you.
+4. Read the "About the project" text and change anything that does not sound like you. The
+   "Where it fits" part (ONDC, WhatsApp, deliveries) was added on Dec 19 after the review panel;
+   it makes claims about your plans, so check that each one is true for you.

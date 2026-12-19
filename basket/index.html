@@ -56,6 +56,7 @@
           <p class="lead">Write one shopping list. Your nearby shops send their prices. You get the cheapest mix, with no delivery app in the middle.</p>
           <p class="hero-actions">
             <button class="btn btn-accent" type="button" id="hero-example">Try the example list</button>
+            <button class="link-arrow hero-watch" type="button" id="hero-watch">Watch a test run</button>
             <a class="link-arrow" href="#how">How it works</a>
           </p>
         </div>
@@ -82,12 +83,12 @@
       </div>
     </div>
 
-    <section class="split" aria-labelledby="split-heading" data-fx data-sheet="The split" data-ticker="9 items · ₹802 the usual way · ₹748 with CornerNet">
+    <section class="split" aria-labelledby="split-heading" data-fx data-sheet="The split" data-ticker="9 items · ₹814 the usual way · ₹748 with CornerNet">
       <div class="wrap">
         <div class="split-head reveal">
           <p class="micro">The difference</p>
-          <h2 id="split-heading">Same nine items.<br>The usual way: ₹802.<br>With CornerNet: ₹748.</h2>
-          <p class="lead">Here is what each way costs.</p>
+          <h2 id="split-heading">Same nine items.<br>The usual way: ₹814.<br>With CornerNet: ₹748.</h2>
+          <p class="lead">Here is what each way costs. No shop has coriander today, so both take mint instead. ₹814 − ₹748 = ₹66.</p>
         </div>
         <div class="split-grid">
           <article class="rcpt rcpt-old reveal" aria-label="The usual way">
@@ -97,11 +98,11 @@
               <li style="--row: 1" data-link="veg" tabindex="0"><span>Ravi's · onion, potato · pricier here</span><b>₹140</b></li>
               <li style="--row: 2" data-link="dairy" tabindex="0"><span>Daily Bake · milk, bread</span><b>₹112</b></li>
               <li style="--row: 3" data-link="tomato" tabindex="0"><span>Green Leaf · tomato</span><b>₹34</b></li>
-              <li style="--row: 4" data-link="coriander" tabindex="0"><span>coriander</span><b>no shop has it</b></li>
+              <li style="--row: 4" data-link="coriander" tabindex="0"><span>Green Leaf · mint for coriander</span><b>₹12</b></li>
               <li style="--row: 5" data-link="delivery" tabindex="0"><span>delivery and packing · two shops charge</span><b>₹40</b></li>
             </ul>
-            <p class="rcpt-total"><span>Total</span><b>₹802</b></p>
-            <p class="rcpt-note">8 of 9 items. Two delivery fees.</p>
+            <p class="rcpt-total"><span>Total</span><b>₹814</b></p>
+            <p class="rcpt-note">All 9 items, mint for coriander. Two delivery fees.</p>
             <i class="rcpt-strike" aria-hidden="true"></i>
           </article>
           <div class="split-arrow reveal" aria-hidden="true"><svg viewBox="0 0 160 60"><path d="M8 28 H146 M126 10 l20 18 -20 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><text x="78" y="52" text-anchor="middle" font-family="var(--font-mono)" font-size="9" letter-spacing="1.6" fill="currentColor">THE PAGE SPLITS IT</text></svg></div>
@@ -114,8 +115,8 @@
               <li style="--row: 3" data-link="delivery" tabindex="0"><span>delivery and packing · Daily Bake only</span><b>₹20</b></li>
               <li style="--row: 4" data-link="ok" tabindex="0"><span>asked only after your OK</span><b>3 shops</b></li>
             </ul>
-            <p class="rcpt-total"><span>Total</span><b><span class="num-accent" data-count="802,748">₹802</span></b></p>
-            <p class="rcpt-note">All 9 items. One ₹20 fee, shown up front.</p>
+            <p class="rcpt-total"><span>Total</span><b><span class="num-accent" data-count="814,748">₹748</span></b></p>
+            <p class="rcpt-note">The same 9 items. One ₹20 fee, shown up front.</p>
             <span class="rcpt-stamp" aria-hidden="true">₹66 cheaper</span>
           </article>
         </div>
@@ -319,7 +320,7 @@
             <button type="button" class="btn btn-primary" id="replay-start">Watch a real run (no key needed)</button>
             <p class="assistant-note" id="replay-about"></p>
           </div>
-          <details class="ai-walk">
+          <details class="ai-walk" id="run-first">
             <summary>See a run first (20 seconds)</summary>
             <img src="media/walkthrough.gif" width="960" height="640" loading="lazy" alt="Seven steps: the example list with what each shop will be asked; typing get quotes for my list; an approval card for Ravi Kirana Stores; three verified quotes; the best split, ₹748 across three shops; one basket per shop; and Ravi's cart filled on its own site.">
             <p class="assistant-note">Recorded with the project's scripted test model. A real run shows the same steps on your own AI key and takes longer.</p>

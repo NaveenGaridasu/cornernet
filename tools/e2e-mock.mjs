@@ -2,7 +2,9 @@
 // Keyless end-to-end check of the cross-origin flow with the scripted model, in a real
 // browser (Playwright Chromium). Build the sites with the mock router first:
 //   node build.mjs --mock-router [--mock-port 8091]      then  python3 tools/mock_llm.py [port] [--misread]
-// Usage: node tools/e2e-mock.mjs [--basket http://[::1]:8084] [--decline greenleaf] [--shots-prefix mock]
+// Usage: node tools/e2e-mock.mjs [--basket http://[::1]:8084] [--decline greenleaf] [--down dailybake] [--shots-prefix mock]
+// --down <shop> takes that shop offline for this one test browser (every request to its address is
+// refused), to prove the board says "No answer" and builds the best basket without it.
 // It fills the example list, types "get quotes for my list", answers each consent card
 // (Allow, or Decline for --decline), waits for the board, checks the verification chips
 // and the split, and saves screenshots to shots/. It also reads the shops' --log files to
@@ -25,6 +27,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
 const BASKET = arg("--basket", "http://[::1]:8084");
 const DECLINE = arg("--decline", "");
+const DOWN = arg("--down", "");
 const PREFIX = arg("--shots-prefix", "mock");
 const ROUTE_MOCK = arg("--route-mock", "");
 const NO_LOGS = process.argv.includes("--no-logs");
@@ -78,6 +81,10 @@ check(true, "assistant booted on the mock router");
 const basketOrigin = new URL(BASKET).origin;
 const shopOrigin = await page.evaluate(async () => Object.fromEntries((await import("/js/partners.js")).PARTNERS.map((p) => [p.id, p.origin])));
 const sentTo = (id) => sent.filter((origin) => origin === shopOrigin[id]).length;
+if (DOWN) {
+  if (!shopOrigin[DOWN]) { console.log(`FAIL --down ${DOWN}: no such shop`); process.exit(1); }
+  await context.route(`${shopOrigin[DOWN]}/**`, (route) => route.abort("connectionrefused"));
+}
 check(Object.keys(SHOPS).every((id) => sentTo(id) === 0), "the page has sent nothing to any shop before the list is filled");
 
 // The example list, a full PIN and a time: the shops get the PIN area and the time only.
@@ -121,7 +128,7 @@ for (let i = 0; i < 3; i += 1) {
 }
 
 // Wait for the turn to finish: one quote chip per allowed shop, none pending, and a winner.
-const expected = answered.filter((a) => !a.decline).length;
+const expected = answered.filter((a) => !a.decline && a.id !== DOWN).length;
 await page.waitForFunction((n) => {
   const rows = [...document.querySelectorAll("#board-quotes .ask-row")];
   const done = rows.filter((r) => /is-(answered|corrected|unverified)/.test(r.className));
@@ -143,6 +150,7 @@ check(true, `board has ${expected} quote(s)`);
 for (const a of answered) {
   const lines = (await logLines(LOGS[a.id])).slice(before[a.id]);
   const ours = fromBasket(lines, basketOrigin);
+  if (a.id === DOWN) { check(sentTo(a.id) > 0, `${a.label} is offline: the browser tried it after consent (${sentTo(a.id)} refused requests)`); continue; }
   if (a.decline) check(sentTo(a.id) === 0, `${a.label} declined: the browser sent it zero requests`);
   else check(sentTo(a.id) > 0, `${a.label} allowed: the browser fetched its files after consent (${sentTo(a.id)} requests)`);
   if (NO_LOGS) continue;
@@ -158,7 +166,8 @@ const chips = await page.$$eval("#board-quotes .ask-row", (nodes) => nodes.map((
 check(chips.length === 3, `the board lists all three shops (${chips.length})`);
 for (const chip of chips) {
   console.log(`     ${chip.text}`);
-  if (/is-declined/.test(chip.className)) check(Boolean(DECLINE), `declined shop is shown as declined: ${chip.text.slice(0, 40)}`);
+  if (/is-silent/.test(chip.className)) check(Boolean(DOWN) && chip.text.includes(SHOPS[DOWN]) && /No answer/.test(chip.text), `offline shop is shown as "No answer": ${chip.text.slice(0, 60)}`);
+  else if (/is-declined/.test(chip.className)) check(Boolean(DECLINE), `declined shop is shown as declined: ${chip.text.slice(0, 40)}`);
   else check(/is-(answered|corrected)/.test(chip.className), `quote re-checked with the shop's own tool: ${chip.text.slice(0, 40)}`);
 }
 // The total counts up when it lands; read it once it has stopped changing.
@@ -171,8 +180,18 @@ await page.waitForFunction(() => {
 const winner = await page.$eval("#board-winner", (n) => ({ total: n.querySelector(".winner-total")?.textContent, why: n.querySelector(".winner-why")?.textContent, facts: n.querySelector(".winner-facts")?.textContent }));
 console.log(`     winner: ${winner.total} · ${winner.why}`);
 console.log(`     ${winner.facts.replace(/\s+/g, " ").trim()}`);
-if (!DECLINE) {
+const without = await page.$$eval("#board-winner .winner-without", (nodes) => nodes.map((n) => n.textContent));
+for (const line of without) console.log(`     ${line}`);
+if (DOWN) {
+  check(without.some((line) => line.startsWith(`${SHOPS[DOWN]} did not answer. This is the best basket without it.`)), `the best basket says it was built without ${SHOPS[DOWN]}`);
+  check(winner.total !== "₹748" && /₹\d+/.test(winner.total || ""), `a basket is still offered from the shops that answered (${winner.total})`);
+  check(new RegExp(`No answer\\s*${SHOPS[DOWN]}`).test(winner.facts), "the facts name the shop that did not answer and what is left out");
+}
+if (DECLINE) check(without.some((line) => line.startsWith(`You declined ${SHOPS[DECLINE]}.`)), `the best basket says it was built without ${SHOPS[DECLINE]}`);
+if (!DECLINE && !DOWN) {
+  check(without.length === 0, "no shop is reported missing when all three answered");
   check(winner.total === "₹748", "the winner is the hand-checked ₹748 split");
+  check(/₹814 − ₹748 = ₹66/.test(winner.facts), "the two totals shown subtract to the saving: ₹814 − ₹748 = ₹66");
   check(/₹66 cheaper/.test(winner.why), "the why names the ₹66 saving");
   check(/Mint for coriander/.test(winner.facts), "the coriander substitution shows");
 }
@@ -185,6 +204,9 @@ const receipt = await page.$$eval("#receipt-list li", (nodes) => nodes.map((n) =
 check(receipt.length >= expected * 2, `data receipt lists every contact (${receipt.length} lines)`);
 const answer = await page.locator("#ns-msgs .ns-msg.bot").last().textContent();
 console.log(`     final answer: ${answer.trim().slice(0, 240).replace(/\s+/g, " ")}`);
+check(/Best split: ₹\d+/.test(answer) && !/could not be recorded/.test(answer), "the assistant's answer reports the split (every quote was recorded without an error)");
+if (DOWN) check(answer.includes(`${SHOPS[DOWN]}: no quote recorded yet, so this basket is built without it.`), `the assistant's answer says ${SHOPS[DOWN]} gave no quote`);
+if (DECLINE) check(answer.includes(`${SHOPS[DECLINE]}: declined by the shopper, so this basket is built without it.`), `the assistant's answer says ${SHOPS[DECLINE]} was declined`);
 
 // Screenshots: the board and the chat with the agents panel.
 if (!NO_SHOTS) {

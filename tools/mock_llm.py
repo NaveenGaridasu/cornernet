@@ -104,6 +104,9 @@ def basket(user, after, tools):
     for b in board["winner"]["baskets"]:
         lines.append(f"- {b['shop']}: {', '.join(b['items'])}; delivery {b['delivery']}; slot {b['slot']}; total {b['total']}. Order: {b['cartLink']}")
     lines.append(f"Fees you avoided: {board['feesAvoided']}.")
+    for gone in board.get("withoutShops", []):
+        left = f" Left out: {', '.join(gone['leftOut']).lower()}." if gone["leftOut"] else ""
+        lines.append(f"{gone['shop']}: {gone['reason']}, so this basket is built without it.{left}")
     if board.get("singleShop"):
         s = board["singleShop"]
         lines.append(f"One shop only: {s['shopName']} {s['total']} for {s['covers']} items.")

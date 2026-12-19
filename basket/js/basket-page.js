@@ -121,7 +121,7 @@ export class BasketPage {
       })),
       staleQuotes: stale.map((quote) => quote.shopName),
       note: stale.length ? BasketRules.STALE_NOTE : null,
-      board: split ? BasketPage.describeSplit(split) : null,
+      board: split ? { ...BasketPage.describeSplit(split), withoutShops: this.absentShops(split, true).map((gone) => ({ shop: gone.shop.name, reason: gone.state === "declined" ? "declined by the shopper" : gone.state === "silent" ? "did not answer" : "no quote recorded yet", leftOut: gone.lost })) } : null,
       receipt: this.contacts.map((entry) => ({ ...entry })),
       clock: { ...DemoClock.now(), stamp: DemoClock.stamp() },
       version: this.version,
@@ -144,6 +144,7 @@ export class BasketPage {
       feesAvoided: split.comparison.feesAvoided,
       singleShop: split.comparison.single,
       usualWay: split.comparison.usual,
+      howWeCompare: split.comparison.how,
       options: Object.fromEntries(Object.entries(split.options).map(([key, candidate]) => [key, { total: rupees(candidate.totalPaise), shops: candidate.shops, meetsNeedBy: candidate.meetsNeedBy }])),
       uncovered: split.uncovered,
     };
@@ -408,6 +409,21 @@ export class BasketPage {
     }
   }
 
+  /**
+   * The shops this basket was built without: allowed but silent, or declined. Each carries the
+   * list items that only it could have supplied (`lost`), so the board can say what is left out.
+   *
+   * :param pending: also include shops that were allowed and have not sent a quote yet.
+   */
+  absentShops(split, pending = false) {
+    const requests = BasketRules.route(this.items).shops;
+    const uncovered = split ? split.uncovered : [];
+    return this.shopRows(BasketRules.requests(this.items, this.settings)).filter((row) => row.state === "silent" || row.state === "declined" || (pending && row.state === "asking")).map((row) => {
+      const mine = requests.find((entry) => entry.shop.id === row.shop.id);
+      return { ...row, lost: (mine ? mine.items : []).map((item) => item.name).filter((name) => uncovered.includes(name)) };
+    });
+  }
+
   /** One row per shop: Not needed → Waiting for your OK → Asking → Answered / Declined. */
   shopRows(requests) {
     const routed = BasketRules.route(this.items).shops;
@@ -426,7 +442,7 @@ export class BasketPage {
           label: stale ? "Quoted for a different list" : status === "verified" ? "Answered · verified" : status === "corrected" ? "Answered · corrected" : "Answered · not re-checked",
           meta: stale ? "Ask again for the new list." : quote.verification.note });
       } else if (last && last.decision === "declined") {
-        rows.push({ shop, state: "declined", label: "Declined", meta: "Nothing was sent. Its items stay with the other shops." });
+        rows.push({ shop, state: "declined", label: "Declined", meta: "Nothing was sent. The basket is built from the other shops." });
       } else if (last && last.decision === "allowed" && this.silent.has(shop.id)) {
         rows.push({ shop, state: "silent", label: "No answer", meta: "It did not answer this time, so its items are left out. Ask again to retry." });
       } else if (last && last.decision === "allowed") {
@@ -505,11 +521,28 @@ export class BasketPage {
     const facts = el("dl", "winner-facts");
     const rows = [["Items covered", `${c.bestCovers} of ${c.itemCount}`], ["Fees you avoided", c.feesAvoidedPaise ? c.feesAvoided : "None to avoid"]];
     if (c.usual) rows.push(["The usual way", `${c.usual.total} for ${c.usual.covers} of ${c.itemCount}: ${c.usual.first} first, the rest elsewhere`]);
+    else if (c.single && c.like && c.like.totalPaise !== c.single.totalPaise) rows.push([`${c.single.shopName} alone`, `${c.like.total} for the same ${c.like.covers} items (${c.single.total} without ${c.like.substitutions.join(" and ").toLowerCase()})`]);
     else if (c.single) rows.push([`${c.single.shopName} alone`, `${c.single.total} for ${c.single.covers} of ${c.itemCount}${c.single.missing.length ? ` (no ${c.single.missing.map((name) => name.toLowerCase()).join(", ")})` : ""}`]);
     if (best.substitutions.length) rows.push(["Substitutions", best.substitutions.join("; ")]);
-    if (split.uncovered.length) rows.push(["Not available anywhere", split.uncovered.join(", ")]);
+    if (c.how && c.savingPaise > 0 && best.shops > 1) rows.push(["How we compare", c.how]);
+    // A shop that did not answer, or that you declined: say plainly that this basket is built without it.
+    const absent = this.absentShops(split);
+    const lost = absent.flatMap((gone) => gone.lost);
+    const nowhere = split.uncovered.filter((name) => !lost.includes(name));
+    for (const gone of absent) rows.push([gone.state === "silent" ? "No answer" : "Declined", `${gone.shop.name}${gone.lost.length ? `: ${gone.lost.join(", ").toLowerCase()} left out` : ": nothing left out"}`]);
+    if (nowhere.length) rows.push(["Not available anywhere", nowhere.join(", ")]);
     for (const [label, value] of rows) facts.append(el("dt", null, label), el("dd", null, value));
-    winner.replaceChildren(head, why, this.renderTimeline(best), facts);
+    const without = absent.map((gone) => {
+      const names = gone.lost.join(" and ").toLowerCase();
+      const left = names ? ` ${names[0].toUpperCase()}${names.slice(1)} ${gone.lost.length === 1 ? "is" : "are"} left out.` : "";
+      const note = gone.state === "silent"
+        ? `${gone.shop.name} did not answer. This is the best basket without it.${left} Ask again to retry.`
+        : `You declined ${gone.shop.name}. This is the best basket without it.${left}`;
+      const line = el("p", "offer-warn winner-without", note);
+      line.dataset.shop = gone.shop.id;
+      return line;
+    });
+    winner.replaceChildren(head, why, ...without, this.renderTimeline(best), facts);
     if (stale) winner.append(el("p", "offer-warn", "The list or settings changed since these quotes. Ask the assistant to quote again."));
     if (!best.meetsNeedBy && this.settings.needBy) winner.append(el("p", "offer-warn", `No slot meets your ${clock12(this.settings.needBy)} time at every shop. The split below shows the slots on offer.`));
     baskets.replaceChildren(...best.baskets.map((sub) => {
@@ -837,6 +870,22 @@ export class BasketPage {
     byId("list-form").addEventListener("submit", (event) => {
       event.preventDefault();
       BasketPage.onListChange();
+    });
+    // "See a run" in the hero: the published recording when there is one, else the short test clip.
+    byId("hero-watch")?.addEventListener("click", () => {
+      const offer = byId("replay-offer");
+      const real = offer && !offer.hidden ? byId("replay-start") : null;
+      const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (real) {
+        real.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+        real.click();
+        return;
+      }
+      const clip = byId("run-first");
+      if (!clip) return;
+      clip.open = true;
+      clip.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      clip.querySelector("summary")?.focus({ preventScroll: true });
     });
     for (const id of ["list-example", "hero-example", "nav-example"]) {
       byId(id)?.addEventListener("click", (event) => { event.preventDefault?.(); BasketPage.onExample(); });

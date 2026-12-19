@@ -74,6 +74,9 @@ export class RunReplay {
     button.textContent = scripted ? "Watch a scripted test run (no key needed)" : "Watch a real run (no key needed)";
     button.addEventListener("click", () => RunReplay.open(run, runtime, button));
     offer.hidden = false;
+    // The hero's "see a run" button now leads to this recording instead of the short test clip.
+    const hero = document.querySelector("#hero-watch");
+    if (hero) hero.textContent = scripted ? "Watch a test run" : "Watch a real run";
     return run;
   }
 

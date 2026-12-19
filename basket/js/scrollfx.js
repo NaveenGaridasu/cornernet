@@ -43,9 +43,11 @@ export function startScrollFx() {
       const p = el.dataset.fx === "enter" ? (vh - top) / Math.max(1, r.height) : (vh - top) / (vh + r.height);
       el.style.setProperty("--p", clamp01(p).toFixed(4));
       for (const counter of el.querySelectorAll("[data-count]")) {
-        // A number that runs from its first value to its second over the middle of the element's pass.
+        // A number that runs from its first value to its second as it comes up from the foot of the
+        // screen, and has landed on the true value by the time it is a third of the way up. The page's
+        // own text is the true value, so with reduced motion or no script it is right from the start.
         const [from, to] = counter.dataset.count.split(",").map(Number);
-        const k = clamp01((clamp01(p) - 0.25) / 0.35);
+        const k = clamp01(((vh - counter.getBoundingClientRect().top - lag) / vh - 0.04) / 0.26);
         const eased = 1 - (1 - k) * (1 - k);
         counter.textContent = `₹${Math.round(from + (to - from) * eased)}`;
       }

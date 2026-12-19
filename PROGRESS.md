@@ -252,9 +252,39 @@ Deploy checks on the live site: 91 of 91 comparable files match the build; `tool
 - Intended screen changes: the list box has a longer hint and the mic row, so gallery images that show it need retaking at final integration.
 - Not in the repository as the brief names them: `qa/QA_REPORT.md` and `QA_PROMPT.md` do not exist (only `shots/qa-2026-12-10/`); the "Amma's List" video script is not in the project.
 
+## Review panel fixes (Dec 19, local only: not pushed, not deployed)
+
+The owner pasted an "expert review panel" (one reviewer playing 19 roles, Dec 19). Its claims were checked against the live site before acting; what was true was fixed.
+
+| Review item | Checked | Done |
+|---|---|---|
+| 2. "₹66 cheaper" next to ₹802 and ₹748 reads as wrong maths | True. ₹802 was for 8 items and ₹748 for 9 (the ₹12 mint), so the totals on the page did not subtract to the saving | Fixed |
+| 3. Replay is buried in a collapsed row | True: the only keyless path was the closed "See a run first" row far down the page. There is still no real recording | Hero button added; real recording still needs the owner's key |
+| 6. Visible failure handling | Half true: the board already said "No answer", but the best-basket card did not say it was built without that shop, and nothing tested it | Fixed and tested |
+| 4. "Isn't this ONDC?" | Not on the page or in the submission | Drafted in `SUBMISSION.md` for the owner to check |
+| 9. Telugu/Hindi voice | Already built and live since Dec 18 (the review missed it) | Nothing to do; owner's mic tests still open |
+| 7, 10. Models table, 20-run evaluation | Need real model calls on the owner's key | Not started |
+| 1, 5. Video, real shop or real users | Owner's | Open |
+
+What changed:
+
+- **Like-for-like comparison.** The usual way now takes the same substitute the split takes (mint for coriander, from Green Leaf), so both totals are for the same nine things: Ravi's 616 + Daily Bake 132 + Green Leaf 34 + 12 + 20 = **₹814**, against **₹748**. ₹814 − ₹748 = ₹66, the same saving as before, now visible as a plain subtraction. `BasketRules.usual()` takes the best split's substitutes; `compare()` takes the saving as the difference of the two totals and writes a "How we compare" line ("Both totals are for the same 9 items, mint for coriander included, with each shop's delivery and packing fees. ₹814 − ₹748 = ₹66."), shown in the winner's facts and given to the assistant as `howWeCompare`. The two receipts, the heading, the ticker, the hover note, the hand-checked test, README and SUBMISSION say ₹814.
+- **Bug found on the way (was live): with "reduce motion" on, the CornerNet receipt's total read ₹802, the same as the usual way**, because the count-down from the old total never ran and the page's own text was the starting value. With motion on, the total showed in-between numbers (₹762, ₹749) while the receipt was mid-screen. Now the page's own text is ₹748, and the count-down lands on ₹748 by the time the total is a third of the way up the screen. Measured: reduced motion ₹748 at every scroll position; with motion ₹814 → ₹758 → ₹748.
+- **A shop that does not answer.** The best-basket card now says "Daily Bake & Dairy did not answer. This is the best basket without it. Milk and bread are left out. Ask again to retry." (and "You declined …" for a declined shop); the facts list "No answer" or "Declined" with what is left out, and "Not available anywhere" no longer blames items a missing shop would have had. The assistant gets `withoutShops` (shop, reason, left out). The declined row's note no longer says its items "stay with the other shops".
+- **Bug caught by reading the assistant's final answer:** my first version made `record_quote` return an error to the model while the board still looked right. Fixed, and `tools/e2e-mock.mjs` now checks the assistant's final answer in every run, so this kind of fault cannot pass again.
+- **`tools/e2e-mock.mjs --down <shop>`** takes one shop offline for the test browser (every request refused) and checks the "No answer" row, the "built without it" line, the facts and the assistant's answer. New unit test for the same path (97 basket tests).
+- **Hero: "Watch a test run"** next to "Try the example list". Today it opens and scrolls to the 20-second clip, which is labelled as recorded with the scripted test model. Once a real recording is published it reads "Watch a real run" and starts the replay.
+- **`SUBMISSION.md`**: like-for-like numbers, the no-answer behaviour, a "Where it fits: ONDC, WhatsApp and quick delivery" section, two "What's next" lines (WhatsApp price updates, a one-lane pilot). The owner should read it: it states plans in the owner's name.
+
+Checks (local build): `npm test` 147 tests, 0 fail, contrast 142 pairs; shop configs valid; `site-check --env local` 48 of 48; `e2e-mock` all pass three ways (all shops, `--down dailybake`, `--decline greenleaf`); `replay-check` and `voice-check` all pass; hero button fits one row at 1440 and 1024, no sideways scroll at 390 and 360, no console errors.
+
+Not done: screenshots in `shots/` and the gallery still show the old receipts (retake at the final integration step); the walkthrough GIF was not re-recorded; nothing here is deployed, so **the live site still shows ₹802 and the reduced-motion fault**.
+
+Site check schedule: GitHub started running it on its own at 15:49 UTC on Dec 18. By 12:57 UTC on Dec 19 there were 4 scheduled runs, all green, with no open issue, but GitHub skipped most hours (the last was 06:24 UTC). The "3 green days" count starts from Dec 18.
+
 ## Next
 
-1. Alert-path test from `RUNBOOK.md` (a deliberately broken Preview deployment; needs the owner's yes and a Cloudflare sign-in), then watch for 3 green days.
+1. Deploy the Dec 19 review fixes to cornernet.pages.dev (needs the owner's yes). Keep watching the site check for 3 green days; the alert-path test is done.
 2. Owner: connect the AI key on cornernet.pages.dev (⚙ panel, never in chat). Then: three live runs and one with a shop declined, retake gallery images 03, 04, 05 and 07, and record the real run for the replay.
 3. Owner: shop visit with `real-shop/INTAKE.pdf` before Dec 28; live mic tests in English and Telugu; a native speaker's look at `basket/tests/spoken-phrases.json`.
 4. Owner: review `proposals/`, fill the Devpost team name, post.

@@ -75,7 +75,9 @@ shop has to know.
    thresholds, minimum-order top-ups, packing, and a slot that meets your time, for every
    assignment of items to shops. The winner card says why ("₹66 cheaper, for the same items,
    than filling up at Ravi Kirana Stores first and buying the rest elsewhere. Everything arrives by
-   7 pm."), with "fees you avoided" and the usual-way comparison. In the example, all three shops
+   7 pm."), with "fees you avoided", the usual-way comparison and a "How we compare" line (both
+   totals are for the same items, so ₹814 − ₹748 = ₹66). A shop that does not answer is shown as
+   "No answer" and the best basket is built without it. In the example, all three shops
    win part of the list and no shop is asked about anything it does not sell. An internal **substitution helper** agent explains
    out-of-stock items and substitutes in plain words, from the quotes only.
 7. Ordering happens on each shop's own site: "Order at Ravi Kirana Stores" opens the shop with that
@@ -135,7 +137,7 @@ and close the tab. Each site uses its own host name, so a saved key is never sha
 npm test      # contrast check, then node --test for ravi, greenleaf, dailybake, cornernet and proposals/
 ```
 
-There are 146 tests. They use the real runtime and the real page code with no LLM calls. They cover:
+There are 147 tests. They use the real runtime and the real page code with no LLM calls. They cover:
 network validity and partner tools, manifest/action match, bridge reads-only with no cart or order,
 the cheapest pack and unit prices, stock, substitutes and refusals, delivery PINs and slots, cart
 and slot changes, the order dialog, declined, confirmed and stale orders, list parsing in many
@@ -154,6 +156,7 @@ node build.mjs --mock-router            # TEST ONLY: points the sites at the scr
 python3 tools/mock_llm.py &             # a scripted OpenAI-compatible model; add --misread to relay a wrong price
 node tools/e2e-mock.mjs                 # full flow: consent cards, board, re-checks, shop logs, hand-off
 node tools/e2e-mock.mjs --decline greenleaf
+node tools/e2e-mock.mjs --down dailybake      # one shop offline: "No answer", best basket without it
 node tools/shots.mjs                    # full-page screenshots at 1440px and 390px into shots/
 node build.mjs                          # back to the real router. Never deploy a mock build.
 ```

@@ -568,7 +568,7 @@ export class BasketRules {
     const singles = BasketRules.singles(items, usable, needBy);
     const single = singles[0] || null;
     // The usual way: fill up at that shop, then buy what is left from the others.
-    const usual = BasketRules.usual(items, usable, needBy, single);
+    const usual = BasketRules.usual(items, usable, needBy, single, best);
     const comparison = BasketRules.compare(best, single, items.length, needBy, usual);
     return { best, options: bests, single, singles, usual, comparison, uncovered };
   }
@@ -596,14 +596,16 @@ export class BasketRules {
 
   /**
    * The usual way to buy a list without a split: fill up at the shop that has the most of
-   * it, then buy what is left from the shop that has the most of the rest, and so on. Real
-   * items only (no substitutes), with every shop's fees, so the best split is compared with
-   * it on the same items. With one shop it is the same as that shop alone.
+   * it, then buy what is left from the shop that has the most of the rest, and so on, with
+   * every shop's fees. For an item no shop has, it takes the same substitute the best split
+   * takes, from the same shop, so both ways buy the same things and the two totals can be
+   * subtracted as they stand.
    *
    * :param first: the single shop to start at (the first of `singles`), or null.
+   * :param best: the best split, whose substitutes the usual way also takes, or null.
    * :return: a candidate with `covers`, `missing` and `order` (shop names), or null.
    */
-  static usual(items, usable, needBy, first) {
+  static usual(items, usable, needBy, first, best = null) {
     let left = [...items];
     const picks = [];
     const order = [];
@@ -626,6 +628,15 @@ export class BasketRules {
       left = left.filter((entry) => !top.mine.includes(entry));
     }
     if (!picks.length) return null;
+    for (const basket of best ? best.baskets : []) {
+      for (const line of basket.lines) {
+        const entry = line.substituted ? left.find((candidate) => candidate.item === line.wanted) : null;
+        if (!entry) continue;
+        picks.push({ shop: basket.shop, item: line.item, name: line.name, wanted: line.wanted, wantedName: line.wantedName, base: line.base, qtyLabel: line.qtyLabel, pack: line.pack, count: line.count, costPaise: line.costPaise });
+        if (!order.includes(basket.shopName)) order.push(basket.shopName);
+        left = left.filter((candidate) => candidate !== entry);
+      }
+    }
     return { ...BasketRules.candidate(picks, usable, needBy), covers: picks.length, missing: left.map((entry) => entry.name), order };
   }
 
@@ -639,16 +650,21 @@ export class BasketRules {
     const out = {
       bestTotal: rupees(best.totalPaise), bestShops: best.shops, bestCovers, itemCount,
       feesAvoided: rupees(best.avoidedPaise), feesAvoidedPaise: best.avoidedPaise,
-      single: null, usual: null, savingPaise: 0, saving: null, why: null,
+      single: null, usual: null, like: null, how: null, savingPaise: 0, saving: null, why: null,
     };
     const ready = best.meetsNeedBy && needBy ? ` Everything arrives by ${clockLabel(minutes(needBy))}.` : best.readyMinutes <= 24 * 60 ? ` Everything is at your door by ${clockLabel(best.readyMinutes)}.` : "";
     if (single) {
-      const sameItemsPaise = best.totalPaise - subsPaise;
       // More than one shop in the usual way: that is the fair thing to compare with.
       const viaUsual = Boolean(usual && usual.shops > 1);
-      const saving = (viaUsual ? usual.totalPaise : single.totalPaise) - sameItemsPaise;
+      // The usual way buys the same things as the best split (same substitutes), so the saving
+      // is the plain difference of the two totals the page shows.
+      const likePaise = usual ? usual.totalPaise : single.totalPaise + subsPaise;
+      const saving = likePaise - best.totalPaise;
+      const swaps = usual && usual.substitutions.length ? `, ${usual.substitutions.join(" and ").toLowerCase()} included` : "";
+      out.like = { total: rupees(likePaise), totalPaise: likePaise, covers: usual ? usual.covers : single.covers, substitutions: usual ? usual.substitutions : [] };
+      out.how = `Both totals are for the same ${bestCovers} item${bestCovers === 1 ? "" : "s"}${swaps}, with each shop's delivery and packing fees. ${rupees(likePaise)} − ${rupees(best.totalPaise)} = ${rupees(Math.abs(saving))}${saving < 0 ? " more" : ""}.`;
       if (viaUsual) {
-        out.usual = { total: rupees(usual.totalPaise), totalPaise: usual.totalPaise, shops: usual.shops, covers: usual.covers, missing: usual.missing, first: usual.order[0], order: usual.order, baskets: usual.baskets.map((basket) => ({ shop: basket.shopName, items: basket.items, delivery: basket.fee, packing: basket.packing, total: basket.total })) };
+        out.usual = { total: rupees(usual.totalPaise), totalPaise: usual.totalPaise, shops: usual.shops, covers: usual.covers, missing: usual.missing, substitutions: usual.substitutions, first: usual.order[0], order: usual.order, baskets: usual.baskets.map((basket) => ({ shop: basket.shopName, items: basket.items, delivery: basket.fee, packing: basket.packing, total: basket.total })) };
       }
       out.single = { shop: single.baskets[0].shop, shopName: single.baskets[0].shopName, total: rupees(single.totalPaise), totalPaise: single.totalPaise, covers: single.covers, missing: single.missing, meetsNeedBy: single.meetsNeedBy };
       out.savingPaise = saving;

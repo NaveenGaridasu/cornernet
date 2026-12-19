@@ -28,6 +28,9 @@
 .hero h1 { font-size: clamp(var(--fs-36), 4.3vw, 62px); line-height: 0.98; letter-spacing: -0.03em; text-transform: uppercase; font-weight: 800; margin: 0; max-width: 16ch; }
 .lead { font-size: var(--fs-18); max-width: 44ch; color: var(--muted); margin: 0 0 var(--s-4); }
 .hero-actions { display: flex; gap: var(--s-5); flex-wrap: wrap; align-items: center; margin: 0 0 var(--s-5); }
+.hero-watch { background: none; border: 0; padding: 0; cursor: pointer; }
+.hero-watch:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.ai-walk { scroll-margin-top: calc(var(--bar, 64px) + var(--s-4)); }
 .hero-ticket { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--s-8); margin: var(--s-5) 0 0; padding: var(--s-3) 0 0; border-top: 1px solid var(--n3); font-size: var(--fs-14); }
 .hero-ticket dt { font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .hero-ticket dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
