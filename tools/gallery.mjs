@@ -29,14 +29,19 @@ const ready = (page) => page.waitForSelector("#demo-clock[data-mounted] b");
 const settle = (page, ms = 900) => page.waitForTimeout(ms);
 /** Put an element's top `offset` px below the top of the window, without smooth scrolling. */
 const bring = async (page, selector, offset = 84) => {
-  await page.evaluate(([sel, off]) => {
-    const el = document.querySelector(sel);
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: "instant" });
-  }, [selector, offset]);
-  await settle(page);
+  // Twice: the page may still be finishing a scroll of its own (the example button starts one), and the first try can land short.
+  for (let pass = 0; pass < 2; pass += 1) {
+    await page.evaluate(([sel, off]) => {
+      const el = document.querySelector(sel);
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: "instant" });
+    }, [selector, offset]);
+    await settle(page);
+  }
 };
 const save = async (page, name) => {
   const file = path.join(OUT, `${name}.png`);
+  await page.mouse.move(1, 1); // off the buttons, so nothing is drawn in its hover state
+  await page.waitForTimeout(250);
   await page.screenshot({ path: file });
   console.log(file);
 };
@@ -50,7 +55,7 @@ await save(page, "01-cornernet-hero");
 await page.click("#list-example");
 await page.fill("#list-pin", "560034");
 await page.dispatchEvent("#list-pin", "change");
-await bring(page, "#list");
+await bring(page, "#list", 64); // just under the header, so the section above does not show
 await settle(page, 1500);
 await save(page, "02-list-and-who-sees-what");
 
@@ -78,10 +83,10 @@ await save(phone, "parts/phone-1-hero");
 await phone.click("#list-example");
 await phone.fill("#list-pin", "560034");
 await phone.dispatchEvent("#list-pin", "change");
-await bring(phone, "#list-heading", 120);
+await bring(phone, "#list-heading", 64);
 await save(phone, "parts/phone-2-list");
 if (await phone.getAttribute("#privacy-toggle", "aria-expanded") === "false") await phone.click("#privacy-toggle");
-await bring(phone, "#privacy-panel-title", 120);
+await bring(phone, "#privacy-panel-title", 48);
 await save(phone, "parts/phone-3-who-sees-what");
 for (const id of ["ravi", "greenleaf", "dailybake"]) {
   await phone.goto(`${SITES[id]}/`);

@@ -341,7 +341,7 @@ Stale until retaken: `shots/gallery/` cover image still reads "Your list never l
 
 Deploy (owner's yes, Dec 19 evening): all four sites, shops first, as Production on Cloudflare Pages, from commit `4a603e5`. After: every comparable file on all four origins matches the build; `site-check --env prod` 48 of 48; `voice-check` on live passes; the new card, page description, voice note and shop card lines were read back from the live pages.
 
-## Cover, voice note and a second privacy sweep (Dec 19, night: local only, not deployed, not pushed)
+## Cover, voice note and a second privacy sweep (Dec 19, night: deployed to all four sites and pushed)
 
 The owner asked for four things: retake the cover with the tagline; keep the tagline; make the voice note honest about the browser, shown before the first use of the mic, with "Type instead" always offered; and align any privacy claim stronger than the privacy panel on the four sites, the README and `SUBMISSION.md`.
 
@@ -369,6 +369,10 @@ Read and left, because they match the panel or are true as they stand: "CornerNe
 Checks (local build): `npm test` 147 tests, 0 fail, contrast 142 pairs; shop configs valid; `e2e-mock` three ways all pass; `site-check` 48 of 48; `replay-check` passes; `voice-check` passes with six new checks; no sideways scroll or page errors at 1440 and 390 on all four sites.
 
 Gallery: `node tools/gallery.mjs` retook the cover and images 01, 02, 06, 08, 09 from the live sites. Images 02 and 09 show the "Who sees what" panel, whose first line changes with this work, so retake them once this is deployed. The scripted stand-ins (03, 04, 05, 07) are unchanged and still wait for the owner's real run.
+
+Deploy (owner's yes, Dec 19 night): all four sites, shops first, as Production on Cloudflare Pages, from commit `ed61cbd`. After: every comparable file on all four origins matches the build; `site-check --env prod` 48 of 48; `voice-check` on live passes; the voice note, the "Type instead" button, the panel's first line and the shops' checkout line were read back from the live pages.
+
+Gallery retaken from live after the deploy: images 02 and 09 now show "Nothing is sent to a shop until you say OK." and the "Type instead" button. Three fixes to `tools/gallery.mjs` found while doing it: the example button starts a scroll of its own, so the tool now frames each shot twice (the first try could land short and show the section above); the list shot sits just under the header; the pointer moves off the buttons before each shot so none is drawn in its hover state.
 
 ## Next
 
