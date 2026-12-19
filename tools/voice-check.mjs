@@ -18,7 +18,7 @@ const check = (ok, label, detail = "") => {
   if (!ok) failures += 1;
   console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && detail ? ` (${detail})` : ""}`);
 };
-const NOTE = "Voice is converted to text by your browser's speech service (in Chrome, Google). Only the text stays on this page.";
+const NOTE = "Voice is converted to text by your browser's speech service (in Chrome, Google). CornerNet does not record or send the audio. The text becomes your list.";
 
 const STAND_IN = () => {
   const log = { made: 0, started: [], recorders: 0, micOpened: 0, tracks: [] };

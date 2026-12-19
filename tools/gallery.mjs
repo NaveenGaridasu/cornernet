@@ -127,7 +127,7 @@ await cover.evaluate(([sceneUrl, logoSvg, site]) => {
     <div style="position:absolute;right:80px;top:414px;display:flex;gap:56px">${stat("Example list", "9 items")}${stat("You pay", '<span style="color:var(--accent)">₹748</span> · save ₹66')}${stat("Delivery", "all by 7 pm")}</div>
     <img src="${sceneUrl}" style="position:absolute;left:240px;top:520px;width:1120px;height:360px">
     <div style="position:absolute;left:80px;bottom:34px;${mono};font-size:13px">${site}</div>
-    <div style="position:absolute;right:80px;bottom:34px;${mono};font-size:13px">Your list never leaves the page</div>
+    <div style="position:absolute;right:80px;bottom:34px;${mono};font-size:13px">No shop sees your full list</div>
   </div>`;
   return document.fonts.ready;
 }, [scene, logo, host("cornernet")]);

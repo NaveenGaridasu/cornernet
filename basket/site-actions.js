@@ -18,7 +18,7 @@ export class SiteActions {
   static readStateAction() {
     return {
       name: "get_basket_state",
-      description: "Read the visitor's list as the page parsed it (items by code, lines it could not read), the settings, the requests (one per shop that sells something on the list: the exact text to send that shop, and its tool), what is shared and kept private, the shops, the quotes recorded so far with their verification, the board (the winner the page worked out, why, each shop's sub-basket, the other options), and the data receipt. Changes nothing. Call it first in every turn: the visitor can also edit the page.",
+      description: "Read the visitor's list as the page parsed it (items by code, lines it could not read), the settings, the requests (one per shop that sells something on the list: the exact text to send that shop, and its tool), what each shop gets, what no shop gets and what the visitor's AI provider reads, the shops, the quotes recorded so far with their verification, the board (the winner the page worked out, why, each shop's sub-basket, the other options), and the data receipt. Changes nothing. Call it first in every turn: the visitor can also edit the page.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => BasketPage.page.getState(),

@@ -281,7 +281,7 @@ export class BasketRules {
     });
   }
 
-  /** What shops see and what stays here, for the privacy panel and the agent. */
+  /** What each shop gets, what no shop gets and what the visitor's AI provider reads, for the privacy panel and the agent. */
   static sharing(items, settings) {
     const requests = BasketRules.requests(items, settings);
     const shared = ["Each shop: only the items it sells, by item code and quantity"];

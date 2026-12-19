@@ -1,4 +1,4 @@
-// CornerNet page: the visitor's list and settings (kept on this page), the privacy panel
+// CornerNet page: the visitor's list and settings (no shop gets them in full; no server keeps them), the privacy panel
 // with each shop's exact request, the basket board the assistant fills from the shops'
 // quotes, the split the page works out, hand-off links, and the data receipt.
 // One page object, BasketPage.page. The page's own controls and the assistant's actions

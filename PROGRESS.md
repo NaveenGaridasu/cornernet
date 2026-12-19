@@ -320,6 +320,25 @@ Deploy (owner asked for it in the request): all four sites, shops first, as Prod
 
 Still stale: gallery images, `shots/mock-*.png` and the walkthrough clip show the old wording; retake at the final pass.
 
+## Privacy wording made consistent with the panel (Dec 19, evening: local only, not deployed, not pushed)
+
+The owner asked for the "Private shoppers" card to match the privacy panel, and for a search of all four sites for any other line that says the list stays on the device or is never sent.
+
+| Where | Was | Now |
+|---|---|---|
+| CornerNet, "Who it is for", Private shoppers card | "No shop ever sees your full list." (the afternoon's wording; before that, "Your full list stays on your device.") | "No shop sees your full list. Only the AI provider you choose does, and CornerNet keeps nothing." (owner's words) |
+| CornerNet, page description (search results, link previews) | "Your list stays on this page." | "No shop sees your full list, and CornerNet keeps nothing." |
+| CornerNet, voice note | "Only the text stays on this page." | "CornerNet does not record or send the audio. The text becomes your list." |
+| Shop pages, hero card | "your cart and order stay on this page" | "You still place the order here, on the shop's own page." (the shop's assistant, when connected, also sends page data to the visitor's AI provider) |
+| CornerNet assistant, tool description | "what is shared and kept private" | "what each shop gets, what no shop gets and what the visitor's AI provider reads" |
+| `SUBMISSION.md`, `README.md`, cover image text in `tools/gallery.mjs` | "what stays on the page", "what never leaves", "never leave", "Your list never leaves the page" | "what no shop gets", and the AI provider line |
+
+Searched: source of the basket, the shop kit, the three shop configs, both assistants' instructions and tool descriptions, the built files of all four sites, and every rendered sentence at 1440 and 390 wide with the example list loaded. No line now says the list stays on the device or is never sent. Left as they are, because they are true: "CornerNet takes no cut and keeps no list. It runs in your browser."; "Your key is saved only in this browser."; the title "Every corner shop, one private basket" (private from the shops; the owner may want to look at it).
+
+Checks (local build): `npm test` 147 tests, 0 fail, contrast 142 pairs; shop configs valid; `e2e-mock` three ways all pass; `site-check` 48 of 48; `replay-check` and `voice-check` pass (the voice check holds the new note text); no sideways scroll or page errors at 1440 and 390 on all four sites.
+
+Stale until retaken: `shots/gallery/` cover image still reads "Your list never leaves the page".
+
 ## Next
 
 1. Push `main` to GitHub (needs the owner's yes): live is ahead of the repository by the Dec 19 commits. Keep watching the site check for 3 green days; the alert-path test is done.

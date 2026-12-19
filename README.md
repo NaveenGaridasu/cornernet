@@ -98,7 +98,7 @@ live time. The clock reaches a shop only as the stamp in the request.
 | Grounded capability via registered site actions (§3.1, §6) | `site-actions.js` on every site |
 | Exact named peer networks from other origins after approval (§3.2, §6) | CornerNet → `/ravi_kirana`, `/green_leaf_veg`, `/daily_bake_dairy` |
 | Consent names origin and purpose; closed peer policy (§3.2) | Consent card; `allowed_peers` + `peer_policy.mode: closed` |
-| Private context deny-by-default (§2.2) | Page builds the only text sent; full list, full PIN and address never leave; peers get no chat history |
+| Private context deny-by-default (§2.2) | Page builds the only text sent to a shop; no shop gets the full list, full PIN or address; peers get no chat history |
 | Writes / irreversible actions shown with arguments before running (§5) | `place_order` dialog with items, totals, slot, name, mobile, address |
 | Fail closed; refusals change nothing; stale versions refused | `{ok:false, reason}` everywhere; `expectedVersion` on orders |
 | Discovery files | `.well-known/nsdeploy*.json`, `agent-mcp.json` |

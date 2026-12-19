@@ -73,7 +73,8 @@ and a demo checkout), its own assistant, and a public agent network that other s
    for this step.
 2. The page routes each item to the shops that stock it and writes one short request per shop:
    only that shop's items, your PIN area and the time. A "Who sees what" panel shows each request
-   and what stays on the page (the full list, the full PIN, your address).
+   and what no shop gets (the full list, the full PIN, your address). It also says that the AI
+   provider you connect does receive the list, the PIN and the quotes, and that CornerNet keeps nothing.
 3. For each shop, a consent card names the shop, its origin and that exact request. Nothing is
    fetched from a shop before you click Allow. A declined shop receives nothing.
 4. Each shop's own agent answers in your browser, on your key, from its own price and delivery
@@ -198,7 +199,7 @@ Upload in this order. Devpost shows images at 3:2; each file is 2160×1440 and u
 | # | File in `shots/gallery/` | Caption | Status |
 | --- | --- | --- | --- |
 | 1 | `01-cornernet-hero.png` | CornerNet: every shop on your lane, no app in between. | Final, from live |
-| 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what never leaves. | Final, from live |
+| 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what no shop gets. | Final, from live |
 | 3 | `stand-ins/03-consent-card.scripted.png` | Nothing is sent until you allow it: the card names the shop, its origin and the exact request. | **Retake from your run** (shows local addresses) |
 | 4 | `stand-ins/04b-best-basket-winner.scripted.png` | The page does the maths: ₹748 across three shops, ₹66 less on the same 8 items, all by 7 pm. | **Retake from your run** |
 | 5 | `stand-ins/05-baskets-per-shop.scripted.png` | One basket per shop, every fee shown. | **Retake from your run** |
