@@ -320,7 +320,7 @@ Deploy (owner asked for it in the request): all four sites, shops first, as Prod
 
 Still stale: gallery images, `shots/mock-*.png` and the walkthrough clip show the old wording; retake at the final pass.
 
-## Privacy wording made consistent with the panel (Dec 19, evening: local only, not deployed, not pushed)
+## Privacy wording made consistent with the panel (Dec 19, evening: deployed to all four sites and pushed)
 
 The owner asked for the "Private shoppers" card to match the privacy panel, and for a search of all four sites for any other line that says the list stays on the device or is never sent.
 
@@ -339,9 +339,11 @@ Checks (local build): `npm test` 147 tests, 0 fail, contrast 142 pairs; shop con
 
 Stale until retaken: `shots/gallery/` cover image still reads "Your list never leaves the page".
 
+Deploy (owner's yes, Dec 19 evening): all four sites, shops first, as Production on Cloudflare Pages, from commit `4a603e5`. After: every comparable file on all four origins matches the build; `site-check --env prod` 48 of 48; `voice-check` on live passes; the new card, page description, voice note and shop card lines were read back from the live pages.
+
 ## Next
 
-1. Push `main` to GitHub (needs the owner's yes): live is ahead of the repository by the Dec 19 commits. Keep watching the site check for 3 green days; the alert-path test is done.
+1. Keep watching the site check for 3 green days; the alert-path test is done.
 2. Owner: connect the AI key on cornernet.pages.dev (⚙ panel, never in chat). Then: three live runs and one with a shop declined, retake gallery images 03, 04, 05 and 07, and record the real run for the replay.
 3. Owner: shop visit with `real-shop/INTAKE.pdf` before Dec 28; live mic tests in English and Telugu; a native speaker's look at `basket/tests/spoken-phrases.json`.
 4. Owner: review `proposals/`, fill the Devpost team name, post.
