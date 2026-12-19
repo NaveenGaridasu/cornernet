@@ -252,7 +252,7 @@ Deploy checks on the live site: 91 of 91 comparable files match the build; `tool
 - Intended screen changes: the list box has a longer hint and the mic row, so gallery images that show it need retaking at final integration.
 - Not in the repository as the brief names them: `qa/QA_REPORT.md` and `QA_PROMPT.md` do not exist (only `shots/qa-2026-12-10/`); the "Amma's List" video script is not in the project.
 
-## Review panel fixes (Dec 19, local only: not pushed, not deployed)
+## Review panel fixes (Dec 19, morning; deployed in the afternoon with the copy pass below, not pushed)
 
 The owner pasted an "expert review panel" (one reviewer playing 19 roles, Dec 19). Its claims were checked against the live site before acting; what was true was fixed.
 
@@ -282,9 +282,47 @@ Not done: screenshots in `shots/` and the gallery still show the old receipts (r
 
 Site check schedule: GitHub started running it on its own at 15:49 UTC on Dec 18. By 12:57 UTC on Dec 19 there were 4 scheduled runs, all green, with no open issue, but GitHub skipped most hours (the last was 06:24 UTC). The "3 green days" count starts from Dec 18.
 
+## Copy pass and full read-through (Dec 19, afternoon: deployed to all four sites, not pushed)
+
+The owner asked for seven copy fixes, a read of every section of all four sites as a first-time visitor, a redeploy and before/after screenshots. This replaces the morning's ₹814 framing with the owner's wording.
+
+The seven asked for:
+
+1. **Comparison is on the same 8 items and says so.** "Same 8 items: ₹802 vs ₹736, ₹66 less. CornerNet also found mint for the missing coriander, so you pay ₹748 for all nine." The CornerNet receipt now has a "The same 8 items ₹736" line, then "plus · Green Leaf's mint for the missing coriander ₹12", then "You pay · 9 items ₹748". The rule works the same-items price out properly (the split's real items with fees worked out again without the substitute), and the winner card, its badge ("₹66 less on the same 8 items"), the "How we compare" line and the assistant's data all use the same numbers. Test: 802 − 736 = 66 and 736 + 12 = 748.
+2. **Baseline renamed** to "Buying from one kirana first, then filling the gaps" (the board says "One shop first, then filling the gaps" and names the shop, because the first shop is not always a kirana). The delivery-app section now says "Many delivery apps take a cut, add fees and keep your list." with "many apps" in each card and no price claim; the hero's card says "ON MANY APPS: …".
+3. Bag drawing: "THREE SHOPS · THREE SMALL DELIVERIES · ALL BY 7 PM".
+4. Lane price plates: "DELIVERS 2–4 PM", "DELIVERS 5–7 PM", "DELIVERS 2:30–3 PM". "YOUR OK ·" was dropped from the plates because the longer label did not fit; the consent step is still drawn in the ledger and told in step 3.
+5. "Sells 26 of the 53 everyday items CornerNet knows" (18 and 15 for the other two).
+6. "Ranked by: cheapest total, all fees included." (also "earliest delivery of everything" and "fewest shops").
+7. Under the hero: "CornerNet takes no cut and keeps no list. It runs in your browser." Checked: the page stores only the theme and the voice language in the browser, and has no server.
+
+Found in the read-through and fixed:
+
+| Where | Was | Now | Why |
+|---|---|---|---|
+| CornerNet, "Who sees what" | "Stays on this page: your full list, your full PIN code" | "Each shop gets" / "No shop gets", plus a line that the AI provider you connect receives your list, PIN code and the quotes | The old words were not true once the assistant runs: it reads the list and the full PIN, and it runs on the visitor's AI key |
+| CornerNet, marquee, "Who it is for", ticker | "Your list stays with you", "stays on your device", "list never left the page" | "No shop sees your full list" | Same reason |
+| CornerNet, empty list | "Your corner shops are listening." | "Paste or speak your list. No shop sees it until you say OK." | Contradicted "nothing is sent until you say OK" |
+| CornerNet, request summary | "by 19:00" | "by 7 pm" | The same panel said "7 pm" two lines below |
+| CornerNet, board | "Asking the shops" over rows that say "Answered" | "The shops" | Out of date once they answer |
+| CornerNet, declined shop | "Its items stay with the other shops." | "The basket is built from the other shops." | Items only that shop sells are left out |
+| Green Leaf | "Next slot 7–9 am (tomorrow)" at 2 pm | "Next slot 5–7 pm today" | It has a 5–7 pm slot today, and CornerNet promises its delivery by 7 pm |
+| Ravi's | "we deliver in the evening" | "we deliver every afternoon and evening" | Its next slot is 2–4 pm |
+| Daily Bake | "at your door in 30 minutes" | "at your door within the hour" | A slot starts 30 minutes after the order and lasts 30 |
+| Daily Bake, milk card | Two "1 L" packs at ₹64 and ₹76 under "Toned milk", "saves ₹12/L" | Packs named ("1 L · Full cream milk"), "saves ₹2/L" compared within toned milk only | The ₹76 pack is full cream milk |
+| All three shops | "Demo shop" said only in the footer | "Demo shop · sample prices" first in the strip under the header, at every width | A first-time visitor could take the shop for real |
+
+Seen and left alone: "est. ~202 tokens" on the consent card (it comes from the challenge's runtime, not our code); the hero's "You pay ₹748 · save ₹66" (true as it stands); the video script and DEMO_PATH wording were updated to match, but the owner should read the script lines that changed ("No shop sees my full list or my address", "On the same eight items that's sixty-six less…").
+
+Checks before deploy (local build): `npm test` 147 tests, 0 fail, contrast 142 pairs; shop configs valid; `e2e-mock` three ways all pass; `site-check` 48 of 48; `replay-check` and `voice-check` pass; no sideways scroll or console errors at 1440 and 390. The version of `site-check` that is on GitHub was also run against the new build (48 of 48), so the hourly check stays green although this work is not pushed.
+
+Deploy (owner asked for it in the request): all four sites, shops first, as Production on Cloudflare Pages, from local commit `63ab7e6`. After: every comparable file on all four origins matches the build; `site-check --env prod` 48 of 48; `voice-check` on live passes. Before/after screenshots from live are in `shots/copy-2026-12-19/` (`pair-*.png`).
+
+Still stale: gallery images, `shots/mock-*.png` and the walkthrough clip show the old wording; retake at the final pass.
+
 ## Next
 
-1. Deploy the Dec 19 review fixes to cornernet.pages.dev (needs the owner's yes). Keep watching the site check for 3 green days; the alert-path test is done.
+1. Push `main` to GitHub (needs the owner's yes): live is ahead of the repository by the Dec 19 commits. Keep watching the site check for 3 green days; the alert-path test is done.
 2. Owner: connect the AI key on cornernet.pages.dev (⚙ panel, never in chat). Then: three live runs and one with a shop declined, retake gallery images 03, 04, 05 and 07, and record the real run for the replay.
 3. Owner: shop visit with `real-shop/INTAKE.pdf` before Dec 28; live mic tests in English and Telugu; a native speaker's look at `basket/tests/spoken-phrases.json`.
 4. Owner: review `proposals/`, fill the Devpost team name, post.
