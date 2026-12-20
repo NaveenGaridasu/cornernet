@@ -450,6 +450,24 @@ Done:
 - Checks on the local build: `npm test` 0 fail, contrast 170 pairs, motion check light and dark, type check, `site-check --env local` 48/48, voice check, scripted runs plain / declined / misread (with the type audit) all pass. Pictures: `shots/fixes-2026-12-20/`. `shots/mock-*.png` retaken (board shots now hide the sticky header).
 - Deployed (owner's paste: "then redeploy"): CornerNet only (5 files differed; the three shops already matched), "Success"; after it the site, motion, type and voice checks pass on the live site. Gallery and cover retaken from live (the gallery tool now shoots with reduced motion so drawings are never caught part-way; the cover's saving pill sits on its own line), walkthrough clip re-recorded from live (board prices now in ink) and deployed in a second CornerNet upload, "Success"; all four sites match the build. Committed on `main`; not pushed (ask first).
 
+## Black and white (Dec 20, late night: built and checked locally, not deployed)
+
+Owner: "use just black and white as color palette, not too many colors". CornerNet only; the three shop sites keep
+their own palettes.
+
+- Tokens (`design/make-tokens.mjs`): ink `#111111` on white cards over a `#F4F4F4` sheet, muted `#595959`; primary,
+  action and accent are all the ink. Dark theme is the same reversed (`#F2F2F2` on `#0D0D0D`). This replaces the
+  owner's earlier teal actions, marigold savings and shop identity colours.
+- Shop marks on CornerNet (`CN_MONO`): filled ink with the number or letter in white. The ledger's coloured dots are
+  now small numbered marks (1, 2, 3); the "In the drawing" key says so. Status colours (success, warning, danger,
+  info) are the ink on a grey tint, CornerNet only (`[data-site="cornernet"]`).
+- The shared item pictures are greyscale on CornerNet only. The ₹748 highlighter band is a 2 px ink underline.
+- A computed-style scan of the whole page (list, consent card, after the run; light and dark) finds no coloured
+  element.
+- Checks: contrast 155 pairs, `npm test`, shop validator, motion (light, dark), type, site-check 48/48, voice-check,
+  e2e plain (type audit), decline, shop down, misread: all pass. Pictures: `shots/black-and-white-2026-12-20/`.
+- After a deploy: retake the gallery, cover and walkthrough clip (they still show the colour look).
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

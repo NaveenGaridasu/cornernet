@@ -1,8 +1,8 @@
 // Original line-art scenes for the CornerNet home page: a Lakeview Layout lane with the three
 // fictional shops, the shopkeeper's ledger for "how it works", a basket still life, the street
 // for the use cases, the problem icons and the outlined wordmark. Everything is hand-written SVG
-// in ink (currentColor). Each shop's marks carry that shop's own colour (--shop-*), teal
-// (--primary) marks CornerNet's own notes, and marigold (--accent) is kept for the savings stamp.
+// in ink (currentColor), black and white: a shop's marks (--shop-*) are filled ink with a white number,
+// and the three shops are told apart by those numbers (01, 02, 03), never by colour.
 // Every drawing is complete as drawn: nothing here waits on a script or on scrolling. The build
 // writes them into the page (build.mjs), so they are there with scripts off. No photos, no real brands.
 const SHOP = { "01": "ravi", "02": "greenleaf", "03": "dailybake" };
@@ -21,7 +21,7 @@ function defs(id) {
 
 const S = 'stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"';
 
-/** A round numbered tag in its shop's colour (a tick or any other mark takes CornerNet's teal). */
+/** A round numbered tag: filled ink, the shop's number in white. */
 function tag(x, y, n, leader) {
   const fill = SHOP[n] ? `var(--shop-${SHOP[n]})` : "var(--primary)";
   const ink = SHOP[n] ? "var(--on-shop)" : "var(--on-primary)";
@@ -161,7 +161,7 @@ export function lane() {
       <text x="600" y="526" text-anchor="middle" ${T} font-size="15" fill="currentColor" opacity="0.8">Best split · 3 shops · all by 7 pm</text>
       <text x="600" y="555" text-anchor="middle" font-family="var(--font-heading)" font-size="22" font-weight="700" fill="currentColor">₹748 · ₹66 less for the same 8 items</text>
     </g>`;
-  return `<svg class="scene scene-lane" viewBox="0 -84 1200 664" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, tagged 01, 02 and 03 in each shop's own colour. A shopping list sits above the lane with each item tagged for the shop that sells it, each shop's price stands under it, and the best split across all three shops is marked below: ₹748, ₹66 less for the same 8 items.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${list}<g class="lane-prices">${prices}</g>${stamp}</svg>`;
+  return `<svg class="scene scene-lane" viewBox="0 -84 1200 664" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, tagged 01, 02 and 03. A shopping list sits above the lane with each item tagged for the shop that sells it, each shop's price stands under it, and the best split across all three shops is marked below: ₹748, ₹66 less for the same 8 items.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${list}<g class="lane-prices">${prices}</g>${stamp}</svg>`;
 }
 
 /**
@@ -193,11 +193,11 @@ export function ledger() {
       <text x="102" y="${y}" font-family="var(--font-heading)" font-size="19" font-weight="600" fill="currentColor">${name}</text>
       <text x="300" y="${y}" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${qty}</text>
     </g>`;
-    // A dot in each shop's colour for every shop that sells the item.
-    for (const shop of who) lines += `<circle class="led-dot" cx="${dotX[shop]}" cy="${y - 6}" r="8" fill="var(--shop-${colShop[shop]})"/>`;
+    // A numbered mark (1, 2 or 3) for every shop that sells the item, in that shop's place.
+    for (const shop of who) lines += `<g class="led-dot scene-tag"><circle cx="${dotX[shop]}" cy="${y - 6}" r="10.5" fill="var(--shop-${colShop[shop]})"/><text x="${dotX[shop]}" y="${y - 1.5}" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-shop)">${{ R: 1, G: 2, D: 3 }[shop]}</text></g>`;
   });
 
-  // The three shop columns: a head in the shop's colour, the "Your OK" note, the quote, the total.
+  // The three shop columns: a head with the shop's numbered badge, the "Your OK" note, the quote, the total.
   const col = (L, id, shop, name, short, lines2, total, note) => `
     <g class="led-col">
       <rect x="${L}" y="62" width="${W}" height="456" rx="8" fill="var(--paper)" ${S} stroke-width="1.6"/>
@@ -223,7 +223,7 @@ export function ledger() {
     + col(colL.G, "02", "greenleaf", "Green Leaf", "produce · 5–7 pm", [["onion 2 kg", "64"], ["tomato", "34"], ["potato", "30"], ["coriander", "out", true], ["mint", "12"], ["delivery", "free"]], "₹140", "4 items · 560xxx")
     + col(colL.D, "03", "dailybake", "Daily Bake", "bakery · 2:30 pm", [["milk 1 L", "64"], ["eggs ×6", "54", true], ["bread", "48"], ["packing", "5"], ["delivery", "15"]], "₹186", "3 items · 560xxx");
 
-  // The split: the total marked on the page in marigold, the one place a saving is shown.
+  // The split: the total, marked on the page with a heavy outline.
   const split = `
     <g class="led-split">
       <rect x="62" y="446" width="386" height="62" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.6"/>
@@ -231,7 +231,7 @@ export function ledger() {
       <text x="255" y="496" text-anchor="middle" font-family="var(--font-heading)" font-size="23" font-weight="700" fill="currentColor">₹748 for all 9</text>
     </g>`;
 
-  return `<svg class="scene scene-ledger" viewBox="0 48 1200 484" role="img" aria-label="A ledger page with a nine-item shopping list. A dot in each shop's colour sits beside every item that shop sells. Each shop's column shows a note marked Your OK, then its quote; lines that are cheaper at another shop are greyed. The page marks the best split: ₹748 for all nine items.">${a}${page}${lines}${cols}${split}</svg>`;
+  return `<svg class="scene scene-ledger" viewBox="0 48 1200 484" role="img" aria-label="A ledger page with a nine-item shopping list. A small number (1, 2 or 3) beside each item marks the shops that sell it. Each shop's column shows a note marked Your OK, then its quote; lines that are cheaper at another shop are greyed. The page marks the best split: ₹748 for all nine items.">${a}${page}${lines}${cols}${split}</svg>`;
 }
 
 /** The closing still life: a jute bag with the day's staples and its price tag. */
@@ -299,7 +299,7 @@ export function street() {
 }
 
 /**
- * The four "old way" icons, one style: 1.8 px ink outlines on a 160 box, one teal part that carries
+ * The four "old way" icons, one style: 1.8 px ink outlines on a 160 box, one filled part that carries
  * the meaning, nothing crossed out. Commission: a coin with a slice taken. Hidden fees: a receipt
  * with an extra charge added at the foot. One shop: three bags, three separate orders. Your data:
  * your list with an eye on it.
@@ -321,7 +321,7 @@ export function problemIcon(kind) {
         <path d="M60 101 h10 M65 96 v10" stroke="var(--on-primary)" stroke-width="2" stroke-linecap="round" fill="none"/>
         <text x="103" y="106.5" text-anchor="end" font-family="var(--font-heading)" font-size="15" font-weight="700" fill="var(--on-primary)">₹</text>`);
     case "oneshop": {
-      // Three bags side by side: three separate orders. The middle one is teal.
+      // Three bags side by side: three separate orders. The middle one is filled.
       const bag = (x, fill, ink) => `<path d="M${x} 72 h34 l4 58 h-42 Z" fill="${fill}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/><path d="M${x + 9} 72 v-8 a8 8 0 0 1 16 0 v8" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>`;
       return base(`${bag(15, "var(--paper)", "currentColor")}${bag(63, "var(--primary)", "var(--primary)")}${bag(111, "var(--paper)", "currentColor")}
         <text x="32" y="110" text-anchor="middle" font-family="var(--font-heading)" font-size="20" font-weight="700" fill="currentColor">1</text>

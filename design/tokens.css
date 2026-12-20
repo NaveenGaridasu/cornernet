@@ -4,29 +4,29 @@
 
 :root {
   color-scheme: light;
-  --ink: #0F1B24;
-  --primary: #0F5C56;
-  --primary-deep: #0F4A48;
-  --primary-tint: #ECF2F1;
-  --accent: #E2A93B;
-  --accent-tint: #FBF3E4;
-  --paper: #F7F4EE;
+  --ink: #111111;
+  --primary: #111111;
+  --primary-deep: #111111;
+  --primary-tint: #ECECEC;
+  --accent: #111111;
+  --accent-tint: #DEDEDE;
+  --paper: #F4F4F4;
   --card: #FFFFFF;
-  --muted: #5B6770;
+  --muted: #595959;
   --on-primary: #FFFFFF;
-  --on-accent: #0F1B24;
-  --action: #0F5C56;
-  --action-deep: #0D4F4A;
+  --on-accent: #FFFFFF;
+  --action: #111111;
+  --action-deep: #0F0F0F;
   --on-action: #FFFFFF;
-  --n1: #EEEBE6;
-  --n2: #E2E0DC;
-  --n3: #D2D1CE;
-  --n4: #BDBEBC;
-  --n5: #9FA2A1;
-  --n6: #7E8385;
-  --n7: #596065;
-  --n8: #343E44;
-  --n9: #0F1B24;
+  --n1: #EBEBEB;
+  --n2: #E0E0E0;
+  --n3: #D0D0D0;
+  --n4: #BBBBBB;
+  --n5: #9E9E9E;
+  --n6: #7E7E7E;
+  --n7: #5A5A5A;
+  --n8: #353535;
+  --n9: #111111;
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Inter Variable", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Inter Variable", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -49,16 +49,16 @@
   --info-tint: #EFF4F9;
   --info-border: #BBCEE4;
 
-  /* The shops' primaries, for avatars and marks on CornerNet. */
-  --shop-ravi: #9C3D24;
-  --shop-ravi-ink: #9C3D24;
-  --shop-ravi-tint: #F6EEEB;
-  --shop-greenleaf: #2C6236;
-  --shop-greenleaf-ink: #2C6236;
-  --shop-greenleaf-tint: #ECF1ED;
-  --shop-dailybake: #8A2846;
-  --shop-dailybake-ink: #8A2846;
-  --shop-dailybake-tint: #F4ECEE;
+  /* The shops' marks on CornerNet (avatars, tags, badges): black and white, told apart by number and letter. */
+  --shop-ravi: #111111;
+  --shop-ravi-ink: #111111;
+  --shop-ravi-tint: #E9E9E9;
+  --shop-greenleaf: #111111;
+  --shop-greenleaf-ink: #111111;
+  --shop-greenleaf-tint: #E9E9E9;
+  --shop-dailybake: #111111;
+  --shop-dailybake-ink: #111111;
+  --shop-dailybake-tint: #E9E9E9;
   --on-shop: #FFFFFF;
 
   /* Type scale 12/14/16/18/22/28/36/48/64. */
@@ -81,60 +81,80 @@
   --wrap: 1160px;
 
   /* Rules, head bands, hard shadows. */
-  --line: #D2D1CE;
-  --band: #F0EDE8;
-  --on-band: #0F1B24;
-  --shade: #E0DEDA;
+  --line: #D0D0D0;
+  --band: #EDEDED;
+  --on-band: #111111;
+  --shade: #DDDDDD;
+}
+
+/* CornerNet only (the shops keep the shared semantic colours): every status is the ink, on a grey tint. */
+[data-site="cornernet"] {
+  --success: #111111;
+  --success-tint: #E9E9E9;
+  --success-border: #B8B8B8;
+  --warning: #111111;
+  --warning-tint: #E9E9E9;
+  --warning-border: #B8B8B8;
+  --danger: #111111;
+  --danger-tint: #E9E9E9;
+  --danger-border: #B8B8B8;
+  --info: #111111;
+  --info-tint: #E9E9E9;
+  --info-border: #B8B8B8;
 }
 
 /* CornerNet's dark theme (data-theme="dark" on <html>, from the header button; light, the sheet above, is the default). */
 [data-theme="dark"] {
   color-scheme: dark;
-  --ink: #F1F1EE;
-  --primary: #6FC7BD;
-  --primary-deep: #93D3CB;
-  --primary-tint: #222D2C;
-  --accent: #E2A93B;
-  --accent-tint: #342C1D;
-  --paper: #101010;
-  --card: #181818;
-  --muted: #A0A09C;
-  --on-primary: #0F1B24;
-  --on-accent: #0F1B24;
-  --action: #6FC7BD;
-  --action-deep: #5FABA3;
-  --on-action: #0F1B24;
-  --n1: #191919;
-  --n2: #242424;
-  --n3: #343434;
-  --n4: #484848;
-  --n5: #666664;
-  --n6: #858583;
-  --n7: #A9A9A7;
-  --n8: #CDCDCA;
-  --n9: #F1F1EE;
-  --success: #5CCB95;
-  --success-tint: #202D27;
-  --success-border: #33604A;
-  --warning: #E9B061;
-  --warning-tint: #312A21;
-  --warning-border: #6C5535;
-  --danger: #FF8D7D;
-  --danger-tint: #342624;
-  --danger-border: #744740;
-  --info: #82B9FF;
-  --info-tint: #252B34;
-  --info-border: #425874;
-  --line: #3D3D3C;
-  --band: #202020;
-  --on-band: #F1F1EE;
-  --shade: #272726;
-  --shop-ravi-ink: #E79A7E;
-  --shop-ravi-tint: #40231C;
-  --shop-greenleaf-ink: #8CCB8F;
-  --shop-greenleaf-tint: #1E2E21;
-  --shop-dailybake-ink: #E58FAE;
-  --shop-dailybake-tint: #3A1D26;
+  --ink: #F2F2F2;
+  --primary: #F2F2F2;
+  --primary-deep: #F2F2F2;
+  --primary-tint: #343434;
+  --accent: #F2F2F2;
+  --accent-tint: #383838;
+  --paper: #0D0D0D;
+  --card: #1A1A1A;
+  --muted: #A6A6A6;
+  --on-primary: #111111;
+  --on-accent: #111111;
+  --action: #F2F2F2;
+  --action-deep: #D0D0D0;
+  --on-action: #111111;
+  --n1: #161616;
+  --n2: #222222;
+  --n3: #323232;
+  --n4: #464646;
+  --n5: #646464;
+  --n6: #848484;
+  --n7: #A9A9A9;
+  --n8: #CDCDCD;
+  --n9: #F2F2F2;
+  --success: #F2F2F2;
+  --success-tint: #343434;
+  --success-border: #707070;
+  --warning: #F2F2F2;
+  --warning-tint: #343434;
+  --warning-border: #707070;
+  --danger: #F2F2F2;
+  --danger-tint: #343434;
+  --danger-border: #707070;
+  --info: #F2F2F2;
+  --info-tint: #343434;
+  --info-border: #707070;
+  --line: #3B3B3B;
+  --band: #1D1D1D;
+  --on-band: #F2F2F2;
+  --shade: #242424;
+  --shop-ravi: #F2F2F2;
+  --shop-ravi-ink: #F2F2F2;
+  --shop-ravi-tint: #2A2A2A;
+  --shop-greenleaf: #F2F2F2;
+  --shop-greenleaf-ink: #F2F2F2;
+  --shop-greenleaf-tint: #2A2A2A;
+  --shop-dailybake: #F2F2F2;
+  --shop-dailybake-ink: #F2F2F2;
+  --shop-dailybake-tint: #2A2A2A;
+  --on-shop: #111111;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.5);
   --shadow-3: 0 20px 50px rgba(0, 0, 0, 0.6);

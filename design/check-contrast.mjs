@@ -8,7 +8,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PALETTES, SEMANTIC, DARK, SEMANTIC_DARK, SHOP_INK_DARK, lineTokens, mix } from "./make-tokens.mjs";
+import { PALETTES, SEMANTIC, DARK, SEMANTIC_DARK, SHOP_INK_DARK, CN_MONO, lineTokens, mix } from "./make-tokens.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lum = (h) => { const c = h.replace("#", ""); const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -39,20 +39,19 @@ for (const [site, p] of Object.entries(PALETTES)) {
   pair(site, "on-accent on accent", p.onAccent || p.ink, p.accent);
   pair(site, "ink on accent-tint", p.ink, mix("#FFFFFF", p.accent, 0.14));
   pair(site, "ink on primary-tint", p.ink, mix("#FFFFFF", p.primary, 0.08));
-  pair(site, "accent on primary (large only)", p.accent, p.primary, 3);
+  if (p.accent !== p.primary) pair(site, "accent on primary (large only)", p.accent, p.primary, 3);
   if (p.action) {
     pair(site, "on-action on action (buttons)", p.onAction, p.action);
     pair(site, "on-action on action-deep (hover)", p.onAction, mix(p.action, "#000000", 0.14));
-    // The shops as characters on CornerNet: white on each shop's colour (avatars, tags, delivery bars), and the colour as text.
-    for (const [k, shop] of Object.entries(PALETTES)) {
-      if (k === "cornernet") continue;
-      pair(site, `white on ${k}'s colour (avatar, tag)`, "#FFFFFF", shop.primary);
-      pair(site, `${k}'s colour as text on paper`, shop.primary, p.paper);
-      pair(site, `${k}'s colour as text on card`, shop.primary, card);
-      pair(site, `ink on ${k}'s tint`, p.ink, mix("#FFFFFF", shop.primary, 0.09));
-    }
+    // The shops' marks on CornerNet (black and white): the mark's letter on the mark, the mark as text, ink on its tint.
+    pair(site, "white on a shop's mark (avatar, tag, badge)", CN_MONO.light.onMark, CN_MONO.light.mark);
+    pair(site, "a shop's mark as text on paper", CN_MONO.light.mark, p.paper);
+    pair(site, "a shop's mark as text on card", CN_MONO.light.mark, card);
+    pair(site, "ink on a shop's tint", p.ink, CN_MONO.light.tint);
+    pair(site, "muted on a shop's tint", p.muted, CN_MONO.light.tint);
+    pair(site, "status (ink) on its grey tint", p.ink, CN_MONO.light.tint);
   }
-  for (const [k, c] of Object.entries(SEMANTIC)) {
+  if (site !== "cornernet") for (const [k, c] of Object.entries(SEMANTIC)) {
     pair(site, `${k} on its tint`, c, mix("#FFFFFF", c, 0.07));
     pair(site, `${k} on paper`, c, p.paper);
     pair(site, `${k} on card`, c, card);
@@ -80,8 +79,8 @@ for (const [site, p] of Object.entries(PALETTES)) {
   for (const [k, c] of Object.entries(SHOP_INK_DARK)) {
     pair(site, `${k}'s colour as text on paper`, c, p.paper);
     pair(site, `${k}'s colour as text on card`, c, p.card);
-    pair(site, `ink on ${k}'s tint`, p.ink, mix(p.card, PALETTES[k].primary, 0.3));
-    pair(site, `white on ${k}'s colour (avatar, tag)`, "#FFFFFF", PALETTES[k].primary);
+    pair(site, `ink on ${k}'s tint`, p.ink, CN_MONO.dark.tint);
+    pair(site, `${k}'s letter on its mark (avatar, tag)`, CN_MONO.dark.onMark, CN_MONO.dark.mark);
   }
   pair(site, "ink on accent-tint", p.ink, mix(p.card, p.accent, 0.14));
   pair(site, "ink on primary-tint", p.ink, mix(p.card, p.primary, 0.12));
@@ -90,6 +89,7 @@ for (const [site, p] of Object.entries(PALETTES)) {
   pair(site, "rule against paper (non-text)", t.line, p.paper, 1.3);
   for (const [k, c] of Object.entries(SEMANTIC_DARK)) {
     pair(site, `${k} on its tint`, c, mix(p.card, c, 0.12));
+    pair(site, `${k} on its grey tint`, c, CN_MONO.dark.tint);
     pair(site, `${k} on paper`, c, p.paper);
     pair(site, `${k} on card`, c, p.card);
   }

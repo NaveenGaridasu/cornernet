@@ -726,11 +726,11 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
 
 
 /* ---------- The look ----------
-   Warm and light by default: ivory paper, white cards, deep ink in the system face, teal for every action and
-   link, each shop's own colour on that shop's marks, and marigold for savings alone. Cards are filled and round
-   with no rule; lines inside them are solid hairlines. Sections sit on white and ivory in turn; on the dark sheet
-   everything sits on charcoal. Mono capitals are for the small section eyebrows only. Nothing moves with the
-   scroll position. This layer is last, so it has the final word on shape and type. */
+   Black and white (owner, Dec 20): black ink in the system face on white cards over a light grey sheet, greys for
+   secondary text and rules, and no other colour. Actions, links, savings and the shops' marks are all black; the
+   shops are told apart by their numbers and letters. Cards are filled and round with no rule; lines inside them are
+   solid hairlines. Sections sit on white and light grey in turn; the dark sheet is the same, reversed. Mono capitals
+   are for the small section eyebrows only. This layer is last, so it has the final word on shape and type. */
 :root { --fs-12: 0.875rem; /* nothing on CornerNet is set under 14 px */ --radius: 12px; --radius-sm: 8px; --radius-lg: 18px; --radius-xl: 28px; --wrap: 1080px;
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.1); --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.08); --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.16);
   --pad-section: clamp(72px, 11vh, 132px); --pad-card: clamp(20px, 2.4vw, 32px); }
@@ -1072,16 +1072,15 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 }
 
 /* ---------- Colour with a job ----------
-   Teal is CornerNet speaking: actions, links, focus, its own ticks. Marigold marks a saving and nothing else.
-   Each shop keeps its own colour on its marks: tag, avatar, numbered badge, delivery bar. In receipts it is on the badge only. */
+   Black and white: the tokens (design/make-tokens.mjs) make every mark, action, saving and status the ink. A shop's
+   marks (tag, avatar, numbered badge, delivery bar) are filled ink with its number or letter in white. */
 [data-shop="01"], .legend-shop[data-shop="01"], [data-hot="shop:ravi"], [data-shop-id="ravi"] { --shop: var(--shop-ravi); --shop-ink: var(--shop-ravi-ink); --shop-tint: var(--shop-ravi-tint); }
 [data-shop="02"], [data-hot="shop:greenleaf"], [data-shop-id="greenleaf"] { --shop: var(--shop-greenleaf); --shop-ink: var(--shop-greenleaf-ink); --shop-tint: var(--shop-greenleaf-tint); }
 [data-shop="03"], [data-hot="shop:dailybake"], [data-shop-id="dailybake"] { --shop: var(--shop-dailybake); --shop-ink: var(--shop-dailybake-ink); --shop-tint: var(--shop-dailybake-tint); }
 .av { color: var(--on-shop); }
 .legend-shop b, .partner-name, .timeline-name, .ask-row .ask-shop, .share-shop .privacy-label { color: var(--shop-ink, inherit); }
 .hero.has-hot .legend-shop.is-hot { text-decoration-color: var(--shop, var(--primary)); }
-/* Receipts (the two in "The difference", the board's baskets and quotes, the data receipt): the shop's colour
-   sits on its numbered badge only. Every price and name is in ink. */
+/* Receipts (the two in "The difference", the board's baskets and quotes, the data receipt): every price and name is in ink. */
 .rcpt-rows b, .basket .receipt dd, .basket .receipt-total, .ask-row .ask-total, .basket-shop, .contact-row b { color: var(--ink); }
 .quote-slip[data-shop] .quote-slip-head { color: var(--shop-ink); }
 .quote-slip .quote-slip-verdict { background: var(--shop-tint, var(--primary-tint)); color: var(--ink); font-weight: 600; }
@@ -1096,7 +1095,7 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .line:hover, .line:focus { background: var(--primary-tint); box-shadow: -8px 0 0 var(--primary-tint), 8px 0 0 var(--primary-tint); }
 .num-accent { color: inherit; }
 .badge-save, .rcpt-stamp { background: var(--accent); color: var(--on-accent); }
-.hero-ticket dd .num-accent { box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+.hero-ticket dd .num-accent { text-decoration: underline 2px currentColor; text-underline-offset: 5px; }
 
 /* ---------- Type: sentence-case sans for every label, 14 px at the least ---------- */
 .clock, .clock-toggle, .hero-ticket dt, .hero-note, .field .hint, .partner .partner-items, .pill, .winner-badges .pill:not(.pill-danger), .line-why, .footer, .footer-demo, .ticker, .problem-fix b, .story-key, .timeline-bar, .seal, .replay-label, .replay-stamp, .replay-tag, .rcpt-head, .tracker li, .share-request, .split-arrow text, .voice-lang select, #agent-app .ns-llmbadge, #agent-app .ns-devtoggle { font-size: var(--fs-14); }
@@ -1223,3 +1222,7 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .has-story #how[data-step="3"] .scene-ledger :is(.led-quote, .led-split),
 .has-story #how[data-step="4"] .scene-ledger .led-split { opacity: 0; transform: translateY(10px); }
 .has-story .how-key { margin-top: var(--s-6); }
+
+/* Black and white: the item pictures are shared with the shops' own sites, where they keep their colour; on
+   CornerNet they are shown in greys. */
+.chip-art, .empty-art { filter: grayscale(1); }
