@@ -397,7 +397,7 @@ Branch: the work is one commit on the local branch `ui/apple-look`; `main` still
 
 Still to do if the owner keeps this look: deploy CornerNet (ask first), then retake the gallery, cover, `shots/mock-*.png` and the walkthrough GIF; `tools/gallery.mjs` still draws its phone sheet on the old dark background; the video and SUBMISSION captions should be checked against the new look. Open question for the owner: should the three shops follow this look or keep their own?
 
-## Premium polish pass (Dec 20: local build only, not deployed, not pushed)
+## Premium polish pass (Dec 20: deployed to all four sites and pushed the same day, on the owner's yes)
 
 Owner's brief (pasted): seven items, with before/after screenshots for approval before any deploy. All seven are done in the local build, on the same local branch as the Apple-style look (`ui/apple-look`). `main` still equals what is live.
 
@@ -417,7 +417,9 @@ Removed files: `basket/js/scrollfx.js`, `tools/scroll-proof.mjs`, `tools/shoot-h
 
 Pictures: `shots/polish-2026-12-20/` (`before-after-1-hero`, `-2-receipts`, `-3-icons`, `-4-how-it-works`: live before, local build after; `after-dark-and-phone`; `after-light-run-*` from a scripted run).
 
-Still to do after the owner's yes: merge `ui/apple-look` into `main`, deploy CornerNet (the shops' pages are unchanged, but `design/components.css` and `tokens.css` are shared, so all four are repackaged), push, retake `shots/gallery/`, `shots/mock-*.png` and the walkthrough GIF from live. `design/DEMO_PATH.md` still describes some older motion in its wording (chips "glide", total "counts up"): the board's own short animations are unchanged, but the hero row should be reworded in the final integration pass.
+**Deployed and pushed (Dec 20, owner: "Yes, deploy and push").** `ui/apple-look` merged into `main` (fast-forward). Four zips built for the live addresses, checked not to be the scripted-model build, uploaded to Cloudflare Pages: the three shops first, CornerNet last, each "Success". After the deploy: `package-sites` reports "live already matches this build" for all four; `site-check --env prod` 48/48; the motion check, the type check and the voice check pass against https://cornernet.pages.dev. Then `shots/gallery/` and the cover were retaken from live in the light theme, and `shots/mock-*.png` (plain, one shop declined, misread price) from the local build with the scripted model; the local gallery preview was removed.
+
+Still showing the old dark look: the walkthrough clip (`basket/media/walkthrough.gif`, inside the "Try it in 60 seconds" box on the site and in the README) and the six scripted stand-ins in `shots/gallery/stand-ins/` (not for upload; they are replaced by the owner's real run). Re-recording the clip changes a file on the site, so it needs one more CornerNet deploy: ask first. `design/DEMO_PATH.md` still describes some older motion in its wording (chips "glide", total "counts up"): the board's own short animations are unchanged, but the hero row should be reworded in the final integration pass.
 
 ## Next
 

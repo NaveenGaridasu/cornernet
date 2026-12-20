@@ -198,15 +198,15 @@ Upload in this order. Devpost shows images at 3:2; each file is 2160×1440 and u
 
 | # | File in `shots/gallery/` | Caption | Status |
 | --- | --- | --- | --- |
-| 1 | `01-cornernet-hero.png` | CornerNet: every shop on your lane, no app in between. | Retake from live after the light look is deployed (preview: `shots/polish-2026-12-20/gallery-preview/`) |
-| 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what no shop gets. | Retake from live after the light look is deployed (preview: `shots/polish-2026-12-20/gallery-preview/`) |
+| 1 | `01-cornernet-hero.png` | CornerNet: every shop on your lane, no app in between. | Final, from live (light look, Dec 20) |
+| 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what no shop gets. | Final, from live (light look, Dec 20) |
 | 3 | `stand-ins/03-consent-card.scripted.png` | Nothing is sent to a shop until you allow it: the card names the shop, its origin and the exact request. | **Retake from your run** (shows local addresses) |
 | 4 | `stand-ins/04b-best-basket-winner.scripted.png` | The page does the maths: ₹748 across three shops, ₹66 less on the same 8 items, all by 7 pm. | **Retake from your run** |
 | 5 | `stand-ins/05-baskets-per-shop.scripted.png` | One basket per shop, every fee shown. | **Retake from your run** |
-| 6 | `06-order-at-the-shop.png` | Ordering happens on the shop's own site, with the basket already in the cart. | Retake from live after the light look is deployed (preview: `shots/polish-2026-12-20/gallery-preview/`) |
+| 6 | `06-order-at-the-shop.png` | Ordering happens on the shop's own site, with the basket already in the cart. | Final, from live (light look, Dec 20) |
 | 7 | `stand-ins/07-data-receipt.scripted.png` | The data receipt: exactly what each shop was sent. | **Retake from your run** |
-| 8 | `08-three-shops.png` | Three shops from one kit, each an open agentic website. | Retake from live after the light look is deployed (preview: `shots/polish-2026-12-20/gallery-preview/`) |
-| 9 | `09-on-a-phone.png` | The same path on a phone. | Retake from live after the light look is deployed (preview: `shots/polish-2026-12-20/gallery-preview/`) |
+| 8 | `08-three-shops.png` | Three shops from one kit, each an open agentic website. | Final, from live (light look, Dec 20) |
+| 9 | `09-on-a-phone.png` | The same path on a phone. | Final, from live (light look, Dec 20) |
 
 The stand-ins come from the local build driven by the project's scripted test model. They show
 the real page states, but with local addresses and a scripted model, so they are not for upload.
@@ -244,8 +244,8 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
 
 ### Screen recordings (plan for the light look, Dec 20)
 
-Record these as separate clips and cut them together; your voice goes on top. Record them only
-after the light look is live, so the video matches the site a judge opens.
+Record these as separate clips and cut them together; your voice goes on top. The light look
+is live since Dec 20, so the video will match the site a judge opens.
 
 | Clip | For | What to record | Notes |
 | --- | --- | --- | --- |
