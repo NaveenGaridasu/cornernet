@@ -421,6 +421,15 @@ Pictures: `shots/polish-2026-12-20/` (`before-after-1-hero`, `-2-receipts`, `-3-
 
 Still showing the old dark look: the walkthrough clip (`basket/media/walkthrough.gif`, inside the "Try it in 60 seconds" box on the site and in the README) and the six scripted stand-ins in `shots/gallery/stand-ins/` (not for upload; they are replaced by the owner's real run). Re-recording the clip changes a file on the site, so it needs one more CornerNet deploy: ask first. `design/DEMO_PATH.md` still describes some older motion in its wording (chips "glide", total "counts up"): the board's own short animations are unchanged, but the hero row should be reworded in the final integration pass.
 
+## Ledger: greyed lines made readable (Dec 20, afternoon: local build only, not deployed, not pushed)
+
+Owner sent a picture of the ledger's three shop columns with "not even visible". The picture is the old drawing (dashed marigold lines, mono capitals, tilted stamps), which is no longer on the live site: checked in the owner's own Chrome, which serves the new drawing (no old lines, 12 shop dots). Two things found while checking:
+
+- The owner's Chrome has "dark" saved as the theme, so it shows the dark option, not the new light default (a saved choice wins, as the brief asked). One press on the round header button switches it.
+- A real fault in the new drawing: the greyed quote lines (cheaper elsewhere, out of stock) were ink at 45% opacity, which is 2.85:1 on the light sheet and 4.14:1 on the dark one. The type check did not look at contrast inside drawings, so it passed. Fixed: those lines are now the muted colour at normal weight (the lines the split uses are bold), and `tools/type-check.mjs` now checks ink and muted drawing text against the drawing's paper, softening included. Run against the live drawing it fails on exactly those lines; after the fix it passes in both themes. Picture: `shots/polish-2026-12-20/ledger-greyed-lines-fixed.png`.
+
+Checks after the fix (local build): contrast 170 pairs, `npm test` 0 fail, motion check, type check, `e2e-mock --type-audit`. On local branch `fix/ledger-contrast`; needs a CornerNet deploy (only `index.html` and `js/scenes.js` change): ask first.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

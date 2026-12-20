@@ -211,12 +211,13 @@ export function ledger() {
       <text x="${L + W / 2}" y="181" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${note}</text>
     </g>
     <g class="led-quote">
-      ${lines2.map(([t, v, off], i) => `<g${off ? ' opacity="0.45"' : ""}><text x="${L + 16}" y="${226 + i * 30}" ${T} font-size="17.5" fill="currentColor">${t}</text><text x="${L + W - 16}" y="${226 + i * 30}" text-anchor="end" ${T} font-size="17.5" font-weight="600" fill="currentColor">${v}</text></g><path d="M${L + 16} ${235 + i * 30} h${W - 32}" ${S} stroke-width="0.6" opacity="0.3"/>`).join("")}
+      ${lines2.map(([t, v, off], i) => `<g><text x="${L + 16}" y="${226 + i * 30}" ${T} font-size="17.5" fill="${off ? "var(--muted)" : "currentColor"}">${t}</text><text x="${L + W - 16}" y="${226 + i * 30}" text-anchor="end" ${T} font-size="17.5" font-weight="${off ? 400 : 700}" fill="${off ? "var(--muted)" : "currentColor"}">${v}</text></g><path d="M${L + 16} ${235 + i * 30} h${W - 32}" ${S} stroke-width="0.6" opacity="0.3"/>`).join("")}
       <text x="${L + 16}" y="494" font-family="var(--font-heading)" font-size="17.5" font-weight="700" fill="currentColor">Total</text>
       <text x="${L + W - 16}" y="494" text-anchor="end" font-family="var(--font-heading)" font-size="21" font-weight="700" fill="currentColor">${total}</text>
     </g>`;
 
-  // The third value marks a line the split does not use: cheaper at another shop, or out of stock.
+  // The third value marks a line the split does not use (cheaper at another shop, or out of stock): set in the
+  // muted colour at normal weight, which still reads at 4.5:1 in both themes. The lines the split uses are bold.
   const cols = col(colL.R, "01", "ravi", "Ravi's", "staples · 2–4 pm", [["dal 1 kg", "139"], ["rice 5 kg", "295"], ["onion 2 kg", "96", true], ["potato", "44", true], ["eggs ×6", "42"], ["delivery", "free"]], "₹616", "5 items · 560xxx")
     + col(colL.G, "02", "greenleaf", "Green Leaf", "produce · 5–7 pm", [["onion 2 kg", "64"], ["tomato", "34"], ["potato", "30"], ["coriander", "out", true], ["mint", "12"], ["delivery", "free"]], "₹140", "4 items · 560xxx")
     + col(colL.D, "03", "dailybake", "Daily Bake", "bakery · 2:30 pm", [["milk 1 L", "64"], ["eggs ×6", "54", true], ["bread", "48"], ["packing", "5"], ["delivery", "15"]], "₹186", "3 items · 560xxx");

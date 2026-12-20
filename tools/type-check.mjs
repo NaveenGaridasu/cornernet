@@ -67,6 +67,17 @@ export function auditPage() {
       drawing.count += 1; drawing.min = Math.min(drawing.min, px);
       if (px < 13.95) drawing.small.push(`${text.trim().slice(0, 24)} (${px.toFixed(1)}px)`);
       if (/mono/i.test(s.fontFamily.split(",")[0])) fail("mono outside an eyebrow", el, text, "in a drawing");
+      // Ink or muted text in a drawing sits on the drawing's paper: it must reach 4.5:1 there, softening included.
+      // (Text on a filled shape, such as a shop's name on its colour, is covered by the token contrast check.)
+      const fill = parse(s.fill);
+      const probe = (name) => { const i = document.createElement("i"); i.style.color = `var(${name})`; svg.parentElement.append(i); const c = parse(getComputedStyle(i).color); i.remove(); return c; };
+      const paper = probe("--paper"); const ink = parse(getComputedStyle(svg).color); const muted = probe("--muted");
+      const same = (a, b) => a && b && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 3;
+      if (fill && paper && (same(fill, ink) || same(fill, muted))) {
+        const shown = over([fill[0], fill[1], fill[2], fill[3] * alpha], paper);
+        const r = ratio(shown, paper);
+        if (r < 4.5) fail("contrast under 4.5:1", el, text, `${r.toFixed(2)}:1 in a drawing`);
+      }
       continue;
     }
     checked += 1;
