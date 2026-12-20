@@ -436,7 +436,7 @@ Owner: "Yes, re-record" (to: re-record the clip in the light look and redeploy C
 
 Checks: local build `npm test` 0 fail, shop configs valid, `site-check --env local` 48/48, `e2e-mock` pass. Deployed CornerNet only (the clip was the one file that differed; the shops already matched), "Success". After it: all four live sites match the build, the live clip is byte-for-byte the new one, `site-check --env prod` 48/48, and the type, motion and voice checks pass on the live site. Committed on `main` and pushed the same evening on the owner's "Yes, push".
 
-## Three fixes and the motion brought back (Dec 20, night)
+## Three fixes and the motion brought back (Dec 20, night: deployed to CornerNet, not pushed yet)
 
 Owner's paste: (1) the hero stat and badges say "₹748 · ₹66 less for the same 8 items" ("₹748 for all 9" where space is tight), never ₹748 next to a bare "save ₹66"; (2) in all receipts the shop colour stays on the numbered badges only, every price in ink; (3) "asked only after your OK · 3 shops" moves out of the receipt rows into a small note under "You pay"; then redeploy and retake the affected gallery images. Owner's own words: "and animation and scrolling things are missing". Asked what to bring back; answer: **Both** (played-once motion across the page, plus the pinned scroll story in "How it works" only).
 
@@ -448,6 +448,7 @@ Done:
 - "How it works" pins on screens at least 1001 × 780 with motion allowed (`basket/js/how-story.js`): scrolling steps it 1 to 5, each step adding one part of the ledger (list; which shop sells what; your OK; quotes; the split), with a thin progress bar. Phones, short windows, reduced motion and scripts off get the five steps and the finished ledger.
 - Tests updated to the new rules: `tools/motion-check.mjs` (each part ≤ 600 ms, each sequence over inside 2 s, only the band is endless and it stops under reduced motion, only `how-story.js` reads the scroll, the story steps 1→5 and stays at 5, phone and reduced motion are not pinned, 10 positions with the band masked) and `tools/type-check.mjs` (also audits the pinned story at steps 3 and 5). Found on the way: my first stylesheet edit had dropped the reveal's waiting rules; the motion test caught it and they are back.
 - Checks on the local build: `npm test` 0 fail, contrast 170 pairs, motion check light and dark, type check, `site-check --env local` 48/48, voice check, scripted runs plain / declined / misread (with the type audit) all pass. Pictures: `shots/fixes-2026-12-20/`. `shots/mock-*.png` retaken (board shots now hide the sticky header).
+- Deployed (owner's paste: "then redeploy"): CornerNet only (5 files differed; the three shops already matched), "Success"; after it the site, motion, type and voice checks pass on the live site. Gallery and cover retaken from live (the gallery tool now shoots with reduced motion so drawings are never caught part-way; the cover's saving pill sits on its own line), walkthrough clip re-recorded from live (board prices now in ink) and deployed in a second CornerNet upload, "Success"; all four sites match the build. Committed on `main`; not pushed (ask first).
 
 ## Next
 
