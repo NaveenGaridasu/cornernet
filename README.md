@@ -40,8 +40,9 @@ Good to know:
 
 ![A seven-step walkthrough: the example list, one approval card, the quotes, the best basket and the shop's cart](basket/media/walkthrough.gif)
 
-*The walkthrough was recorded with the project's scripted test model (`tools/mock_llm.py`), which the
-tests use. A real run shows the same steps on your own key and takes longer.*
+*The walkthrough was recorded from the live site with the project's scripted test model
+(`tools/mock_llm.py`), which the tests use; `tools/walkthrough.mjs` records it again. A real run shows
+the same steps on your own key and takes longer.*
 
 ## The problem
 
@@ -188,7 +189,7 @@ savings ribbon and icons. The report is `design/CONTRAST.md`; the brief is `DESI
 screen and state at 1440 and 390 (2×); `tools/delight-frames.mjs` records the motion moments as GIFs
 (needs ffmpeg); `design/REVIEW.md` is the fresh-eyes score sheet with its screens in `shots/review/`. The home's
 line-art scenes are hand-written SVG in `basket/js/scenes.js`; the build writes them into the page, and `basket/js/story.js` plays one short
-reveal per block (nothing follows the scroll position); `tools/motion-check.mjs` screenshots the page at 10 scroll positions and fails if anything is mid-animation, and `tools/type-check.mjs` checks the type rules (14 px, sans labels, 4.5:1) in both themes; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in
+reveal per block (nothing follows the scroll position); `tools/motion-check.mjs` screenshots the page at 10 scroll positions and fails if anything is mid-animation, and `tools/type-check.mjs` checks the type rules (14 px, sans labels, 4.5:1) in both themes; `tools/walkthrough.mjs --route-mock <port>` records the seven-frame walkthrough clip from the live site with the scripted model; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in
 
 ## Deploy (4 origins)
 
