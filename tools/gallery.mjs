@@ -25,7 +25,8 @@ const host = (id) => new URL(CONFIG.prod[id]).host; // the cover names the publi
 
 const browser = await chromium.launch();
 const open = async (width, height, scale) => {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "light" });
+  // Reduced motion: every picture shows the finished page, never a drawing part-way through building itself.
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "light", reducedMotion: "reduce" });
   page.on("pageerror", (e) => console.log(`page error: ${e.message}`));
   return page;
 };
@@ -136,7 +137,8 @@ await cover.evaluate(([sceneUrl, logoSvg, site]) => {
     <h1 style="position:absolute;left:76px;top:150px;margin:0;font:600 104px/1 var(--font-heading);letter-spacing:-.035em;color:var(--ink)">Every corner shop,<br>one private basket</h1>
     <p style="position:absolute;left:80px;top:392px;margin:0;font:600 34px/1.2 var(--font-heading);letter-spacing:-.02em;color:var(--primary)">No shop sees your full list</p>
     <p style="position:absolute;left:80px;top:452px;width:620px;margin:0;font:400 23px/1.4 var(--font-body);color:var(--muted)">One shopping list. Each corner shop's own agent quotes it, with your OK. You get the cheapest split, every fee counted.</p>
-    <div style="position:absolute;left:80px;top:640px;display:flex;gap:48px">${stat("Example list", "9 items")}${stat("You pay", `₹748${save}`)}${stat("Delivery", "all by 7 pm")}</div>
+    <div style="position:absolute;left:80px;top:640px;display:flex;gap:48px">${stat("Example list", "9 items")}${stat("You pay", "₹748")}${stat("Delivery", "all by 7 pm")}</div>
+    <div style="position:absolute;left:80px;top:722px">${save.replace("margin-left:10px;", "")}</div>
     <img src="${sceneUrl}" style="position:absolute;right:56px;bottom:44px;width:800px;height:auto">
     <div style="position:absolute;left:80px;bottom:44px;${label}">${site}</div>
   </div>`;
