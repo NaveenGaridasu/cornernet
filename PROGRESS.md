@@ -450,7 +450,7 @@ Done:
 - Checks on the local build: `npm test` 0 fail, contrast 170 pairs, motion check light and dark, type check, `site-check --env local` 48/48, voice check, scripted runs plain / declined / misread (with the type audit) all pass. Pictures: `shots/fixes-2026-12-20/`. `shots/mock-*.png` retaken (board shots now hide the sticky header).
 - Deployed (owner's paste: "then redeploy"): CornerNet only (5 files differed; the three shops already matched), "Success"; after it the site, motion, type and voice checks pass on the live site. Gallery and cover retaken from live (the gallery tool now shoots with reduced motion so drawings are never caught part-way; the cover's saving pill sits on its own line), walkthrough clip re-recorded from live (board prices now in ink) and deployed in a second CornerNet upload, "Success"; all four sites match the build. Committed on `main`; not pushed (ask first).
 
-## Black and white (Dec 20, late night: built and checked locally, not deployed)
+## Black and white (Dec 20, late night: deployed to CornerNet, not pushed yet)
 
 Owner: "use just black and white as color palette, not too many colors". CornerNet only; the three shop sites keep
 their own palettes.
@@ -466,7 +466,12 @@ their own palettes.
   element.
 - Checks: contrast 155 pairs, `npm test`, shop validator, motion (light, dark), type, site-check 48/48, voice-check,
   e2e plain (type audit), decline, shop down, misread: all pass. Pictures: `shots/black-and-white-2026-12-20/`.
-- After a deploy: retake the gallery, cover and walkthrough clip (they still show the colour look).
+- Deployed to CornerNet (owner's yes), then the gallery (01, 02, 08, 09, phone parts), the cover and the walkthrough
+  clip were retaken from live and the clip deployed in a second upload. After both: CornerNet live matches the build,
+  site-check (prod) 48/48, motion, type and voice checks on live pass, the live clip equals the repo's.
+- The three shop sites were not redeployed: their `tokens.css` differs from live only in CornerNet's values, which
+  the shops don't use, so they look the same. Redeploy them with the next shop change.
+- Still in colour: `shots/gallery/stand-ins/*.scripted.png` (awaiting the real-key run anyway).
 
 ## Next
 
