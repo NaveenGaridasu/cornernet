@@ -8,12 +8,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PALETTES = {
-  // CornerNet: an Apple-style sheet. Light grey page, white cards, near-black type, one blue. The type is the
-  // system face (San Francisco on Apple devices); Inter, which the site hosts itself, everywhere else.
-  cornernet: { name: "CornerNet", mood: "Light grey, white & one blue", ink: "#1D1D1F", primary: "#0066CC", accent: "#0071E3", paper: "#F5F5F7", muted: "#6E6E73",
-    onAccent: "#FFFFFF", action: "#0071E3", onAction: "#FFFFFF", accentOnPrimary: false,
+  // CornerNet: warm paper, deep ink, teal for every action and link; marigold is kept for savings alone. The type is
+  // the system face (San Francisco on Apple devices) with Inter, which the site hosts itself, everywhere else.
+  cornernet: { name: "CornerNet", mood: "Ivory paper, deep ink, teal; marigold for savings", ink: "#0F1B24", primary: "#0F5C56", accent: "#E2A93B", paper: "#F7F4EE", muted: "#5B6770",
+    action: "#0F5C56", onAction: "#FFFFFF",
     fontBody: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Inter Variable", "Helvetica Neue", "Segoe UI", Arial, sans-serif', fontHeading: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Inter Variable", "Helvetica Neue", "Segoe UI", Arial, sans-serif',
-    fontMono: 'ui-monospace, "SF Mono", SFMono-Regular, "Geist Mono", Menlo, Consolas, "Liberation Mono", monospace', radius: 12 },
+    fontMono: '"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace', radius: 12 },
   ravi: { name: "Ravi Kirana Stores", mood: "Turmeric & terracotta", ink: "#2A1810", primary: "#9C3D24", accent: "#E0A52C", paper: "#FBF5EC", muted: "#6B5446",
     fontBody: '"Inter", "Inter Variable", system-ui, sans-serif', fontHeading: '"Fraunces", "Iowan Old Style", "Palatino", Georgia, serif', radius: 8 },
   greenleaf: { name: "Green Leaf Vegetables", mood: "Morning garden", ink: "#13261A", primary: "#2C6236", accent: "#B5D35A", paper: "#F3F7EE", muted: "#4F6354",
@@ -22,12 +22,14 @@ export const PALETTES = {
     fontBody: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif', fontHeading: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif', radius: 20 },
 };
 export const SEMANTIC = { success: "#1B7346", warning: "#A35F0C", danger: "#B42318", info: "#1D5BA6" };
-// CornerNet's dark theme (the header button; light is the default): black page, charcoal cards, soft white type,
-// the same blue for actions and a lighter blue for links. The shops keep their own light palettes. Semantic
-// colours are lifted so they carry text on dark.
-export const DARK = { name: "CornerNet dark", ink: "#F5F5F7", primary: "#2997FF", accent: "#0071E3", paper: "#000000", card: "#1D1D1F", muted: "#A1A1A6", onPrimary: "#000000", onAccent: "#FFFFFF", action: "#0071E3", onAction: "#FFFFFF" };
+// CornerNet's dark theme (the header button; warm light is the default): charcoal paper, soft white ink, a lifted teal
+// for actions and links, marigold for savings alone. The shops keep their own light palettes. Semantic colours are
+// lifted so they carry text on dark.
+export const DARK = { name: "CornerNet dark", ink: "#F1F1EE", primary: "#6FC7BD", accent: "#E2A93B", paper: "#101010", card: "#181818", muted: "#A0A09C", onPrimary: "#0F1B24", onAccent: "#0F1B24", action: "#6FC7BD", onAction: "#0F1B24" };
+// Each shop's identity colour as text on CornerNet's dark sheet (on the light sheet the shop's own primary carries text).
+export const SHOP_INK_DARK = { ravi: "#E79A7E", greenleaf: "#8CCB8F", dailybake: "#E58FAE" };
 export const SEMANTIC_DARK = { success: "#5CCB95", warning: "#E9B061", danger: "#FF8D7D", info: "#82B9FF" };
-// Rules and head bands: hairlines and a soft grey strip on both sheets, so colour stays for the one blue.
+// Rules and head bands: hairlines and a soft strip on both sheets, so colour stays for teal and the shops.
 export const lineTokens = (p, dark) => dark
   ? { line: mix(p.paper, p.ink, 0.2), band: mix(p.paper, p.ink, 0.07), onBand: p.ink, shade: mix(p.paper, p.ink, 0.1) }
   : { line: mix(p.paper, p.ink, 0.16), band: mix(p.paper, p.ink, 0.03), onBand: p.ink, shade: mix(p.paper, p.ink, 0.1) };
@@ -62,7 +64,8 @@ ${siteBlock("cornernet", PALETTES.cornernet)}
 ${Object.entries(SEMANTIC).map(([k, c]) => `  --${k}: ${c};\n  --${k}-tint: ${mix("#FFFFFF", c, 0.07)};\n  --${k}-border: ${mix("#FFFFFF", c, 0.3)};`).join("\n")}
 
   /* The shops' primaries, for avatars and marks on CornerNet. */
-${Object.entries(PALETTES).filter(([k]) => k !== "cornernet").map(([k, p]) => `  --shop-${k}: ${p.primary};`).join("\n")}
+${Object.entries(PALETTES).filter(([k]) => k !== "cornernet").map(([k, p]) => `  --shop-${k}: ${p.primary};\n  --shop-${k}-ink: ${p.primary};\n  --shop-${k}-tint: ${mix("#FFFFFF", p.primary, 0.09)};`).join("\n")}
+  --on-shop: #FFFFFF;
 
   /* Type scale 12/14/16/18/22/28/36/48/64. */
   --fs-12: 0.75rem; --fs-14: 0.875rem; --fs-16: 1rem; --fs-18: 1.125rem; --fs-22: 1.375rem;
@@ -93,6 +96,7 @@ ${lines(lineTokens(PALETTES.cornernet, false))}
 ${siteBlock("dark", DARK)}
 ${Object.entries(SEMANTIC_DARK).map(([k, c]) => `  --${k}: ${c};\n  --${k}-tint: ${mix(DARK.card, c, 0.12)};\n  --${k}-border: ${mix(DARK.card, c, 0.4)};`).join("\n")}
 ${lines(lineTokens(DARK, true))}
+${Object.entries(SHOP_INK_DARK).map(([k, c]) => `  --shop-${k}-ink: ${c};\n  --shop-${k}-tint: ${mix(DARK.card, PALETTES[k].primary, 0.3)};`).join("\n")}
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.5);
   --shadow-3: 0 20px 50px rgba(0, 0, 0, 0.6);

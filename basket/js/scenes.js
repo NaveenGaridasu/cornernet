@@ -1,8 +1,13 @@
 // Original line-art scenes for the CornerNet home page: a Lakeview Layout lane with the three
-// fictional shops, the shopkeeper's ledger that draws itself as you scroll, a basket still life,
-// the street for the use cases, the problem icons and the outlined wordmark. Everything is
-// hand-written SVG in ink (currentColor) with marigold (--accent) for the marks, hatched with
-// patterns for shade. No photos, no real brands.
+// fictional shops, the shopkeeper's ledger for "how it works", a basket still life, the street
+// for the use cases, the problem icons and the outlined wordmark. Everything is hand-written SVG
+// in ink (currentColor). Each shop's marks carry that shop's own colour (--shop-*), teal
+// (--primary) marks CornerNet's own notes, and marigold (--accent) is kept for the savings stamp.
+// Every drawing is complete as drawn: nothing here waits on a script or on scrolling. The build
+// writes them into the page (build.mjs), so they are there with scripts off. No photos, no real brands.
+const SHOP = { "01": "ravi", "02": "greenleaf", "03": "dailybake" };
+// Small print inside a drawing: hidden on narrow screens, where the drawing is too small to read it (the page's own text says the same).
+const T = 'class="fine" font-family="var(--font-body)"';
 
 /** Shared defs: hatch patterns in the current ink, unique per scene so several can share a page. */
 function defs(id) {
@@ -16,10 +21,12 @@ function defs(id) {
 
 const S = 'stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"';
 
-/** A marigold annotation square with a mono number, like a surveyor's tag. */
+/** A round numbered tag in its shop's colour (a tick or any other mark takes CornerNet's teal). */
 function tag(x, y, n, leader) {
-  const line = leader ? `<path d="M${x + 10} ${y + 20} L${leader[0]} ${leader[1]}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 3"/>` : "";
-  return `<g class="scene-tag" data-shop="${n}">${line}<rect x="${x}" y="${y}" width="20" height="20" fill="var(--accent)"/><text x="${x + 10}" y="${y + 14}" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--on-accent)">${n}</text></g>`;
+  const fill = SHOP[n] ? `var(--shop-${SHOP[n]})` : "var(--primary)";
+  const ink = SHOP[n] ? "var(--on-shop)" : "var(--on-primary)";
+  const line = leader ? `<path d="M${x + 10} ${y + 20} L${leader[0]} ${leader[1]}" stroke="${fill}" stroke-width="1.2" stroke-dasharray="3 3"/>` : "";
+  return `<g class="scene-tag" data-shop="${n}">${line}<circle cx="${x + 10}" cy="${y + 10}" r="13" fill="${fill}"/><text x="${x + 10}" y="${y + 14.5}" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="${ink}">${n}</text></g>`;
 }
 
 /** A striped awning over a shopfront. */
@@ -31,13 +38,13 @@ function awning(x, y, w, drop = 26, stripes = 7) {
   return out;
 }
 
-/** A gunny sack with a mono label. */
+/** A gunny sack with its label. */
 function sack(x, y, w, h, label) {
   return `<path d="M${x} ${y + h} v-${h * 0.55} q0 -${h * 0.45} ${w / 2} -${h * 0.45} q${w / 2} 0 ${w / 2} ${h * 0.45} v${h * 0.55} Z" fill="var(--paper)" ${S} stroke-width="1.5"/>
   <path d="M${x + 4} ${y + h - 2} v-${h * 0.5}" fill="url(#lane-h)" stroke="none"/>
   <rect x="${x + 2}" y="${y + h * 0.55}" width="${w * 0.35}" height="${h * 0.42}" fill="url(#lane-h)" stroke="none"/>
   <path d="M${x + w * 0.22} ${y + 6} q${w * 0.28} -8 ${w * 0.56} 0" ${S} stroke-width="1.4"/>
-  <text x="${x + w / 2}" y="${y + h * 0.72}" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="currentColor" opacity="0.8">${label}</text>`;
+  <text x="${x + w / 2}" y="${y + h * 0.72}" text-anchor="middle" ${T} font-size="15" font-weight="600" fill="currentColor">${label}</text>`;
 }
 
 /** A crate of round produce, tilted toward the lane. */
@@ -66,7 +73,7 @@ export function lane() {
     <rect x="70" y="120" width="330" height="14" fill="url(#lane-hd)" stroke="none"/>
     <rect x="96" y="150" width="278" height="52" fill="var(--paper)" ${S} stroke-width="1.6"/>
     <text x="235" y="184" text-anchor="middle" font-family="var(--font-heading)" font-weight="800" font-size="24" letter-spacing="2" fill="currentColor">RAVI KIRANA</text>
-    <text x="235" y="197" text-anchor="middle" font-family="var(--font-mono)" font-size="8" letter-spacing="1" fill="currentColor" opacity="0.7">SINCE 1994 · STAPLES · OILS · SOAP</text>
+    
     ${awning(84, 214, 302, 30, 9)}
     <rect x="110" y="256" width="110" height="164" fill="var(--paper)" ${S} stroke-width="1.6"/>
     <rect x="110" y="256" width="110" height="164" fill="url(#lane-x)" stroke="none" opacity="0.5"/>
@@ -76,7 +83,7 @@ export function lane() {
     ${[0, 1, 2, 3].map((i) => `<rect x="${246 + i * 32}" y="266" width="22" height="18" rx="3" fill="var(--paper)" ${S} stroke-width="1.1"/><rect x="${248 + i * 32}" y="272" width="18" height="10" fill="url(#lane-h)" stroke="none"/>`).join("")}
     ${[0, 1, 2, 3].map((i) => `<rect x="${246 + i * 32}" y="298" width="22" height="20" rx="2" fill="var(--paper)" ${S} stroke-width="1.1"/><path d="M${249 + i * 32} 304 h16 M${249 + i * 32} 309 h16" ${S} stroke-width="0.8"/>`).join("")}
     ${[0, 1, 2, 3].map((i) => `<path d="M${248 + i * 32} 350 v-14 a9 9 0 0 1 18 0 v14 Z" fill="var(--paper)" ${S} stroke-width="1.1"/>`).join("")}
-    ${sack(240, 366, 44, 54, "DAL")}${sack(290, 366, 44, 54, "RICE")}${sack(340, 372, 40, 48, "ATTA")}
+    ${sack(240, 366, 44, 54, "Dal")}${sack(290, 366, 44, 54, "Rice")}${sack(340, 372, 40, 48, "Atta")}
     <rect x="236" y="356" width="138" height="8" fill="url(#lane-hd)" stroke="none"/>`;
 
   // Green Leaf Vegetables (middle): an open stall under a parasol with crates.
@@ -88,7 +95,7 @@ export function lane() {
     <path d="M620 124 v120" ${S} stroke-width="2"/>
     <rect x="520" y="150" width="200" height="40" fill="var(--paper)" ${S} stroke-width="1.6"/>
     <text x="620" y="171" text-anchor="middle" font-family="var(--font-heading)" font-weight="800" font-size="18" letter-spacing="1.5" fill="currentColor">GREEN LEAF</text>
-    <text x="620" y="184" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" letter-spacing="1" fill="currentColor" opacity="0.7">PICKED THIS MORNING · PRICED TODAY</text>
+    
     <path d="M470 300 h300 v12 H470 Z" fill="var(--paper)" ${S} stroke-width="1.6"/>
     <rect x="470" y="300" width="300" height="12" fill="url(#lane-hd)" stroke="none"/>
     <path d="M484 312 v108 M756 312 v108 M620 312 v108" ${S} stroke-width="1.6"/>
@@ -107,7 +114,7 @@ export function lane() {
     <rect x="830" y="110" width="300" height="12" fill="url(#lane-hd)" stroke="none"/>
     <rect x="852" y="140" width="256" height="48" rx="24" fill="var(--paper)" ${S} stroke-width="1.6"/>
     <text x="980" y="166" text-anchor="middle" font-family="var(--font-heading)" font-weight="800" font-size="19" letter-spacing="1.5" fill="currentColor">DAILY BAKE &amp; DAIRY</text>
-    <text x="980" y="180" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" letter-spacing="1" fill="currentColor" opacity="0.7">FRESH BREAD · EGGS · MILK · 7 AM</text>
+    
     ${awning(840, 200, 280, 24, 7)}
     <rect x="852" y="246" width="256" height="110" fill="var(--paper)" ${S} stroke-width="1.6"/>
     <path d="M852 246 L1108 356 M852 356 L1108 246" ${S} stroke-width="0.6" opacity="0.35"/>
@@ -129,145 +136,125 @@ export function lane() {
   const extras = `
     <g class="lane-cycle"><circle cx="430" cy="404" r="16" ${S} stroke-width="1.4"/><circle cx="470" cy="404" r="16" ${S} stroke-width="1.4"/><path d="M430 404 l16 -22 h20 l4 22 M446 382 l-8 -6 M450 382 h12 M466 382 l4 -8" ${S} stroke-width="1.3"/></g>
     ${tag(120, 88, "01", [160, 150])}${tag(560, 60, "02", [600, 118])}${tag(1056, 80, "03", [1040, 140])}
-    <text x="600" y="520" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="1.5" fill="currentColor" opacity="0.7">LAKEVIEW LAYOUT · 3 SHOPS · 1 LIST · 0 MIDDLEMEN</text>`;
+    `;
 
-  // The app in between: a dark card hanging over the lane, struck through, that lifts off as the page scrolls.
-  const app = `
-    <g class="lane-app"><g class="lane-app-in">
-      <rect x="250" y="150" width="700" height="150" rx="6" fill="var(--ink)" stroke="none"/>
-      <rect x="250" y="150" width="700" height="34" rx="6" fill="var(--ink)" stroke="var(--paper)" stroke-width="0.8" opacity="0.9"/>
-      <circle cx="272" cy="167" r="5" fill="var(--paper)" opacity="0.5"/><circle cx="290" cy="167" r="5" fill="var(--paper)" opacity="0.3"/><circle cx="308" cy="167" r="5" fill="var(--paper)" opacity="0.2"/>
-      <text x="600" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="11" letter-spacing="3" fill="var(--paper)" opacity="0.8">THE APP IN BETWEEN</text>
-      <text x="600" y="226" text-anchor="middle" font-family="var(--font-heading)" font-size="30" font-weight="800" letter-spacing="-0.5" fill="var(--paper)">A CUT OF EVERY BASKET</text>
-      <text x="600" y="262" text-anchor="middle" font-family="var(--font-mono)" font-size="11" letter-spacing="1.6" fill="var(--paper)" opacity="0.75">ON MANY APPS: FEES AT CHECKOUT · ONE SHOP PER ORDER · YOUR LIST KEPT</text>
-      <path class="lane-app-strike" d="M268 290 L930 160" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" pathLength="1"/>
-      <path class="lane-app-strike" d="M268 160 L930 290" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" pathLength="1"/>
-    </g></g>`;
-  // Then the answer, played out on the lane: a list writes itself, its items fly to the shops that
-  // sell them, each shop answers with a price, and the best split is stamped on the paving.
+  // The answer, drawn on the lane: the list, each item's tag on the shop that sells it, each shop's
+  // price, and the best split on the paving.
+  const rowTag = (x, y, n) => `<circle cx="${x}" cy="${y}" r="10" fill="var(--shop-${SHOP[n]})"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" font-weight="700" fill="var(--on-shop)">${n}</text>`;
   const list = `
     <g class="lane-list">
-      <rect x="330" y="6" width="214" height="96" fill="var(--paper)" ${S} stroke-width="1.4"/>
-      <path d="M330 6 h214 v16 H330 Z" fill="url(#lane-h)" stroke="none"/>
-      <text x="344" y="18" font-family="var(--font-mono)" font-size="7.5" letter-spacing="1.5" fill="currentColor">YOUR LIST · SAT · BY 7 PM</text>
-      ${[["toor dal", "1 kg"], ["onion", "2 kg"], ["tomato", "1 kg"], ["milk", "1 L"]].map(([n, q], i) => `<text x="344" y="${39 + i * 17}" font-family="var(--font-heading)" font-size="11" font-weight="600" fill="currentColor">${n}</text><text x="530" y="${39 + i * 17}" text-anchor="end" font-family="var(--font-mono)" font-size="8" fill="currentColor" opacity="0.75">${q}</text><path class="lane-list-write" d="M344 ${42 + i * 17} h${150 + (i * 23) % 40}" ${S} stroke-width="0.6" opacity="0.4" pathLength="1" style="--i:${i}"/>`).join("")}
+      <rect x="452" y="-76" width="296" height="126" rx="10" fill="var(--paper)" ${S} stroke-width="1.4"/>
+      <text x="470" y="-53" ${T} font-size="15" font-weight="600" fill="currentColor">Your list · Sat · by 7 pm</text>
+      <path d="M452 -42 h296" ${S} stroke-width="0.8" opacity="0.5"/>
+      ${[["toor dal", "1 kg", "01"], ["onion", "2 kg", "02"], ["tomato", "1 kg", "02"], ["milk", "1 L", "03"]].map(([n, q, shop], i) => `<text x="470" y="${-21 + i * 21}" ${T} font-size="15" font-weight="600" fill="currentColor">${n}</text><text x="694" y="${-21 + i * 21}" text-anchor="end" ${T} font-size="15" fill="currentColor" opacity="0.8">${q}</text><g class="fine scene-tag">${rowTag(722, -26 + i * 21, shop)}</g>`).join("")}
     </g>`;
-  const fly = [["DAL", "M330 38 C 270 44, 230 96, 236 140", 236, 140], ["ONION", "M544 55 C 590 56, 600 100, 585 136", 585, 136], ["TOMATO", "M544 72 C 640 64, 672 102, 655 136", 655, 136], ["MILK", "M544 89 C 700 66, 880 76, 930 128", 930, 128]]
-    .map(([n, d, ex, ey], i) => `<g class="lane-fly" style="--i:${i}; --path: path('${d}'); --ex:${ex}px; --ey:${ey}px"><rect x="-26" y="-8" width="52" height="16" fill="var(--accent)"/><text x="0" y="4" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" letter-spacing="1" fill="var(--on-accent)">${n}</text></g>`).join("");
-  const price = (x, y, main, sub, i, struck) => `
-    <g class="lane-price${struck ? " is-struck" : ""}" style="--i:${i}">
-      <rect x="${x - 58}" y="${y - 14}" width="116" height="30" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.8" transform="rotate(-2 ${x} ${y})"/>
-      <text x="${x}" y="${y - 2}" text-anchor="middle" font-family="var(--font-heading)" font-size="12.5" font-weight="800" fill="currentColor" transform="rotate(-2 ${x} ${y})">${main}</text>
-      <text x="${x}" y="${y + 10}" text-anchor="middle" font-family="var(--font-mono)" font-size="6.5" letter-spacing="1" fill="currentColor" opacity="0.75" transform="rotate(-2 ${x} ${y})">${sub}</text>
-      ${struck ? `<path class="lane-price-x" d="M${x - 54} ${y + 12} L${x + 54} ${y - 10}" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" pathLength="1"/>` : ""}
+  const price = (x, main, sub, shop) => `
+    <g class="lane-price">
+      <rect x="${x - 86}" y="432" width="172" height="52" rx="10" fill="var(--paper)" stroke="var(--shop-${shop})" stroke-width="2.2"/>
+      <text x="${x}" y="454" text-anchor="middle" ${T} font-size="17" font-weight="700" fill="currentColor">${main}</text>
+      <text x="${x}" y="474" text-anchor="middle" ${T} font-size="15" fill="currentColor" opacity="0.8">${sub}</text>
     </g>`;
-  const prices = price(235, 236, "₹476 · 3 ITEMS", "DELIVERS 2–4 PM", 0) + price(620, 212, "₹140 · 4 ITEMS", "DELIVERS 5–7 PM", 1) + price(980, 236, "₹132 · 2 ITEMS", "DELIVERS 2:30–3 PM", 2);
+  const prices = price(235, "₹476 · 3 items", "Delivers 2–4 pm", "ravi") + price(620, "₹140 · 4 items", "Delivers 5–7 pm", "greenleaf") + price(980, "₹132 · 2 items", "Delivers 2:30–3 pm", "dailybake");
   const stamp = `
     <g class="lane-stamp">
-      <rect x="470" y="438" width="260" height="46" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.2" transform="rotate(-2 600 461)"/>
-      <text x="600" y="455" text-anchor="middle" font-family="var(--font-mono)" font-size="8" letter-spacing="2" fill="currentColor" opacity="0.75" transform="rotate(-2 600 461)">BEST SPLIT · 3 SHOPS · ALL BY 7 PM</text>
-      <text x="600" y="476" text-anchor="middle" font-family="var(--font-heading)" font-size="19" font-weight="800" letter-spacing="-0.3" fill="currentColor" transform="rotate(-2 600 461)">₹748 · ₹66 cheaper</text>
+      <rect x="440" y="502" width="320" height="68" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.6"/>
+      <text x="600" y="526" text-anchor="middle" ${T} font-size="15" fill="currentColor" opacity="0.8">Best split · 3 shops · all by 7 pm</text>
+      <text x="600" y="555" text-anchor="middle" font-family="var(--font-heading)" font-size="24" font-weight="700" fill="currentColor">₹748 · ₹66 cheaper</text>
     </g>`;
-  return `<svg class="scene scene-lane" viewBox="0 0 1200 540" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, each tagged 01, 02, 03. A dark card labelled 'the app in between: a cut of every basket' hangs over the lane, is struck through and lifts away. Then a shopping list writes itself, its items fly to the shops that sell them, each shop answers with a price after your OK, and the best split across all three shops is stamped on the paving: ₹748, ₹66 cheaper.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${app}${list}<g class="lane-flight">${fly}</g><g class="lane-prices">${prices}</g>${stamp}</svg>`;
+  return `<svg class="scene scene-lane" viewBox="0 -84 1200 664" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, tagged 01, 02 and 03 in each shop's own colour. A shopping list sits above the lane with each item tagged for the shop that sells it, each shop's price stands under it, and the best split across all three shops is marked below: ₹748, ₹66 cheaper.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${list}<g class="lane-prices">${prices}</g>${stamp}</svg>`;
 }
 
 /**
- * The scroll story: a shopkeeper's ledger page on the left and three shop columns on the right.
- * Groups carry data-beat so the page can reveal them as the visitor scrolls (see story.js).
+ * How it works: a shopkeeper's ledger page on the left and three shop columns on the right, each
+ * in its shop's colour. Drawn complete: the list, a dot for each shop that sells an item,
+ * each shop's "Your OK" note and quote, and the split. A line that is cheaper at another shop is
+ * greyed, never crossed out.
  */
 export function ledger() {
   const a = defs("led");
   const items = [["toor dal", "1 kg", "R"], ["rice", "5 kg", "R"], ["onion", "2 kg", "RG"], ["tomato", "1 kg", "G"], ["potato", "1 kg", "RG"], ["coriander", "1 bunch", "G"], ["milk", "1 L", "D"], ["eggs", "6", "RD"], ["bread", "1 loaf", "D"]];
-  const colX = { R: 760, G: 920, D: 1080 };
-  const rowY = (i) => 150 + i * 36;
+  const W = 200;
+  const colL = { R: 540, G: 760, D: 980 };
+  const colShop = { R: "ravi", G: "greenleaf", D: "dailybake" };
+  const dotX = { R: 396, G: 420, D: 444 };
+  const rowY = (i) => 150 + i * 34;
 
   // The notebook page.
-  let page = `<rect x="80" y="70" width="520" height="440" fill="var(--paper)" ${S} stroke-width="1.8"/>
-    <path d="M80 70 h520 v26 H80 Z" fill="url(#led-h)" stroke="none"/>
-    <path d="M130 96 v414" stroke="var(--accent)" stroke-width="1.2"/>
-    ${Array.from({ length: 12 }, (_, i) => `<path d="M80 ${118 + i * 36} h520" ${S} stroke-width="0.7" opacity="0.4"/>`).join("")}
-    ${Array.from({ length: 9 }, (_, i) => `<circle cx="66" cy="${100 + i * 46}" r="6" ${S} stroke-width="1.2"/>`).join("")}
-    <text x="140" y="88" font-family="var(--font-mono)" font-size="11" letter-spacing="2" fill="currentColor">SHOPPING LIST · SAT · 560034 · BY 7 PM</text>`;
+  const page = `<rect x="40" y="62" width="430" height="456" rx="8" fill="var(--paper)" ${S} stroke-width="1.8"/>
+    <path d="M90 100 v418" ${S} stroke-width="1" opacity="0.3"/>
+    ${Array.from({ length: 10 }, (_, i) => `<path d="M40 ${124 + i * 34} h430" ${S} stroke-width="0.7" opacity="0.3"/>`).join("")}
+    ${Array.from({ length: 9 }, (_, i) => `<circle cx="26" cy="${100 + i * 46}" r="6" ${S} stroke-width="1.2"/>`).join("")}
+    <text x="102" y="94" ${T} font-size="17.5" font-weight="600" fill="currentColor">Shopping list · Sat · by 7 pm</text>`;
 
-  // Handwritten-feel lines: each item drawn as a stroke that writes itself.
   let lines = "";
   items.forEach(([name, qty, who], i) => {
     const y = rowY(i);
-    lines += `<g class="led-item" data-beat="1" style="--i:${i}">
-      <text x="142" y="${y}" font-family="var(--font-heading)" font-size="19" font-weight="600" fill="currentColor">${name}</text>
-      <text x="420" y="${y}" font-family="var(--font-mono)" font-size="12" fill="currentColor" opacity="0.75">${qty}</text>
-      <path class="led-write" d="M140 ${y + 6} h${200 + (i * 37) % 120}" ${S} stroke-width="0.6" opacity="0.35"/>
+    lines += `<g class="led-item">
+      <text x="102" y="${y}" font-family="var(--font-heading)" font-size="19" font-weight="600" fill="currentColor">${name}</text>
+      <text x="300" y="${y}" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${qty}</text>
     </g>`;
-    // Routes from each item to the shops that sell it.
-    for (const shop of who) {
-      const x = colX[shop];
-      lines += `<path class="led-route" data-beat="2" style="--i:${i}" d="M560 ${y - 5} C 660 ${y - 5}, 640 ${rowY(i) - 5}, ${x - 46} ${y - 5}" stroke="var(--accent)" stroke-width="1.4" fill="none" stroke-dasharray="4 4"/>`;
-    }
+    // A dot in each shop's colour for every shop that sells the item.
+    for (const shop of who) lines += `<circle class="led-dot" cx="${dotX[shop]}" cy="${y - 6}" r="8" fill="var(--shop-${colShop[shop]})"/>`;
   });
 
-  // The three shop columns: a card each, with a consent stamp, then quote lines, then totals.
-  const col = (x, id, name, short, beatQuote, lines2, total, note) => `
-    <g class="led-col" data-beat="2">
-      <rect x="${x - 60}" y="96" width="140" height="414" fill="var(--paper)" ${S} stroke-width="1.6"/>
-      <rect x="${x - 60}" y="96" width="140" height="30" fill="currentColor" stroke="none"/>
-      <text x="${x + 10}" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="11" letter-spacing="1.5" fill="var(--paper)">${name}</text>
-      <text x="${x + 10}" y="142" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="currentColor" opacity="0.7">${short}</text>
+  // The three shop columns: a head in the shop's colour, the "Your OK" note, the quote, the total.
+  const col = (L, id, shop, name, short, lines2, total, note) => `
+    <g class="led-col">
+      <rect x="${L}" y="62" width="${W}" height="456" rx="8" fill="var(--paper)" ${S} stroke-width="1.6"/>
+      <path d="M${L} 98 v-28 a8 8 0 0 1 8 -8 h${W - 16} a8 8 0 0 1 8 8 v28 Z" fill="var(--shop-${shop})" stroke="none"/>
+      <text x="${L + W / 2}" y="86" text-anchor="middle" ${T} font-size="17.5" font-weight="700" fill="var(--on-shop)">${name}</text>
+      <text x="${L + W / 2}" y="122" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${short}</text>
     </g>
-    <g class="led-consent" data-beat="3">
-      <rect x="${x - 48}" y="154" width="116" height="40" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6" transform="rotate(-3 ${x + 10} 174)"/>
-      <text x="${x + 10}" y="170" text-anchor="middle" font-family="var(--font-mono)" font-size="9" letter-spacing="1" fill="var(--accent)" transform="rotate(-3 ${x + 10} 174)">YOUR OK · ${id}</text>
-      <text x="${x + 10}" y="185" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="currentColor" transform="rotate(-3 ${x + 10} 174)">${note}</text>
+    <g class="led-consent">
+      <rect x="${L + 14}" y="136" width="${W - 28}" height="56" rx="8" fill="var(--paper)" stroke="var(--shop-${shop})" stroke-width="1.8"/>
+      <text x="${L + W / 2}" y="159" text-anchor="middle" ${T} font-size="17.5" font-weight="700" fill="currentColor">Your OK · ${id}</text>
+      <text x="${L + W / 2}" y="181" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${note}</text>
     </g>
-    <g class="led-quote" data-beat="${beatQuote}">
-      ${lines2.map(([t, v], i) => `<text x="${x - 48}" y="${222 + i * 24}" font-family="var(--font-mono)" font-size="12.5" fill="currentColor">${t}</text><text x="${x + 70}" y="${222 + i * 24}" text-anchor="end" font-family="var(--font-mono)" font-size="12.5" fill="currentColor">${v}</text><path d="M${x - 48} ${228 + i * 24} h118" ${S} stroke-width="0.6" stroke-dasharray="1 3" opacity="0.6"/>`).join("")}
-      <path d="M${x - 48} ${230 + lines2.length * 24} h118" ${S} stroke-width="1.2"/>
-      <text x="${x - 48}" y="${252 + lines2.length * 24}" font-family="var(--font-heading)" font-size="13" font-weight="700" fill="currentColor">Total</text>
-      <text x="${x + 70}" y="${252 + lines2.length * 24}" text-anchor="end" font-family="var(--font-heading)" font-size="16" font-weight="800" fill="currentColor">${total}</text>
+    <g class="led-quote">
+      ${lines2.map(([t, v, off], i) => `<g${off ? ' opacity="0.45"' : ""}><text x="${L + 16}" y="${226 + i * 30}" ${T} font-size="17.5" fill="currentColor">${t}</text><text x="${L + W - 16}" y="${226 + i * 30}" text-anchor="end" ${T} font-size="17.5" font-weight="600" fill="currentColor">${v}</text></g><path d="M${L + 16} ${235 + i * 30} h${W - 32}" ${S} stroke-width="0.6" opacity="0.3"/>`).join("")}
+      <text x="${L + 16}" y="494" font-family="var(--font-heading)" font-size="17.5" font-weight="700" fill="currentColor">Total</text>
+      <text x="${L + W - 16}" y="494" text-anchor="end" font-family="var(--font-heading)" font-size="21" font-weight="700" fill="currentColor">${total}</text>
     </g>`;
 
-  const cols = col(760, "01", "RAVI'S", "staples · 2–4 pm", 4, [["dal 1kg", "139"], ["rice 5kg", "295"], ["onion 2kg", "96"], ["potato", "44"], ["eggs ×6", "42"], ["delivery", "free"]], "₹616", "5 items · 560xxx")
-    + col(920, "02", "GREEN LEAF", "produce · 5–7 pm", 4, [["onion 2kg", "64"], ["tomato", "34"], ["potato", "30"], ["coriander", "out"], ["mint", "12"], ["delivery", "free"]], "₹140", "4 items · 560xxx")
-    + col(1080, "03", "DAILY BAKE", "bakery · 2:30 pm", 4, [["milk 1L", "64"], ["eggs ×6", "54"], ["bread", "48"], ["packing", "5"], ["delivery", "15"]], "₹186", "3 items · 560xxx");
+  // The third value marks a line the split does not use: cheaper at another shop, or out of stock.
+  const cols = col(colL.R, "01", "ravi", "Ravi's", "staples · 2–4 pm", [["dal 1 kg", "139"], ["rice 5 kg", "295"], ["onion 2 kg", "96", true], ["potato", "44", true], ["eggs ×6", "42"], ["delivery", "free"]], "₹616", "5 items · 560xxx")
+    + col(colL.G, "02", "greenleaf", "Green Leaf", "produce · 5–7 pm", [["onion 2 kg", "64"], ["tomato", "34"], ["potato", "30"], ["coriander", "out", true], ["mint", "12"], ["delivery", "free"]], "₹140", "4 items · 560xxx")
+    + col(colL.D, "03", "dailybake", "Daily Bake", "bakery · 2:30 pm", [["milk 1 L", "64"], ["eggs ×6", "54", true], ["bread", "48"], ["packing", "5"], ["delivery", "15"]], "₹186", "3 items · 560xxx");
 
-  // The split: strike what is cheaper elsewhere, underline the three chosen, stamp the total on the page.
+  // The split: the total marked on the page in marigold, the one place a saving is shown.
   const split = `
-    <g class="led-split" data-beat="5">
-      <path class="led-mark" style="--i:0" d="M706 266 l112 -3 M706 290 l112 -3" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" pathLength="1"/>
-      <path class="led-mark" style="--i:1" d="M1026 242 l112 -3" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" pathLength="1"/>
-      <path class="led-mark" style="--i:2" d="M706 ${262 + 6 * 24 + 8} q56 10 112 0 M866 ${262 + 6 * 24 + 8} q56 10 112 0 M1026 ${262 + 5 * 24 + 8} q56 10 112 0" stroke="var(--accent)" stroke-width="2.4" fill="none" stroke-linecap="round" pathLength="1"/>
-      <g class="led-stamp">
-      <rect x="150" y="440" width="300" height="56" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.2" transform="rotate(-2 300 468)"/>
-      <text x="300" y="462" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="2" fill="var(--accent)" transform="rotate(-2 300 468)">BEST SPLIT · 3 SHOPS · ALL BY 7 PM</text>
-      <text x="300" y="487" text-anchor="middle" font-family="var(--font-heading)" font-size="24" font-weight="800" letter-spacing="-0.5" fill="currentColor" transform="rotate(-2 300 468)">₹748 · ₹66 cheaper</text>
-      </g>
+    <g class="led-split">
+      <rect x="62" y="446" width="386" height="62" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.6"/>
+      <text x="255" y="469" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">Best split · 3 shops · all by 7 pm</text>
+      <text x="255" y="496" text-anchor="middle" font-family="var(--font-heading)" font-size="23" font-weight="700" fill="currentColor">₹748 · ₹66 cheaper</text>
     </g>`;
 
-  return `<svg class="scene scene-ledger" viewBox="0 0 1200 540" role="img" aria-label="A ledger page with a nine-item shopping list. Dashed lines route each item to the shops that sell it. Each shop column gets a stamp marked Your OK, then its quote, and the page stamps the best split: ₹748, ₹66 cheaper.">${a}${page}${lines}${cols}${split}</svg>`;
+  return `<svg class="scene scene-ledger" viewBox="0 48 1200 484" role="img" aria-label="A ledger page with a nine-item shopping list. A dot in each shop's colour sits beside every item that shop sells. Each shop's column shows a note marked Your OK, then its quote; lines that are cheaper at another shop are greyed. The page marks the best split: ₹748, ₹66 cheaper.">${a}${page}${lines}${cols}${split}</svg>`;
 }
 
-/** The intro still life: a jute bag with the day's staples and a marigold price tag. */
+/** The closing still life: a jute bag with the day's staples and its price tag. */
 export function stillLife() {
   const a = defs("sl");
-  return `<svg class="scene scene-still" viewBox="0 0 600 520" role="img" aria-label="A line drawing of a jute shopping bag with dal, rice, milk, eggs, bread and vegetables, and a marigold price tag.">${a}
-    <g class="sl-tag" style="--k:7.5"><rect x="60" y="30" width="150" height="150" fill="var(--accent)" stroke="none" transform="rotate(-8 135 105)"/>
-    <text x="135" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="12" letter-spacing="2" fill="var(--on-accent)" transform="rotate(-8 135 105)">9 ITEMS</text>
-    <text x="135" y="128" text-anchor="middle" font-family="var(--font-heading)" font-size="30" font-weight="800" fill="var(--on-accent)" transform="rotate(-8 135 105)">₹748</text></g>
+  return `<svg class="scene scene-still" viewBox="0 0 600 520" role="img" aria-label="A line drawing of a jute shopping bag with dal, rice, milk, eggs, bread and vegetables, and a price tag: 9 items, ₹748.">${a}
+    <g class="sl-tag"><rect x="60" y="30" width="150" height="150" rx="14" fill="currentColor" stroke="none" transform="rotate(-8 135 105)"/>
+    <text x="135" y="96" text-anchor="middle" ${T} font-size="24" font-weight="600" fill="var(--paper)" transform="rotate(-8 135 105)">9 items</text>
+    <text x="135" y="134" text-anchor="middle" font-family="var(--font-heading)" font-size="34" font-weight="700" fill="var(--paper)" transform="rotate(-8 135 105)">₹748</text></g>
     <path d="M150 450 l20 -230 h260 l20 230 Z" fill="var(--paper)" ${S} stroke-width="2"/>
     <path d="M154 446 l19 -222 h26 l-18 222 Z" fill="url(#sl-hd)" stroke="none"/>
     <rect x="170" y="220" width="260" height="230" fill="url(#sl-x)" stroke="none" opacity="0.28"/>
     <path d="M210 220 q0 -70 50 -70 q50 0 50 70 M290 220 q0 -70 50 -70 q50 0 50 70" ${S} stroke-width="2.4"/>
     <path d="M170 246 h260" ${S} stroke-width="1.2"/>
-    <text x="300" y="360" text-anchor="middle" font-family="var(--font-heading)" font-size="22" font-weight="800" letter-spacing="3" fill="currentColor">LAKEVIEW</text>
-    <path d="M250 370 h100" stroke="var(--accent)" stroke-width="3"/>
-    <g class="sl-item" style="--k:0">${sack(186, 150, 60, 72, "DAL").replace(/lane-/g, "sl-")}</g>
-    <g class="sl-item" style="--k:1"><rect x="252" y="128" width="40" height="92" rx="4" fill="var(--paper)" ${S} stroke-width="1.6"/><path d="M252 150 h40 M262 128 v-10 h20 v10" ${S} stroke-width="1.2"/><rect x="256" y="156" width="32" height="40" fill="url(#sl-h)" stroke="none"/><text x="272" y="210" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="currentColor">MILK</text></g>
+    <text x="300" y="360" text-anchor="middle" font-family="var(--font-heading)" font-size="23" font-weight="800" letter-spacing="3" fill="currentColor">LAKEVIEW</text>
+    <path d="M250 372 h100" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+    <g class="sl-item" style="--k:0">${sack(186, 150, 60, 72, "").replace(/lane-/g, "sl-")}</g>
+    <g class="sl-item" style="--k:1"><rect x="252" y="128" width="40" height="92" rx="4" fill="var(--paper)" ${S} stroke-width="1.6"/><path d="M252 150 h40 M262 128 v-10 h20 v10" ${S} stroke-width="1.2"/><rect x="256" y="156" width="32" height="40" fill="url(#sl-h)" stroke="none"/></g>
     <g class="sl-item" style="--k:2"><path d="M300 220 v-50 q0 -14 14 -14 h60 q14 0 14 14 v50" fill="var(--paper)" ${S} stroke-width="1.6"/><path d="M300 190 h88" ${S} stroke-width="1"/>
     ${[0, 1, 2].map((i) => `<ellipse cx="${318 + i * 26}" cy="206" rx="9" ry="11" fill="var(--paper)" ${S} stroke-width="1.2"/>`).join("")}</g>
     <g class="sl-item" style="--k:3"><path d="M396 222 q-4 -40 30 -40 q34 0 30 40 Z" fill="var(--paper)" ${S} stroke-width="1.6"/><path d="M404 196 q8 -8 16 0 M420 192 q8 -8 16 0" ${S} stroke-width="1"/></g>
     <g class="sl-item" style="--k:4"><path d="M318 148 q-6 -40 10 -56 q20 -8 24 30 q6 -34 24 -26 q10 24 -10 54" fill="var(--paper)" ${S} stroke-width="1.5"/></g>
     <g class="sl-item" style="--k:5"><circle cx="372" cy="146" r="18" fill="var(--paper)" ${S} stroke-width="1.5"/><path d="M372 128 q-4 -10 6 -14" ${S} stroke-width="1.5"/><circle cx="372" cy="146" r="18" fill="url(#sl-dots)" stroke="none" opacity="0.6"/></g>
     <g class="sl-item" style="--k:6"><circle cx="410" cy="160" r="14" fill="var(--paper)" ${S} stroke-width="1.5"/><path d="M396 160 q14 -8 28 0" ${S} stroke-width="0.9"/></g>
-    <text x="300" y="502" text-anchor="middle" font-family="var(--font-mono)" font-size="10" letter-spacing="1.5" fill="currentColor" opacity="0.7">THREE SHOPS · THREE SMALL DELIVERIES · ALL BY 7 PM</text>
+    <text x="300" y="502" text-anchor="middle" ${T} font-size="23" fill="currentColor" opacity="0.8">Three shops · three small deliveries · all by 7 pm</text>
   </svg>`;
 }
 
@@ -280,7 +267,7 @@ export function street() {
   const houses = `
     <path d="M0 300 h600" ${S} stroke-width="1.6"/>
     <rect x="30" y="120" width="170" height="180" fill="var(--paper)" ${S} stroke-width="1.6"/><rect x="30" y="120" width="170" height="12" fill="url(#st-hd)" stroke="none"/>
-    <rect x="54" y="150" width="50" height="60" fill="var(--paper)" ${S} stroke-width="1.2"/><rect class="st-lit" x="55" y="151" width="48" height="58" fill="var(--accent)" stroke="none"/><path d="M79 150 v60 M54 180 h50" ${S} stroke-width="0.9"/><rect x="56" y="152" width="46" height="26" fill="url(#st-h)" stroke="none" opacity="0.6"/>
+    <rect x="54" y="150" width="50" height="60" fill="var(--paper)" ${S} stroke-width="1.2"/><rect class="st-lit" x="55" y="151" width="48" height="58" fill="var(--primary)" stroke="none" opacity="0.22"/><path d="M79 150 v60 M54 180 h50" ${S} stroke-width="0.9"/><rect x="56" y="152" width="46" height="26" fill="url(#st-h)" stroke="none" opacity="0.6"/>
     <rect x="130" y="150" width="50" height="60" fill="var(--paper)" ${S} stroke-width="1.2"/><path d="M155 150 v60 M130 180 h50" ${S} stroke-width="0.9"/>
     <rect x="94" y="226" width="44" height="74" fill="var(--paper)" ${S} stroke-width="1.4"/><circle cx="130" cy="264" r="2" fill="currentColor"/>
     <circle cx="160" cy="236" r="8" fill="var(--paper)" ${S} stroke-width="1.4"/><path d="M160 244 v30 M160 252 l-10 12 M160 252 l10 10 M160 274 l-7 26 M160 274 l7 26" ${S} stroke-width="1.6"/><path d="M170 262 l12 -2 v10" ${S} stroke-width="1.4"/><rect x="88" y="300" width="56" height="6" fill="url(#st-hd)" stroke="none"/>
@@ -291,9 +278,8 @@ export function street() {
     <rect x="430" y="140" width="170" height="160" fill="var(--paper)" ${S} stroke-width="1.6"/><rect x="430" y="140" width="170" height="12" fill="url(#st-hd)" stroke="none"/>
     ${awning(440, 170, 150, 22, 5).replace(/lane-/g, "st-")}
     <rect x="456" y="212" width="118" height="88" fill="var(--paper)" ${S} stroke-width="1.3"/><rect x="456" y="212" width="118" height="88" fill="url(#st-x)" stroke="none" opacity="0.4"/>
-    <text x="515" y="160" text-anchor="middle" font-family="var(--font-mono)" font-size="9" letter-spacing="2" fill="currentColor">CORNER SHOP</text>`;
-  // The cycle faces the house and rides in from the corner shop as the scene scrolls past
-  // (the stylesheet moves .st-ride and turns .st-wheel); the tick lands when it arrives.
+    <text x="515" y="162" text-anchor="middle" ${T} font-size="16.5" font-weight="600" fill="currentColor">Corner shop</text>`;
+  // The cycle has arrived at the doorstep, the window is lit and the tick is on the crate.
   const spokes = (cx, turn) => [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${cx} 60 l${(Math.cos(i * 1.047 + turn) * 26).toFixed(1)} ${(Math.sin(i * 1.047 + turn) * 26).toFixed(1)}" ${S} stroke-width="0.8" opacity="0.6"/>`).join("");
   const wheel = (cx, turn) => `<g class="st-wheel"><circle cx="${cx}" cy="60" r="28" ${S} stroke-width="1.8"/>${spokes(cx, turn)}</g><circle cx="${cx}" cy="60" r="4" fill="currentColor"/>`;
   const cycle = `
@@ -310,24 +296,49 @@ export function street() {
   return `<svg class="scene scene-street" viewBox="0 0 600 520" role="img" aria-label="A line drawing of a Lakeview Layout street: houses, a corner shop with an awning, and a delivery cycle with a crate on the back.">${a}${paving}${houses}${cycle}</svg>`;
 }
 
-/** Problem icons: commission, hidden fees, one shop, the leaky list. Mono-weight line icons. */
+/**
+ * The four "old way" icons, one style: 1.8 px ink outlines on a 160 box, one teal part that carries
+ * the meaning, nothing crossed out. Commission: a coin with a slice taken. Hidden fees: a receipt
+ * with an extra charge added at the foot. One shop: three bags, three separate orders. Your data:
+ * your list with an eye on it.
+ */
 export function problemIcon(kind) {
-  const base = (inner) => `<svg class="scene scene-icon" viewBox="0 0 160 160" aria-hidden="true">${defs(`pi-${kind}`)}${inner}</svg>`;
+  const base = (inner) => `<svg class="scene scene-icon" viewBox="0 0 160 160" aria-hidden="true">${inner}</svg>`;
+  const P = 'stroke="var(--primary)" stroke-linecap="round" stroke-linejoin="round"';
   switch (kind) {
     case "commission":
-      return base(`<circle cx="80" cy="80" r="46" ${S} stroke-width="1.6"/><circle cx="80" cy="80" r="46" fill="url(#pi-commission-dots)" stroke="none" opacity="0.5"/><text x="80" y="92" text-anchor="middle" font-family="var(--font-heading)" font-size="40" font-weight="800" fill="currentColor">₹</text><path d="M118 42 l28 -28 M138 14 h8 v8" stroke="var(--accent)" stroke-width="2" fill="none"/><path d="M60 140 h40" ${S} stroke-width="1.2" stroke-dasharray="2 4"/>`);
+      // A ₹ coin (centre 74,88, radius 46) with a 60° slice lifted out toward the top right.
+      return base(`<path d="M85.9 43.6 L74 88 L118.4 76.1 A46 46 0 1 1 85.9 43.6 Z" fill="var(--paper)" ${S} stroke-width="1.8"/>
+        <text x="62" y="107" text-anchor="middle" font-family="var(--font-heading)" font-size="38" font-weight="700" fill="currentColor">₹</text>
+        <path d="M86 74 L97.9 29.6 A46 46 0 0 1 130.4 62.1 Z" fill="var(--primary)" ${P} stroke-width="1.8"/>`);
     case "hidden":
-      return base(`<rect x="36" y="22" width="88" height="116" fill="var(--paper)" ${S} stroke-width="1.6"/><path d="M50 44 h60 M50 60 h44 M50 76 h52 M50 92 h36" ${S} stroke-width="1.6"/><rect x="50" y="104" width="60" height="12" fill="url(#pi-hidden-hd)" stroke="none"/><path d="M48 122 h64" stroke="var(--accent)" stroke-width="2.2"/><text x="114" y="134" text-anchor="end" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--accent)">+ FEES?</text>`);
-    case "oneshop":
-      return base(`<rect x="34" y="60" width="92" height="70" fill="var(--paper)" ${S} stroke-width="1.6"/><path d="M26 60 h108 l-8 -24 H34 Z" fill="url(#pi-oneshop-h)" ${S} stroke-width="1.6"/><rect x="66" y="92" width="28" height="38" fill="var(--paper)" ${S} stroke-width="1.3"/><path d="M12 140 h136" ${S} stroke-width="1"/><path d="M110 24 l-6 -6 m6 6 l6 -6 M110 24 v-14" stroke="var(--accent)" stroke-width="2" fill="none"/><circle cx="130" cy="36" r="10" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M124 36 h12 M130 30 v12" stroke="var(--accent)" stroke-width="1.6"/>`);
+      // A receipt with a torn foot; the last line is an added charge.
+      return base(`<path d="M40 22 h80 v112 l-10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 Z" fill="var(--paper)" ${S} stroke-width="1.8"/>
+        <path d="M54 44 h34 M54 60 h26 M54 76 h30 M100 44 h8 M100 60 h8 M100 76 h8" ${S} stroke-width="1.8"/>
+        <rect x="50" y="90" width="60" height="22" rx="6" fill="var(--primary)" stroke="none"/>
+        <path d="M60 101 h10 M65 96 v10" stroke="var(--on-primary)" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <text x="103" y="106.5" text-anchor="end" font-family="var(--font-heading)" font-size="15" font-weight="700" fill="var(--on-primary)">₹</text>`);
+    case "oneshop": {
+      // Three bags side by side: three separate orders. The middle one is teal.
+      const bag = (x, fill, ink) => `<path d="M${x} 72 h34 l4 58 h-42 Z" fill="${fill}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/><path d="M${x + 9} 72 v-8 a8 8 0 0 1 16 0 v8" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>`;
+      return base(`${bag(15, "var(--paper)", "currentColor")}${bag(63, "var(--primary)", "var(--primary)")}${bag(111, "var(--paper)", "currentColor")}
+        <text x="32" y="110" text-anchor="middle" font-family="var(--font-heading)" font-size="20" font-weight="700" fill="currentColor">1</text>
+        <text x="80" y="110" text-anchor="middle" font-family="var(--font-heading)" font-size="20" font-weight="700" fill="var(--on-primary)">2</text>
+        <text x="128" y="110" text-anchor="middle" font-family="var(--font-heading)" font-size="20" font-weight="700" fill="currentColor">3</text>
+        <path d="M12 142 h136" ${S} stroke-width="1.2" opacity="0.5"/>`);
+    }
     case "leaky":
-      return base(`<path d="M40 30 h60 l20 20 v80 H40 Z" fill="var(--paper)" ${S} stroke-width="1.6"/><path d="M100 30 v20 h20" ${S} stroke-width="1.6"/><path d="M54 66 h50 M54 82 h40 M54 98 h46 M54 114 h30" ${S} stroke-width="1.5"/><path d="M118 92 l30 0 M140 84 l8 8 -8 8" stroke="var(--accent)" stroke-width="2.2" fill="none"/><path d="M118 108 l30 0 M140 100 l8 8 -8 8" stroke="var(--accent)" stroke-width="2.2" fill="none" opacity="0.6"/><path d="M118 124 l30 0 M140 116 l8 8 -8 8" stroke="var(--accent)" stroke-width="2.2" fill="none" opacity="0.35"/>`);
+      // Your list, with an eye resting on its corner.
+      return base(`<rect x="34" y="24" width="78" height="104" rx="8" fill="var(--paper)" ${S} stroke-width="1.8"/>
+        <path d="M48 46 h50 M48 62 h38 M48 78 h46 M48 94 h22" ${S} stroke-width="1.8"/>
+        <path d="M70 112 q28 -30 56 0 q-28 30 -56 0 Z" fill="var(--paper)" ${P} stroke-width="2.2"/>
+        <circle cx="98" cy="112" r="9" fill="var(--primary)" stroke="none"/>`);
     default:
       return base("");
   }
 }
 
-/** The footer wordmark: outlined letters that draw themselves as the footer scrolls in. */
+/** The footer wordmark: outlined letters. */
 export function wordmark() {
   return `<svg class="scene scene-wordmark" viewBox="0 0 1200 200" role="img" aria-label="CornerNet, set as an outlined signboard.">
     <text x="600" y="176" text-anchor="middle" font-family="var(--font-heading)" font-size="200" font-weight="800" fill="var(--paper)" stroke="currentColor" stroke-width="3" paint-order="stroke">CORNERNET</text>

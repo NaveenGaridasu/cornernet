@@ -209,6 +209,17 @@ if (DOWN) check(answer.includes(`${SHOPS[DOWN]}: no quote recorded yet, so this 
 if (DECLINE) check(answer.includes(`${SHOPS[DECLINE]}: declined by the shopper, so this basket is built without it.`), `the assistant's answer says ${SHOPS[DECLINE]} was declined`);
 
 // Screenshots: the board and the chat with the agents panel.
+// --type-audit: the finished board, assistant and receipt keep the type rules (14 px, sans labels, 4.5:1) in both themes.
+if (process.argv.includes("--type-audit")) {
+  const { auditPage } = await import("./type-check.mjs");
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+    await page.waitForTimeout(200);
+    const audit = await page.evaluate(auditPage);
+    check(audit.failures.length === 0, `type rules hold on the finished page, ${theme} theme (${audit.checked} pieces of text)${audit.failures.length ? `: ${audit.failures.slice(0, 14).map((f) => `${f.rule}: ${f.where} "${f.text}" ${f.detail}`).join(" | ")}` : ""}`);
+  }
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+}
 if (!NO_SHOTS) {
   await page.locator("#board").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-board.png`) });
   await page.locator("#agent-app").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-chat.png`) });

@@ -11,7 +11,9 @@
     "shots": "node tools/shots.mjs",
     "check-shops": "node tools/check-shops.mjs",
     "tokens": "node design/make-tokens.mjs",
-    "contrast": "node design/check-contrast.mjs --report"
+    "contrast": "node design/check-contrast.mjs --report",
+    "motion": "node tools/motion-check.mjs",
+    "type": "node tools/type-check.mjs"
   },
   "devDependencies": {
     "playwright": "^1.50.0"

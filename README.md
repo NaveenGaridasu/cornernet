@@ -187,8 +187,8 @@ WCAG AA, stylesheets may not use raw hex, and the accent may only colour large n
 savings ribbon and icons. The report is `design/CONTRAST.md`; the brief is `DESIGN_PROMPT.md`. `tools/audit-shots.mjs` captures every
 screen and state at 1440 and 390 (2×); `tools/delight-frames.mjs` records the motion moments as GIFs
 (needs ffmpeg); `design/REVIEW.md` is the fresh-eyes score sheet with its screens in `shots/review/`. The home's
-line-art scenes are hand-written SVG in `basket/js/scenes.js`; `basket/js/story.js` reveals them on scroll
-and steps the pinned ledger; `tools/shoot-home.mjs` shoots the home's sheets into `shots/heron/`; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in; `basket/js/scrollfx.js` drives the scroll-linked motion (and the counting total in the split sheet) through CSS variables, and `tools/scroll-proof.mjs` proves the motion and the pointer play.
+line-art scenes are hand-written SVG in `basket/js/scenes.js`; the build writes them into the page, and `basket/js/story.js` plays one short
+reveal per block (nothing follows the scroll position); `tools/motion-check.mjs` screenshots the page at 10 scroll positions and fails if anything is mid-animation, and `tools/type-check.mjs` checks the type rules (14 px, sans labels, 4.5:1) in both themes; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in
 
 ## Deploy (4 origins)
 

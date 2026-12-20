@@ -136,6 +136,13 @@ try {
     await play.locator(".replay-bar button", { hasText: "×" }).click();
     let bannerAlways = true;
     let sawStamp = 0;
+    // Count every stamped card as it is added: at 4x a card can be stamped and answered between two polls.
+    await play.evaluate(() => {
+      const seen = new Set();
+      const look = () => { for (const stamp of document.querySelectorAll(".ns-consent .replay-stamp")) seen.add(stamp); window.__stamped = seen.size; };
+      look();
+      new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
+    });
     const deadline = Date.now() + 120000;
     while (Date.now() < deadline && (await play.textContent(".replay-toggle")) !== "Play again") {
       bannerAlways = bannerAlways && await play.locator(".replay-bar").isVisible();
@@ -153,7 +160,9 @@ try {
     check(JSON.stringify(end.rows) === JSON.stringify(recorded.rows), `${name}: the three shop rows match the recorded run (${end.rows.length} rows, all re-checked from the recording)`);
     check(JSON.stringify(end.baskets) === JSON.stringify(recorded.baskets), `${name}: the baskets and hand-off links match`);
     check(JSON.stringify(end.receipt) === JSON.stringify(recorded.receipt), `${name}: the data receipt has the same ${end.receipt.length} lines`);
-    check(sawStamp === 3 && await play.locator(".ns-consent .ns-consent-done").count() === 3, `${name}: three consent cards, each stamped "Replayed" and answered as recorded`);
+    sawStamp = Math.max(sawStamp, await play.evaluate(() => window.__stamped || 0));
+    const answered = await play.locator(".ns-consent .ns-consent-done").count();
+    check(sawStamp === 3 && answered === 3, `${name}: three consent cards, each stamped "Replayed" and answered as recorded${sawStamp === 3 && answered === 3 ? "" : ` (saw ${sawStamp} stamped, ${answered} answered)`}`);
     check(await play.locator(".replay-tag").count() === 3, `${name}: the board, the receipt and the assistant each carry a "Replay" note`);
     check(await play.locator("#ns-msgs .ns-msg.user[data-replay]").count() === 1 && await play.locator("#ns-msgs .ns-msg.bot.ns-rich[data-replay]").count() >= 1, `${name}: the question and the assistant's answer are in the chat`);
     // Rewind to a third, then to the end again: same final board.

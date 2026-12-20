@@ -135,7 +135,7 @@ svg { display: inline-block; vertical-align: middle; }
 .line.is-sub .line-meta { color: var(--info); }
 .price-hero { font-family: var(--font-heading); font-size: clamp(var(--fs-36), 5vw, var(--fs-48)); font-weight: 750; letter-spacing: -0.03em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .price-compact { font-size: var(--fs-22); font-weight: 750; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.price-mrp { color: var(--muted); font-size: var(--fs-14); text-decoration: line-through; }
+.price-mrp { color: var(--muted); font-size: var(--fs-14); }
 .price-unit { color: var(--muted); font-size: var(--fs-14); font-weight: 600; }
 
 /* ---------- Stepper ---------- */
