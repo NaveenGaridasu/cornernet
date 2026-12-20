@@ -374,6 +374,29 @@ Deploy (owner's yes, Dec 19 night): all four sites, shops first, as Production o
 
 Gallery retaken from live after the deploy: images 02 and 09 now show "Nothing is sent to a shop until you say OK." and the "Type instead" button. Three fixes to `tools/gallery.mjs` found while doing it: the example button starts a scroll of its own, so the tool now frames each shot twice (the first try could land short and show the section above); the list shot sits just under the header; the pointer moves off the buttons before each shot so none is drawn in its hover state.
 
+## Apple-style look for CornerNet (Dec 20: local build only, not deployed, not pushed)
+
+Owner's ask: "not convinced with UI, use Apple theme, colours, spacing, alignment". Scope taken: CornerNet only; the three shops keep their own looks (checked: each shop's local page is the same picture and the same tokens as its live page).
+
+What changed:
+
+- **Colour** (`design/make-tokens.mjs` → `design/tokens.css`): light grey page `#F5F5F7`, white cards, type `#1D1D1F`, secondary text `#6E6E73`, one blue (`#0071E3` for buttons and marks, `#0066CC` for links). Dark sheet: black page, `#1D1D1F` cards, `#F5F5F7` type, `#2997FF` links, the same blue buttons. New tokens `--action`, `--action-deep`, `--on-action`. Marigold and teal are gone from CornerNet.
+- **Default theme**: light (was dark). The header button still switches, and a visitor's saved choice still wins (`basket/theme.js`).
+- **Type**: the system face (San Francisco on Apple devices), bundled Inter elsewhere; no Apple font is shipped. Semibold headlines, sentence-case labels; mono only for the exact words sent to a shop. The two font preloads (Bricolage, Geist Mono) are removed from the page head.
+- **Shape and space** (last section of `basket/styles.css`, "The look"): pill buttons, outlined pill for the second action, text links with a chevron; cards filled and round with no rule; solid hairlines instead of dashed ones; white and grey sections in turn; a slimmer see-through header; content width 1080 px; one section rhythm.
+- **Alignment**: hero and section heads centred; the two receipts top-aligned; lines run unbroken across a card; PIN and time share a row with "What matters most" under them at every width; iOS-style segmented controls for progress and priority.
+- **Marks**: the logo and favicon are a blue square with a white basket (`build.mjs`). The diagonal strike on the old receipt is removed and the "₹66 less" stamp is a blue pill.
+- `design/check-contrast.mjs`: checks on-accent on accent (was ink on accent), adds the button pairs and the accent as a large number or icon; CornerNet's accent-on-primary pair is skipped because its two blues never sit on each other. 148 pairs pass.
+- Kept on purpose: "Use voice" and "Type instead" are the same size and style (the voice check requires it; neither choice is pushed).
+
+Checks (local build): `npm test` 147 tests, 0 fail, contrast 148 pairs; shop configs valid; `e2e-mock` three ways pass (the shop-offline run failed once on a shop manifest read and passed on rerun); `site-check --env local` 48 of 48; `replay-check` and `voice-check` pass; no sideways scroll or page errors at 1440 and 390 on all four sites.
+
+Pictures: `shots/apple-2026-12-20/` (`before-after-*.png`: live before, local build after; `after-dark-and-phone.png`, `after-phone.png`; `after-light-run-*.png` from a mock run).
+
+Branch: the work is one commit on the local branch `ui/apple-look`; `main` still equals what is live. Merge into `main` only on the owner's yes.
+
+Still to do if the owner keeps this look: deploy CornerNet (ask first), then retake the gallery, cover, `shots/mock-*.png` and the walkthrough GIF; `tools/gallery.mjs` still draws its phone sheet on the old dark background; the video and SUBMISSION captions should be checked against the new look. Open question for the owner: should the three shops follow this look or keep their own?
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

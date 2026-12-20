@@ -205,7 +205,7 @@ function receiptLinks() {
   }
 }
 
-/** The header's theme button: dark is the default; the choice is kept in this browser only. */
+/** The header's theme button: light is the default; the choice is kept in this browser only. */
 function themeToggle() {
   const button = byId("theme-toggle");
   const root = document.documentElement;

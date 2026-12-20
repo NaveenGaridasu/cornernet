@@ -255,7 +255,7 @@ async function buildBasket(shops) {
     (await readFile(path.join(dest, "styles.css"), "utf8")) + await assistantCss());
   await copyDesign(dest);
   await writeFile(path.join(dest, "favicon.svg"),
-    LOGOS.basket(PALETTES.cornernet.primary, PALETTES.cornernet.accent).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+    LOGOS.basket(PALETTES.cornernet.action, PALETTES.cornernet.onAction).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
   await copyRuntime(dest);
   console.log(`\n== CornerNet (${dest})`);
   console.log(buildNetwork(dest, "cornernet_basket"));

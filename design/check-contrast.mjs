@@ -36,10 +36,12 @@ for (const [site, p] of Object.entries(PALETTES)) {
   pair(site, "white on primary", "#FFFFFF", p.primary);
   pair(site, "white on primary-deep (hover)", "#FFFFFF", primaryDeep);
   pair(site, "paper on primary (footer text)", p.paper, p.primary);
-  pair(site, "ink on accent", p.ink, p.accent);
+  pair(site, "on-accent on accent", p.onAccent || p.ink, p.accent);
   pair(site, "ink on accent-tint", p.ink, mix("#FFFFFF", p.accent, 0.14));
   pair(site, "ink on primary-tint", p.ink, mix("#FFFFFF", p.primary, 0.08));
-  pair(site, "accent on primary (large only)", p.accent, p.primary, 3);
+  // CornerNet's accent and primary are two blues that never sit on each other (its marks use on-primary instead).
+  if (p.accentOnPrimary !== false) pair(site, "accent on primary (large only)", p.accent, p.primary, 3);
+  if (p.action) { pair(site, "on-action on action (buttons)", p.onAction, p.action); pair(site, "on-action on action-deep (hover)", p.onAction, mix(p.action, "#000000", 0.14)); pair(site, "accent on paper (large numbers, icons)", p.accent, p.paper, 3); }
   for (const [k, c] of Object.entries(SEMANTIC)) {
     pair(site, `${k} on its tint`, c, mix("#FFFFFF", c, 0.07));
     pair(site, `${k} on paper`, c, p.paper);
@@ -63,6 +65,10 @@ for (const [site, p] of Object.entries(PALETTES)) {
   pair(site, "on-primary on primary", p.onPrimary, p.primary);
   pair(site, "paper on ink (the white button)", p.paper, p.ink);
   pair(site, "on-accent on accent", p.onAccent, p.accent);
+  pair(site, "on-action on action (buttons)", p.onAction, p.action);
+  pair(site, "on-action on action-deep (hover)", p.onAction, mix(p.action, "#000000", 0.14));
+  pair(site, "accent on paper (large numbers, icons)", p.accent, p.paper, 3);
+  pair(site, "accent on card (large numbers, icons)", p.accent, p.card, 3);
   pair(site, "ink on accent-tint", p.ink, mix(p.card, p.accent, 0.14));
   pair(site, "ink on primary-tint", p.ink, mix(p.card, p.primary, 0.12));
   pair(site, "on-band on band", t.onBand, t.band);

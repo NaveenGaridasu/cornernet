@@ -33,12 +33,16 @@ built site; each page's own `styles.css` holds layout only.
   Fraunces, Nunito and Plus Jakarta Sans are self-hosted under `design/fonts/` (OFL, variable,
   Latin subset plus ₹, woff2, `@font-face` with `font-display: swap` in `fonts.css`; Fraunces has
   SOFT and WONK pinned to 0). Inter is bundled too (both opsz and wght axes kept), so every site renders the same without local fonts.
-  CornerNet is dark by default: `[data-theme="dark"]` in `tokens.css` (from `DARK` in `make-tokens.mjs`) swaps paper, ink,
-  card, the neutral scale and the semantic colours, and adds `--line`, `--band`, `--on-band`, `--shade` for rules, head bands
-  and hard shadows. Buttons are the page's ink (white on dark, black on light); the accent is never a button. The shops do
-  not set `data-theme` and keep their light palettes.
-  CornerNet's display face is Bricolage Grotesque (96 pt optical cut, wdth 75–100, wght 200–800) and its
-  `--font-mono` is Geist Mono; both OFL, same subset, licence texts alongside.
+  CornerNet's look is an Apple-style sheet (Dec 20, 2026): a light grey page (`--paper`), white cards, near-black type,
+  and one blue: `--action` fills buttons (white text on it), `--primary` colours links, `--accent` marks the drawings,
+  tags and focus rings. Light is the default; `[data-theme="dark"]` in `tokens.css` (from `DARK` in `make-tokens.mjs`,
+  set by the header button and kept in the browser) gives a black page with charcoal cards. Cards carry no rule: fill,
+  radius and space separate them, and lines inside a card are solid hairlines. `--line`, `--band`, `--on-band` and
+  `--shade` remain for hairlines and soft head strips. The shops do not set `data-theme` and keep their own palettes.
+  CornerNet's type is the system face (San Francisco on Apple devices) with the bundled Inter as the fallback
+  everywhere else; no Apple font is shipped. Mono (`--font-mono`: the system mono, then Geist Mono) is kept for the
+  exact words sent to a shop and for addresses. Bricolage Grotesque stays in `fonts.css` for `directions.html` only.
+  The last section of `basket/styles.css` ("The look") holds the page-level rules.
 - **Space and shape:** `--s-1` (4 px) … `--s-16` (64 px); `--radius-sm/–/–lg/–xl/–full` per site
   (Ravi's 8, CornerNet 12, Green Leaf 16, Daily Bake 20); `--shadow-1/2/3`.
 - **Motion:** `--dur-fast` 150 ms, `--dur` 220 ms, `--dur-slow` 320 ms, `--ease`; all zero under `prefers-reduced-motion`.
@@ -47,8 +51,8 @@ built site; each page's own `styles.css` holds layout only.
 
 1. The real total is the truth: every money card is a `.receipt` (hairlines, muted labels, bold tabular amounts, the total last and largest).
 2. Unit price wherever two options can be compared: pack chips carry ₹/kg; basket lines carry ₹/kg.
-3. One primary action per section; the accent (marigold) appears once per screen, for savings.
-4. White text only on primaries; ink text on accents; the band (`.band`) only for the hero and footer.
+3. One primary action per section. On the shops the accent appears once per screen, for savings; on CornerNet the one blue is the action, the link and the mark.
+4. White text only on primaries (and on CornerNet's blue); ink text on the shops' accents; the band (`.band`) only for the hero and footer.
 5. Every state has copy: empty, unknown line, waiting, asking, answered, declined, out of stock, missed time, stale, error, success.
 6. No gradients except the soft radial glow behind the hero card (`.band-glow`); no emoji; icons are inline Lucide-style SVG.
 
