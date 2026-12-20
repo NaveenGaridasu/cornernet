@@ -125,6 +125,31 @@ if (isMain) {
       for (const d of drawingBad) console.log(`       drawing text under 14 px: ${d}`);
       await context.close();
     }
+    // With motion on, on a large screen "How it works" is a pinned story: check its steps and drawing
+    // as they look part-way through (step 3) and at the end (step 5).
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
+    await context.addInitScript((t) => { try { localStorage.setItem("cornernet.theme", t); } catch { /* private mode */ } }, theme);
+    const page = await context.newPage();
+    await page.goto(`${BASKET}/`, { waitUntil: "networkidle" });
+    for (const step of [3, 5]) {
+      const ok = await page.evaluate((n) => {
+        const track = document.getElementById("how-track");
+        if (!document.documentElement.classList.contains("has-story") || !track) return false;
+        const top = track.getBoundingClientRect().top + scrollY;
+        const run = track.offsetHeight - track.querySelector(".how-stage").offsetHeight;
+        scrollTo({ top: Math.round(top - 64 + (run * (n - 0.5)) / 5), behavior: "instant" });
+        return true;
+      }, step);
+      await page.waitForTimeout(1800);
+      const result = ok ? await page.evaluate(auditPage) : null;
+      const shown = ok ? await page.evaluate(() => document.getElementById("how").dataset.step) : "none";
+      const bad = !ok || shown !== String(step) ? 1 : result.failures.length + result.drawing.small.length;
+      failed += bad;
+      console.log(`${bad ? "FAIL" : "ok  "} ${theme} 1440px, How it works pinned at step ${shown}: ${ok ? `${result.checked} pieces of text checked` : "the story did not pin"}`);
+      for (const f of result?.failures || []) console.log(`       ${f.rule}: ${f.where} "${f.text}" (${f.detail})`);
+      for (const d of result?.drawing.small || []) console.log(`       drawing text under 14 px: ${d}`);
+    }
+    await context.close();
   }
   await browser.close();
   console.log(failed ? `\n${failed} problem(s)` : "\nall checks passed");

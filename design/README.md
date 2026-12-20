@@ -46,10 +46,15 @@ built site; each page's own `styles.css` holds layout only.
   (`.micro`) and nothing else; every other label is sentence-case sans at 14 px or more (`--fs-12` is 14 px on
   CornerNet). `tools/type-check.mjs` checks this on the rendered page. Bricolage Grotesque stays in `fonts.css` for
   `directions.html` only. The last sections of `basket/styles.css` ("The look" onward) hold the page-level rules.
-- **Motion:** nothing follows the scroll position. The page is complete as written (the build writes the drawings
-  into `index.html`), so it is right with scripts off, before scrolling, for a screen reader and under reduced motion.
-  With scripts on, a `.reveal` block rises once, the first time 40% of it is on screen: 320 ms plus a stagger of at
-  most 160 ms. `tools/motion-check.mjs` proves it at 10 scroll positions. No line crosses text anywhere: a costlier
+- **Motion:** the page is complete as written (the build writes the drawings into `index.html`), so it is right
+  with scripts off, before scrolling, for a screen reader and under reduced motion. With scripts on, a `.reveal`
+  block rises once, the first time 40% of it is on screen (320 ms plus a stagger of at most 160 ms), and its parts
+  may follow in a played-once sequence: each part 600 ms or less, the whole over inside 2 s (the hero's words rise
+  and the lane builds itself, the numbers count up, receipts print a line at a time). The promises band runs slowly
+  sideways and stops under the pointer. The one thing tied to the scroll position is "How it works" on a large
+  screen: it pins, and scrolling steps it from 1 to 5, each step adding one part of the ledger (`how-story.js`).
+  Reduced motion, phones and short windows get the steps and the finished ledger as written.
+  `tools/motion-check.mjs` proves all of it, including 10 scroll positions with nothing caught mid-animation. No line crosses text anywhere: a costlier
   option is greyed, never struck.
 - **Space and shape:** `--s-1` (4 px) … `--s-16` (64 px); `--radius-sm/–/–lg/–xl/–full` per site
   (Ravi's 8, CornerNet 12, Green Leaf 16, Daily Bake 20); `--shadow-1/2/3`.

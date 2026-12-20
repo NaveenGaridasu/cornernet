@@ -221,8 +221,11 @@ if (process.argv.includes("--type-audit")) {
   await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
 }
 if (!NO_SHOTS) {
+  // The sticky header would sit across a tall element picture: hide it for the two shots.
+  await page.evaluate(() => { const bar = document.querySelector(".topbar"); if (bar) bar.style.visibility = "hidden"; });
   await page.locator("#board").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-board.png`) });
   await page.locator("#agent-app").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-chat.png`) });
+  await page.evaluate(() => { const bar = document.querySelector(".topbar"); if (bar) bar.style.visibility = ""; });
 }
 
 // Hand-off: open the first shop's cart link and check its cart filled from the hash.

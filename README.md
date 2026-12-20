@@ -27,7 +27,7 @@ AI key, so it needs one. The quickest free way:
 2. Sign in on OpenRouter (a free account works) and approve. There is nothing to copy or paste, and
    you come back to the page connected to a free model.
 3. Press **Try the example list**, then type **get quotes for my list**. Allow each shop when its
-   approval card appears. The best basket should read **₹748 across three shops, ₹66 cheaper**.
+   approval card appears. The best basket should read **₹748 across three shops, ₹66 less for the same 8 items**.
 
 Good to know:
 
@@ -188,8 +188,8 @@ WCAG AA, stylesheets may not use raw hex, and the accent may only colour large n
 savings ribbon and icons. The report is `design/CONTRAST.md`; the brief is `DESIGN_PROMPT.md`. `tools/audit-shots.mjs` captures every
 screen and state at 1440 and 390 (2×); `tools/delight-frames.mjs` records the motion moments as GIFs
 (needs ffmpeg); `design/REVIEW.md` is the fresh-eyes score sheet with its screens in `shots/review/`. The home's
-line-art scenes are hand-written SVG in `basket/js/scenes.js`; the build writes them into the page, and `basket/js/story.js` plays one short
-reveal per block (nothing follows the scroll position); `tools/motion-check.mjs` screenshots the page at 10 scroll positions and fails if anything is mid-animation, and `tools/type-check.mjs` checks the type rules (14 px, sans labels, 4.5:1) in both themes; `tools/walkthrough.mjs --route-mock <port>` records the seven-frame walkthrough clip from the live site with the scripted model; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in
+line-art scenes are hand-written SVG in `basket/js/scenes.js`; the build writes them into the page, and `basket/js/story.js` plays the reveals and
+the short played-once sequences, and `basket/js/how-story.js` pins "How it works" on a large screen and steps it with the scroll; `tools/motion-check.mjs` checks the timings and the pinned story and screenshots the page at 10 scroll positions, failing if anything is mid-animation, and `tools/type-check.mjs` checks the type rules (14 px, sans labels, 4.5:1) in both themes; `tools/walkthrough.mjs --route-mock <port>` records the seven-frame walkthrough clip from the live site with the scripted model; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in
 
 ## Deploy (4 origins)
 

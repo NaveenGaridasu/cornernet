@@ -157,16 +157,16 @@ export function lane() {
   const prices = price(235, "₹476 · 3 items", "Delivers 2–4 pm", "ravi") + price(620, "₹140 · 4 items", "Delivers 5–7 pm", "greenleaf") + price(980, "₹132 · 2 items", "Delivers 2:30–3 pm", "dailybake");
   const stamp = `
     <g class="lane-stamp">
-      <rect x="440" y="502" width="320" height="68" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.6"/>
+      <rect x="370" y="502" width="460" height="68" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.6"/>
       <text x="600" y="526" text-anchor="middle" ${T} font-size="15" fill="currentColor" opacity="0.8">Best split · 3 shops · all by 7 pm</text>
-      <text x="600" y="555" text-anchor="middle" font-family="var(--font-heading)" font-size="24" font-weight="700" fill="currentColor">₹748 · ₹66 cheaper</text>
+      <text x="600" y="555" text-anchor="middle" font-family="var(--font-heading)" font-size="22" font-weight="700" fill="currentColor">₹748 · ₹66 less for the same 8 items</text>
     </g>`;
-  return `<svg class="scene scene-lane" viewBox="0 -84 1200 664" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, tagged 01, 02 and 03 in each shop's own colour. A shopping list sits above the lane with each item tagged for the shop that sells it, each shop's price stands under it, and the best split across all three shops is marked below: ₹748, ₹66 cheaper.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${list}<g class="lane-prices">${prices}</g>${stamp}</svg>`;
+  return `<svg class="scene scene-lane" viewBox="0 -84 1200 664" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, tagged 01, 02 and 03 in each shop's own colour. A shopping list sits above the lane with each item tagged for the shop that sells it, each shop's price stands under it, and the best split across all three shops is marked below: ₹748, ₹66 less for the same 8 items.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${list}<g class="lane-prices">${prices}</g>${stamp}</svg>`;
 }
 
 /**
  * How it works: a shopkeeper's ledger page on the left and three shop columns on the right, each
- * in its shop's colour. Drawn complete: the list, a dot for each shop that sells an item,
+ * marked with its shop's numbered badge. Drawn complete: the list, a dot for each shop that sells an item,
  * each shop's "Your OK" note and quote, and the split. A line that is cheaper at another shop is
  * greyed, never crossed out.
  */
@@ -201,12 +201,13 @@ export function ledger() {
   const col = (L, id, shop, name, short, lines2, total, note) => `
     <g class="led-col">
       <rect x="${L}" y="62" width="${W}" height="456" rx="8" fill="var(--paper)" ${S} stroke-width="1.6"/>
-      <path d="M${L} 98 v-28 a8 8 0 0 1 8 -8 h${W - 16} a8 8 0 0 1 8 8 v28 Z" fill="var(--shop-${shop})" stroke="none"/>
-      <text x="${L + W / 2}" y="86" text-anchor="middle" ${T} font-size="17.5" font-weight="700" fill="var(--on-shop)">${name}</text>
+      <path d="M${L} 98 h${W}" ${S} stroke-width="1" opacity="0.4"/>
+      <g class="scene-badge"><circle cx="${L + 30}" cy="80" r="16.5" fill="var(--shop-${shop})"/><text x="${L + 30}" y="86" text-anchor="middle" font-family="var(--font-body)" font-size="16.5" font-weight="700" fill="var(--on-shop)">${id}</text></g>
+      <text x="${L + 56}" y="86" ${T} font-size="17.5" font-weight="700" fill="currentColor">${name}</text>
       <text x="${L + W / 2}" y="122" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${short}</text>
     </g>
     <g class="led-consent">
-      <rect x="${L + 14}" y="136" width="${W - 28}" height="56" rx="8" fill="var(--paper)" stroke="var(--shop-${shop})" stroke-width="1.8"/>
+      <rect x="${L + 14}" y="136" width="${W - 28}" height="56" rx="8" fill="var(--paper)" ${S} stroke-width="1.4"/>
       <text x="${L + W / 2}" y="159" text-anchor="middle" ${T} font-size="17.5" font-weight="700" fill="currentColor">Your OK · ${id}</text>
       <text x="${L + W / 2}" y="181" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${note}</text>
     </g>
@@ -227,10 +228,10 @@ export function ledger() {
     <g class="led-split">
       <rect x="62" y="446" width="386" height="62" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.6"/>
       <text x="255" y="469" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">Best split · 3 shops · all by 7 pm</text>
-      <text x="255" y="496" text-anchor="middle" font-family="var(--font-heading)" font-size="23" font-weight="700" fill="currentColor">₹748 · ₹66 cheaper</text>
+      <text x="255" y="496" text-anchor="middle" font-family="var(--font-heading)" font-size="23" font-weight="700" fill="currentColor">₹748 for all 9</text>
     </g>`;
 
-  return `<svg class="scene scene-ledger" viewBox="0 48 1200 484" role="img" aria-label="A ledger page with a nine-item shopping list. A dot in each shop's colour sits beside every item that shop sells. Each shop's column shows a note marked Your OK, then its quote; lines that are cheaper at another shop are greyed. The page marks the best split: ₹748, ₹66 cheaper.">${a}${page}${lines}${cols}${split}</svg>`;
+  return `<svg class="scene scene-ledger" viewBox="0 48 1200 484" role="img" aria-label="A ledger page with a nine-item shopping list. A dot in each shop's colour sits beside every item that shop sells. Each shop's column shows a note marked Your OK, then its quote; lines that are cheaper at another shop are greyed. The page marks the best split: ₹748 for all nine items.">${a}${page}${lines}${cols}${split}</svg>`;
 }
 
 /** The closing still life: a jute bag with the day's staples and its price tag. */

@@ -1047,10 +1047,13 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 #board { padding-top: var(--s-12); }
 
 
-/* ---------- Motion: one reveal, played once ----------
+/* ---------- Motion: played once, and one pinned story ----------
    The page is complete as written. Only when the script has marked the page (.has-reveal; it does not under
    reduced motion) does a .reveal block wait, and it rises once, the first time 40% of it is on screen:
-   320 ms plus a stagger of at most 160 ms, so every reveal is done inside 600 ms. Nothing follows the scroll. */
+   320 ms plus a stagger of at most 160 ms. Inside a block, small parts may follow in a short sequence
+   (each part 600 ms or less, the whole sequence over inside 2 s); every one uses fill-mode "backwards", so
+   when it ends the part is simply in its normal style. The one thing tied to the scroll position is the
+   pinned "How it works" story on a large screen (.has-story, set in how-story.js). */
 .has-reveal .reveal { opacity: 0; translate: 0 12px; }
 .has-reveal .reveal.is-in { opacity: 1; translate: none; transition: opacity 320ms var(--ease) var(--d, 0ms), translate 320ms var(--ease) var(--d, 0ms); }
 @media (prefers-reduced-motion: reduce) { .has-reveal .reveal, .has-reveal .reveal.is-in { opacity: 1; translate: none; transition: none; } }
@@ -1070,15 +1073,16 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 
 /* ---------- Colour with a job ----------
    Teal is CornerNet speaking: actions, links, focus, its own ticks. Marigold marks a saving and nothing else.
-   Each shop keeps its own colour wherever it appears: tag, avatar, row, delivery bar, basket, receipt number. */
+   Each shop keeps its own colour on its marks: tag, avatar, numbered badge, delivery bar. In receipts it is on the badge only. */
 [data-shop="01"], .legend-shop[data-shop="01"], [data-hot="shop:ravi"], [data-shop-id="ravi"] { --shop: var(--shop-ravi); --shop-ink: var(--shop-ravi-ink); --shop-tint: var(--shop-ravi-tint); }
 [data-shop="02"], [data-hot="shop:greenleaf"], [data-shop-id="greenleaf"] { --shop: var(--shop-greenleaf); --shop-ink: var(--shop-greenleaf-ink); --shop-tint: var(--shop-greenleaf-tint); }
 [data-shop="03"], [data-hot="shop:dailybake"], [data-shop-id="dailybake"] { --shop: var(--shop-dailybake); --shop-ink: var(--shop-dailybake-ink); --shop-tint: var(--shop-dailybake-tint); }
 .av { color: var(--on-shop); }
-.legend-shop b, .partner-name, .basket-shop, .timeline-name, .ask-row .ask-shop, .share-shop .privacy-label, .contact-row b { color: var(--shop-ink, inherit); }
+.legend-shop b, .partner-name, .timeline-name, .ask-row .ask-shop, .share-shop .privacy-label { color: var(--shop-ink, inherit); }
 .hero.has-hot .legend-shop.is-hot { text-decoration-color: var(--shop, var(--primary)); }
-.basket[data-hot^="shop:"] .receipt-total, .ask-row[data-hot^="shop:"] .ask-total { color: var(--shop-ink); }
-.rcpt-rows li[data-shop] b { color: var(--shop-ink); }
+/* Receipts (the two in "The difference", the board's baskets and quotes, the data receipt): the shop's colour
+   sits on its numbered badge only. Every price and name is in ink. */
+.rcpt-rows b, .basket .receipt dd, .basket .receipt-total, .ask-row .ask-total, .basket-shop, .contact-row b { color: var(--ink); }
 .quote-slip[data-shop] .quote-slip-head { color: var(--shop-ink); }
 .quote-slip .quote-slip-verdict { background: var(--shop-tint, var(--primary-tint)); color: var(--ink); font-weight: 600; }
 .seal { background: var(--primary-tint); border: 0; }
@@ -1130,3 +1134,92 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .leaves-stays > div:first-child .privacy-label { color: var(--ink); }
 .share-list li::before { background: var(--n5); }
 
+
+/* ---------- Receipt note: the consent line sits under "You pay" ---------- */
+.rcpt-ok { margin: 6px 0 0; font-size: var(--fs-14); color: var(--muted); text-align: right; cursor: default; border-radius: 6px; outline-offset: 2px; }
+.rcpt-ok:focus-visible { outline: 2px solid var(--primary); }
+.rcpt-ok.is-linked { background: var(--primary-tint); color: var(--ink); box-shadow: -8px 0 0 var(--primary-tint), 8px 0 0 var(--primary-tint); }
+.split-grid.has-link .rcpt-ok:not(.is-linked) { color: var(--muted); }
+.hero-ticket dd { text-wrap: balance; }
+.hero-ticket .tick-short { display: none; }
+@media (max-width: 600px) { .hero-ticket .tick-long { display: none; } .hero-ticket .tick-short { display: inline; } } /* where space is tight */
+.how-progress { display: none; }
+
+/* ---------- Played-once motion (only under .has-reveal, so never with scripts off or reduced motion) ---------- */
+@keyframes m-rise { from { opacity: 0; transform: translateY(0.6em); } }
+@keyframes m-up { from { opacity: 0; transform: translateY(28px); } }
+@keyframes m-drop { from { opacity: 0; transform: translateY(-26px); } }
+@keyframes m-pop { from { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.12); } }
+@keyframes m-thump { from { opacity: 0; transform: scale(1.35) rotate(-4deg); } 65% { opacity: 1; transform: scale(0.97) rotate(0.6deg); } }
+@keyframes m-slide { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes m-draw { from { stroke-dashoffset: 1; } }
+@keyframes m-swing { from { transform: rotate(-9deg); } 45% { transform: rotate(5deg); } 75% { transform: rotate(-2deg); } }
+.has-reveal .m-word { display: inline-block; }
+.has-reveal .m-word > span { display: inline-block; animation: m-rise 520ms var(--ease) backwards; animation-delay: calc(80ms + var(--w, 0) * 55ms); }
+
+/* The lane builds itself on arrival: shops rise one by one, their tags pop, the list drops in,
+   the prices land under each shop and the split is stamped last (about 1.9 s in all). */
+.has-reveal .hero-scene .scene g { transform-box: fill-box; transform-origin: 50% 100%; }
+.has-reveal .hero-scene .lane-back { animation: m-up 560ms var(--ease) 60ms backwards; }
+.has-reveal .hero-scene .lane-shop { animation: m-up 560ms var(--ease) backwards; }
+.has-reveal .hero-scene .lane-shop[data-shop="01"] { animation-delay: 160ms; }
+.has-reveal .hero-scene .lane-shop[data-shop="02"] { animation-delay: 300ms; }
+.has-reveal .hero-scene .lane-shop[data-shop="03"] { animation-delay: 440ms; }
+.has-reveal .hero-scene .lane-front .scene-tag { transform-origin: 50% 50%; animation: m-pop 420ms var(--ease) backwards; }
+.has-reveal .hero-scene .lane-front .scene-tag:nth-of-type(1) { animation-delay: 760ms; }
+.has-reveal .hero-scene .lane-front .scene-tag:nth-of-type(2) { animation-delay: 840ms; }
+.has-reveal .hero-scene .lane-front .scene-tag:nth-of-type(3) { animation-delay: 920ms; }
+.has-reveal .hero-scene .lane-list { animation: m-drop 520ms var(--ease) 900ms backwards; }
+.has-reveal .hero-scene .lane-price { animation: m-drop 460ms var(--ease) backwards; }
+.has-reveal .hero-scene .lane-price:nth-child(1) { animation-delay: 1200ms; }
+.has-reveal .hero-scene .lane-price:nth-child(2) { animation-delay: 1290ms; }
+.has-reveal .hero-scene .lane-price:nth-child(3) { animation-delay: 1380ms; }
+.has-reveal .hero-scene .lane-stamp { transform-origin: 50% 50%; animation: m-thump 520ms var(--ease) 1380ms backwards; }
+
+/* The two receipts print a line at a time once they arrive; the stamp lands last. */
+.has-reveal .rcpt.is-in .rcpt-rows li { animation: m-slide 360ms var(--ease) backwards; }
+.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(1) { animation-delay: 200ms; }
+.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(2) { animation-delay: 270ms; }
+.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(3) { animation-delay: 340ms; }
+.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(4) { animation-delay: 410ms; }
+.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(5) { animation-delay: 480ms; }
+.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(6) { animation-delay: 550ms; }
+.has-reveal .rcpt.is-in .rcpt-total, .has-reveal .rcpt.is-in .rcpt-ok, .has-reveal .rcpt.is-in .rcpt-note { animation: m-slide 360ms var(--ease) 660ms backwards; }
+.has-reveal .rcpt.is-in .rcpt-stamp { animation: m-thump 520ms var(--ease) 900ms backwards; }
+.has-reveal .split-arrow.is-in path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: m-draw 600ms var(--ease) 200ms backwards; }
+
+/* The old-way icons pop, the closing bag's price tag swings once, the five steps arrive in turn. */
+.has-reveal .problem-grid li.is-in .problem-art svg { animation: m-pop 460ms var(--ease) calc(var(--d, 0ms) + 160ms) backwards; }
+.has-reveal .cta-scene.is-in .sl-tag { transform-box: fill-box; transform-origin: 50% 0; animation: m-swing 600ms var(--ease) 300ms backwards; }
+
+/* The promises band runs slowly sideways (a copy of the list follows it, hidden from screen readers).
+   It stops while the pointer or the keyboard is on it, and it never runs under reduced motion. */
+.claims-band.is-marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.claims-band.is-marquee .claims-run { display: flex; width: max-content; animation: m-marquee 42s linear infinite; }
+.claims-band.is-marquee .claims { flex-wrap: nowrap; width: auto; max-width: none; margin: 0; padding: 0 16px; gap: 32px; justify-content: flex-start; }
+.claims-band.is-marquee:hover .claims-run, .claims-band.is-marquee:focus-within .claims-run { animation-play-state: paused; }
+@keyframes m-marquee { to { transform: translateX(-50%); } }
+
+/* ---------- How it works, pinned (large screens with motion only; see how-story.js) ----------
+   The section is a tall track; the stage sticks under the header while the reader scrolls through it.
+   The scroll position picks the step (1 to 5); each step adds one part of the ledger, with a 400 ms
+   change. The thin bar under the drawing follows the scroll. Everywhere else the five steps and the
+   finished ledger are shown as they are written. */
+.has-story .how-track { height: calc(100vh + 5 * 62vh); }
+.has-story .how-stage { position: sticky; top: var(--bar, 64px); height: calc(100vh - var(--bar, 64px)); display: flex; flex-direction: column; justify-content: center; gap: var(--s-4); }
+.has-story .how-steps { margin: 0; }
+.has-story .how-steps li { background: transparent; box-shadow: inset 0 0 0 1px var(--n2); transition: background 400ms var(--ease), box-shadow 400ms var(--ease); }
+.has-story .how-steps li::before { background: var(--n2); color: var(--ink); transition: background 400ms var(--ease), color 400ms var(--ease); }
+.has-story .how-steps li h3, .has-story .how-steps li p { color: var(--muted); transition: color 400ms var(--ease); }
+.has-story .how-steps li.is-now { background: var(--card); box-shadow: inset 0 0 0 2px var(--primary); }
+.has-story .how-steps li.is-now h3, .has-story .how-steps li.is-done h3 { color: var(--ink); }
+.has-story .how-steps li.is-done::before, .has-story .how-steps li.is-now::before { background: var(--primary); color: var(--on-primary); }
+.has-story .how-scene { position: relative; }
+.has-story .how-progress { display: block; position: absolute; left: clamp(14px, 2.2vw, 28px); right: clamp(14px, 2.2vw, 28px); bottom: 10px; height: 3px; border-radius: 3px; background: var(--n2); overflow: hidden; }
+.has-story .how-progress span { display: block; height: 100%; width: 100%; background: var(--primary); transform-origin: left center; transform: scaleX(var(--ps, 0)); }
+.has-story .scene-ledger :is(.led-dot, .led-col, .led-consent, .led-quote, .led-split) { transition: opacity 400ms var(--ease), transform 400ms var(--ease); transform-box: fill-box; transform-origin: 50% 0; }
+.has-story #how[data-step="1"] .scene-ledger :is(.led-dot, .led-col, .led-consent, .led-quote, .led-split),
+.has-story #how[data-step="2"] .scene-ledger :is(.led-consent, .led-quote, .led-split),
+.has-story #how[data-step="3"] .scene-ledger :is(.led-quote, .led-split),
+.has-story #how[data-step="4"] .scene-ledger .led-split { opacity: 0; transform: translateY(10px); }
+.has-story .how-key { margin-top: var(--s-6); }

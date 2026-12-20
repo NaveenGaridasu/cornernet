@@ -249,11 +249,11 @@ is live since Dec 20, so the video will match the site a judge opens.
 
 | Clip | For | What to record | Notes |
 | --- | --- | --- | --- |
-| A | 0:00 | CornerNet from the top, held still for 4 s, then one slow scroll to the end of the lane drawing | Nothing moves with the scroll now, so any scroll speed is fine and a cut can land anywhere |
+| A | 0:00 | CornerNet from the top: let the hero build itself (about 2 s), hold 2 s, then one slow scroll to the end of the lane drawing; then scroll slowly through "How it works" so it steps 1 to 5 | Start recording before the page loads so the hero build is in the clip. In "How it works", pause a beat on each step |
 | B | 0:12 | Each shop's home page for 3 s (Ravi, Green Leaf, Daily Bake), tabs already open | Shops are unchanged |
 | C | 0:26 | Press "Try the example list"; hold on the item chips, then on "Who sees what" | The chips carry each shop's colour (R, G, D): point at them |
 | D | 0:44 | Type "get quotes for my list"; the first consent card; Allow | Real run with your key; cut the waits, do not speed up |
-| E | 0:56 | Allow the other two; the three shop rows turning to "Answered · verified" | Each row's total is in its shop's colour |
+| E | 0:56 | Allow the other two; the three shop rows turning to "Answered · verified" | Each row carries its shop's R, G or D badge; the totals are in ink |
 | F | 1:10 | The winner card (₹748, the marigold "₹66 less" pill), the delivery bars, then the three baskets | Marigold appears only on the saving: let it sit for a second |
 | G | 1:30 | Press "Order at Ravi Kirana Stores"; the shop's cart | |
 | H | 1:40 | Data receipt, then back to the top of CornerNet | End on the headline, held for 3 s |

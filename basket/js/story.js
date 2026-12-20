@@ -2,11 +2,14 @@
 // and the hovers that explain the lane and the two receipts. No numbers are computed here, and
 // the list, board, assistant and receipt sections are untouched.
 //
-// Motion rule: nothing is tied to the scroll position. The page is complete as written (the build
-// puts the drawings in the HTML), so it is right with scripts off, before any scrolling, for a
-// screen reader and under reduced motion. With scripts on, a block marked .reveal plays one
-// short rise (under 600 ms with its delay) the first time 40% of it is on screen, and then stays.
+// Motion rule: the page is complete as written (the build puts the drawings in the HTML), so it is
+// right with scripts off, before any scrolling, for a screen reader and under reduced motion. With
+// scripts on, a block marked .reveal plays one short rise the first time 40% of it is on screen, and
+// its parts may follow in a short sequence (styles.css); each plays once and then stays. The hero's
+// words rise and its numbers count up once on arrival, and the promises band runs slowly sideways.
+// The one thing tied to the scroll position is the pinned "How it works" story (how-story.js).
 import { lane, ledger, stillLife, street, problemIcon, wordmark } from "./scenes.js";
+import { startHowStory } from "./how-story.js";
 
 const byId = (id) => document.getElementById(id);
 const media = (q) => typeof matchMedia === "function" && matchMedia(q).matches;
@@ -25,14 +28,14 @@ function mountScenes() {
 }
 
 /**
- * The one reveal. A .reveal block waits (hidden) only once this script has marked the page, and
+ * The reveal. A .reveal block waits (hidden) only once this script has marked the page, and
  * rises into place the first time 40% of it is on screen (for a block taller than the screen: once
  * it fills 40% of the screen). Each plays once. Reduced motion, or a browser without
  * IntersectionObserver, skips the waiting state altogether.
  */
 function revealOnScroll() {
   const root = document.documentElement;
-  const targets = [...document.querySelectorAll(".reveal")];
+  const targets = [...document.querySelectorAll(".reveal, [data-play]")]; // [data-play]: never hidden, only told when to play
   if (!("IntersectionObserver" in window) || media("(prefers-reduced-motion: reduce)")) return;
   const seen = (entry) => entry.isIntersecting && (entry.intersectionRatio >= 0.4 || entry.intersectionRect.height >= innerHeight * 0.4);
   const io = new IntersectionObserver((entries) => {
@@ -120,7 +123,7 @@ function receiptLinks() {
     same: "The same 8 items cost ₹736 here: ₹66 less than ₹802. Every fee is counted on both sides.",
     ok: "You said OK three times. Each shop got only its own items and your PIN area.",
   };
-  const rows = [...grid.querySelectorAll("li[data-link]")];
+  const rows = [...grid.querySelectorAll("[data-link]")];
   const light = (keys) => {
     grid.classList.toggle("has-link", Boolean(keys));
     for (const row of rows) row.classList.toggle("is-linked", Boolean(keys) && row.dataset.link.split(" ").some((k) => keys.includes(k)));
@@ -159,9 +162,79 @@ function themeToggle() {
   });
 }
 
+const still = () => !("IntersectionObserver" in window) || media("(prefers-reduced-motion: reduce)");
+
+/**
+ * The hero headline arrives a word at a time. Each word is wrapped in two spans; the text, its
+ * line break and what a screen reader hears are unchanged. Plays once, on load.
+ */
+function wordRise() {
+  const h1 = byId("hero-heading");
+  if (!h1 || still()) return;
+  let i = 0;
+  for (const node of [...h1.childNodes]) {
+    if (node.nodeType !== 3) continue;
+    const frag = document.createDocumentFragment();
+    for (const part of node.textContent.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) { frag.append(part); continue; }
+      const outer = document.createElement("span");
+      outer.className = "m-word";
+      const inner = document.createElement("span");
+      inner.textContent = part;
+      inner.style.setProperty("--w", String(i++));
+      outer.append(inner);
+      frag.append(outer);
+    }
+    node.replaceWith(frag);
+  }
+}
+
+/** Numbers marked data-count count up from zero once, on load (600 ms). The HTML holds the final number. */
+function countUp() {
+  if (still()) return;
+  for (const node of document.querySelectorAll("[data-count]")) {
+    const end = Number(node.dataset.count);
+    const prefix = node.dataset.prefix || "";
+    if (!Number.isFinite(end)) continue;
+    const t0 = performance.now() + 250;
+    const tick = (now) => {
+      const k = Math.min(1, Math.max(0, (now - t0) / 600));
+      node.textContent = `${prefix}${Math.round(end * (1 - (1 - k) ** 3))}`;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    node.textContent = `${prefix}0`;
+    requestAnimationFrame(tick);
+  }
+}
+
+/**
+ * The promises band runs slowly sideways: the list is followed by a copy of itself (hidden from
+ * screen readers) and the pair slides by half its width, forever. It stops under the pointer or the
+ * keyboard (styles.css). With scripts off or reduced motion the list simply sits, centred.
+ */
+function marquee() {
+  const band = document.querySelector(".claims-band");
+  const list = band?.querySelector(".claims");
+  if (!band || !list || still()) return;
+  const run = document.createElement("div");
+  run.className = "claims-run reveal";
+  list.classList.remove("reveal", "wrap");
+  const copy = list.cloneNode(true);
+  copy.setAttribute("aria-hidden", "true");
+  copy.removeAttribute("aria-label");
+  list.replaceWith(run);
+  run.append(list, copy);
+  band.classList.add("is-marquee");
+}
+
 function start() {
   mountScenes();
+  wordRise();
+  countUp();
+  marquee();
   revealOnScroll();
+  startHowStory();
   laneHover();
   receiptLinks();
   themeToggle();

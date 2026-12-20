@@ -41,8 +41,8 @@
           <p class="micro">Open agentic web · Lakeview Layout</p>
           <h1 id="hero-heading">Every shop on your lane.<br>No app in between.</h1>
           <dl class="hero-ticket" id="hero-ticket" aria-label="The example basket">
-            <div><dt>Example list</dt><dd>9 items</dd></div>
-            <div><dt>You pay</dt><dd><span class="num-accent">₹748</span> · save ₹66</dd></div>
+            <div><dt>Example list</dt><dd><span data-count="9">9</span> items</dd></div>
+            <div><dt>You pay</dt><dd><span class="num-accent" data-count="748" data-prefix="₹">₹748</span><span class="tick-long"> · ₹66 less for the same 8 items</span><span class="tick-short"> for all 9</span></dd></div>
             <div><dt>Delivery</dt><dd>all by 7 pm</dd></div>
           </dl>
         </div>
@@ -103,9 +103,9 @@
               <li data-link="delivery" tabindex="0"><span>delivery and packing · Daily Bake only</span><b>₹20</b></li>
               <li class="rcpt-same" data-link="same" tabindex="0"><span>The same 8 items</span><b><span class="num-accent">₹736</span></b></li>
               <li data-link="coriander" tabindex="0"><span>plus · Green Leaf's mint for the missing coriander</span><b>₹12</b></li>
-              <li data-link="ok" tabindex="0"><span>asked only after your OK</span><b>3 shops</b></li>
             </ul>
             <p class="rcpt-total"><span>You pay · 9 items</span><b>₹748</b></p>
+            <p class="rcpt-ok" data-link="ok" tabindex="0">Asked only after your OK · 3 shops</p>
             <p class="rcpt-note">3 shops, all by 7 pm. The same 8 items for ₹66 less, plus mint. One ₹20 fee, shown up front.</p>
             <span class="rcpt-stamp">₹66 less · same 8 items</span>
           </article>
@@ -137,6 +137,8 @@
           <p class="micro">How it works</p>
           <h2 id="how-heading">Five steps. You say OK before any shop is asked.</h2>
         </div>
+        <div class="how-track" id="how-track">
+        <div class="how-stage">
         <ol class="how-steps" aria-label="How it works, step by step">
           <li class="reveal" style="--d: 0ms"><h3>Write your list</h3><p>Type it any way you like.</p></li>
           <li class="reveal" style="--d: 40ms"><h3>Each shop sees only its items</h3><p>No shop has been asked yet.</p></li>
@@ -144,7 +146,9 @@
           <li class="reveal" style="--d: 120ms"><h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p></li>
           <li class="reveal" style="--d: 160ms"><h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p></li>
         </ol>
-        <div class="how-scene reveal" id="story-scene">{{SCENE_LEDGER}}</div>
+        <div class="how-scene reveal" id="story-scene">{{SCENE_LEDGER}}<div class="how-progress" aria-hidden="true"><span></span></div></div>
+        </div>
+        </div>
         <p class="how-key reveal">In the drawing: each shop has its own colour. A dot beside an item is a shop that sells it. A greyed line is cheaper at another shop, or out of stock.</p>
       </div>
     </section>
@@ -164,7 +168,7 @@
     </section>
 
     <section class="cta" aria-labelledby="cta-heading">
-      <div class="cta-scene" id="cta-scene" aria-hidden="true">{{SCENE_STILL}}</div>
+      <div class="cta-scene" id="cta-scene" data-play aria-hidden="true">{{SCENE_STILL}}</div>
       <div class="wrap cta-inner reveal">
         <p class="micro">Try it</p>
         <h2 id="cta-heading">Try it with your list</h2>
