@@ -473,7 +473,7 @@ their own palettes.
   the shops don't use, so they look the same. Redeploy them with the next shop change.
 - Still in colour: `shots/gallery/stand-ins/*.scripted.png` (awaiting the real-key run anyway).
 
-## Black and white like Apple (Dec 21: built and checked locally, not deployed)
+## Black and white like Apple (Dec 21: deployed to CornerNet, not pushed yet)
 
 Owner, on the live black-and-white site: "but it's not black and white like apple". Asked which Apple look; owner
 chose **black + white bands** (like Apple's Pro pages).
@@ -489,7 +489,11 @@ chose **black + white bands** (like Apple's Pro pages).
 - Checks: contrast 213 pairs (light, dark, black band), `npm test`, shop validator, motion (light, dark), type,
   site-check 48/48, voice, replay, e2e plain (type audit both themes), decline, shop down, misread: all pass.
   Pictures: `shots/apple-bw-2026-12-21/`.
-- After a deploy: retake the gallery, cover and walkthrough clip.
+- Deployed to CornerNet (owner's yes; Cloudflare had signed out, the owner signed back in to the right account).
+  Gallery (01, 02, 08, 09, phone parts) and walkthrough clip retaken from live; the cover is now a black band too,
+  with its eyebrow in sentence case (`tools/gallery.mjs`). The clip went live in a second upload. After both:
+  CornerNet live matches the build, site-check (prod) 48/48, motion, type and voice checks on live pass, live clip
+  equals the repo's.
 
 ## Next
 

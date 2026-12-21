@@ -126,12 +126,12 @@ const cover = await open(1600, 900, 1);
 await cover.goto(`${SITES.cornernet}/`);
 await ready(cover);
 await cover.evaluate(([sceneUrl, logoSvg, site]) => {
-  const eyebrow = "font-family:var(--font-mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)";
+  const eyebrow = "font:600 21px/1.2 var(--font-body);letter-spacing:-.01em;color:var(--muted)"; // Apple's way: sentence case, no mono
   const label = "font:400 17px/1.2 var(--font-body);color:var(--muted)";
   const stat = (k, v) => `<div><div style="${label}">${k}</div><div style="margin-top:8px;font:600 28px/1.1 var(--font-body);letter-spacing:-.02em;color:var(--ink)">${v}</div></div>`;
   const save = '<span style="display:inline-block;margin-left:10px;padding:5px 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 19px/1.2 var(--font-body);letter-spacing:0;vertical-align:4px">₹66 less for the same 8 items</span>';
   document.body.innerHTML = `
-  <div style="position:fixed;inset:0;z-index:99999;background:var(--card);color:var(--ink);overflow:hidden">
+  <div class="band-black" style="position:fixed;inset:0;z-index:99999;background:var(--paper);color:var(--ink);overflow:hidden">
     <div style="position:absolute;left:80px;top:60px;display:flex;align-items:center;gap:14px;font:600 30px/1 var(--font-heading);letter-spacing:-.02em"><span style="width:44px;height:44px;display:block;--primary:var(--action);--accent:var(--on-action)">${logoSvg.replace("<svg ", '<svg width="44" height="44" ')}</span>CornerNet</div>
     <div style="position:absolute;right:80px;top:74px;${eyebrow}">Four open agentic websites · one basket</div>
     <h1 style="position:absolute;left:76px;top:150px;margin:0;font:600 104px/1 var(--font-heading);letter-spacing:-.035em;color:var(--ink)">Every corner shop,<br>one private basket</h1>
