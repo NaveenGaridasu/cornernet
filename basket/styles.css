@@ -298,7 +298,7 @@
 
 /* The closing sheet is the page turned over: white with black buttons on the dark theme, ink with white ones on the light. */
 body { --paper-sheet: var(--paper); --ink-sheet: var(--ink); }
-.cta { --paper: var(--ink-sheet); --ink: var(--paper-sheet); --line: var(--paper-sheet); --shade: var(--paper-sheet); background: var(--paper); color: var(--ink); border-bottom: 0; }
+.cta { border-bottom: 0; }
 .cta::before { opacity: 0.35; }
 .cta .micro, .cta .lead, .cta h2, .cta .link-arrow { color: var(--ink); }
 .cta .micro { opacity: 0.8; } .cta .lead { opacity: 0.78; }
@@ -726,11 +726,11 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
 
 
 /* ---------- The look ----------
-   Black and white (owner, Dec 20): black ink in the system face on white cards over a light grey sheet, greys for
-   secondary text and rules, and no other colour. Actions, links, savings and the shops' marks are all black; the
-   shops are told apart by their numbers and letters. Cards are filled and round with no rule; lines inside them are
-   solid hairlines. Sections sit on white and light grey in turn; the dark sheet is the same, reversed. Mono capitals
-   are for the small section eyebrows only. This layer is last, so it has the final word on shape and type. */
+   Black and white the way Apple does it (owner, Dec 20-21): Apple's near-black ink in the system face on white and
+   Apple's light grey (both from design/make-tokens.mjs), and true black bands (.band-black: the header, the hero and its promises,
+   "How it works", the closing call) with off-white type. No other colour: actions, links, savings and the shops' marks
+   are the ink; the shops are told apart by their numbers and letters. Cards are filled and round with no rule. No
+   mono capitals anywhere: labels are sentence case in the system face. This layer is last, so it has the final word. */
 :root { --fs-12: 0.875rem; /* nothing on CornerNet is set under 14 px */ --radius: 12px; --radius-sm: 8px; --radius-lg: 18px; --radius-xl: 28px; --wrap: 1080px;
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.1); --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.08); --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.16);
   --pad-section: clamp(72px, 11vh, 132px); --pad-card: clamp(20px, 2.4vw, 32px); }
@@ -741,7 +741,7 @@ body { font-size: 1.0625rem; line-height: 1.47; letter-spacing: -0.012em; --c-pa
 [data-theme="dark"] .assistant { background: var(--paper); }
 .split, .problems, .grid-2, .grid-2 > :first-child, .assistant, #list, #board, #receipt, .topbar { border: 0; }
 /* White and ivory in turn (light sheet only): inside a white section the cards take the page's ivory. */
-:root:not([data-theme="dark"]) :is(.hero, .claims-band, .problems, .uses, .assistant) { --paper: var(--c-card); --card: var(--c-paper); background: var(--paper); }
+:root:not([data-theme="dark"]) :is(.problems, .uses, .assistant) { --paper: var(--c-card); --card: var(--c-paper); background: var(--paper); }
 .split, .problems, .uses, .how { padding-block: var(--pad-section); }
 #list, #assistant, #receipt { padding-block: clamp(64px, 9vh, 112px); }
 #board { padding-block: 0 clamp(64px, 9vh, 112px); }
@@ -749,19 +749,18 @@ body { font-size: 1.0625rem; line-height: 1.47; letter-spacing: -0.012em; --c-pa
 /* Type: semibold headlines, tight; plain sentence-case labels. */
 h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 .hero h1, .split h2, .problems h2, .how h2, .uses h2, .cta h2, #list-heading, #board-heading, #assistant-heading, #receipt-heading { font-weight: 600; letter-spacing: -0.018em; line-height: 1.07; }
-.hero h1 { font-size: clamp(38px, 5.4vw, 76px); }
+.hero h1 { font-size: clamp(40px, 5.6vw, 80px); letter-spacing: -0.025em; }
 .split h2, .problems h2, .how h2, .uses h2, .cta h2 { font-size: clamp(32px, 4vw, 56px); }
 #list-heading, #board-heading, #assistant-heading, #receipt-heading { font-size: clamp(30px, 3.2vw, 44px); }
 .problem-grid h3, .use-list h3 { font-weight: 600; font-size: var(--fs-22); letter-spacing: -0.015em; line-height: 1.2; }
 .lead { font-size: clamp(var(--fs-18), 1.55vw, 1.4rem); line-height: 1.4; letter-spacing: -0.005em; color: var(--muted); }
 .problem-fix b, .hero-ticket dt, .ticker, .ticker-label, .footer-demo, .rcpt-head, .rcpt-note, .split-note, .quote-slip .quote-slip-head, .quote-slip .quote-slip-verdict, .partner .partner-items, .line-why, .line-why::before, .replay-label b, .replay-time, .replay-tag, .replay-stamp, .receipt-list time, .receipt-list .receipt-time, .tagn, .av, .clock, .clock-toggle, .timeline-tick, .badge-save, .winner-badges .pill:not(.pill-danger), .winner-badge, .ai-steps li::marker { font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
-/* The one place for mono capitals: the small eyebrow over a section. */
-.micro { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s-3); }
+/* The eyebrow over a section, as Apple sets it: sentence case, semibold, in the system face. */
+.micro { font-family: var(--font-body); font-size: clamp(1.0625rem, 1.4vw, 1.3125rem); font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--muted); margin-bottom: var(--s-3); }
 .micro span { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
 
 /* Header: slim, see-through, a small teal pill. */
 .topbar { background: color-mix(in srgb, var(--paper) 78%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
-:root:not([data-theme="dark"]) .topbar { --paper: var(--c-card); }
 .topbar-inner { min-height: 52px; }
 .logo { font-size: var(--fs-18); font-weight: 600; letter-spacing: -0.02em; }
 .logo svg { width: 26px; height: 26px; --primary: var(--action); --accent: var(--on-action); }
@@ -977,7 +976,8 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 #agent-app .ns-msg { border-radius: 20px; padding: 10px 16px; font-size: 1.0625rem; line-height: 1.4; }
 #agent-app .ns-msg.user { background: var(--action); color: var(--on-action); border-bottom-right-radius: 6px; }
 #agent-app .ns-msg.bot { background: var(--paper); border-bottom-left-radius: 6px; }
-:root:not([data-theme="dark"]) #agent-app .ns-chat .ns-msg.bot, [data-theme="dark"] #agent-app .ns-msg.bot { background: color-mix(in srgb, var(--ink) 8%, var(--card)); }
+:root:not([data-theme="dark"]) #agent-app .ns-chat .ns-msg.bot { background: color-mix(in srgb, var(--ink) 8%, var(--card)); }
+[data-theme="dark"] #agent-app .ns-msg.bot { background: var(--primary-tint); } /* the checked grey tint: small grey text passes on it */
 #agent-app .ns-send, #agent-app #ns-apply, #agent-app .ns-consent-actions button:not(.ghost), #agent-app .ns-start-actions button, #agent-app .ns-settings-body button:not(.ghost) { background: var(--action); color: var(--on-action); border: 0; border-radius: var(--radius-full); font-weight: 400; }
 #agent-app #ns-connect-otari, #agent-app #ns-connect-openrouter, #agent-app #ns-newchat, #agent-app button.ghost, #agent-app .ns-settings-body button.ghost, #agent-app .ns-consent-actions button.ghost { background: transparent !important; color: var(--primary) !important; border: 1px solid var(--primary) !important; border-radius: var(--radius-full); font-weight: 400; }
 #agent-app .ns-consent { border: 0; border-radius: var(--radius-lg); }
@@ -1123,10 +1123,6 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 
 .timeline-tick { font-size: var(--fs-14); }
 
-/* The closing card: deep ink on the light sheet (with an ivory button), a plain card on the dark one. */
-:root:not([data-theme="dark"]) .cta .btn-accent, :root:not([data-theme="dark"]) .cta .hero-actions .btn-accent:hover { background: var(--ink); color: var(--paper); opacity: 1; }
-:root:not([data-theme="dark"]) .cta .hero-actions .btn-accent:hover { opacity: 0.88; }
-[data-theme="dark"] .cta { --paper: var(--c-card); --ink: var(--ink-sheet); --line: var(--ink-sheet); --shade: var(--ink-sheet); }
 .share-shop { border-radius: 0; }
 .topbar { background: color-mix(in srgb, var(--paper) 90%, transparent); }
 /* Who sees what: what a shop gets is plain ink; what no shop gets keeps the green. */
@@ -1226,3 +1222,11 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 /* Black and white: the item pictures are shared with the shops' own sites, where they keep their colour; on
    CornerNet they are shown in greys. */
 .chip-art, .empty-art { filter: grayscale(1); }
+
+/* ---------- Black bands ----------
+   The header, the hero and its promises, "How it works" and the closing call sit on true black (tokens in
+   design/tokens.css, .band-black). The doubled class outranks the older per-section backgrounds. */
+.band-black.band-black { background: var(--paper); color: var(--ink); }
+.topbar.band-black { background: color-mix(in srgb, #000 88%, transparent); box-shadow: none; }
+.claims-band.band-black { box-shadow: inset 0 1px 0 var(--n3); }
+.cta.band-black .micro, .cta.band-black .lead { color: var(--muted); }

@@ -33,8 +33,11 @@ built site; each page's own `styles.css` holds layout only.
   Fraunces, Nunito and Plus Jakarta Sans are self-hosted under `design/fonts/` (OFL, variable,
   Latin subset plus ₹, woff2, `@font-face` with `font-display: swap` in `fonts.css`; Fraunces has
   SOFT and WONK pinned to 0). Inter is bundled too (both opsz and wght axes kept), so every site renders the same without local fonts.
-  CornerNet's look (owner, Dec 20, 2026) is **black and white**: black ink (`#111111`) on white cards over a light grey
-  sheet (`--paper` `#F4F4F4`), greys for secondary text (`--muted`) and rules, and no other colour. `--action`,
+  CornerNet's look (owner, Dec 20-21, 2026) is **black and white the way Apple does it**: Apple's near-black ink
+  (`#1D1D1F`) on white and Apple's light grey (`--paper` `#F5F5F7`), secondary text `#636366`, and true black bands
+  (`.band-black`, from `BLACK` in `make-tokens.mjs`: `#000` with `#F5F5F7` type and `#1D1D1F` cards) for the header,
+  the hero and its promises, "How it works" and the closing call. No other colour, no mono type and no set capitals
+  anywhere (`tools/type-check.mjs` enforces both); eyebrows are sentence case and semibold. `--action`,
   `--primary` and `--accent` are all the ink, so buttons, links, focus rings, the savings pill and the best-split mark
   are black (white text on them). The shops' marks on CornerNet (`--shop-<id>`, from `CN_MONO`) are black too, with the
   shop's number (01, 02, 03) or letter (R, G, D) in white: the shops are told apart by those, never by colour. Status

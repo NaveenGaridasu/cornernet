@@ -8,7 +8,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PALETTES, SEMANTIC, DARK, SEMANTIC_DARK, SHOP_INK_DARK, CN_MONO, lineTokens, mix } from "./make-tokens.mjs";
+import { PALETTES, SEMANTIC, DARK, BLACK, SEMANTIC_DARK, SHOP_INK_DARK, CN_MONO, lineTokens, mix } from "./make-tokens.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lum = (h) => { const c = h.replace("#", ""); const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -62,9 +62,9 @@ for (const [site, p] of Object.entries(PALETTES)) {
   pair(site, "ink on n2", p.ink, mix(p.paper, p.ink, 0.09));
 }
 
-// 1b. CornerNet's dark theme: the same pairs on the dark sheet, plus the white button and the head band.
-{
-  const p = DARK, site = "cornernet-dark", t = lineTokens(p, true);
+// 1b. CornerNet's dark theme and its black bands: the same pairs on each dark sheet, plus the white button and the head band.
+for (const [p, site, m, marker] of [[DARK, "cornernet-dark", CN_MONO.dark, '[data-theme="dark"] {'], [BLACK, "cornernet-black-band", CN_MONO.black, ".band-black {"]]) {
+  const t = lineTokens(p, true);
   pair(site, "ink on paper", p.ink, p.paper);
   pair(site, "ink on card", p.ink, p.card);
   pair(site, "muted on paper", p.muted, p.paper);
@@ -79,17 +79,19 @@ for (const [site, p] of Object.entries(PALETTES)) {
   for (const [k, c] of Object.entries(SHOP_INK_DARK)) {
     pair(site, `${k}'s colour as text on paper`, c, p.paper);
     pair(site, `${k}'s colour as text on card`, c, p.card);
-    pair(site, `ink on ${k}'s tint`, p.ink, CN_MONO.dark.tint);
-    pair(site, `${k}'s letter on its mark (avatar, tag)`, CN_MONO.dark.onMark, CN_MONO.dark.mark);
+    pair(site, `ink on ${k}'s tint`, p.ink, m.tint);
+    pair(site, `${k}'s letter on its mark (avatar, tag)`, m.onMark, m.mark);
   }
-  pair(site, "ink on accent-tint", p.ink, mix(p.card, p.accent, 0.14));
-  pair(site, "ink on primary-tint", p.ink, mix(p.card, p.primary, 0.12));
+  pair(site, "ink on accent-tint", p.ink, m.tint);
+  pair(site, "ink on primary-tint", p.ink, m.tint);
+  pair(site, "muted on accent-tint (the consent card)", p.muted, m.tint);
   pair(site, "on-band on band", t.onBand, t.band);
   pair(site, "muted on band", p.muted, t.band);
   pair(site, "rule against paper (non-text)", t.line, p.paper, 1.3);
   for (const [k, c] of Object.entries(SEMANTIC_DARK)) {
     pair(site, `${k} on its tint`, c, mix(p.card, c, 0.12));
-    pair(site, `${k} on its grey tint`, c, CN_MONO.dark.tint);
+    pair(site, `${k} on its grey tint`, c, m.tint);
+    pair(site, `muted on ${k}'s grey tint`, p.muted, m.tint);
     pair(site, `${k} on paper`, c, p.paper);
     pair(site, `${k} on card`, c, p.card);
   }
@@ -98,8 +100,8 @@ for (const [site, p] of Object.entries(PALETTES)) {
   pair(site, "ink on n1", p.ink, mix(p.paper, p.ink, 0.04));
   pair(site, "ink on n2", p.ink, mix(p.paper, p.ink, 0.09));
   for (const [k, v] of [["ink", p.ink], ["primary", p.primary], ["paper", p.paper], ["card", p.card], ["muted", p.muted]]) {
-    const block = ((await readFile(path.join(ROOT, "design/tokens.css"), "utf8")).split('[data-theme="dark"]')[1] || "").split("}")[0];
-    if (!block.includes(`--${k}: ${v};`)) failures.push(`design/tokens.css: dark --${k} is not ${v}; run node design/make-tokens.mjs`);
+    const block = ((await readFile(path.join(ROOT, "design/tokens.css"), "utf8")).split(marker)[1] || "").split("}")[0];
+    if (!block.includes(`--${k}: ${v};`)) failures.push(`design/tokens.css: ${site} --${k} is not ${v}; run node design/make-tokens.mjs`);
   }
 }
 

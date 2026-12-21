@@ -8,12 +8,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PALETTES = {
-  // CornerNet: black and white (owner, Dec 20). Black ink on white cards over a light grey sheet, greys for the
-  // secondary text and rules, and nothing else: actions, links, savings and the three shops are all black. The shops
-  // are told apart by their numbered badges (01, 02, 03) and letters (R, G, D), never by colour. The type is the
-  // system face (San Francisco on Apple devices) with Inter, which the site hosts itself, everywhere else.
-  cornernet: { name: "CornerNet", mood: "Black and white", ink: "#111111", primary: "#111111", accent: "#111111", onAccent: "#FFFFFF", paper: "#F4F4F4", muted: "#595959",
-    action: "#111111", onAction: "#FFFFFF",
+  // CornerNet: black and white the way Apple does it (owner, Dec 20-21). Apple's near-black ink (#1D1D1F) on white
+  // and Apple's light grey (#F5F5F7), with true black bands (BLACK, below) for the header, the hero, "How it works" and
+  // the closing call. Actions, links, savings and the three shops are all the ink; the shops are told apart by their
+  // numbered badges (01, 02, 03) and letters (R, G, D), never by colour. The type is the system face (San Francisco on
+  // Apple devices) with Inter, which the site hosts itself, everywhere else.
+  cornernet: { name: "CornerNet", mood: "Black and white, Apple's neutrals", ink: "#1D1D1F", primary: "#1D1D1F", accent: "#1D1D1F", onAccent: "#FFFFFF", paper: "#F5F5F7", muted: "#636366",
+    action: "#1D1D1F", onAction: "#FFFFFF",
     fontBody: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Inter Variable", "Helvetica Neue", "Segoe UI", Arial, sans-serif', fontHeading: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Inter Variable", "Helvetica Neue", "Segoe UI", Arial, sans-serif',
     fontMono: '"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace', radius: 12 },
   ravi: { name: "Ravi Kirana Stores", mood: "Turmeric & terracotta", ink: "#2A1810", primary: "#9C3D24", accent: "#E0A52C", paper: "#FBF5EC", muted: "#6B5446",
@@ -26,12 +27,16 @@ export const PALETTES = {
 export const SEMANTIC = { success: "#1B7346", warning: "#A35F0C", danger: "#B42318", info: "#1D5BA6" };
 // CornerNet's dark theme (the header button; light is the default): the same black and white, reversed. The shops
 // keep their own light palettes and the shared semantic colours.
-export const DARK = { name: "CornerNet dark", ink: "#F2F2F2", primary: "#F2F2F2", accent: "#F2F2F2", paper: "#0D0D0D", card: "#1A1A1A", muted: "#A6A6A6", onPrimary: "#111111", onAccent: "#111111", action: "#F2F2F2", onAction: "#111111" };
+export const DARK = { name: "CornerNet dark", ink: "#F5F5F7", primary: "#F5F5F7", accent: "#F5F5F7", paper: "#1D1D1F", card: "#2C2C2E", muted: "#A1A1A6", onPrimary: "#1D1D1F", onAccent: "#1D1D1F", action: "#F5F5F7", onAction: "#1D1D1F" };
+// The black bands (.band-black: the header, the hero, "How it works", the closing call), in both themes: true black,
+// Apple's off-white ink, its dark grey for cards.
+export const BLACK = { name: "CornerNet black band", ink: "#F5F5F7", primary: "#F5F5F7", accent: "#F5F5F7", paper: "#000000", card: "#1D1D1F", muted: "#A1A1A6", onPrimary: "#1D1D1F", onAccent: "#1D1D1F", action: "#F5F5F7", onAction: "#1D1D1F" };
 // On CornerNet every shop mark and every status (success, warning, danger, info) is the ink: words and icons carry the
 // meaning, not colour. These are the values CornerNet uses; the shops' own pages keep SEMANTIC.
 export const CN_MONO = {
-  light: { mark: PALETTES.cornernet.ink, onMark: "#FFFFFF", tint: "#E9E9E9" },
-  dark: { mark: DARK.ink, onMark: "#111111", tint: "#2A2A2A" },
+  light: { mark: PALETTES.cornernet.ink, onMark: "#FFFFFF", tint: "#E8E8ED" },
+  dark: { mark: DARK.ink, onMark: "#1D1D1F", tint: "#363638" },
+  black: { mark: BLACK.ink, onMark: "#1D1D1F", tint: "#2C2C2E" },
 };
 export const SHOP_INK_DARK = { ravi: DARK.ink, greenleaf: DARK.ink, dailybake: DARK.ink };
 export const SEMANTIC_DARK = { success: DARK.ink, warning: DARK.ink, danger: DARK.ink, info: DARK.ink };
@@ -57,6 +62,12 @@ function siteBlock(site, p) {
 }
 
 const lines = (t) => `  --line: ${t.line};\n  --band: ${t.band};\n  --on-band: ${t.onBand};\n  --shade: ${t.shade};`;
+// A dark sheet: the palette, every status as the ink on a grey tint, rules, and the shops' marks in the ink.
+const darkBlock = (p, m) => [`  color-scheme: dark;`, siteBlock("dark", p), `  --primary-tint: ${m.tint};\n  --accent-tint: ${m.tint};`,
+  ...Object.keys(SEMANTIC_DARK).map((k) => `  --${k}: ${p.ink};\n  --${k}-tint: ${m.tint};\n  --${k}-border: ${mix(p.card, p.ink, 0.4)};`),
+  lines(lineTokens(p, true)),
+  ...Object.keys(SHOP_INK_DARK).map((k) => `  --shop-${k}: ${m.mark};\n  --shop-${k}-ink: ${p.ink};\n  --shop-${k}-tint: ${m.tint};`),
+  `  --on-shop: ${m.onMark};`].join("\n");
 
 const css = `/* CornerNet design tokens. Generated by design/make-tokens.mjs from the brief's palettes;
    edit that file, not this one. Every site loads this file; a shop sets data-site on <html>
@@ -103,15 +114,17 @@ ${Object.keys(SEMANTIC).map((k) => `  --${k}: ${PALETTES.cornernet.ink};\n  --${
 
 /* CornerNet's dark theme (data-theme="dark" on <html>, from the header button; light, the sheet above, is the default). */
 [data-theme="dark"] {
-  color-scheme: dark;
-${siteBlock("dark", DARK)}
-${Object.entries(SEMANTIC_DARK).map(([k, c]) => `  --${k}: ${c};\n  --${k}-tint: ${mix(DARK.card, c, 0.12)};\n  --${k}-border: ${mix(DARK.card, c, 0.4)};`).join("\n")}
-${lines(lineTokens(DARK, true))}
-${Object.entries(SHOP_INK_DARK).map(([k, c]) => `  --shop-${k}: ${CN_MONO.dark.mark};\n  --shop-${k}-ink: ${c};\n  --shop-${k}-tint: ${CN_MONO.dark.tint};`).join("\n")}
-  --on-shop: ${CN_MONO.dark.onMark};
+${darkBlock(DARK, CN_MONO.dark)}
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.5);
   --shadow-3: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* The black bands (class band-black: the header, the hero, "How it works", the closing call), in both themes. */
+.band-black {
+${darkBlock(BLACK, CN_MONO.black)}
+  --c-paper: ${BLACK.paper}; --c-card: ${BLACK.card};
+  background: var(--paper); color: var(--ink);
 }
 
 ${Object.entries(PALETTES).filter(([k]) => k !== "cornernet").map(([k, p]) => `/* ${p.name}: ${p.mood}. */\n[data-site="${k}"] {\n${siteBlock(k, p)}\n}`).join("\n\n")}

@@ -473,6 +473,24 @@ their own palettes.
   the shops don't use, so they look the same. Redeploy them with the next shop change.
 - Still in colour: `shots/gallery/stand-ins/*.scripted.png` (awaiting the real-key run anyway).
 
+## Black and white like Apple (Dec 21: built and checked locally, not deployed)
+
+Owner, on the live black-and-white site: "but it's not black and white like apple". Asked which Apple look; owner
+chose **black + white bands** (like Apple's Pro pages).
+
+- Apple's neutrals: ink `#1D1D1F`, light grey sections `#F5F5F7`, white, secondary text `#636366`. Dark theme:
+  `#1D1D1F` sheet, `#2C2C2E` cards, `#A1A1A6` secondary.
+- True black bands (`.band-black`, own token block): the header, the hero and its promises, "How it works" (the pinned
+  story) and the closing call. White pill buttons on black, black pills on white.
+- No mono type and no set capitals anywhere: eyebrows are sentence case, semibold, 17-21 px. The type check now
+  fails any mono text, any capitals, and eyebrows over 22 px (the old rule required small mono capitals).
+- Hero headline up to 80 px. Dark chat bubbles (the consent card) use the checked grey tint so their small grey
+  line passes 4.5:1.
+- Checks: contrast 213 pairs (light, dark, black band), `npm test`, shop validator, motion (light, dark), type,
+  site-check 48/48, voice, replay, e2e plain (type audit both themes), decline, shop down, misread: all pass.
+  Pictures: `shots/apple-bw-2026-12-21/`.
+- After a deploy: retake the gallery, cover and walkthrough clip.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

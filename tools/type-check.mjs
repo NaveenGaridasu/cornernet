@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Checks CornerNet's type rules on the rendered page, in both themes, on a desktop and a phone:
-//   1. every piece of page text is at least 14 px (the small section eyebrow is 13 px mono capitals,
-//      the one allowed exception, and is checked to be an eyebrow);
-//   2. mono type and ALL-CAPS styling appear only on those eyebrows;
+//   1. every piece of page text is at least 14 px (a section eyebrow may be 13 px; it is sentence case and at most 22 px);
+//   2. no mono type and no ALL-CAPS styling anywhere (Apple's way, owner, Dec 21);
 //   3. every piece of text has a contrast of at least 4.5:1 against what is behind it;
 //   4. nothing has a line through it.
 // Text inside the line drawings scales with the drawing, so it is measured as drawn and reported
@@ -66,7 +65,7 @@ export function auditPage() {
       if (svg.classList.contains("scene-wordmark") || el.closest(".scene-tag, .scene-icon")) continue; // the signboard wordmark, numbered tags and icon glyphs are marks, not reading text
       drawing.count += 1; drawing.min = Math.min(drawing.min, px);
       if (px < 13.95) drawing.small.push(`${text.trim().slice(0, 24)} (${px.toFixed(1)}px)`);
-      if (/mono/i.test(s.fontFamily.split(",")[0])) fail("mono outside an eyebrow", el, text, "in a drawing");
+      if (/mono/i.test(s.fontFamily.split(",")[0])) fail("mono text", el, text, "in a drawing");
       // Ink or muted text in a drawing sits on the drawing's paper: it must reach 4.5:1 there, softening included.
       // (Text on a filled shape, such as a shop's name on its colour, is covered by the token contrast check.)
       const fill = parse(s.fill);
@@ -86,9 +85,10 @@ export function auditPage() {
     const px = parseFloat(s.fontSize);
     if (px < (eyebrow ? 13 : mark ? 12 : 14) - 0.01) fail("under 14 px", el, text, `${px}px`);
     const mono = /mono|menlo|consolas|courier/i.test(s.fontFamily.split(",")[0]);
-    if (mono && !eyebrow && !el.closest("code, kbd, pre")) fail("mono outside an eyebrow", el, text, s.fontFamily.split(",")[0]);
-    if (s.textTransform === "uppercase" && !eyebrow) fail("capitals outside an eyebrow", el, text, "text-transform");
-    if (eyebrow && px > 14) fail("eyebrow is not small", el, text, `${px}px`);
+    // Apple's way (owner, Dec 21): no mono and no set capitals anywhere; an eyebrow is sentence case, at most 22 px.
+    if (mono && !el.closest("code, kbd, pre")) fail("mono text", el, text, s.fontFamily.split(",")[0]);
+    if (s.textTransform === "uppercase") fail("set in capitals", el, text, "text-transform");
+    if (eyebrow && px > 22) fail("eyebrow is too large", el, text, `${px}px`);
     if (s.textDecorationLine.includes("line-through")) fail("line through text", el, text, "text-decoration");
     if (el.closest("[disabled], [aria-disabled='true']")) continue;
     const colour = parse(s.color);
