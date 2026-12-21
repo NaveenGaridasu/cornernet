@@ -598,7 +598,11 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   was not done, no download.) The keyless PSI API was over its daily quota, so this ran on the website.
 - Gallery retaken from live (`shots/gallery/`). Still the old look: `media/walkthrough.gif` (the "See a run first"
   clip on the page) until it is re-recorded and redeployed.
-- Not pushed: origin/main is still af85f37.
+- Pushed Dec 22 with the owner's yes (origin/main 9b8db82); the uptime run after the push passed.
+- Walkthrough clip re-recorded in the v2 look from the live site with the scripted model (`tools/walkthrough.mjs`,
+  7 frames, each captioned as the test model; 690 KB, up from 300 KB: the paper grain compresses badly in GIF; it
+  loads only when "See a run first" is opened) and CornerNet redeployed (only that file changed); live matches on all
+  four, site-check prod 48/48.
 
 ## Next
 
