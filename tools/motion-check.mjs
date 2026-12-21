@@ -48,6 +48,8 @@ const cssBans = [/animation-timeline/, /scroll-timeline/, /view-timeline/, /var\
 const cssHits = cssBans.filter((re) => re.test(css)).map(String);
 check(cssHits.length === 0, "stylesheet has no scroll-driven animation", cssHits.join(", "));
 check(!/var\(--ps\b|\.has-story\b/.test(css), "no scroll progress and no pinned story in the stylesheet");
+const loops = css.split("\n").filter((line) => /\binfinite\b/.test(line) && !/voice/.test(line));
+check(loops.length === 0, "nothing loops but the voice waveform", loops.join(" | "));
 const pausedOutside = css.split("\n").filter((line) => /animation-play-state:\s*paused/.test(line) && !line.trimStart().startsWith(".claims-band"));
 check(pausedOutside.length === 0, "only the promises band pauses (under the pointer)", pausedOutside.join(" | "));
 const jsBans = [/addEventListener\(\s*["']scroll["']/, /\bonscroll\b/, /\bscrollY\b/, /\bpageYOffset\b/, /ScrollTimeline|ViewTimeline/];

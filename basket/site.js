@@ -6,6 +6,7 @@
 // quotes with the shops' shared reads after the visitor allowed them.
 import { BasketPage } from "./js/basket-page.js";
 import { QuoteVerifier } from "./js/quote-verifier.js";
+import { PARTNERS } from "./js/partners.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -192,7 +193,19 @@ export class AssistantMount {
       return;
     }
     card.setAttribute("role", "group");
-    card.setAttribute("aria-label", title.textContent);
+    card.setAttribute("aria-label", title.textContent.replace(/^\W+/u, ""));
+    // The sheet wears the shop's colour and initial in place of the runtime's link emoji.
+    const shop = PARTNERS.find((candidate) => candidate.name === title.querySelector("b")?.textContent);
+    if (shop && !card.dataset.shopId) {
+      card.dataset.shopId = shop.id;
+      const lead = title.firstChild;
+      if (lead && lead.nodeType === 3) lead.textContent = lead.textContent.replace(/^\W+/u, "");
+      const mark = document.createElement("span");
+      mark.className = `av av-${shop.id}`;
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = shop.short.slice(0, 1).toUpperCase();
+      title.prepend(mark);
+    }
     // A visitor typing in the page's own form keeps focus, and their keystrokes.
     const active = document.activeElement;
     if (active && active !== document.body && !active.closest("#agent-app")) {

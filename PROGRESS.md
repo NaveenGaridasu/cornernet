@@ -549,6 +549,24 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   - Recordings: `design/motion-review/` (hero story and How it works at 1x and 0.25x, hero to list at 1x;
     `node tools/motion-review.mjs` remakes them).
   - Brief says How it works in 3-4 scenes; it stays five because the heading says "Five steps" (copy unchanged).
+- Checkpoint 4 (consent sheet, live tracker, Best basket reveal, data receipt, hand-off, shops), on `design/v2`,
+  not deployed:
+  - Consent sheet: each shop's card is a sheet with the shop's colour band and initial (in place of the runtime's
+    link emoji; `site.js` marks the card with its shop), the request in italic on paper, 44 px buttons; it rises
+    on the spring. On a phone the waiting sheet stays pinned to the bottom of the chat until answered.
+  - Live tracker (the board's shop rows): shop-colour edge; each new state slides in once and the price pops
+    (keyed in `basket-page.js`, so re-renders stay still); "Asking" is a still half-filled dot, not a shimmer.
+  - Best basket reveal, once per result: the card rises, the total rolls over 700 ms, the saving stamps in, the
+    deliveries draw left to right, the facts fade in, then each shop's basket rises in turn.
+  - Data receipt: one paper slip with a torn edge, a dashed line per contact, the exact text on paper.
+  - Shops: product cards and the cart get the warm shadows; the basket handed over from CornerNet arrives as a card
+    with a check, once. Shop colours unchanged.
+  - Brief: nothing loops but the voice waveform, so the promises band no longer slides (it sits, centred) and the
+    skeleton shimmer is gone. motion-check now fails on any other `infinite` animation.
+  - No copy changed. All checks pass (npm test, shops, motion light + dark, type, site-check 48/48, voice, replay,
+    e2e type audit, decline, down, misread).
+  - Recordings added: `04-ask-and-reveal` (1x, 0.25x), `05-phone-ask-and-reveal`, `06-handoff`
+    (`node tools/motion-review.mjs` with the scripted model on 8091).
 
 ## Next
 

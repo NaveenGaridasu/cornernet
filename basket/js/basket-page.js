@@ -76,6 +76,7 @@ export class BasketPage {
   static EXAMPLE = "toor dal 1kg, rice 5kg, onion 2kg, tomato 1kg, potato 1kg, coriander 1 bunch, milk 1L, 6 eggs, bread";
 
   constructor() {
+    this.seenRows = new Set();
     this.listText = "";
     this.items = [];
     this.unknown = [];
@@ -475,11 +476,14 @@ export class BasketPage {
       const state = el("span", "ask-state");
       if (row.state === "answered" || row.state === "corrected" || row.state === "unverified") state.append(art(ICON_CHECK, "ask-icon"));
       else if (row.state === "declined" || row.state === "silent") state.append(art(SHUTTER, "ask-icon"));
-      else if (row.state === "asking") state.append(el("span", "skeleton", "asking"));
+      else if (row.state === "asking") state.append(el("span", "ask-dot"));
       else if (row.state === "waiting") state.append(art(ICON_CLOCK, "ask-icon"));
       state.append(el("span", null, row.label));
       if (row.total) state.append(el("span", "ask-total", row.total));
       li.append(avatar(row.shop, "lg"), text, state);
+      // Each change of a shop's row (asked, answered) arrives once; a re-render of the same state is still.
+      const seen = `${row.shop.id}:${row.state}:${row.total || ""}`;
+      if (!this.seenRows.has(seen)) { this.seenRows.add(seen); if (row.state !== "skip" && !Motion.reduced()) li.classList.add("is-arriving"); }
       hot(li, `shop:${row.shop.id}`, [`shop:${row.shop.id}`]);
       return li;
     }));
@@ -507,7 +511,7 @@ export class BasketPage {
     const head = el("div", "winner-head");
     const title = el("div");
     const total = el("p", "winner-total price-hero");
-    Motion.countUp(total, rupees(best.totalPaise), `${best.totalPaise}:${this.quotes.length}`);
+    Motion.countUp(total, rupees(best.totalPaise), `${best.totalPaise}:${this.quotes.length}`, 700);
     title.append(el("p", "winner-badge", best.shops > 1 ? `Best split · ${best.shops} shops${best.meetsNeedBy && this.settings.needBy ? ` · all by ${clock12(this.settings.needBy)}` : ""}` : "Best buy · one shop"), total);
     const badges = el("div", "winner-badges");
     if (c.single && c.savingPaise > 0 && best.shops > 1) {
@@ -601,6 +605,7 @@ export class BasketPage {
       return tab;
     });
     options.replaceChildren(...tabs);
+    Motion.rise(baskets, `${best.totalPaise}:${this.quotes.length}`);
     this.renderAlternatives(split);
   }
 

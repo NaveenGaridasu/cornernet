@@ -187,7 +187,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--primary); outlin
 .empty { display: grid; justify-items: center; text-align: center; gap: var(--s-2); padding: var(--s-8) var(--s-4); color: var(--muted); border: 1px dashed var(--n3); border-radius: var(--radius-lg); }
 .empty svg { width: 64px; height: 64px; }
 .empty b { color: var(--ink); font-weight: 650; }
-.skeleton { background: linear-gradient(90deg, var(--n1) 25%, var(--n2) 50%, var(--n1) 75%); background-size: 200% 100%; border-radius: var(--radius-sm); animation: shimmer 1.4s linear infinite; color: transparent; }
+.skeleton { background: linear-gradient(90deg, var(--n1) 25%, var(--n2) 50%, var(--n1) 75%); background-size: 200% 100%; border-radius: var(--radius-sm); color: transparent; } /* still: nothing loops but the voice waveform */
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 /* ---------- Step tracker ---------- */

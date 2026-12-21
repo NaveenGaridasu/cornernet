@@ -144,3 +144,12 @@
 .order-result.rise .order-next, .order-result.rise .order-thanks { animation: rise var(--dur-slow) var(--ease) both; animation-delay: 1000ms; }
 .order-result.rise .order-stamp { animation: stamp 420ms var(--ease) both; animation-delay: 1150ms; }
 @keyframes stamp { from { transform: scale(1.6) rotate(-10deg); opacity: 0; } 60% { transform: scale(0.95) rotate(-3deg); opacity: 1; } to { transform: rotate(-4deg); opacity: 1; } }
+
+/* ---- v2 layer (Morning market): each shop keeps its own colours; cards get the warm shadows and corners, and
+   the basket handed over from CornerNet arrives as a card, once. ---- */
+.product { border: 0; border-radius: var(--r-16, 16px); box-shadow: var(--shadow-1); }
+.product:hover { box-shadow: var(--shadow-2); }
+.product.in-cart { box-shadow: var(--shadow-2), 0 0 0 2px var(--primary); }
+#cart-note { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 var(--s-4); padding: 14px 16px; border: 0; border-radius: var(--r-16, 16px); background: var(--card); color: var(--ink); font-size: var(--fs-16); line-height: 1.45; box-shadow: var(--shadow-2), inset 4px 0 0 var(--primary); animation: cn-rise var(--dur-smooth) var(--ease-enter) 200ms backwards; }
+#cart-note[hidden] { display: none; }
+#cart-note::before { content: ""; flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat; }

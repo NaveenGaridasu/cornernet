@@ -1069,13 +1069,7 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .has-reveal .problem-grid li.is-in .problem-art svg { animation: m-pop 460ms var(--ease) calc(var(--d, 0ms) + 160ms) backwards; }
 .has-reveal .cta-scene.is-in .sl-tag { transform-box: fill-box; transform-origin: 50% 0; animation: m-swing 600ms var(--ease) 300ms backwards; }
 
-/* The promises band runs slowly sideways (a copy of the list follows it, hidden from screen readers).
-   It stops while the pointer or the keyboard is on it, and it never runs under reduced motion. */
-.claims-band.is-marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.claims-band.is-marquee .claims-run { display: flex; width: max-content; animation: m-marquee 42s linear infinite; }
-.claims-band.is-marquee .claims { flex-wrap: nowrap; width: auto; max-width: none; margin: 0; padding: 0 16px; gap: 32px; justify-content: flex-start; }
-.claims-band.is-marquee:hover .claims-run, .claims-band.is-marquee:focus-within .claims-run { animation-play-state: paused; }
-@keyframes m-marquee { to { transform: translateX(-50%); } }
+/* The promises band sits still, centred (the v2 brief: nothing loops but the voice waveform). */
 
 
 
@@ -1266,3 +1260,66 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 .privacy-more summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 .privacy-more .leaves-stays { margin-top: var(--s-3); }
 @media (max-width: 700px) { #path-tracker.tracker li { flex-direction: column; padding: 8px 6px; font-size: var(--fs-14); text-align: center; border-radius: var(--r-16); } }
+
+/* ---- Consent sheet: each shop's OK is a small sheet in the shop's colour, rising on the spring. On a phone the
+   waiting sheet stays pinned to the bottom of the chat until it is answered. ---- */
+#agent-app .ns-consent { position: relative; max-width: 560px; padding: 22px 22px 20px; background: var(--card); border: 0; border-radius: var(--r-24); box-shadow: var(--shadow-3), inset 0 5px 0 var(--shop, var(--accent)); animation: cn-rise var(--dur-spring) var(--ease-spring) backwards; }
+:root:not([data-theme="dark"]) #agent-app .ns-chat .ns-msg.bot.ns-consent { background: var(--card); }
+#agent-app .ns-consent-title { display: block; margin: 0 0 4px; font: 520 var(--fs-22)/1.2 var(--font-heading); letter-spacing: -0.01em; }
+#agent-app .ns-consent-title .av { display: inline-grid; width: 32px; height: 32px; margin-right: 10px; vertical-align: 3px; border-radius: 10px; font: 700 var(--fs-14)/1 var(--font-body); }
+#agent-app .ns-consent-sub { margin: 0 0 12px 42px; font-family: var(--font-body); font-size: var(--fs-14); color: var(--muted); }
+#agent-app .ns-consent-req { margin: 0 0 16px; padding: 12px 14px; border-radius: var(--r-16); background: var(--paper); color: var(--ink); font: italic 420 var(--fs-16)/1.45 var(--font-heading); }
+#agent-app .ns-consent-actions { gap: 10px; flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { min-height: 44px; padding: 0 20px; border-radius: var(--radius-full); font-size: var(--fs-16); }
+#agent-app .ns-consent-done { margin-left: 42px; font-family: var(--font-body); color: var(--success); }
+#agent-app .ns-consent:not(:has(.ns-consent-actions)) { box-shadow: var(--shadow-1), inset 0 5px 0 var(--shop, var(--accent)); }
+@media (max-width: 700px) {
+  #agent-app .ns-consent:has(.ns-consent-actions) { position: sticky; bottom: 8px; z-index: 5; }
+  #agent-app .ns-consent { padding: 18px 16px 16px; }
+  #agent-app .ns-consent-sub, #agent-app .ns-consent-done { margin-left: 0; }
+  #agent-app .ns-consent-actions button { flex: 1 1 auto; }
+}
+
+/* ---- The live tracker: one row per shop. Each new state arrives once (is-arriving, set by basket-page.js);
+   nothing loops while a shop is being asked. ---- */
+.ask-rows { border: 0; display: grid; gap: var(--s-2); background: none; box-shadow: none; }
+.ask-rows .ask-row { background: var(--card); border: 0; border-radius: var(--r-16); box-shadow: var(--shadow-1), inset 4px 0 0 var(--shop, var(--n3)); padding: 14px 18px; }
+.ask-row .ask-total { font: 560 var(--fs-22)/1 var(--font-heading); letter-spacing: -0.015em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ask-row.is-waiting, .ask-row.is-skip { box-shadow: var(--shadow-1), inset 4px 0 0 var(--n2); }
+.ask-dot { display: inline-block; width: 14px; height: 14px; margin-right: 2px; border-radius: 50%; border: 2px solid var(--shop, var(--ink)); background: linear-gradient(90deg, var(--shop, var(--ink)) 50%, transparent 50%); vertical-align: -2px; }
+.ask-row.is-arriving { animation: cn-slide var(--dur-base) var(--ease-enter) backwards; }
+.ask-row.is-arriving .ask-total { display: inline-block; animation: cn-pop var(--dur-spring) var(--ease-spring) 120ms backwards; }
+.ask-row:not(.is-arriving) .av { animation: none; }
+
+/* ---- Best basket reveal: the card rises, the total rolls (basket-page.js), the saving is stamped, the
+   deliveries draw left to right and each shop's basket follows. Played once per result. ---- */
+.winner { border: 0; border-radius: var(--r-32); box-shadow: var(--shadow-3), inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); }
+.winner .winner-total { font-family: var(--font-heading); font-weight: 540; letter-spacing: -0.035em; }
+.winner.rise { animation: cn-rise var(--dur-smooth) var(--ease-enter) backwards; }
+.winner.rise .winner-badges > * { animation: cn-pop var(--dur-spring) var(--ease-spring) backwards; }
+.winner.rise .winner-badges > :nth-child(1) { animation-delay: 520ms; }
+.winner.rise .winner-badges > :nth-child(2) { animation-delay: 565ms; }
+.winner.rise .winner-badges > :nth-child(3) { animation-delay: 610ms; }
+.winner.rise .winner-badges > :nth-child(n+4) { animation-delay: 655ms; }
+.winner .badge-save { rotate: -2deg; box-shadow: 0 0 0 3px var(--card), 0 0 0 4.5px var(--accent); }
+.winner.rise .timeline-bar { transform-origin: left center; animation: cn-grow-x var(--dur-smooth) var(--ease-enter) backwards; animation-delay: calc(700ms + var(--i, 0) * 90ms); }
+.winner.rise .timeline-row:nth-of-type(1) .timeline-bar { --i: 0; } .winner.rise .timeline-row:nth-of-type(2) .timeline-bar { --i: 1; } .winner.rise .timeline-row:nth-of-type(3) .timeline-bar { --i: 2; }
+.winner.rise .winner-facts { animation: cn-fade var(--dur-smooth) var(--ease-standard) 900ms backwards; }
+.baskets.rise { animation: none; }
+.baskets.rise > .basket { animation: cn-rise var(--dur-smooth) var(--ease-enter) backwards; }
+.baskets.rise > .basket:nth-child(1) { animation-delay: 950ms; }
+.baskets.rise > .basket:nth-child(2) { animation-delay: 995ms; }
+.baskets.rise > .basket:nth-child(n+3) { animation-delay: 1040ms; }
+.basket { border: 0; border-radius: var(--r-24); box-shadow: var(--shadow-2), inset 0 4px 0 var(--shop, var(--n3)); }
+
+/* ---- Data receipt: one paper slip, a line per contact, like a bank statement. ---- */
+.receipt-list { position: relative; max-width: 860px; padding: var(--s-6) var(--s-6) calc(var(--s-6) + 10px); border: 0; background: var(--card); border-radius: var(--r-16) var(--r-16) 0 0;
+  -webkit-mask: radial-gradient(9px 9px at 50% 100%, transparent 96%, black) 0 0 / 20px 100%; mask: radial-gradient(9px 9px at 50% 100%, transparent 96%, black) 0 0 / 20px 100%;
+  filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--ink) 10%, transparent)); }
+.receipt-list .contact-row { border-bottom: 1px dashed var(--n3); padding: var(--s-4) 0; }
+.receipt-list .contact-row:last-child { border-bottom: 0; }
+.receipt-list .contact-row time { font-weight: 600; color: var(--ink); }
+.receipt-list .receipt-request { padding: 8px 12px; margin-top: 8px; border-radius: var(--r-10); background: var(--paper); font: 400 var(--fs-14)/1.45 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink); white-space: normal; }
+.receipt-list .seal { margin-left: 8px; }
+.receipt-list .empty { padding: var(--s-6) 0; }
+@media (max-width: 700px) { .receipt-list { padding: var(--s-5) var(--s-4) calc(var(--s-5) + 10px); } }

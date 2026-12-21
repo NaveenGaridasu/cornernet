@@ -175,31 +175,10 @@ function countUp() {
   }
 }
 
-/**
- * The promises band runs slowly sideways: the list is followed by a copy of itself (hidden from
- * screen readers) and the pair slides by half its width, forever. It stops under the pointer or the
- * keyboard (styles.css). With scripts off or reduced motion the list simply sits, centred.
- */
-function marquee() {
-  const band = document.querySelector(".claims-band");
-  const list = band?.querySelector(".claims");
-  if (!band || !list || still()) return;
-  const run = document.createElement("div");
-  run.className = "claims-run reveal";
-  list.classList.remove("reveal", "wrap");
-  const copy = list.cloneNode(true);
-  copy.setAttribute("aria-hidden", "true");
-  copy.removeAttribute("aria-label");
-  list.replaceWith(run);
-  run.append(list, copy);
-  band.classList.add("is-marquee");
-}
-
 function start() {
   mountScenes();
   wordRise();
   countUp();
-  marquee();
   revealOnScroll();
   startHeroStory();
   for (const scene of document.querySelectorAll("[data-scene]")) Motion.scene(scene, { total: 2000 });

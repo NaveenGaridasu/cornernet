@@ -46,10 +46,10 @@ export const Motion = {
   },
 
   /**
-   * Count a rupee amount up to its final text over ~400 ms. The final text is always the
+   * Count a rupee amount up to its final text over ~400 ms (or `duration`). The final text is always the
    * page's own string (never a rounded animation value).
    */
-  countUp(node, finalText, key) {
+  countUp(node, finalText, key, duration = 400) {
     if (!node) return;
     node.textContent = finalText;
     if (Motion.reduced() || node.dataset.counted === key) return;
@@ -59,7 +59,7 @@ export const Motion = {
     const target = Number(match[2].replace(/,/g, ""));
     const start = performance.now();
     const step = (now) => {
-      const t = Math.min(1, (now - start) / 400);
+      const t = Math.min(1, (now - start) / duration);
       const eased = 1 - (1 - t) ** 3;
       node.textContent = t < 1 ? `${match[1]}${Math.round(target * eased).toLocaleString("en-IN")}${match[3]}` : finalText;
       if (t < 1) requestAnimationFrame(step);
