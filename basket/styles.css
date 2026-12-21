@@ -18,9 +18,6 @@
 .scene { display: block; width: 100%; height: auto; color: var(--ink); }
 
 .hero { padding: var(--s-8) 0 var(--s-6); }
-.hero-scene { height: min(44vh, 460px); width: min(1120px, 100% - 80px); margin: 0 auto; }
-.hero-scene .scene { height: 100%; width: auto; max-width: 100%; margin: 0 auto; }
-.hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s-12); align-items: end; position: relative; z-index: 1; margin-top: var(--s-6); }
 .hero h1 { font-size: clamp(var(--fs-36), 4.3vw, 62px); line-height: 0.98; letter-spacing: -0.03em; text-transform: uppercase; font-weight: 800; margin: 0; max-width: 16ch; }
 .lead { font-size: var(--fs-18); max-width: 44ch; color: var(--muted); margin: 0 0 var(--s-4); }
 .hero-actions { display: flex; gap: var(--s-5); flex-wrap: wrap; align-items: center; margin: 0 0 var(--s-5); }
@@ -31,13 +28,6 @@
 .share-provider { margin: var(--s-3) 0 0; }
 .hero-watch:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .ai-walk { scroll-margin-top: calc(var(--bar, 64px) + var(--s-4)); }
-.hero-ticket { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--s-8); margin: var(--s-5) 0 0; padding: var(--s-3) 0 0; border-top: 1px solid var(--n3); font-size: var(--fs-14); }
-.hero-ticket dt { font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.hero-ticket dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
-.hero-ticket .num-accent { font-size: var(--fs-22); font-weight: 800; }
-.hero-legend { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-8); margin-top: var(--s-6); padding-top: var(--s-3); border-top: 1px solid var(--n2); font-size: var(--fs-14); color: var(--muted); position: relative; z-index: 1; }
-.hero-legend-links { margin-left: auto; }
-.hero-legend a { color: var(--primary); }
 
 
 /* ---------- Two-column sheets ---------- */
@@ -150,16 +140,11 @@
   .cta-scene { display: none; }
   .problem-grid { grid-template-columns: 1fr 1fr; }
   .problem-grid li:nth-child(-n+2) { border-bottom: 1px solid var(--n2); }
-  .hero-grid { grid-template-columns: 1fr; gap: var(--s-6); }
 }
 @media (max-width: 860px) {
   .hero { min-height: 0; padding: var(--s-4) 0 var(--s-6); }
-  .hero-scene { width: calc(100% - 32px); height: auto; }
-  .hero-scene .scene { width: 100%; height: auto; }
   .topbar { position: static; }
   .hero h1 { max-width: none; font-size: clamp(34px, 9.5vw, 48px); }
-  .hero-ticket { grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-4); }
-  .hero-legend { gap: var(--s-2) var(--s-4); } .hero-legend-links { margin-left: 0; }
   .grid-2 { grid-template-columns: 1fr; }
   .grid-2 > :first-child { border-right: 0; border-bottom: 1px solid var(--n2); padding: var(--s-8) var(--s-5); }
   .grid-2 > * { padding: var(--s-10) var(--s-5); }
@@ -249,15 +234,9 @@
 
 /* The story caption: a progress bar and a rail of step buttons. */
 
-/* The lane answers the pointer: tags, shopfronts and legend lines light one shop at a time. */
 .scene-tag { cursor: pointer; }
-.lane-shop, .scene-tag, .legend-shop { transition: opacity var(--dur-fast) var(--ease); }
-.legend-shop { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; text-align: left; }
-.legend-shop:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-.hero.has-hot .lane-shop:not(.is-hot), .hero.has-hot .scene-tag:not(.is-hot) { opacity: 0.28; }
-.hero.has-hot .legend-shop:not(.is-hot) { color: var(--muted); }
-.hero.has-hot .legend-shop.is-hot { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px; }
-.legend-shop.is-hot { color: var(--ink); }
+.scene-tag { transition: opacity var(--dur-fast) var(--ease); }
+.hero.has-hot .scene-tag:not(.is-hot) { opacity: 0.28; }
 .scene-tag.is-hot rect { filter: drop-shadow(2px 2px 0 var(--ink)); }
 .partners > li { transition: box-shadow var(--dur-fast) var(--ease); }
 .partners > li.is-flash { box-shadow: inset 4px 0 0 var(--accent); }
@@ -293,7 +272,6 @@
 .cta-scene { position: absolute; right: max(24px, calc(50% - 640px)); top: 50%; translate: 0 -50%; width: min(380px, 30vw); opacity: 0.95; }
 .cta-scene .scene { display: block; width: 100%; height: auto; }
 
-.hero-ticket .num-accent { display: inline-block; position: relative; }
 
 
 /* The closing sheet is the page turned over: white with black buttons on the dark theme, ink with white ones on the light. */
@@ -316,7 +294,7 @@ body { --paper-sheet: var(--paper); --ink-sheet: var(--ink); }
 .split h2 { max-width: 26ch; }
 h1, h2, h3, h4 { letter-spacing: -0.005em; } /* the display cut is drawn tight already */
 .problem-grid h3, .use-list h3 { font-stretch: 90%; letter-spacing: 0; }
-.rcpt-total, .rcpt-stamp, .hero-ticket .num-accent { font-family: var(--font-heading); }
+.rcpt-total, .rcpt-stamp { font-family: var(--font-heading); }
 
 @media (max-width: 860px) {
   .split { padding: var(--s-10) 0; }
@@ -479,18 +457,6 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 @keyframes ticker-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 
 /* ---------- Hovers that explain the product ---------- */
-/* The lane: point at a shop to read what it answered for the example list. */
-.hero-scene { position: relative; }
-.quote-slip { position: absolute; width: 300px; z-index: 3; background: var(--card); border: 1px solid var(--n5); box-shadow: 0 24px 60px -12px color-mix(in srgb, var(--paper) 80%, transparent), 0 0 0 6px color-mix(in srgb, var(--paper) 55%, transparent); padding: 0 0 10px; opacity: 0; translate: 0 8px; pointer-events: none; transition: opacity var(--dur-fast) var(--ease), translate var(--dur-fast) var(--ease); text-align: left; }
-.quote-slip.is-on { opacity: 1; translate: 0 0; }
-.quote-slip p { margin: 0; padding: 0 14px; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 1.35; }
-.quote-slip .quote-slip-head { background: var(--band); color: var(--on-band); padding: 8px 14px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-.quote-slip .quote-slip-asked { padding-top: 10px; padding-bottom: 6px; color: var(--muted); font-size: 12px; }
-.quote-slip .quote-slip-row { padding-top: 7px; padding-bottom: 7px; margin: 0 14px; padding-left: 0; padding-right: 0; border-top: 1px dashed var(--n3); }
-.quote-slip .quote-slip-row b { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.quote-slip .quote-slip-foot { margin: 0 14px; padding: 8px 0; border-top: 1px dashed var(--n3); color: var(--muted); font-size: 12px; }
-.quote-slip .quote-slip-verdict { margin: 2px 14px 0; padding: 6px 10px; background: var(--accent); color: var(--on-accent); font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; justify-content: center; }
-.quote-slip .quote-slip-verdict.is-out { background: transparent; color: var(--muted); border: 1px solid var(--n4); }
 
 /* The two receipts: point at a line to follow the same goods across both. */
 .rcpt-rows li { cursor: default; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); outline-offset: 2px; }
@@ -562,7 +528,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 #list-heading, #board-heading, #assistant-heading, #receipt-heading { text-transform: none; font-stretch: 100%; font-weight: 500; letter-spacing: -0.04em; font-size: clamp(32px, 3.6vw, 52px); line-height: 1; }
 .footer-brand, #agent-app .ns-title { text-transform: none; font-stretch: 100%; font-weight: 600; letter-spacing: -0.03em; }
 .winner-total { font-weight: 500; font-stretch: 100%; letter-spacing: -0.05em; }
-.rcpt-total, .receipt dd.receipt-total, .ask-row .ask-total, .hero-ticket .num-accent { font-weight: 600; letter-spacing: -0.02em; }
+.rcpt-total, .receipt dd.receipt-total, .ask-row .ask-total { font-weight: 600; letter-spacing: -0.02em; }
 .lead { font-size: clamp(var(--fs-18), 1.5vw, var(--fs-22)); line-height: 1.45; }
 .micro { color: var(--muted); letter-spacing: 0.14em; }
 
@@ -576,14 +542,14 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 .topbar .mono-nav .nav-cta:hover { background: var(--n8); border-color: var(--n8); color: var(--paper); }
 
 /* No hard shadows, no jumps: surfaces are one step lighter than the page with a hairline. */
-.rcpt, .privacy, .winner, .quote-slip, .basket, .ask-rows, .alts, .ai-card, #agent-app .ns-chat, #agent-app .ns-agents, #agent-app .ns-settings, .timeline, .share-request { border-radius: var(--radius-lg); border-color: var(--line); }
+.rcpt, .privacy, .winner, .basket, .ask-rows, .alts, .ai-card, #agent-app .ns-chat, #agent-app .ns-agents, #agent-app .ns-settings, .timeline, .share-request { border-radius: var(--radius-lg); border-color: var(--line); }
 .rcpt, .privacy, .winner, [data-theme="dark"] .rcpt, [data-theme="dark"] .privacy, [data-theme="dark"] .winner { box-shadow: none; }
 [data-theme="dark"] .winner { border-color: var(--line); }
 .winner { margin-right: 0; } .privacy { margin-right: 0; }
-.privacy, .winner, .basket, .quote-slip, .ask-rows, .alts, .tracker, .seg { overflow: hidden; }
+.privacy, .winner, .basket, .ask-rows, .alts, .tracker, .seg { overflow: hidden; }
 .rcpt-head { border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0; }
 .tracker, .seg { border-radius: var(--radius); border-color: var(--line); }
-.tagn, .av, .winner-badges .pill, .badge-save, .quote-slip .quote-slip-verdict, .theme-toggle, .clock, .clock-toggle, .ticker { border-radius: var(--radius-sm); }
+.tagn, .av, .winner-badges .pill, .badge-save, .theme-toggle, .clock, .clock-toggle, .ticker { border-radius: var(--radius-sm); }
 .hero-actions .btn-accent:hover, .btn-primary:hover, .btn-accent:hover { translate: none; box-shadow: none; background: var(--n8); color: var(--paper); }
 .cta .hero-actions .btn-accent:hover { background: var(--ink); opacity: 0.86; }
 textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(--n6); outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -594,16 +560,9 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
 
 /* The hero: the sentence first, large; then the lane. */
 .hero { padding: 0; }
-.hero-pin { display: flex; flex-direction: column; position: relative; padding: clamp(28px, 5vh, 64px) 0 var(--s-6); }
-.hero-grid { order: 1; margin-top: 0; align-items: end; grid-template-columns: 1.15fr 1fr; column-gap: var(--s-12); row-gap: 0; }
-.hero-copy, .hero-side { display: contents; }
+.hero-copy { display: contents; }
 .hero-copy .micro, .hero h1 { grid-column: 1 / -1; }
 .hero h1 { margin-bottom: clamp(20px, 3.5vh, 36px); }
-.hero-side .lead { grid-column: 1; grid-row: 3 / 5; margin: 0; max-width: 52ch; }
-.hero-ticket { grid-column: 2; grid-row: 3; align-self: start; justify-content: start; margin: 0 0 var(--s-6); border-top: 0; padding-top: 0; }
-.hero-side .hero-actions { grid-column: 2; grid-row: 4; align-self: end; margin: 0; }
-.hero-scene { order: 2; margin-top: clamp(20px, 4vh, 48px); height: min(40vh, 420px); }
-.hero-legend { order: 3; margin-bottom: var(--s-5); }
 .hero-copy .micro { margin-bottom: var(--s-5); }
 [data-theme="dark"] .hero { background: none; }
 
@@ -611,10 +570,6 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
 #list, #board, #assistant, #receipt { padding-block: clamp(64px, 9vh, 120px); border-top-color: var(--n2); }
 .split-head, .problems-head { margin-bottom: clamp(32px, 6vh, 72px); }
 @media (max-width: 860px) {
-  .hero-grid { grid-template-columns: 1fr; }
-  .hero-side .lead, .hero-side .hero-actions, .hero-ticket { grid-column: 1; grid-row: auto; }
-  .hero-ticket { justify-content: start; margin-top: var(--s-6); }
-  .hero-scene { height: auto; }
 }
 .timeline-bar { background: var(--ink); color: var(--paper); border-radius: var(--radius-sm); font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
 .timeline-bar.is-off { background: transparent; color: var(--danger); }
@@ -637,10 +592,6 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
   .btn:active, .chip-button:active, .theme-toggle:active, .clock-toggle:active { scale: none; }
 }
 
-/* Scene one leaves: the headline a line at a time, the rest softening away. */
-/* The lane is the one thing that stays: it rises into the space the words leave and grows. */
-/* Scene two: one line at a time in the same place, each arriving with its moment on the lane as the last one leaves. */
- /* decoration on the lane must never swallow a hover meant for a shop or its tag */
 
 /* The 60-second key guide in the assistant section. */
 .ai-steps { margin: 0 0 var(--s-3); padding-left: 1.3em; display: grid; gap: 6px; color: var(--ink); }
@@ -725,12 +676,9 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
 }
 
 
-/* ---------- The look ----------
-   Black and white the way Apple does it (owner, Dec 20-21): Apple's near-black ink in the system face on white and
-   Apple's light grey (both from design/make-tokens.mjs), and true black bands (.band-black: the header, the hero and its promises,
-   "How it works", the closing call) with off-white type. No other colour: actions, links, savings and the shops' marks
-   are the ink; the shops are told apart by their numbers and letters. Cards are filled and round with no rule. No
-   mono capitals anywhere: labels are sentence case in the system face. This layer is last, so it has the final word. */
+/* ---------- The look (Dec 20-21) ----------
+   The Apple-neutral layer from before v2: filled round cards with no rule, sentence-case labels, slim header.
+   Its colours now come from the v2 tokens; the v2 layer at the end of this file has the final word. */
 :root { --fs-12: 0.875rem; /* nothing on CornerNet is set under 14 px */ --radius: 12px; --radius-sm: 8px; --radius-lg: 18px; --radius-xl: 28px; --wrap: 1080px;
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.1); --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.08); --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.16);
   --pad-section: clamp(72px, 11vh, 132px); --pad-card: clamp(20px, 2.4vw, 32px); }
@@ -754,7 +702,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 #list-heading, #board-heading, #assistant-heading, #receipt-heading { font-size: clamp(30px, 3.2vw, 44px); }
 .problem-grid h3, .use-list h3 { font-weight: 600; font-size: var(--fs-22); letter-spacing: -0.015em; line-height: 1.2; }
 .lead { font-size: clamp(var(--fs-18), 1.55vw, 1.4rem); line-height: 1.4; letter-spacing: -0.005em; color: var(--muted); }
-.problem-fix b, .hero-ticket dt, .ticker, .ticker-label, .footer-demo, .rcpt-head, .rcpt-note, .split-note, .quote-slip .quote-slip-head, .quote-slip .quote-slip-verdict, .partner .partner-items, .line-why, .line-why::before, .replay-label b, .replay-time, .replay-tag, .replay-stamp, .receipt-list time, .receipt-list .receipt-time, .tagn, .av, .clock, .clock-toggle, .timeline-tick, .badge-save, .winner-badges .pill:not(.pill-danger), .winner-badge, .ai-steps li::marker { font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
+.problem-fix b, .ticker, .ticker-label, .footer-demo, .rcpt-head, .rcpt-note, .split-note, .partner .partner-items, .line-why, .line-why::before, .replay-label b, .replay-time, .replay-tag, .replay-stamp, .receipt-list time, .receipt-list .receipt-time, .tagn, .av, .clock, .clock-toggle, .timeline-tick, .badge-save, .winner-badges .pill:not(.pill-danger), .winner-badge, .ai-steps li::marker { font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
 /* The eyebrow over a section, as Apple sets it: sentence case, semibold, in the system face. */
 .micro { font-family: var(--font-body); font-size: clamp(1.0625rem, 1.4vw, 1.3125rem); font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--muted); margin-bottom: var(--s-3); }
 .micro span { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
@@ -787,18 +735,16 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 .link-arrow::after { display: none; }
 .link-arrow::before { margin-left: 0; width: 6px; height: 6px; border-top-width: 1.5px; border-right-width: 1.5px; translate: -1px 1px; }
 .link-arrow:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
-.hero-watch:focus-visible, .theme-toggle:focus-visible, .legend-shop:focus-visible, .rcpt-rows li:focus-visible, .line:focus-visible, .ai-walk summary:focus-visible { outline-color: var(--primary); }
+.hero-watch:focus-visible, .theme-toggle:focus-visible, .rcpt-rows li:focus-visible, .line:focus-visible, .ai-walk summary:focus-visible { outline-color: var(--primary); }
 
 /* Cards: filled, round, no rule. Lines inside them are solid hairlines. */
 .rcpt, .privacy, .winner, .basket, .ask-rows, .alts, .ai-card, .ai-walk, .replay-offer, .voice-note, .timeline, .share-request, #agent-app .ns-chat, #agent-app .ns-agents, #agent-app .ns-settings, #agent-app .ns-key-help, [data-theme="dark"] .winner { border: 0; background: var(--card); border-radius: var(--radius-lg); box-shadow: none; }
 .rcpt, .privacy, .winner { border-radius: var(--radius-xl); }
 .timeline, .share-request, #agent-app .ns-key-help, .winner .ai-card { background: var(--paper); }
-.quote-slip { border: 0; border-radius: var(--radius-lg); background: var(--card); box-shadow: var(--shadow-3), 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); }
-[data-theme="dark"] .quote-slip { box-shadow: var(--shadow-3), 0 0 0 1px var(--line); }
 .rcpt-rows li, .line, .receipt dt, .receipt dd, .share-shop, .ask-row, .contact-row, .assistant-review dt, .assistant-review dd { border-bottom: 1px solid var(--n2); }
-.use-list li, .problem-fix, .problem-grid li p:last-child.problem-fix, .winner-facts dt, .winner-facts dd, .alt-row, .quote-slip .quote-slip-row, .quote-slip .quote-slip-foot, #agent-app .ns-anode + .ns-anode, #agent-app .ns-settings-advanced { border-top: 1px solid var(--n2); }
+.use-list li, .problem-fix, .problem-grid li p:last-child.problem-fix, .winner-facts dt, .winner-facts dd, .alt-row, #agent-app .ns-anode + .ns-anode, #agent-app .ns-settings-advanced { border-top: 1px solid var(--n2); }
 .ask-row:last-child, .receipt .receipt-total { border-bottom: 0; }
-.rcpt-head, .privacy-head, .winner-badge, .basket-shop, .quote-slip .quote-slip-head { background: transparent; color: var(--ink); font-size: 1.0625rem; font-weight: 600; }
+.rcpt-head, .privacy-head, .winner-badge, .basket-shop { background: transparent; color: var(--ink); font-size: 1.0625rem; font-weight: 600; }
 .empty { border: 0; background: var(--card); border-radius: var(--radius-lg); }
 .tagn { width: 24px; height: 24px; border-radius: var(--radius-full); font-family: var(--font-body); font-size: 12px; font-weight: 700; background: var(--shop, var(--ink)); color: var(--on-shop); }
 .av { border-radius: 30%; font-weight: 600; }
@@ -807,22 +753,10 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 .badge-save { font-size: var(--fs-14); font-weight: 600; padding: 5px 12px; border-radius: var(--radius-full); }
 
 /* Hero: the sentence in the middle, then what to do, then the lane. */
-.hero-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; row-gap: 0; }
-.hero-copy .micro, .hero h1, .hero-side .lead, .hero-ticket, .hero-side .hero-actions, .hero-note { grid-column: 1; grid-row: auto; }
+.hero-copy .micro, .hero h1, .hero-note { grid-column: 1; grid-row: auto; }
 .hero-copy .micro { order: 1; margin-bottom: var(--s-3); }
 .hero h1 { order: 2; margin-bottom: var(--s-5); }
-.hero-side .lead { order: 3; max-width: 46ch; margin: 0 0 var(--s-6); }
-.hero-side .hero-actions { order: 4; justify-content: center; align-self: auto; gap: var(--s-4) var(--s-6); margin: 0 0 var(--s-6); }
-.hero-ticket { order: 5; grid-template-columns: repeat(3, auto); justify-content: center; align-self: auto; gap: 0; margin: 0; padding: 0; border: 0; }
-.hero-ticket > div { padding: 0 var(--s-8); }
-.hero-ticket > div + div { border-left: 1px solid var(--n3); }
-.hero-ticket dt { font-size: var(--fs-12); color: var(--muted); }
-.hero-ticket dd { font-size: 1.0625rem; font-weight: 600; }
-.hero-ticket .num-accent { font-size: var(--fs-22); font-weight: 600; }
 .hero-note { order: 6; margin: var(--s-4) 0 0; font-size: var(--fs-12); }
-.hero-legend { justify-content: center; border-top: 0; padding-top: 0; font-size: var(--fs-14); gap: var(--s-3) var(--s-8); }
-.hero-legend-links { margin-left: 0; }
-.hero-scene { margin-top: clamp(16px, 3vh, 40px); }
 
 /* The quiet row under the hero: five promises, standing still. */
 .claims-band { padding: 18px 0; box-shadow: inset 0 1px 0 var(--n2); }
@@ -1018,12 +952,6 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
   .problem-grid li:nth-child(-n+2) { border: 0; }
 }
 @media (max-width: 860px) {
-  .hero-ticket { grid-template-columns: repeat(3, auto); gap: 0; margin-top: 0; }
-  .hero-ticket > div { padding: 0 var(--s-3); }
-  .hero-ticket dd { font-size: var(--fs-14); white-space: nowrap; }
-  .hero-ticket .num-accent { font-size: var(--fs-18); }
-  .hero-side .lead, .hero-side .hero-actions, .hero-ticket { grid-column: 1; }
-  .hero-pin { padding-top: var(--s-8); }
   .grid-2 > *, .grid-2 > :first-child { padding: var(--s-10) 22px; border: 0; }
   .problem-grid li, .problem-grid { border: 0; }
   .tracker li { flex-direction: row; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; font-size: var(--fs-12); letter-spacing: 0; }
@@ -1061,29 +989,21 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 
 /* ---------- The hero, standing still: the sentence, what to do, then the lane at full width ---------- */
 .hero { padding: 0; }
-.hero-pin { padding: clamp(40px, 7vh, 88px) 0 var(--s-10); }
-.hero-scene { width: min(1120px, 100% - 48px); height: auto; margin: clamp(24px, 4vh, 48px) auto 0; }
-.hero-scene .scene { width: 100%; height: auto; }
-.hero-legend { margin: var(--s-6) auto 0; }
 .cta .scene, .cta-scene .scene, .uses-scene .scene, .footer-wordmark .scene { translate: none; opacity: 1; }
 @media (max-width: 860px) {
-  .scene .fine, .lane-list, .lane-flight, .lane-prices, .lane-stamp { display: none; } /* a drawing this small cannot carry small print; the text beside it does */
-  .hero-scene { width: calc(100% - 32px); }
+    .scene .fine { display: none; } /* a drawing this small cannot carry small print; the text beside it does */
 }
 
 /* ---------- Colour with a job ----------
    Black and white: the tokens (design/make-tokens.mjs) make every mark, action, saving and status the ink. A shop's
    marks (tag, avatar, numbered badge, delivery bar) are filled ink with its number or letter in white. */
-[data-shop="01"], .legend-shop[data-shop="01"], [data-hot="shop:ravi"], [data-shop-id="ravi"] { --shop: var(--shop-ravi); --shop-ink: var(--shop-ravi-ink); --shop-tint: var(--shop-ravi-tint); }
+[data-shop="01"], [data-hot="shop:ravi"], [data-shop-id="ravi"] { --shop: var(--shop-ravi); --shop-ink: var(--shop-ravi-ink); --shop-tint: var(--shop-ravi-tint); }
 [data-shop="02"], [data-hot="shop:greenleaf"], [data-shop-id="greenleaf"] { --shop: var(--shop-greenleaf); --shop-ink: var(--shop-greenleaf-ink); --shop-tint: var(--shop-greenleaf-tint); }
 [data-shop="03"], [data-hot="shop:dailybake"], [data-shop-id="dailybake"] { --shop: var(--shop-dailybake); --shop-ink: var(--shop-dailybake-ink); --shop-tint: var(--shop-dailybake-tint); }
 .av { color: var(--on-shop); }
-.legend-shop b, .partner-name, .timeline-name, .ask-row .ask-shop, .share-shop .privacy-label { color: var(--shop-ink, inherit); }
-.hero.has-hot .legend-shop.is-hot { text-decoration-color: var(--shop, var(--primary)); }
+.partner-name, .timeline-name, .ask-row .ask-shop, .share-shop .privacy-label { color: var(--shop-ink, inherit); }
 /* Receipts (the two in "The difference", the board's baskets and quotes, the data receipt): every price and name is in ink. */
 .rcpt-rows b, .basket .receipt dd, .basket .receipt-total, .ask-row .ask-total, .basket-shop, .contact-row b { color: var(--ink); }
-.quote-slip[data-shop] .quote-slip-head { color: var(--shop-ink); }
-.quote-slip .quote-slip-verdict { background: var(--shop-tint, var(--primary-tint)); color: var(--ink); font-weight: 600; }
 .seal { background: var(--primary-tint); border: 0; }
 .seal svg, .footer-mark svg, .ticker svg { color: var(--primary); }
 .partners > li.is-flash { box-shadow: inset 4px 0 0 var(--shop, var(--primary)); }
@@ -1095,10 +1015,9 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .line:hover, .line:focus { background: var(--primary-tint); box-shadow: -8px 0 0 var(--primary-tint), 8px 0 0 var(--primary-tint); }
 .num-accent { color: inherit; }
 .badge-save, .rcpt-stamp { background: var(--accent); color: var(--on-accent); }
-.hero-ticket dd .num-accent { text-decoration: underline 2px currentColor; text-underline-offset: 5px; }
 
 /* ---------- Type: sentence-case sans for every label, 14 px at the least ---------- */
-.clock, .clock-toggle, .hero-ticket dt, .hero-note, .field .hint, .partner .partner-items, .pill, .winner-badges .pill:not(.pill-danger), .line-why, .footer, .footer-demo, .ticker, .problem-fix b, .story-key, .timeline-bar, .seal, .replay-label, .replay-stamp, .replay-tag, .rcpt-head, .tracker li, .share-request, .split-arrow text, .voice-lang select, #agent-app .ns-llmbadge, #agent-app .ns-devtoggle { font-size: var(--fs-14); }
+.clock, .clock-toggle, .hero-note, .field .hint, .partner .partner-items, .pill, .winner-badges .pill:not(.pill-danger), .line-why, .footer, .footer-demo, .ticker, .problem-fix b, .story-key, .timeline-bar, .seal, .replay-label, .replay-stamp, .replay-tag, .rcpt-head, .tracker li, .share-request, .split-arrow text, .voice-lang select, #agent-app .ns-llmbadge, #agent-app .ns-devtoggle { font-size: var(--fs-14); }
 .share-request { font-family: var(--font-body); line-height: 1.5; }
 .split-arrow text { font-size: 15px; font-family: var(--font-body); text-transform: none; letter-spacing: 0; fill: var(--muted); }
 .replay-label b, .replay-stamp { font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
@@ -1135,9 +1054,6 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .rcpt-ok:focus-visible { outline: 2px solid var(--primary); }
 .rcpt-ok.is-linked { background: var(--primary-tint); color: var(--ink); box-shadow: -8px 0 0 var(--primary-tint), 8px 0 0 var(--primary-tint); }
 .split-grid.has-link .rcpt-ok:not(.is-linked) { color: var(--muted); }
-.hero-ticket dd { text-wrap: balance; }
-.hero-ticket .tick-short { display: none; }
-@media (max-width: 600px) { .hero-ticket .tick-long { display: none; } .hero-ticket .tick-short { display: inline; } } /* where space is tight */
 .how-progress { display: none; }
 
 /* ---------- Played-once motion (only under .has-reveal, so never with scripts off or reduced motion) ---------- */
@@ -1152,24 +1068,6 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .has-reveal .m-word { display: inline-block; }
 .has-reveal .m-word > span { display: inline-block; animation: m-rise 520ms var(--ease) backwards; animation-delay: calc(80ms + var(--w, 0) * 55ms); }
 
-/* The lane builds itself on arrival: shops rise one by one, their tags pop, the list drops in,
-   the prices land under each shop and the split is stamped last (about 1.9 s in all). */
-.has-reveal .hero-scene .scene g { transform-box: fill-box; transform-origin: 50% 100%; }
-.has-reveal .hero-scene .lane-back { animation: m-up 560ms var(--ease) 60ms backwards; }
-.has-reveal .hero-scene .lane-shop { animation: m-up 560ms var(--ease) backwards; }
-.has-reveal .hero-scene .lane-shop[data-shop="01"] { animation-delay: 160ms; }
-.has-reveal .hero-scene .lane-shop[data-shop="02"] { animation-delay: 300ms; }
-.has-reveal .hero-scene .lane-shop[data-shop="03"] { animation-delay: 440ms; }
-.has-reveal .hero-scene .lane-front .scene-tag { transform-origin: 50% 50%; animation: m-pop 420ms var(--ease) backwards; }
-.has-reveal .hero-scene .lane-front .scene-tag:nth-of-type(1) { animation-delay: 760ms; }
-.has-reveal .hero-scene .lane-front .scene-tag:nth-of-type(2) { animation-delay: 840ms; }
-.has-reveal .hero-scene .lane-front .scene-tag:nth-of-type(3) { animation-delay: 920ms; }
-.has-reveal .hero-scene .lane-list { animation: m-drop 520ms var(--ease) 900ms backwards; }
-.has-reveal .hero-scene .lane-price { animation: m-drop 460ms var(--ease) backwards; }
-.has-reveal .hero-scene .lane-price:nth-child(1) { animation-delay: 1200ms; }
-.has-reveal .hero-scene .lane-price:nth-child(2) { animation-delay: 1290ms; }
-.has-reveal .hero-scene .lane-price:nth-child(3) { animation-delay: 1380ms; }
-.has-reveal .hero-scene .lane-stamp { transform-origin: 50% 50%; animation: m-thump 520ms var(--ease) 1380ms backwards; }
 
 /* The two receipts print a line at a time once they arrive; the stamp lands last. */
 .has-reveal .rcpt.is-in .rcpt-rows li { animation: m-slide 360ms var(--ease) backwards; }
@@ -1219,14 +1117,115 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .has-story #how[data-step="4"] .scene-ledger .led-split { opacity: 0; transform: translateY(10px); }
 .has-story .how-key { margin-top: var(--s-6); }
 
-/* Black and white: the item pictures are shared with the shops' own sites, where they keep their colour; on
-   CornerNet they are shown in greys. */
-.chip-art, .empty-art { filter: grayscale(1); }
 
-/* ---------- Black bands ----------
-   The header, the hero and its promises, "How it works" and the closing call sit on true black (tokens in
-   design/tokens.css, .band-black). The doubled class outranks the older per-section backgrounds. */
-.band-black.band-black { background: var(--paper); color: var(--ink); }
-.topbar.band-black { background: color-mix(in srgb, #000 88%, transparent); box-shadow: none; }
-.claims-band.band-black { box-shadow: inset 0 1px 0 var(--n3); }
-.cta.band-black .micro, .cta.band-black .lead { color: var(--muted); }
+
+
+
+/* ---------- v2, "Morning market" (owner's pick, Dec 21; branch design/v2) ----------
+   Warm ivory paper with a faint grain, soft daylight, Fraunces for headlines and big money, Inter for everything
+   else, warm layered shadows, and the three shops in their own colours (names, dots, drawings; never prices).
+   This layer is last, so it has the final word; the older layers above move into it screen by screen. */
+:root { --radius: var(--r-16); --radius-sm: var(--r-10); --radius-lg: var(--r-24); --radius-xl: var(--r-32); --wrap: var(--grid-max); --pad-section: var(--section); }
+body { background: var(--paper); }
+/* Paper grain: a fixed tile of faint warm specks over everything, never catching the pointer. */
+html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+[data-theme="dark"]::after { opacity: 0.3; }
+@media print { html::after { display: none; } }
+
+/* Type: Fraunces for the headlines, Inter for the rest. */
+.hero h1, .split h2, .problems h2, .how h2, .uses h2, .cta h2, #list-heading, #board-heading, #assistant-heading, #receipt-heading { font-family: var(--font-heading); font-weight: 520; letter-spacing: -0.022em; line-height: var(--lh-display); font-optical-sizing: auto; }
+.split h2, .problems h2, .how h2, .uses h2, .cta h2 { font-size: clamp(36px, 4.4vw, var(--fs-56)); }
+#list-heading, #board-heading, #assistant-heading, #receipt-heading { font-size: clamp(32px, 3.4vw, 48px); }
+.btn, .btn-primary, .btn-accent, .btn-quiet, .assistant-review button { font-weight: 600; letter-spacing: -0.01em; }
+.btn-primary, .btn-accent, .assistant-review button { box-shadow: var(--shadow-1); }
+.link-arrow { font-weight: 500; }
+
+/* Cards sit on the paper with a warm layered shadow instead of a rule. */
+.rcpt, .privacy, .winner, .basket, .ask-rows, .alts, .ai-card, .replay-offer, .timeline, .partners > li, .problem-grid li, .use-list li { box-shadow: var(--shadow-2); }
+
+/* ---- The hero: the words, then the product as the picture ---- */
+.hero { position: relative; padding: clamp(24px, 4vh, 64px) 0 clamp(40px, 6vh, 72px); overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(70% 60% at 15% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%), radial-gradient(55% 45% at 100% 100%, color-mix(in srgb, var(--shop-ravi) 9%, transparent), transparent 70%); }
+.hero > * { position: relative; }
+.hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero .hero-copy > * { order: 0; }
+.hero-copy .micro { margin: 0 0 var(--s-4); }
+.hero h1 { margin: 0 0 var(--s-5); font-size: clamp(42px, 5vw, 76px); max-width: none; text-wrap: balance; }
+.hero .lead { max-width: 47ch; margin: 0 0 var(--s-5); }
+.hero-copy .hero-actions { justify-content: center; margin: 0; gap: var(--s-4) var(--s-6); }
+.hero-copy .hero-note { margin: var(--s-4) 0 0; font-size: var(--fs-14); color: var(--muted); }
+.hero-links { margin: var(--s-6) auto 0; text-align: center; font-size: var(--fs-14); color: var(--muted); }
+.hero-links a { color: var(--ink); }
+
+.hero-stage { position: relative; width: min(1200px, 100% - 48px); height: 360px; margin: clamp(28px, 4vh, 56px) auto 0; }
+.hero-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hero-wires path { fill: none; stroke: color-mix(in srgb, var(--muted) 50%, transparent); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+.hero-list { position: absolute; left: 3%; top: 4px; width: 23.5%; margin: 0; padding: 20px 22px 16px; background: var(--card); border-radius: var(--r-24); box-shadow: var(--shadow-3); rotate: -2deg; }
+.hero-list figcaption { display: flex; justify-content: space-between; margin-bottom: 8px; font: 600 var(--fs-14)/1.3 var(--font-body); color: var(--muted); }
+.hero-list ol { list-style: none; margin: 0; padding: 0; }
+.hero-list li { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--n2); font: italic 420 1.125rem/1.3 var(--font-heading); }
+.hero-list li:last-child { border-bottom: 0; }
+.hero-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--shop); translate: 0 -1px; }
+.hero-qty { margin-left: auto; white-space: nowrap; font: 400 var(--fs-14)/1 var(--font-body); color: var(--muted); }
+
+.hero-shops { position: absolute; left: 35.8%; top: 14px; width: 28.4%; display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
+.hero-shop { display: flex; align-items: center; gap: 14px; width: 100%; height: 100px; padding: 10px 20px 10px 10px; border: 0; border-radius: var(--r-24); background: var(--card); color: var(--ink); box-shadow: var(--shadow-2); font: inherit; text-align: left; cursor: pointer;
+  transition: translate var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard); }
+.hero-shop:hover { translate: 0 -2px; box-shadow: var(--shadow-3); }
+.hero-shop:active { translate: 0 0; }
+.hero-shop:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.hero-front { width: 88px; height: 80px; flex: none; border-radius: var(--r-16); overflow: hidden; }
+.hero-front svg { display: block; width: 100%; height: 100%; }
+.hero-shop-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-shop-name { font-size: var(--fs-18); font-weight: 650; letter-spacing: -0.01em; color: var(--shop-ink); }
+.hero-shop-what { font-size: var(--fs-14); color: var(--muted); }
+.hero-shop-price { margin-left: auto; font-size: var(--fs-22); font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+.hero-best { position: absolute; left: 72.2%; top: 44px; width: 24.6%; padding: 26px 26px 22px; background: var(--card); border-radius: var(--r-24); box-shadow: var(--shadow-3), 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.hero-best p { margin: 0; }
+.hero-best .hero-best-k { font: 600 var(--fs-14)/1.2 var(--font-body); color: var(--muted); }
+.hero-best .hero-best-total { margin: 10px 0 14px; font: 540 clamp(56px, 5.4vw, var(--fs-80))/1 var(--font-heading); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.hero-best .hero-best-total .num-accent { font: inherit; letter-spacing: inherit; }
+.hero-best .hero-best-save { display: inline-block; padding: 6px 12px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); font: 650 var(--fs-14)/1.3 var(--font-body); }
+.hero-best .hero-best-bar { display: flex; gap: 6px; margin-top: 18px; }
+.hero-best-bar i { height: 6px; border-radius: 3px; background: var(--shop); }
+.hero-best .hero-best-when { margin-top: 12px; font-size: var(--fs-14); color: var(--muted); }
+
+/* The shop fronts take their light from the tokens: morning in the light theme, lamps lit in the evening one. */
+.front .f-sky { fill: color-mix(in srgb, var(--accent) 34%, var(--card)); }
+.front .f-wall { fill: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.front .f-wall2 { fill: color-mix(in srgb, var(--ink) 9%, var(--card)); }
+.front .f-sign, .front .f-stripe, .front .f-shelf { fill: var(--card); }
+.front .f-win { fill: color-mix(in srgb, var(--accent) 20%, var(--card)); }
+.front .f-step { fill: var(--ink); opacity: 0.8; }
+[data-theme="dark"] .front .f-sky { fill: color-mix(in srgb, var(--paper) 70%, black); }
+[data-theme="dark"] .front .f-wall { fill: color-mix(in srgb, var(--ink) 12%, var(--paper)); }
+[data-theme="dark"] .front .f-wall2 { fill: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
+[data-theme="dark"] .front .f-win { fill: color-mix(in srgb, var(--accent) 70%, var(--paper)); }
+[data-theme="dark"] .front .f-sign, [data-theme="dark"] .front .f-stripe, [data-theme="dark"] .front .f-shelf { fill: var(--ink); }
+[data-theme="dark"] .hero-best { box-shadow: var(--shadow-3), 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 60px color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* Under 900 px the picture stacks: the list, the three shops in a row, the best basket. */
+@media (max-width: 899px) {
+  .hero h1 { font-size: clamp(40px, 11vw, 56px); }
+  .hero .lead { margin-bottom: var(--s-6); }
+  .hero-stage { height: auto; width: calc(100% - 32px); max-width: 560px; display: grid; gap: 14px; margin-top: var(--s-10); }
+  .hero-wires { display: none; }
+  .hero-list, .hero-shops, .hero-best { position: static; width: auto; }
+  .hero-list { rotate: -1deg; padding: 16px 18px 12px; }
+  .hero-list ol { columns: 2; column-gap: 20px; }
+  .hero-list li { break-inside: avoid; font-size: 1.0625rem; }
+  .hero-list li:nth-child(5) { border-bottom: 0; }
+  .hero-shops { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .hero-shop { flex-direction: column; align-items: stretch; gap: 8px; height: auto; padding: 8px 8px 12px; border-radius: var(--r-16); }
+  .hero-front { width: 100%; height: 64px; border-radius: var(--r-10); }
+  .hero-shop-text { padding: 0 4px; }
+  .hero-shop-name { font-size: 15px; }
+  .hero-shop-price { margin: 0; padding: 0 4px; font-size: var(--fs-18); }
+  .hero-best { padding: 20px 22px; }
+  .hero-best .hero-best-total { font-size: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-shop, .hero-shop:hover { transition: none; translate: none; } }

@@ -4,36 +4,36 @@
 
 :root {
   color-scheme: light;
-  --ink: #1D1D1F;
-  --primary: #1D1D1F;
-  --primary-deep: #1D1D1F;
-  --primary-tint: #EDEDED;
-  --accent: #1D1D1F;
-  --accent-tint: #DFDFE0;
-  --paper: #F5F5F7;
-  --card: #FFFFFF;
-  --muted: #636366;
+  --ink: #2A2119;
+  --primary: #2A2119;
+  --primary-deep: #2A2119;
+  --primary-tint: #E5E2DB;
+  --accent: #F2B33D;
+  --accent-tint: #FDF2DC;
+  --paper: #F7F1E6;
+  --card: #FFFCF6;
+  --muted: #6B5E50;
   --on-primary: #FFFFFF;
-  --on-accent: #FFFFFF;
-  --action: #1D1D1F;
-  --action-deep: #19191B;
-  --on-action: #FFFFFF;
-  --n1: #ECECEE;
-  --n2: #E2E2E4;
-  --n3: #D2D2D4;
-  --n4: #BFBFC1;
-  --n5: #A3A3A5;
-  --n6: #858587;
-  --n7: #626264;
-  --n8: #404042;
-  --n9: #1D1D1F;
-  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Inter Variable", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
-  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Inter Variable", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --on-accent: #2A2119;
+  --action: #2A2119;
+  --action-deep: #241C16;
+  --on-action: #FFF8EC;
+  --n1: #EFE9DE;
+  --n2: #E5DED4;
+  --n3: #D6D0C5;
+  --n4: #C4BDB3;
+  --n5: #A9A298;
+  --n6: #8C857B;
+  --n7: #6C645B;
+  --n8: #4B423A;
+  --n9: #2A2119;
+  --font-body: "Inter", "Inter Variable", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-heading: "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
 
   /* Semantic (shared): text colour, 7% tint surface, 30% border. */
   --success: #1B7346;
@@ -49,175 +49,123 @@
   --info-tint: #EFF4F9;
   --info-border: #BBCEE4;
 
-  /* The shops' marks on CornerNet (avatars, tags, badges): black and white, told apart by number and letter. */
-  --shop-ravi: #1D1D1F;
-  --shop-ravi-ink: #1D1D1F;
-  --shop-ravi-tint: #E8E8ED;
-  --shop-greenleaf: #1D1D1F;
-  --shop-greenleaf-ink: #1D1D1F;
-  --shop-greenleaf-tint: #E8E8ED;
-  --shop-dailybake: #1D1D1F;
-  --shop-dailybake-ink: #1D1D1F;
-  --shop-dailybake-tint: #E8E8ED;
+  /* The shops' colours on CornerNet (avatars, dots, chips, drawings; never prices). */
+  --shop-ravi: #B4532F;
+  --shop-ravi-ink: #9A4325;
+  --shop-ravi-tint: #F6E8DE;
+  --shop-greenleaf: #4C7A3A;
+  --shop-greenleaf-ink: #3D6630;
+  --shop-greenleaf-tint: #EAECDF;
+  --shop-dailybake: #973A58;
+  --shop-dailybake-ink: #8A3350;
+  --shop-dailybake-tint: #F3E5E3;
   --on-shop: #FFFFFF;
 
-  /* Type scale 12/14/16/18/22/28/36/48/64. */
+  /* Type scale 12/14/16/18/22/28/40/56/80/104 (36, 48 and 64 stay for older rules until they move over). */
   --fs-12: 0.75rem; --fs-14: 0.875rem; --fs-16: 1rem; --fs-18: 1.125rem; --fs-22: 1.375rem;
-  --fs-28: 1.75rem; --fs-36: 2.25rem; --fs-48: 3rem; --fs-64: 4rem;
-  --lh-tight: 1.1; --lh-snug: 1.3; --lh-body: 1.5;
+  --fs-28: 1.75rem; --fs-40: 2.5rem; --fs-56: 3.5rem; --fs-80: 5rem; --fs-104: 6.5rem;
+  --fs-36: 2.25rem; --fs-48: 3rem; --fs-64: 4rem;
+  --lh-tight: 1.1; --lh-snug: 1.3; --lh-body: 1.5; --lh-display: 1.02; --track-display: -0.025em;
 
-  /* 4 px grid. */
+  /* 8 pt grid (with 4 px half steps); sections breathe 72-96 on a phone and 120-160 on a desktop. */
+  --section: clamp(72px, 10vw, 152px); --grid-max: 1200px;
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
   --radius-full: 999px;
 
-  /* Three elevations. */
-  --shadow-1: 0 1px 2px rgba(15, 27, 36, 0.06);
-  --shadow-2: 0 4px 14px rgba(15, 27, 36, 0.08);
-  --shadow-3: 0 16px 40px rgba(15, 27, 36, 0.14);
+  /* Radius 10/16/24/32. */
+  --r-10: 10px; --r-16: 16px; --r-24: 24px; --r-32: 32px;
 
-  /* Motion: only for meaning. */
-  --dur-fast: 150ms; --dur: 220ms; --dur-slow: 320ms; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Three elevations, warm and layered (a contact shadow, a soft one and a long one). */
+  --shadow-1: 0 1px 2px rgba(92, 60, 24, 0.08), 0 2px 6px rgba(92, 60, 24, 0.05);
+  --shadow-2: 0 1px 2px rgba(92, 60, 24, 0.08), 0 4px 10px rgba(92, 60, 24, 0.06), 0 16px 32px -14px rgba(92, 60, 24, 0.22);
+  --shadow-3: 0 1px 2px rgba(92, 60, 24, 0.08), 0 2px 6px rgba(92, 60, 24, 0.06), 0 28px 56px -20px rgba(92, 60, 24, 0.32);
+
+  /* Motion (design/motion.css and motion.js use these): durations, easings, stagger. */
+  --dur-instant: 100ms; --dur-quick: 180ms; --dur-base: 260ms; --dur-smooth: 400ms; --dur-story: 750ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1); --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --stagger: 45ms;
+  --dur-fast: var(--dur-quick); --dur: var(--dur-base); --dur-slow: var(--dur-smooth); --ease: var(--ease-standard);
 
   --wrap: 1160px;
 
   /* Rules, head bands, hard shadows. */
-  --line: #D2D2D4;
-  --band: #EFEFF1;
-  --on-band: #1D1D1F;
-  --shade: #DFDFE1;
+  --line: #D6D0C5;
+  --band: #F1EBE0;
+  --on-band: #2A2119;
+  --shade: #E3DCD2;
 }
 
-/* CornerNet only (the shops keep the shared semantic colours): every status is the ink, on a grey tint. */
+/* CornerNet only (the shops keep the shared semantic colours): its own warm statuses. */
 [data-site="cornernet"] {
-  --success: #1D1D1F;
-  --success-tint: #E8E8ED;
-  --success-border: #BBBBBC;
-  --warning: #1D1D1F;
-  --warning-tint: #E8E8ED;
-  --warning-border: #BBBBBC;
-  --danger: #1D1D1F;
-  --danger-tint: #E8E8ED;
-  --danger-border: #BBBBBC;
-  --info: #1D1D1F;
-  --info-tint: #E8E8ED;
-  --info-border: #BBBBBC;
+  --success: #6E4E00;
+  --success-tint: #FCE9C6;
+  --success-border: #D1C4A7;
+  --warning: #8F4A0E;
+  --warning-tint: #F2E7DA;
+  --warning-border: #DBC3AC;
+  --danger: #A2311E;
+  --danger-tint: #F4E4DC;
+  --danger-border: #E1BBB1;
+  --info: #2E5878;
+  --info-tint: #E6E8E7;
+  --info-border: #BCC8CE;
 }
 
-/* CornerNet's dark theme (data-theme="dark" on <html>, from the header button; light, the sheet above, is the default). */
+/* CornerNet's dark theme, "evening" (data-theme="dark" on <html>, from the header button; light is the default). */
 [data-theme="dark"] {
   color-scheme: dark;
-  --ink: #F5F5F7;
-  --primary: #F5F5F7;
-  --primary-deep: #F5F5F7;
-  --primary-tint: #444446;
-  --accent: #F5F5F7;
-  --accent-tint: #48484A;
-  --paper: #1D1D1F;
-  --card: #2C2C2E;
-  --muted: #A1A1A6;
-  --on-primary: #1D1D1F;
-  --on-accent: #1D1D1F;
-  --action: #F5F5F7;
-  --action-deep: #D3D3D4;
-  --on-action: #1D1D1F;
-  --n1: #262628;
-  --n2: #303032;
-  --n3: #404042;
-  --n4: #535355;
-  --n5: #6F6F71;
-  --n6: #8D8D8F;
-  --n7: #B0B0B2;
-  --n8: #D2D2D4;
-  --n9: #F5F5F7;
-  --primary-tint: #363638;
-  --accent-tint: #363638;
-  --success: #F5F5F7;
-  --success-tint: #363638;
-  --success-border: #7C7C7E;
-  --warning: #F5F5F7;
-  --warning-tint: #363638;
-  --warning-border: #7C7C7E;
-  --danger: #F5F5F7;
-  --danger-tint: #363638;
-  --danger-border: #7C7C7E;
-  --info: #F5F5F7;
-  --info-tint: #363638;
-  --info-border: #7C7C7E;
-  --line: #48484A;
-  --band: #2C2C2E;
-  --on-band: #F5F5F7;
-  --shade: #333335;
-  --shop-ravi: #F5F5F7;
-  --shop-ravi-ink: #F5F5F7;
-  --shop-ravi-tint: #363638;
-  --shop-greenleaf: #F5F5F7;
-  --shop-greenleaf-ink: #F5F5F7;
-  --shop-greenleaf-tint: #363638;
-  --shop-dailybake: #F5F5F7;
-  --shop-dailybake-ink: #F5F5F7;
-  --shop-dailybake-tint: #363638;
-  --on-shop: #1D1D1F;
+  --ink: #F6EEE2;
+  --primary: #F6EEE2;
+  --primary-deep: #F6EEE2;
+  --primary-tint: #423A33;
+  --accent: #F2B33D;
+  --accent-tint: #463620;
+  --paper: #1E1813;
+  --card: #2A221B;
+  --muted: #B9AB99;
+  --on-primary: #1E1813;
+  --on-accent: #1E1813;
+  --action: #F6EEE2;
+  --action-deep: #D4CDC2;
+  --on-action: #1E1813;
+  --n1: #27211B;
+  --n2: #312B26;
+  --n3: #413A34;
+  --n4: #544E47;
+  --n5: #706962;
+  --n6: #8E877F;
+  --n7: #B1AAA0;
+  --n8: #D3CCC1;
+  --n9: #F6EEE2;
+  --success: #F2B33D;
+  --success-tint: #4A3920;
+  --success-border: #6A5026;
+  --warning: #F0A35E;
+  --warning-tint: #4A3726;
+  --warning-border: #694B30;
+  --danger: #F2907E;
+  --danger-tint: #4A342B;
+  --danger-border: #6A453B;
+  --info: #93BBDA;
+  --info-tint: #3B3A3A;
+  --info-border: #4C5358;
+  --line: #49433C;
+  --band: #2D2721;
+  --on-band: #F6EEE2;
+  --shade: #342D28;
+  --shop-ravi: #E08A63;
+  --shop-ravi-ink: #E08A63;
+  --shop-ravi-tint: #473327;
+  --shop-greenleaf: #8DBB74;
+  --shop-greenleaf-ink: #8DBB74;
+  --shop-greenleaf-tint: #3A3A29;
+  --shop-dailybake: #D9809D;
+  --shop-dailybake-ink: #D9809D;
+  --shop-dailybake-tint: #463130;
+  --on-shop: #1E1813;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.5);
-  --shadow-3: 0 20px 50px rgba(0, 0, 0, 0.6);
-}
-
-/* The black bands (class band-black: the header, the hero, "How it works", the closing call), in both themes. */
-.band-black {
-  color-scheme: dark;
-  --ink: #F5F5F7;
-  --primary: #F5F5F7;
-  --primary-deep: #F5F5F7;
-  --primary-tint: #373739;
-  --accent: #F5F5F7;
-  --accent-tint: #3B3B3D;
-  --paper: #000000;
-  --card: #1D1D1F;
-  --muted: #A1A1A6;
-  --on-primary: #1D1D1F;
-  --on-accent: #1D1D1F;
-  --action: #F5F5F7;
-  --action-deep: #D3D3D4;
-  --on-action: #1D1D1F;
-  --n1: #0A0A0A;
-  --n2: #161616;
-  --n3: #272728;
-  --n4: #3D3D3E;
-  --n5: #5D5D5E;
-  --n6: #7F7F80;
-  --n7: #A7A7A8;
-  --n8: #CECECF;
-  --n9: #F5F5F7;
-  --primary-tint: #2C2C2E;
-  --accent-tint: #2C2C2E;
-  --success: #F5F5F7;
-  --success-tint: #2C2C2E;
-  --success-border: #737375;
-  --warning: #F5F5F7;
-  --warning-tint: #2C2C2E;
-  --warning-border: #737375;
-  --danger: #F5F5F7;
-  --danger-tint: #2C2C2E;
-  --danger-border: #737375;
-  --info: #F5F5F7;
-  --info-tint: #2C2C2E;
-  --info-border: #737375;
-  --line: #313131;
-  --band: #111111;
-  --on-band: #F5F5F7;
-  --shade: #191919;
-  --shop-ravi: #F5F5F7;
-  --shop-ravi-ink: #F5F5F7;
-  --shop-ravi-tint: #2C2C2E;
-  --shop-greenleaf: #F5F5F7;
-  --shop-greenleaf-ink: #F5F5F7;
-  --shop-greenleaf-tint: #2C2C2E;
-  --shop-dailybake: #F5F5F7;
-  --shop-dailybake-ink: #F5F5F7;
-  --shop-dailybake-tint: #2C2C2E;
-  --on-shop: #1D1D1F;
-  --c-paper: #000000; --c-card: #1D1D1F;
-  background: var(--paper); color: var(--ink);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 32px -14px rgba(0, 0, 0, 0.6);
+  --shadow-3: 0 1px 2px rgba(0, 0, 0, 0.4), 0 28px 56px -20px rgba(0, 0, 0, 0.7);
 }
 
 /* Ravi Kirana Stores: Turmeric & terracotta. */
@@ -314,5 +262,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; --dur-quick: 120ms; --dur-base: 150ms; --dur-smooth: 150ms; --dur-story: 150ms; --stagger: 0ms; }
 }

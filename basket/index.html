@@ -8,7 +8,8 @@
   <meta name="color-scheme" content="light dark">
   <script src="theme.js"></script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="components.css">
@@ -19,7 +20,7 @@
 </head>
 <body>
   <a class="skip" href="#list">Skip to your list</a>
-  <header class="topbar band-black">
+  <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--primary)"/><path d="M7 14h18l-2 10H9Z" fill="var(--accent)"/><path d="M11 14l3-6M21 14l-3-6" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17v4M16 17v4M20 17v4" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round"/></svg><span class="logo-text">CornerNet<small>Lakeview Layout</small></span></a>
       <div class="clock" id="demo-clock" aria-live="polite">{{CLOCK_HTML}}</div>
@@ -33,39 +34,45 @@
   </header>
 
   <main id="top">
-    <section class="hero band-black" aria-labelledby="hero-heading">
-      <div class="hero-pin">
-      <div class="hero-scene" id="hero-scene">{{SCENE_LANE}}</div>
-      <div class="wrap hero-grid">
-        <div class="hero-copy reveal">
-          <p class="micro">Open agentic web · Lakeview Layout</p>
-          <h1 id="hero-heading">Every shop on your lane.<br>No app in between.</h1>
-          <dl class="hero-ticket" id="hero-ticket" aria-label="The example basket">
-            <div><dt>Example list</dt><dd><span data-count="9">9</span> items</dd></div>
-            <div><dt>You pay</dt><dd><span class="num-accent" data-count="748" data-prefix="₹">₹748</span><span class="tick-long"> · ₹66 less for the same 8 items</span><span class="tick-short"> for all 9</span></dd></div>
-            <div><dt>Delivery</dt><dd>all by 7 pm</dd></div>
-          </dl>
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="wrap hero-copy reveal">
+        <p class="micro">Open agentic web · Lakeview Layout</p>
+        <h1 id="hero-heading">Every shop on your lane.<br>No app in between.</h1>
+        <p class="lead">Write one shopping list. Your nearby shops send their prices. You get the cheapest mix, with no delivery app in the middle.</p>
+        <p class="hero-actions">
+          <button class="btn btn-accent" type="button" id="hero-example">Try the example list</button>
+          <button class="link-arrow hero-watch" type="button" id="hero-watch">Watch a test run</button>
+          <a class="link-arrow" href="#how">How it works</a>
+        </p>
+        <p class="hero-note">CornerNet takes no cut and keeps no list. It runs in your browser.</p>
+      </div>
+      <!-- The product as the picture: the example list, the three shops that answer it, and the best basket. -->
+      <div class="hero-stage reveal" id="hero-scene" style="--d: 140ms">
+        <svg class="hero-wires" viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M320 110 C 372 110, 380 64, 430 64"/><path d="M322 180 C 375 180, 380 180, 430 180"/><path d="M324 250 C 372 250, 380 296, 430 296"/>
+          <path d="M770 64 C 820 64, 820 165, 866 165"/><path d="M770 180 C 820 180, 820 180, 866 180"/><path d="M770 296 C 820 296, 820 195, 866 195"/>
+        </svg>
+        <figure class="hero-list">
+          <figcaption>Example list <span class="hero-count"><span data-count="9">9</span> items</span></figcaption>
+          <ol><li><i class="hero-dot" style="--shop: var(--shop-ravi)"></i><span>toor dal</span><span class="hero-qty">1kg</span></li><li><i class="hero-dot" style="--shop: var(--shop-ravi)"></i><span>rice</span><span class="hero-qty">5kg</span></li><li><i class="hero-dot" style="--shop: var(--shop-greenleaf)"></i><span>onion</span><span class="hero-qty">2kg</span></li><li><i class="hero-dot" style="--shop: var(--shop-greenleaf)"></i><span>tomato</span><span class="hero-qty">1kg</span></li><li><i class="hero-dot" style="--shop: var(--shop-greenleaf)"></i><span>potato</span><span class="hero-qty">1kg</span></li><li><i class="hero-dot" style="--shop: var(--shop-greenleaf)"></i><span>coriander</span><span class="hero-qty">1 bunch</span></li><li><i class="hero-dot" style="--shop: var(--shop-dailybake)"></i><span>milk</span><span class="hero-qty">1L</span></li><li><i class="hero-dot" style="--shop: var(--shop-ravi)"></i><span>eggs</span><span class="hero-qty">6</span></li><li><i class="hero-dot" style="--shop: var(--shop-dailybake)"></i><span>bread</span><span class="hero-qty"></span></li></ol>
+        </figure>
+        <ul class="hero-shops" aria-label="Shops on the lane">
+          <li><button type="button" class="hero-shop" data-shop="01"><span class="hero-front">{{FRONT_RAVI}}</span><span class="hero-shop-text"><span class="hero-shop-name">Ravi Kirana</span><span class="hero-shop-what">staples</span></span><span class="hero-shop-price">₹476</span></button></li>
+          <li><button type="button" class="hero-shop" data-shop="02"><span class="hero-front">{{FRONT_GREENLEAF}}</span><span class="hero-shop-text"><span class="hero-shop-name">Green Leaf</span><span class="hero-shop-what">produce</span></span><span class="hero-shop-price">₹140</span></button></li>
+          <li><button type="button" class="hero-shop" data-shop="03"><span class="hero-front">{{FRONT_DAILYBAKE}}</span><span class="hero-shop-text"><span class="hero-shop-name">Daily Bake</span><span class="hero-shop-what">milk, bread</span></span><span class="hero-shop-price">₹132</span></button></li>
+        </ul>
+        <div class="hero-best" id="hero-ticket" role="group" aria-label="The example basket">
+          <p class="hero-best-k">You pay</p>
+          <p class="hero-best-total"><span class="num-accent" data-count="748" data-prefix="₹">₹748</span></p>
+          <p class="hero-best-save">₹66 less for the same 8 items</p>
+          <p class="hero-best-bar" aria-hidden="true"><i style="flex: 476; --shop: var(--shop-ravi)"></i><i style="flex: 140; --shop: var(--shop-greenleaf)"></i><i style="flex: 132; --shop: var(--shop-dailybake)"></i></p>
+          <p class="hero-best-when">Delivery all by 7 pm</p>
         </div>
-        <div class="hero-side reveal" style="--d: 120ms">
-          <p class="lead">Write one shopping list. Your nearby shops send their prices. You get the cheapest mix, with no delivery app in the middle.</p>
-          <p class="hero-actions">
-            <button class="btn btn-accent" type="button" id="hero-example">Try the example list</button>
-            <button class="link-arrow hero-watch" type="button" id="hero-watch">Watch a test run</button>
-            <a class="link-arrow" href="#how">How it works</a>
-          </p>
-          <p class="hero-note">CornerNet takes no cut and keeps no list. It runs in your browser.</p>
-        </div>
       </div>
-      <div class="hero-legend wrap" aria-label="Shops on the lane">
-        <button type="button" class="legend-shop" data-shop="01"><i class="tagn" data-shop="01">01</i>Ravi Kirana · staples · ₹476</button>
-        <button type="button" class="legend-shop" data-shop="02"><i class="tagn" data-shop="02">02</i>Green Leaf · produce · ₹140</button>
-        <button type="button" class="legend-shop" data-shop="03"><i class="tagn" data-shop="03">03</i>Daily Bake · milk, bread · ₹132</button>
-        <span class="hero-legend-links"><a href="agent-manifest.json">Manifest</a> · <a href="cornernet_basket.network.json">Network</a></span>
-      </div>
-      </div>
+      <p class="wrap hero-links"><a href="agent-manifest.json">Manifest</a> · <a href="cornernet_basket.network.json">Network</a></p>
     </section>
 
-    <div class="claims-band band-black">
+    <div class="claims-band">
       <ul class="claims wrap reveal" aria-label="What CornerNet promises">
         <li>No commission</li><li>No hidden fees</li><li>Three shops, one list</li><li>You say OK first</li><li>No shop sees your full list</li>
       </ul>
@@ -131,7 +138,7 @@
       </div>
     </section>
 
-    <section id="how" class="how band-black" aria-labelledby="how-heading">
+    <section id="how" class="how" aria-labelledby="how-heading">
       <div class="wrap">
         <div class="how-head reveal">
           <p class="micro">How it works</p>
@@ -167,7 +174,7 @@
       </div>
     </section>
 
-    <section class="cta band-black" aria-labelledby="cta-heading">
+    <section class="cta" aria-labelledby="cta-heading">
       <div class="cta-scene" id="cta-scene" data-play aria-hidden="true">{{SCENE_STILL}}</div>
       <div class="wrap cta-inner reveal">
         <p class="micro">Try it</p>

@@ -1,5 +1,5 @@
-// Original line-art scenes for the CornerNet home page: a Lakeview Layout lane with the three
-// fictional shops, the shopkeeper's ledger for "how it works", a basket still life, the street
+// Original scenes for the CornerNet home page: the three fictional shops' fronts for the hero (filled, v2),
+// the shopkeeper's ledger for "how it works", a basket still life, the street
 // for the use cases, the problem icons and the outlined wordmark. Everything is hand-written SVG
 // in ink (currentColor), black and white: a shop's marks (--shop-*) are filled ink with a white number,
 // and the three shops are told apart by those numbers (01, 02, 03), never by colour.
@@ -58,110 +58,30 @@ function crate(x, y, w, h, count) {
   return out;
 }
 
-/** The hero: a Lakeview Layout lane with Ravi's, Green Leaf's stall and Daily Bake, annotated. */
-export function lane() {
-  const a = defs("lane");
-  // Ground and paving in soft perspective.
-  let g = `<path d="M0 420 H1200" ${S} stroke-width="1.6"/>`;
-  for (let i = 0; i <= 12; i += 1) g += `<path d="M${i * 100} 420 L${600 + (i * 100 - 600) * 1.9} 540" ${S} stroke-width="0.7" opacity="0.5"/>`;
-  for (const y of [440, 462, 488, 518]) g += `<path d="M0 ${y} H1200" ${S} stroke-width="0.7" opacity="0.45"/>`;
-  g += `<rect x="0" y="420" width="1200" height="8" fill="url(#lane-dots)" stroke="none"/>`;
-
-  // Ravi Kirana Stores (left): deep shopfront, awning, sacks and jars.
-  const ravi = `
-    <rect x="70" y="120" width="330" height="300" fill="var(--paper)" ${S} stroke-width="1.8"/>
-    <rect x="70" y="120" width="330" height="14" fill="url(#lane-hd)" stroke="none"/>
-    <rect x="96" y="150" width="278" height="52" fill="var(--paper)" ${S} stroke-width="1.6"/>
-    <text x="235" y="184" text-anchor="middle" font-family="var(--font-heading)" font-weight="800" font-size="24" letter-spacing="2" fill="currentColor">RAVI KIRANA</text>
-    
-    ${awning(84, 214, 302, 30, 9)}
-    <rect x="110" y="256" width="110" height="164" fill="var(--paper)" ${S} stroke-width="1.6"/>
-    <rect x="110" y="256" width="110" height="164" fill="url(#lane-x)" stroke="none" opacity="0.5"/>
-    <path d="M118 256 v164 M126 256 v164 M134 256 v164 M142 256 v164 M150 256 v164 M158 256 v164 M166 256 v164 M174 256 v164 M182 256 v164 M190 256 v164 M198 256 v164 M206 256 v164 M214 256 v164" ${S} stroke-width="0.6" opacity="0.4"/>
-    <rect x="236" y="256" width="138" height="100" fill="var(--paper)" ${S} stroke-width="1.6"/>
-    <path d="M236 290 h138 M236 324 h138" ${S} stroke-width="1"/>
-    ${[0, 1, 2, 3].map((i) => `<rect x="${246 + i * 32}" y="266" width="22" height="18" rx="3" fill="var(--paper)" ${S} stroke-width="1.1"/><rect x="${248 + i * 32}" y="272" width="18" height="10" fill="url(#lane-h)" stroke="none"/>`).join("")}
-    ${[0, 1, 2, 3].map((i) => `<rect x="${246 + i * 32}" y="298" width="22" height="20" rx="2" fill="var(--paper)" ${S} stroke-width="1.1"/><path d="M${249 + i * 32} 304 h16 M${249 + i * 32} 309 h16" ${S} stroke-width="0.8"/>`).join("")}
-    ${[0, 1, 2, 3].map((i) => `<path d="M${248 + i * 32} 350 v-14 a9 9 0 0 1 18 0 v14 Z" fill="var(--paper)" ${S} stroke-width="1.1"/>`).join("")}
-    ${sack(240, 366, 44, 54, "Dal")}${sack(290, 366, 44, 54, "Rice")}${sack(340, 372, 40, 48, "Atta")}
-    <rect x="236" y="356" width="138" height="8" fill="url(#lane-hd)" stroke="none"/>`;
-
-  // Green Leaf Vegetables (middle): an open stall under a parasol with crates.
-  const greenleaf = `
-    <path d="M470 124 L620 92 L770 124 Z" fill="var(--paper)" ${S} stroke-width="1.8"/>
-    <path d="M470 124 h300" ${S} stroke-width="1.4"/>
-    ${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${470 + i * 50} 124 L620 92" ${S} stroke-width="0.8" opacity="0.6"/>`).join("")}
-    <path d="M498 118 L620 96 L742 118 Z" fill="url(#lane-h)" stroke="none"/>
-    <path d="M620 124 v120" ${S} stroke-width="2"/>
-    <rect x="520" y="150" width="200" height="40" fill="var(--paper)" ${S} stroke-width="1.6"/>
-    <text x="620" y="171" text-anchor="middle" font-family="var(--font-heading)" font-weight="800" font-size="18" letter-spacing="1.5" fill="currentColor">GREEN LEAF</text>
-    
-    <path d="M470 300 h300 v12 H470 Z" fill="var(--paper)" ${S} stroke-width="1.6"/>
-    <rect x="470" y="300" width="300" height="12" fill="url(#lane-hd)" stroke="none"/>
-    <path d="M484 312 v108 M756 312 v108 M620 312 v108" ${S} stroke-width="1.6"/>
-    <path d="M484 420 h272" ${S} stroke-width="1.2"/>
-    <rect x="484" y="330" width="272" height="90" fill="url(#lane-x)" stroke="none" opacity="0.35"/>
-    ${crate(486, 270, 84, 30, 8)}${crate(584, 270, 84, 30, 8)}${crate(682, 270, 76, 30, 8)}
-    ${crate(500, 236, 70, 26, 4)}${crate(592, 236, 70, 26, 4)}
-    <path d="M700 230 q10 -24 26 -10 q6 -16 18 2 q8 -8 10 8" ${S} stroke-width="1.3"/>
-    <path d="M704 232 l6 -10 M716 226 l4 -12 M730 228 l6 -10" ${S} stroke-width="1"/>
-    <rect x="690" y="236" width="68" height="26" fill="var(--paper)" ${S} stroke-width="1.4"/>
-    <rect x="693" y="248" width="62" height="12" fill="url(#lane-h)" stroke="none"/>`;
-
-  // Daily Bake & Dairy (right): a glass counter, loaves and a cake stand, a milk crate.
-  const dailybake = `
-    <rect x="830" y="110" width="300" height="310" fill="var(--paper)" ${S} stroke-width="1.8"/>
-    <rect x="830" y="110" width="300" height="12" fill="url(#lane-hd)" stroke="none"/>
-    <rect x="852" y="140" width="256" height="48" rx="24" fill="var(--paper)" ${S} stroke-width="1.6"/>
-    <text x="980" y="166" text-anchor="middle" font-family="var(--font-heading)" font-weight="800" font-size="19" letter-spacing="1.5" fill="currentColor">DAILY BAKE &amp; DAIRY</text>
-    
-    ${awning(840, 200, 280, 24, 7)}
-    <rect x="852" y="246" width="256" height="110" fill="var(--paper)" ${S} stroke-width="1.6"/>
-    <path d="M852 246 L1108 356 M852 356 L1108 246" ${S} stroke-width="0.6" opacity="0.35"/>
-    <path d="M852 300 h256" ${S} stroke-width="1"/>
-    ${[0, 1, 2, 3, 4].map((i) => `<path d="M${866 + i * 48} 292 q0 -16 18 -16 q18 0 18 16 Z" fill="var(--paper)" ${S} stroke-width="1.2"/><path d="M${872 + i * 48} 282 q6 -6 12 0 M${880 + i * 48} 280 q6 -6 12 0" ${S} stroke-width="0.8"/>`).join("")}
-    ${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="${884 + i * 48}" cy="340" rx="16" ry="9" fill="var(--paper)" ${S} stroke-width="1.2"/><rect x="${868 + i * 48}" y="322" width="32" height="18" fill="var(--paper)" ${S} stroke-width="1.2"/><rect x="${870 + i * 48}" y="330" width="28" height="9" fill="url(#lane-h)" stroke="none"/>`).join("")}
-    <rect x="852" y="356" width="256" height="64" fill="var(--paper)" ${S} stroke-width="1.6"/>
-    <rect x="852" y="356" width="256" height="64" fill="url(#lane-h)" stroke="none" opacity="0.6"/>
-    <rect x="860" y="376" width="60" height="44" fill="var(--paper)" ${S} stroke-width="1.3"/>
-    <path d="M860 388 h60 M860 400 h60 M860 412 h60 M875 376 v44 M890 376 v44 M905 376 v44" ${S} stroke-width="0.8"/>
-    ${[0, 1, 2].map((i) => `<path d="M${868 + i * 18} 374 v-14 l4 -6 h6 l4 6 v14 Z" fill="var(--paper)" ${S} stroke-width="1.1"/>`).join("")}
-    <circle cx="1060" cy="388" r="14" fill="var(--paper)" ${S} stroke-width="1.2"/><path d="M1046 388 h28 M1060 402 v18 M1050 420 h20" ${S} stroke-width="1.2"/>
-    <path d="M1048 384 q12 -14 24 0" fill="url(#lane-h)" ${S} stroke-width="1"/>`;
-
-  // Trees behind the shops; a parked bicycle and the annotations in front.
-  const trees = `
-    <path d="M28 420 v-120" ${S} stroke-width="2"/><circle cx="28" cy="270" r="40" fill="var(--paper)" ${S} stroke-width="1.5"/><circle cx="28" cy="270" r="40" fill="url(#lane-dots)" stroke="none"/><circle cx="14" cy="284" r="22" fill="var(--paper)" ${S} stroke-width="1.2"/><circle cx="44" cy="290" r="18" fill="var(--paper)" ${S} stroke-width="1.2"/>
-    <path d="M1172 420 v-110" ${S} stroke-width="2"/><circle cx="1172" cy="282" r="36" fill="var(--paper)" ${S} stroke-width="1.5"/><circle cx="1172" cy="282" r="36" fill="url(#lane-dots)" stroke="none"/>`;
-  const extras = `
-    <g class="lane-cycle"><circle cx="430" cy="404" r="16" ${S} stroke-width="1.4"/><circle cx="470" cy="404" r="16" ${S} stroke-width="1.4"/><path d="M430 404 l16 -22 h20 l4 22 M446 382 l-8 -6 M450 382 h12 M466 382 l4 -8" ${S} stroke-width="1.3"/></g>
-    ${tag(120, 88, "01", [160, 150])}${tag(560, 60, "02", [600, 118])}${tag(1056, 80, "03", [1040, 140])}
-    `;
-
-  // The answer, drawn on the lane: the list, each item's tag on the shop that sells it, each shop's
-  // price, and the best split on the paving.
-  const rowTag = (x, y, n) => `<circle cx="${x}" cy="${y}" r="10" fill="var(--shop-${SHOP[n]})"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" font-weight="700" fill="var(--on-shop)">${n}</text>`;
-  const list = `
-    <g class="lane-list">
-      <rect x="452" y="-76" width="296" height="126" rx="10" fill="var(--paper)" ${S} stroke-width="1.4"/>
-      <text x="470" y="-53" ${T} font-size="15" font-weight="600" fill="currentColor">Your list · Sat · by 7 pm</text>
-      <path d="M452 -42 h296" ${S} stroke-width="0.8" opacity="0.5"/>
-      ${[["toor dal", "1 kg", "01"], ["onion", "2 kg", "02"], ["tomato", "1 kg", "02"], ["milk", "1 L", "03"]].map(([n, q, shop], i) => `<text x="470" y="${-21 + i * 21}" ${T} font-size="15" font-weight="600" fill="currentColor">${n}</text><text x="694" y="${-21 + i * 21}" text-anchor="end" ${T} font-size="15" fill="currentColor" opacity="0.8">${q}</text><g class="fine scene-tag">${rowTag(722, -26 + i * 21, shop)}</g>`).join("")}
-    </g>`;
-  const price = (x, main, sub, shop) => `
-    <g class="lane-price">
-      <rect x="${x - 86}" y="432" width="172" height="52" rx="10" fill="var(--paper)" stroke="var(--shop-${shop})" stroke-width="2.2"/>
-      <text x="${x}" y="454" text-anchor="middle" ${T} font-size="17" font-weight="700" fill="currentColor">${main}</text>
-      <text x="${x}" y="474" text-anchor="middle" ${T} font-size="15" fill="currentColor" opacity="0.8">${sub}</text>
-    </g>`;
-  const prices = price(235, "₹476 · 3 items", "Delivers 2–4 pm", "ravi") + price(620, "₹140 · 4 items", "Delivers 5–7 pm", "greenleaf") + price(980, "₹132 · 2 items", "Delivers 2:30–3 pm", "dailybake");
-  const stamp = `
-    <g class="lane-stamp">
-      <rect x="370" y="502" width="460" height="68" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.6"/>
-      <text x="600" y="526" text-anchor="middle" ${T} font-size="15" fill="currentColor" opacity="0.8">Best split · 3 shops · all by 7 pm</text>
-      <text x="600" y="555" text-anchor="middle" font-family="var(--font-heading)" font-size="22" font-weight="700" fill="currentColor">₹748 · ₹66 less for the same 8 items</text>
-    </g>`;
-  return `<svg class="scene scene-lane" viewBox="0 -84 1200 664" role="img" aria-label="A line drawing of a Lakeview Layout lane: Ravi Kirana Stores with sacks of dal and rice, Green Leaf's vegetable stall under a parasol, and Daily Bake and Dairy's bread counter, tagged 01, 02 and 03. A shopping list sits above the lane with each item tagged for the shop that sells it, each shop's price stands under it, and the best split across all three shops is marked below: ₹748, ₹66 less for the same 8 items.">${a}<g class="lane-back">${g}${trees}</g><g class="lane-shop" data-shop="01">${ravi}</g><g class="lane-shop" data-shop="02">${greenleaf}</g><g class="lane-shop" data-shop="03">${dailybake}</g><g class="lane-front">${extras}</g>${list}<g class="lane-prices">${prices}</g>${stamp}</svg>`;
+/**
+ * A shop front for the hero (v2, "Morning market"): filled shapes, not lines. A striped awning and sign in the
+ * shop's colour (--shop-*), a lit window with its goods, morning light from the top left. The walls, light and
+ * stripes come from the page's tokens (styles.css, .front), so the evening theme turns the lights on.
+ * kind: "ravi" (sacks and a tin), "greenleaf" (a crate of produce), "dailybake" (loaves and a milk bottle).
+ */
+export function shopFront(kind) {
+  const c = `var(--shop-${kind})`;
+  const stripes = Array.from({ length: 8 }, (_, i) => `<rect x="${12 + i * 17}" y="52" width="8.5" height="16" class="f-stripe"/>`).join("");
+  const scallop = Array.from({ length: 8 }, (_, i) => `<circle cx="${16.25 + i * 17}" cy="68" r="8.5" fill="${c}"/>`).join("");
+  let goods = "";
+  if (kind === "ravi") goods = [["#D8B47A", 0], ["#E6CB98", 1], ["#CFA569", 2]].map(([f, i]) => `<path d="M${34 + i * 32} 112 q-2 -22 6 -26 h14 q8 4 6 26 Z" fill="${f}"/><path d="M${40 + i * 32} 88 h14" stroke="#9C7A48" stroke-width="2"/>`).join("") + `<rect x="128" y="80" width="18" height="32" rx="3" fill="#E9C46A"/><rect x="128" y="80" width="18" height="8" fill="${c}"/>`;
+  if (kind === "greenleaf") goods = `<rect x="24" y="96" width="112" height="18" rx="3" fill="#B98A55"/><path d="M24 104 h112" stroke="#9A6F40" stroke-width="1.5"/>` + [["#D9573B", 34], ["#E46B44", 46], ["#7DAE4E", 62], ["#5F9B3F", 74], ["#9B5A8C", 92], ["#B06B9C", 104], ["#E2B04A", 120]].map(([f, x], i) => `<circle cx="${x}" cy="${92 - (i % 2) * 3}" r="7.5" fill="${f}"/>`).join("") + `<path d="M58 84 q4 -8 10 -4" stroke="#4E7D3A" stroke-width="2" fill="none"/>`;
+  if (kind === "dailybake") goods = `<rect x="22" y="80" width="116" height="34" rx="4" class="f-shelf"/>` + [30, 56, 82, 108].map((x) => `<ellipse cx="${x + 10}" cy="98" rx="11" ry="7" fill="#D69A55"/><path d="M${x + 4} 96 l4 -3 M${x + 10} 97 l4 -3 M${x + 16} 98 l3 -2" stroke="#B87A3C" stroke-width="1.4"/>`).join("") + `<rect x="126" y="84" width="8" height="22" rx="3" fill="#FFFFFF" stroke="${c}" stroke-width="1.5"/>`;
+  return `<svg class="front" viewBox="0 0 160 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <rect width="160" height="128" class="f-sky"/>
+    <rect x="8" y="22" width="144" height="106" class="f-wall"/><rect x="8" y="22" width="144" height="6" class="f-wall2"/>
+    <rect x="30" y="30" width="100" height="18" rx="4" fill="${c}"/>
+    <rect x="36" y="37" width="44" height="4" rx="2" class="f-sign"/><rect x="84" y="37" width="20" height="4" rx="2" class="f-sign" opacity=".6"/>
+    <rect x="18" y="68" width="124" height="60" class="f-win"/>
+    ${goods}
+    <rect x="8" y="52" width="144" height="16" fill="${c}"/>${stripes}${scallop}
+    <rect x="8" y="122" width="144" height="6" class="f-step"/>
+  </svg>`;
 }
 
 /**

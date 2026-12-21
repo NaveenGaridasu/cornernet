@@ -508,7 +508,24 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   shops on deep ink), C Apple-calm (Plus Jakarta Sans + Inter, near-white, colour tiles). Each has a hero, the
   Best basket reveal and a phone frame with real copy and numbers, and a "Play the sketch" motion idea.
   All fonts are already bundled (OFL); nothing was downloaded.
-- Waiting on the owner's pick.
+- Owner picked **A, Morning market** (Dec 21).
+- Checkpoint 2 (design system v2 + static hero), on `design/v2`, not deployed:
+  - Tokens rebuilt (`design/make-tokens.mjs` → `tokens.css`): warm paper `#F7F1E6`, ink `#2A2119` (every action),
+    saffron `#F2B33D` for savings and success (a surface, never text), the shops' colours back on CornerNet
+    (`CN_SHOPS`: mark, text ink, tint, per theme), warm statuses, "evening" dark theme; type scale to 104, radius
+    10/16/24/32, three warm layered shadows, motion durations, easings and stagger as tokens. The black bands are gone.
+    Contrast check: 186 pairs pass.
+  - Fraunces for headlines and big money, Inter for the rest; Fraunces and Inter preloaded (Geist Mono no longer).
+  - Icon set `design/icons.js` (23 icons, 24 px grid, 1.75 stroke). Filled shop fronts `shopFront()` in
+    `basket/js/scenes.js` replace the line-drawn lane; key-art list for the owner in `design/v2/ASSETS.md`.
+  - New static hero: the words, then the product as the picture (the example list → the three shops with their fronts
+    → "You pay ₹748 / ₹66 less for the same 8 items / Delivery all by 7 pm"). Shop cards are buttons to the shop's card
+    below. Copy and numbers unchanged (the hero's texts are the old ticket's and legend's words). Fits the first
+    screen at 1440×900; stacks on a phone.
+  - Living style guide `design/index.html` (serve the repo root). Screens in `design/v2/system/`.
+  - Checks: npm test, check-shops, contrast, motion (light, dark), type (both themes, both widths, pinned story),
+    site-check local 48/48, voice, replay, e2e plain + type audit, decline, down, misread: all pass.
+  - Not yet: hero motion, How it works scenes, consent sheet, reveal, shops, phone bar (later checkpoints).
 
 ## Next
 

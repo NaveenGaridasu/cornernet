@@ -8,19 +8,25 @@
 // its parts may follow in a short sequence (styles.css); each plays once and then stays. The hero's
 // words rise and its numbers count up once on arrival, and the promises band runs slowly sideways.
 // The one thing tied to the scroll position is the pinned "How it works" story (how-story.js).
-import { lane, ledger, stillLife, street, problemIcon, wordmark } from "./scenes.js";
+import { shopFront, ledger, stillLife, street, problemIcon, wordmark } from "./scenes.js";
 import { startHowStory } from "./how-story.js";
 
 const byId = (id) => document.getElementById(id);
+const SHOP_KIND = { "01": "ravi", "02": "greenleaf", "03": "dailybake" };
 const media = (q) => typeof matchMedia === "function" && matchMedia(q).matches;
 const scrollBehaviour = () => (media("(prefers-reduced-motion: reduce)") ? "auto" : "smooth");
 
 /** The build writes each drawing into its mount; this only fills one that is still empty (the unbuilt page). */
 function mountScenes() {
-  const mounts = { "hero-scene": lane, "cta-scene": stillLife, "story-scene": ledger, "uses-scene": street, "footer-wordmark": wordmark };
+  const mounts = { "cta-scene": stillLife, "story-scene": ledger, "uses-scene": street, "footer-wordmark": wordmark };
   for (const [id, draw] of Object.entries(mounts)) {
     const node = byId(id);
     if (node && !node.querySelector("svg")) node.innerHTML = draw();
+  }
+  for (const button of document.querySelectorAll(".hero-shop[data-shop]")) {
+    const front = button.querySelector(".hero-front");
+    const kind = SHOP_KIND[button.dataset.shop];
+    if (front && kind && !front.querySelector("svg")) front.innerHTML = shopFront(kind);
   }
   for (const node of document.querySelectorAll(".problem-art[data-icon]")) {
     if (!node.querySelector("svg")) node.innerHTML = problemIcon(node.dataset.icon);
@@ -50,51 +56,10 @@ function revealOnScroll() {
 }
 
 /**
- * The lane drawing answers the pointer: hovering a numbered tag, a shopfront or its legend line
- * lights that shop and dims the others; clicking jumps to the shop's card in the intro.
+ * The hero's three shop cards are buttons: each takes you to that shop's card in "The shops", which says
+ * what it was asked and what it sent.
  */
-function laneHover() {
-  const hero = document.querySelector(".hero");
-  if (!hero) return;
-  const parts = [...hero.querySelectorAll(".lane-shop, .scene-tag, .legend-shop")];
-  const hot = (n) => {
-    hero.classList.toggle("has-hot", Boolean(n));
-    for (const part of parts) part.classList.toggle("is-hot", Boolean(n) && part.dataset.shop === n);
-  };
-  // What each shop answered for the example list, shown on its shopfront. The hero demo's own numbers.
-  const SLIPS = {
-    "01": { name: "Ravi Kirana Stores", asked: "Asked about 5 items · saw PIN area only", rows: [["Dal, rice, eggs", "₹476"], ["Onion, potato", "₹46 less next door"]], foot: "Delivery free over ₹399 · 2–4 pm", verdict: "In the split · ₹476", used: true },
-    "02": { name: "Green Leaf Vegetables", asked: "Asked about 4 items · saw PIN area only", rows: [["Onion, tomato, potato", "₹128"], ["Coriander is out: mint instead", "₹12"]], foot: "Delivery free over ₹99 · 5–7 pm", verdict: "In the split · ₹140", used: true },
-    "03": { name: "Daily Bake & Dairy", asked: "Asked about 3 items · saw PIN area only", rows: [["Milk, bread", "₹112"], ["Eggs", "₹12 less at Ravi's"], ["Delivery ₹15 + packing ₹5", "₹20"]], foot: "Any half hour · next 2:30 pm", verdict: "In the split · ₹132", used: true },
-  };
-  const scene = byId("hero-scene");
-  const slip = document.createElement("div");
-  slip.className = "quote-slip";
-  slip.setAttribute("aria-hidden", "true"); // the legend and the receipts below carry the same facts as text
-  if (scene) scene.append(slip);
-  const row = (cls, a, b) => { const p = document.createElement("p"); p.className = cls; const x = document.createElement("span"); x.textContent = a; p.append(x); if (b) { const y = document.createElement("b"); y.textContent = b; p.append(y); } return p; };
-  const showSlip = (n) => {
-    const data = SLIPS[n];
-    const front = hero.querySelector(`.lane-shop[data-shop="${n}"]`);
-    if (!data || !front || !scene || !media("(min-width: 861px)")) { slip.classList.remove("is-on"); return; }
-    slip.replaceChildren(row("quote-slip-head", data.name), row("quote-slip-asked", data.asked), ...data.rows.map(([a, b]) => row("quote-slip-row", a, b)), row("quote-slip-foot", data.foot), row(`quote-slip-verdict${data.used ? "" : " is-out"}`, data.verdict));
-    const box = scene.getBoundingClientRect();
-    const r = front.getBoundingClientRect();
-    const width = 300;
-    const left = Math.max(0, Math.min(box.width - width, r.left - box.left + r.width / 2 - width / 2));
-    slip.style.left = `${left.toFixed(0)}px`;
-    slip.style.top = `${(r.top - box.top + r.height * 0.34).toFixed(0)}px`;
-    slip.dataset.shop = n;
-    slip.classList.add("is-on");
-  };
-  const baseHot = hot;
-  const hotWithSlip = (n) => { baseHot(n); if (n) showSlip(n); else slip.classList.remove("is-on"); };
-  for (const part of parts) {
-    part.addEventListener("pointerenter", () => hotWithSlip(part.dataset.shop));
-    part.addEventListener("pointerleave", () => hotWithSlip(null));
-    part.addEventListener("focus", () => hotWithSlip(part.dataset.shop));
-    part.addEventListener("blur", () => hotWithSlip(null));
-  }
+function heroShops() {
   const go = (n) => {
     const card = document.querySelectorAll("#partner-list > li")[Number(n) - 1];
     if (!card) return;
@@ -102,7 +67,7 @@ function laneHover() {
     card.classList.add("is-flash");
     setTimeout(() => card.classList.remove("is-flash"), 1600);
   };
-  for (const part of hero.querySelectorAll(".scene-tag, .legend-shop")) part.addEventListener("click", () => go(part.dataset.shop));
+  for (const button of document.querySelectorAll(".hero-shop")) button.addEventListener("click", () => go(button.dataset.shop));
 }
 
 /**
@@ -235,7 +200,7 @@ function start() {
   marquee();
   revealOnScroll();
   startHowStory();
-  laneHover();
+  heroShops();
   receiptLinks();
   themeToggle();
 }

@@ -245,7 +245,7 @@ async function buildBasket(shops) {
   // The drawings are written into the page here, so they are complete with scripts off and before any scrolling.
   const scenes = await import(pathToFileURL(path.join(ROOT, "basket/js/scenes.js")).href);
   Object.assign(tokens, {
-    SCENE_LANE: scenes.lane(), SCENE_LEDGER: scenes.ledger(), SCENE_STREET: scenes.street(), SCENE_STILL: scenes.stillLife(), SCENE_WORDMARK: scenes.wordmark(),
+    FRONT_RAVI: scenes.shopFront("ravi"), FRONT_GREENLEAF: scenes.shopFront("greenleaf"), FRONT_DAILYBAKE: scenes.shopFront("dailybake"), SCENE_LEDGER: scenes.ledger(), SCENE_STREET: scenes.street(), SCENE_STILL: scenes.stillLife(), SCENE_WORDMARK: scenes.wordmark(),
     ICON_COMMISSION: scenes.problemIcon("commission"), ICON_HIDDEN: scenes.problemIcon("hidden"), ICON_ONESHOP: scenes.problemIcon("oneshop"), ICON_LEAKY: scenes.problemIcon("leaky"),
   });
   for (const file of ["index.html", "cornernet_basket.hocon", "agent-manifest.json"]) {

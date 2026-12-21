@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks CornerNet's type rules on the rendered page, in both themes, on a desktop and a phone:
 //   1. every piece of page text is at least 14 px (a section eyebrow may be 13 px; it is sentence case and at most 22 px);
-//   2. no mono type and no ALL-CAPS styling anywhere (Apple's way, owner, Dec 21);
+//   2. no mono type and no ALL-CAPS styling anywhere (owner, Dec 21; kept in v2);
 //   3. every piece of text has a contrast of at least 4.5:1 against what is behind it;
 //   4. nothing has a line through it.
 // Text inside the line drawings scales with the drawing, so it is measured as drawn and reported
@@ -85,7 +85,7 @@ export function auditPage() {
     const px = parseFloat(s.fontSize);
     if (px < (eyebrow ? 13 : mark ? 12 : 14) - 0.01) fail("under 14 px", el, text, `${px}px`);
     const mono = /mono|menlo|consolas|courier/i.test(s.fontFamily.split(",")[0]);
-    // Apple's way (owner, Dec 21): no mono and no set capitals anywhere; an eyebrow is sentence case, at most 22 px.
+    // Owner, Dec 21, kept in v2: no mono and no set capitals anywhere; an eyebrow is sentence case, at most 22 px.
     if (mono && !el.closest("code, kbd, pre")) fail("mono text", el, text, s.fontFamily.split(",")[0]);
     if (s.textTransform === "uppercase") fail("set in capitals", el, text, "text-transform");
     if (eyebrow && px > 22) fail("eyebrow is too large", el, text, `${px}px`);
