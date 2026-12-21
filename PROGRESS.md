@@ -586,6 +586,20 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   - All checks pass (npm test, shops, motion light + dark, type, site-check 48/48, voice, replay, perf, e2e type
     audit, decline, down, misread). Review recordings retaken.
 
+### v2 merged and deployed (Dec 21, night)
+
+- Owner: "Yes, merge and deploy". `design/v2` fast-forwarded into `main` (ff3c155); prod build (router
+  `https://api.otari.ai/api/v1`), zips uploaded to all four Cloudflare Pages projects, each "Success!".
+- Live checks: `package-sites` says live matches the build on all four; site-check prod 48/48; motion, type and voice
+  checks against cornernet.pages.dev pass; the demo path (e2e, scripted model routed in the test browser only) passes on
+  live; perf-check on live: CornerNet LCP 1592 ms, CLS 0, TBT 11 ms; the shops LCP 656-700 ms, CLS 0.
+- PageSpeed Insights, mobile, cornernet.pages.dev: 100 performance / 100 accessibility / 100 best practices / 100 SEO;
+  FCP 1.1 s, LCP 1.1 s, TBT 0 ms, CLS 0. (Lighthouse's accessibility audits are axe rules; the separate axe-core run
+  was not done, no download.) The keyless PSI API was over its daily quota, so this ran on the website.
+- Gallery retaken from live (`shots/gallery/`). Still the old look: `media/walkthrough.gif` (the "See a run first"
+  clip on the page) until it is re-recorded and redeployed.
+- Not pushed: origin/main is still af85f37.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.
