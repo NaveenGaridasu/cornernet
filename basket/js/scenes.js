@@ -1,5 +1,5 @@
 // Original scenes for the CornerNet home page: the three fictional shops' fronts for the hero (filled, v2),
-// the shopkeeper's ledger for "how it works", a basket still life, the street
+// a basket still life, the street
 // for the use cases, the problem icons and the outlined wordmark. Everything is hand-written SVG
 // in ink (currentColor), black and white: a shop's marks (--shop-*) are filled ink with a white number,
 // and the three shops are told apart by those numbers (01, 02, 03), never by colour.
@@ -82,76 +82,6 @@ export function shopFront(kind) {
     <rect x="8" y="52" width="144" height="16" fill="${c}"/>${stripes}${scallop}
     <rect x="8" y="122" width="144" height="6" class="f-step"/>
   </svg>`;
-}
-
-/**
- * How it works: a shopkeeper's ledger page on the left and three shop columns on the right, each
- * marked with its shop's numbered badge. Drawn complete: the list, a dot for each shop that sells an item,
- * each shop's "Your OK" note and quote, and the split. A line that is cheaper at another shop is
- * greyed, never crossed out.
- */
-export function ledger() {
-  const a = defs("led");
-  const items = [["toor dal", "1 kg", "R"], ["rice", "5 kg", "R"], ["onion", "2 kg", "RG"], ["tomato", "1 kg", "G"], ["potato", "1 kg", "RG"], ["coriander", "1 bunch", "G"], ["milk", "1 L", "D"], ["eggs", "6", "RD"], ["bread", "1 loaf", "D"]];
-  const W = 200;
-  const colL = { R: 540, G: 760, D: 980 };
-  const colShop = { R: "ravi", G: "greenleaf", D: "dailybake" };
-  const dotX = { R: 396, G: 420, D: 444 };
-  const rowY = (i) => 150 + i * 34;
-
-  // The notebook page.
-  const page = `<rect x="40" y="62" width="430" height="456" rx="8" fill="var(--paper)" ${S} stroke-width="1.8"/>
-    <path d="M90 100 v418" ${S} stroke-width="1" opacity="0.3"/>
-    ${Array.from({ length: 10 }, (_, i) => `<path d="M40 ${124 + i * 34} h430" ${S} stroke-width="0.7" opacity="0.3"/>`).join("")}
-    ${Array.from({ length: 9 }, (_, i) => `<circle cx="26" cy="${100 + i * 46}" r="6" ${S} stroke-width="1.2"/>`).join("")}
-    <text x="102" y="94" ${T} font-size="17.5" font-weight="600" fill="currentColor">Shopping list · Sat · by 7 pm</text>`;
-
-  let lines = "";
-  items.forEach(([name, qty, who], i) => {
-    const y = rowY(i);
-    lines += `<g class="led-item">
-      <text x="102" y="${y}" font-family="var(--font-heading)" font-size="19" font-weight="600" fill="currentColor">${name}</text>
-      <text x="300" y="${y}" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${qty}</text>
-    </g>`;
-    // A numbered mark (1, 2 or 3) for every shop that sells the item, in that shop's place.
-    for (const shop of who) lines += `<g class="led-dot scene-tag"><circle cx="${dotX[shop]}" cy="${y - 6}" r="10.5" fill="var(--shop-${colShop[shop]})"/><text x="${dotX[shop]}" y="${y - 1.5}" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--on-shop)">${{ R: 1, G: 2, D: 3 }[shop]}</text></g>`;
-  });
-
-  // The three shop columns: a head with the shop's numbered badge, the "Your OK" note, the quote, the total.
-  const col = (L, id, shop, name, short, lines2, total, note) => `
-    <g class="led-col">
-      <rect x="${L}" y="62" width="${W}" height="456" rx="8" fill="var(--paper)" ${S} stroke-width="1.6"/>
-      <path d="M${L} 98 h${W}" ${S} stroke-width="1" opacity="0.4"/>
-      <g class="scene-badge"><circle cx="${L + 30}" cy="80" r="16.5" fill="var(--shop-${shop})"/><text x="${L + 30}" y="86" text-anchor="middle" font-family="var(--font-body)" font-size="16.5" font-weight="700" fill="var(--on-shop)">${id}</text></g>
-      <text x="${L + 56}" y="86" ${T} font-size="17.5" font-weight="700" fill="currentColor">${name}</text>
-      <text x="${L + W / 2}" y="122" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${short}</text>
-    </g>
-    <g class="led-consent">
-      <rect x="${L + 14}" y="136" width="${W - 28}" height="56" rx="8" fill="var(--paper)" ${S} stroke-width="1.4"/>
-      <text x="${L + W / 2}" y="159" text-anchor="middle" ${T} font-size="17.5" font-weight="700" fill="currentColor">Your OK · ${id}</text>
-      <text x="${L + W / 2}" y="181" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">${note}</text>
-    </g>
-    <g class="led-quote">
-      ${lines2.map(([t, v, off], i) => `<g><text x="${L + 16}" y="${226 + i * 30}" ${T} font-size="17.5" fill="${off ? "var(--muted)" : "currentColor"}">${t}</text><text x="${L + W - 16}" y="${226 + i * 30}" text-anchor="end" ${T} font-size="17.5" font-weight="${off ? 400 : 700}" fill="${off ? "var(--muted)" : "currentColor"}">${v}</text></g><path d="M${L + 16} ${235 + i * 30} h${W - 32}" ${S} stroke-width="0.6" opacity="0.3"/>`).join("")}
-      <text x="${L + 16}" y="494" font-family="var(--font-heading)" font-size="17.5" font-weight="700" fill="currentColor">Total</text>
-      <text x="${L + W - 16}" y="494" text-anchor="end" font-family="var(--font-heading)" font-size="21" font-weight="700" fill="currentColor">${total}</text>
-    </g>`;
-
-  // The third value marks a line the split does not use (cheaper at another shop, or out of stock): set in the
-  // muted colour at normal weight, which still reads at 4.5:1 in both themes. The lines the split uses are bold.
-  const cols = col(colL.R, "01", "ravi", "Ravi's", "staples · 2–4 pm", [["dal 1 kg", "139"], ["rice 5 kg", "295"], ["onion 2 kg", "96", true], ["potato", "44", true], ["eggs ×6", "42"], ["delivery", "free"]], "₹616", "5 items · 560xxx")
-    + col(colL.G, "02", "greenleaf", "Green Leaf", "produce · 5–7 pm", [["onion 2 kg", "64"], ["tomato", "34"], ["potato", "30"], ["coriander", "out", true], ["mint", "12"], ["delivery", "free"]], "₹140", "4 items · 560xxx")
-    + col(colL.D, "03", "dailybake", "Daily Bake", "bakery · 2:30 pm", [["milk 1 L", "64"], ["eggs ×6", "54", true], ["bread", "48"], ["packing", "5"], ["delivery", "15"]], "₹186", "3 items · 560xxx");
-
-  // The split: the total, marked on the page with a heavy outline.
-  const split = `
-    <g class="led-split">
-      <rect x="62" y="446" width="386" height="62" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.6"/>
-      <text x="255" y="469" text-anchor="middle" ${T} font-size="17.5" fill="currentColor" opacity="0.8">Best split · 3 shops · all by 7 pm</text>
-      <text x="255" y="496" text-anchor="middle" font-family="var(--font-heading)" font-size="23" font-weight="700" fill="currentColor">₹748 for all 9</text>
-    </g>`;
-
-  return `<svg class="scene scene-ledger" viewBox="0 48 1200 484" role="img" aria-label="A ledger page with a nine-item shopping list. A small number (1, 2 or 3) beside each item marks the shops that sell it. Each shop's column shows a note marked Your OK, then its quote; lines that are cheaper at another shop are greyed. The page marks the best split: ₹748 for all nine items.">${a}${page}${lines}${cols}${split}</svg>`;
 }
 
 /** The closing still life: a jute bag with the day's staples and its price tag. */

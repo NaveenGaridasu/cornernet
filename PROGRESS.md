@@ -526,6 +526,29 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   - Checks: npm test, check-shops, contrast, motion (light, dark), type (both themes, both widths, pinned story),
     site-check local 48/48, voice, replay, e2e plain + type audit, decline, down, misread: all pass.
   - Not yet: hero motion, How it works scenes, consent sheet, reveal, shops, phone bar (later checkpoints).
+- Checkpoint 3 (motion, How it works, the difference, Your list), on `design/v2`, not deployed:
+  - Motion layer: `design/motion.css` (spring easing from stiffness 260 / damping 26 as `linear()`, play-once
+    scenes `[data-scene]` with `.sc-part` parts, reduced motion = 150 ms fades) and new `Motion.onceVisible`,
+    `Motion.scene`, `Motion.countTo` in `design/motion.js`. Both are copied into every site by the build.
+  - Hero story (`basket/js/hero-story.js`): about 6 s, plays once when the picture is 35% on screen: the list writes
+    itself, the shops drop in on a spring and their prices land, the best basket rises and its total rolls to ₹748,
+    the saving is stamped and the bars draw. WAAPI, transform and opacity only, fill backwards (the page as written
+    is the final state). "Play again" (new two-word label) replays it; a press or a key jumps to the end.
+  - How it works: the pinned scroll story is gone (the v2 brief bans scroll-scrubbing; it replaces the Dec 20
+    "Both" choice). Five scenes, each a small piece of the product, play once in turn. Heading and the five steps'
+    words unchanged. The ledger drawing and its key line ("In the drawing: …") are removed with it;
+    `how-story.js` and `ledger()` deleted.
+  - The difference: paper receipts with a torn edge, the old one flat, CornerNet's lifted with a rubber-stamp ring
+    on the saving; shop tags in shop colours; shop cards as cards.
+  - Your list: the tracker is four numbered pills; "Who sees what" folds its two lists under "Details" (new label);
+    the AI-provider sentence stays visible. No copy changed.
+  - Checks updated: motion-check (no scroll-tied code anywhere, hero story over inside 6.5 s, ends on ₹748, Play
+    again replays, a press finishes it, scenes play once; parts up to 900 ms), type-check (audits after the story
+    and after the scenes instead of the pinned steps). All checks pass: npm test, contrast, shops, motion (light,
+    dark), type, site-check 48/48, voice, replay, e2e plain + type audit, decline, down, misread.
+  - Recordings: `design/motion-review/` (hero story and How it works at 1x and 0.25x, hero to list at 1x;
+    `node tools/motion-review.mjs` remakes them).
+  - Brief says How it works in 3-4 scenes; it stays five because the heading says "Five steps" (copy unchanged).
 
 ## Next
 

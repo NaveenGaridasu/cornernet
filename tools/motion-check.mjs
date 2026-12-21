@@ -4,9 +4,10 @@
 //   - every reveal plays once, when 40% of the block is on screen, and is over inside 600 ms;
 //   - each part of a played-once sequence lasts 600 ms or less, and the sequence is over inside 2 s;
 //   - the only endless animation is the promises band, and it does not run under reduced motion;
-//   - the only thing tied to the scroll position is the pinned "How it works" story (how-story.js,
-//     .has-story), which steps 1 to 5 through the track on a large screen and is off on a phone,
-//     a short window and under reduced motion.
+//   - nothing is tied to the scroll position (v2 brief: no scroll-scrubbing);
+//   - the hero story (hero-story.js) plays once on arrival, is over inside 6.5 s, ends on the page as
+//     written (₹748), never runs under reduced motion, and "Play again" plays it again;
+//   - "How it works" is five scenes that play once, in turn, when the row is on screen.
 //
 // The scroll test: the page is scrolled to 10 positions, top to bottom. At each one it waits
 // 2 s, takes a screenshot, then takes a second one 300 ms later (the moving band is masked). It fails if any animation or
@@ -30,6 +31,8 @@ const SETTLE_MS = 700; // every reveal must be over in 600 ms
 const LIMIT_MS = 600; // a reveal, or one part of a sequence
 const SEQUENCE_MS = 2000; // a whole played-once sequence, delays included
 const ARRIVE_MS = 2100; // wait this long for a sequence to finish
+const STORY_MS = 6500; // the hero story, the one longer moment (the brief's 6 s story)
+const PART_MS = 900; // the longest single step of a signature moment (the brief's story duration)
 let failures = 0;
 const check = (ok, label, detail = "") => {
   if (!ok) failures += 1;
@@ -44,13 +47,13 @@ const js = Object.fromEntries(await Promise.all(jsFiles.map(async (f) => [f, awa
 const cssBans = [/animation-timeline/, /scroll-timeline/, /view-timeline/, /var\(--(sy|hp|page|cue)\b/, /\.has-fx\b/, /\.has-stage\b/];
 const cssHits = cssBans.filter((re) => re.test(css)).map(String);
 check(cssHits.length === 0, "stylesheet has no scroll-driven animation", cssHits.join(", "));
-const psOutside = css.split("\n").filter((line) => /var\(--ps\b/.test(line) && !line.trimStart().startsWith(".has-story"));
-check(psOutside.length === 0, "the scroll progress (--ps) is used only by the pinned story (.has-story)", psOutside.join(" | "));
+check(!/var\(--ps\b|\.has-story\b/.test(css), "no scroll progress and no pinned story in the stylesheet");
 const pausedOutside = css.split("\n").filter((line) => /animation-play-state:\s*paused/.test(line) && !line.trimStart().startsWith(".claims-band"));
 check(pausedOutside.length === 0, "only the promises band pauses (under the pointer)", pausedOutside.join(" | "));
 const jsBans = [/addEventListener\(\s*["']scroll["']/, /\bonscroll\b/, /\bscrollY\b/, /\bpageYOffset\b/, /ScrollTimeline|ViewTimeline/];
-const jsHits = Object.entries(js).filter(([file]) => file !== "how-story.js").flatMap(([file, text]) => jsBans.filter((re) => re.test(text)).map((re) => `${file}: ${re}`));
-check(jsHits.length === 0, "no page script but how-story.js reads the scroll position", jsHits.join("; "));
+const jsHits = Object.entries(js).flatMap(([file, text]) => jsBans.filter((re) => re.test(text)).map((re) => `${file}: ${re}`));
+check(jsHits.length === 0, "no page script reads the scroll position", jsHits.join("; "));
+check(!jsFiles.includes("how-story.js"), "the pinned-story script is gone");
 check(!jsFiles.includes("scrollfx.js"), "the scroll-effects script is gone");
 check(!/line-through/.test(css) && !/line-through/.test(await readFile(path.join(ROOT, "design/components.css"), "utf8")), "no stylesheet strikes text through");
 
@@ -79,7 +82,10 @@ const notFinal = () => [...document.querySelectorAll(".reveal")].filter((node) =
   const s = getComputedStyle(node);
   return Number(s.opacity) !== 1 || (s.translate !== "none" && s.translate !== "0px") || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)");
 }).map((node) => node.className || node.tagName);
-const ledgerHidden = () => [...document.querySelectorAll(".scene-ledger :is(.led-dot, .led-col, .led-consent, .led-quote, .led-split)")].filter((n) => Number(getComputedStyle(n).opacity) !== 1).length;
+// Every part of a scene or of the hero story that is not fully shown in place.
+const HERO_PARTS = ".hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i, .hero-wires path)";
+const heroHidden = (sel) => [...document.querySelectorAll(sel)].filter((n) => { const s = getComputedStyle(n); return Number(s.opacity) !== 1 || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)"); }).length;
+const scenesHidden = () => [...document.querySelectorAll(".sc-part, .hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i, .hero-wires path)")].filter((n) => { const s = getComputedStyle(n); return Number(s.opacity) !== 1 || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)"); }).length;
 const drawings = () => ["#hero-scene", "#story-scene", "#uses-scene", "#cta-scene", "#footer-wordmark", ".problem-art"].filter((sel) => ![...document.querySelectorAll(sel)].every((n) => n.querySelector("svg"))).join(", ");
 
 // ---- 2. Scripts off: the HTML alone is the finished page.
@@ -90,7 +96,7 @@ const drawings = () => ["#hero-scene", "#story-scene", "#uses-scene", "#cta-scen
   const missing = await page.evaluate(drawings);
   check(missing === "", "scripts off: every drawing is in the page", missing);
   check(await page.evaluate(() => document.querySelectorAll(".reveal").length) > 10, "scripts off: the page has its reveal blocks");
-  check(await page.evaluate(ledgerHidden) === 0, "scripts off: the How it works drawing is complete");
+  check(await page.evaluate(scenesHidden) === 0, "scripts off: the hero picture and the How it works scenes are complete");
   await context.close();
 }
 
@@ -100,14 +106,14 @@ const drawings = () => ["#hero-scene", "#story-scene", "#uses-scene", "#cta-scen
   check(!(await page.evaluate(() => document.documentElement.classList.contains("has-reveal"))), "reduced motion: the page is not put in a waiting state");
   const waiting = await page.evaluate(notFinal);
   check(waiting.length === 0, "reduced motion: every block is shown in its final state", waiting.slice(0, 4).join(" | "));
-  const still = await page.evaluate(() => ({ story: document.documentElement.classList.contains("has-story"), band: document.querySelector(".claims-band")?.classList.contains("is-marquee"), running: document.getAnimations().length }));
-  check(!still.story && !still.band && still.running === 0, "reduced motion: no pinned story, no moving band, nothing running", JSON.stringify(still));
-  check(await page.evaluate(ledgerHidden) === 0, "reduced motion: the How it works drawing is complete");
+  const still = await page.evaluate(() => ({ again: Boolean(document.querySelector(".hero-again")), total: document.querySelector(".hero-best-total .num-accent")?.textContent, band: document.querySelector(".claims-band")?.classList.contains("is-marquee"), running: document.getAnimations().length }));
+  check(!still.again && still.total === "₹748" && !still.band && still.running === 0, "reduced motion: no hero story, no moving band, nothing running", JSON.stringify(still));
+  check(await page.evaluate(scenesHidden) === 0, "reduced motion: the hero picture and the How it works scenes are complete");
   await context.close();
 }
 {
   const { context, page } = await open({ viewport: { width: 390, height: 844 } });
-  check(!(await page.evaluate(() => document.documentElement.classList.contains("has-story"))), "phone: How it works is not pinned");
+  check(!(await page.evaluate(() => Boolean(document.querySelector(".how-track, .has-story")))), "phone: nothing is pinned");
   await context.close();
 }
 
@@ -118,7 +124,8 @@ const state = () => {
   const vh = innerHeight;
   const shown = (r) => Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
   const endless = (a) => a.effect?.getTiming?.().iterations === Infinity && a.effect?.target?.closest?.(".claims-band");
-  const running = document.getAnimations().filter((a) => !endless(a) && (a.playState === "running" || a.pending || (a.playState === "paused" && a.currentTime > 0))).map((a) => {
+  const story = (a) => !window.__storyOver && a.effect?.target?.closest?.(".hero-stage");
+  const running = document.getAnimations().filter((a) => !endless(a) && !story(a) && (a.playState === "running" || a.pending || (a.playState === "paused" && a.currentTime > 0))).map((a) => {
     const t = a.effect?.target; return `${t?.id ? `#${t.id}` : t?.className || t?.tagName} ${a.animationName || a.transitionProperty || ""}`.trim();
   });
   const blocks = [...document.querySelectorAll(".reveal")].map((node) => {
@@ -186,30 +193,41 @@ const state = () => {
   await probe.context.close();
 }
 
-// ---- 6. The pinned story steps through the track, and every played-once sequence is short.
+// ---- 6. The hero story and the How it works scenes play once; every played-once sequence is short.
 {
   const story = await open();
   const p = story.page;
-  check(await p.evaluate(() => document.documentElement.classList.contains("has-story")), "1440 x 900: How it works is pinned");
-  const track = await p.evaluate(() => { const t = document.getElementById("how-track"); return { top: t.getBoundingClientRect().top + scrollY, run: t.offsetHeight - t.querySelector(".how-stage").offsetHeight }; });
-  const seen = [];
-  for (let i = 0; i < 5; i += 1) {
-    await p.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(track.top - 64 + (track.run * (i + 0.5)) / 5));
-    await p.waitForTimeout(700);
-    seen.push(await p.evaluate(() => ({ step: document.getElementById("how").dataset.step, hidden: [...document.querySelectorAll(".scene-ledger :is(.led-dot, .led-col, .led-consent, .led-quote, .led-split)")].filter((n) => Number(getComputedStyle(n).opacity) === 0).length, now: document.querySelector(".how-steps li.is-now h3")?.textContent })));
-  }
-  check(seen.map((s) => s.step).join("") === "12345", "scrolling through the track steps the story 1 to 5", JSON.stringify(seen.map((s) => s.step)));
-  check(seen[0].hidden > 0 && seen[4].hidden === 0 && seen.every((s, i) => i === 0 || s.hidden <= seen[i - 1].hidden), "each step shows more of the ledger, and step 5 shows all of it", JSON.stringify(seen.map((s) => s.hidden)));
-  await p.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(track.top + track.run + 1200));
-  await p.waitForTimeout(500);
-  check(await p.evaluate(() => document.getElementById("how").dataset.step) === "5", "past the track the story stays on step 5");
+  const read = () => p.evaluate(() => ({ total: document.querySelector(".hero-best-total .num-accent")?.textContent, running: document.getAnimations().filter((a) => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation) && a.effect?.target?.closest?.(".hero-stage") && a.playState === "running").map((a) => ({ end: a.effect.getComputedTiming().endTime })), again: Boolean(document.querySelector(".hero-again")) }));
+  await p.waitForTimeout(1500);
+  const mid = await read();
+  const longest = Math.max(0, ...mid.running.map((a) => a.end));
+  check(mid.running.length > 10 && mid.total !== "₹748", "the hero story is playing on arrival", JSON.stringify({ n: mid.running.length, total: mid.total }));
+  check(longest <= STORY_MS, `the hero story is over inside ${STORY_MS} ms (its last part ends at ${Math.round(longest)} ms)`);
+  await p.waitForTimeout(STORY_MS - 1500 + 300);
+  const end = await read();
+  check(end.running.length === 0 && end.total === "₹748" && end.again && (await p.evaluate(heroHidden, HERO_PARTS)) === 0, "after the story the hero is the page as written (₹748), with Play again", JSON.stringify(end));
+  await p.click(".hero-again"); await p.waitForTimeout(400);
+  const replay = await read();
+  check(replay.running.length > 5, "Play again plays the story again", JSON.stringify({ n: replay.running.length }));
+  await p.mouse.click(700, 700); await p.waitForTimeout(100);
+  const cut = await read();
+  check(cut.running.length === 0 && cut.total === "₹748", "a press in the picture jumps to the end", JSON.stringify(cut));
+  const how = await p.evaluate(() => { const n = document.getElementById("story-scene"); return { top: n.getBoundingClientRect().top + scrollY, waiting: n.classList.contains("is-waiting") }; });
+  check(how.waiting, "below the fold, the How it works scenes wait for their turn");
+  await p.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(how.top - 200));
+  await p.waitForTimeout(300);
+  const playing = await p.evaluate(() => document.getElementById("story-scene").classList.contains("is-playing"));
+  await p.waitForTimeout(ARRIVE_MS);
+  const done = await p.evaluate(() => ({ played: document.getElementById("story-scene").dataset.played, classes: document.getElementById("story-scene").className }));
+  check(playing && done.played === "1" && !/is-(waiting|playing)/.test(done.classes) && (await p.evaluate(scenesHidden)) === 0, "on screen, the scenes play once and end as written", JSON.stringify(done));
+  await p.evaluate(() => window.__storyOver = true);
   // Walk the whole page so every sequence plays, then read the timings of every animation that ran.
   const height = await p.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 500) { await p.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y); await p.waitForTimeout(120); }
   await p.waitForTimeout(ARRIVE_MS);
   const anims = await p.evaluate(() => window.__anims);
-  const long = anims.filter((a) => !a.endless && a.dur > LIMIT_MS).map((a) => `${a.name} ${a.dur} ms on ${a.in}`);
-  check(anims.length > 10 && long.length === 0, `each played-once part lasts ${LIMIT_MS} ms or less (${anims.filter((a) => !a.endless).length} seen)`, long.slice(0, 4).join(" | "));
+  const long = anims.filter((a) => !a.endless && a.dur > PART_MS).map((a) => `${a.name} ${a.dur} ms on ${a.in}`);
+  check(anims.length > 10 && long.length === 0, `each played-once part lasts ${PART_MS} ms or less (${anims.filter((a) => !a.endless).length} seen)`, long.slice(0, 4).join(" | "));
   const late = anims.filter((a) => !a.endless && a.dur + a.delay > SEQUENCE_MS).map((a) => `${a.name} ends at ${a.dur + a.delay} ms on ${a.in}`);
   check(late.length === 0, `every played-once sequence is over inside ${SEQUENCE_MS} ms`, late.slice(0, 4).join(" | "));
   const endless = anims.filter((a) => a.endless && a.in !== "band").map((a) => `${a.name} on ${a.in}`);
@@ -221,6 +239,7 @@ const state = () => {
 await mkdir(OUT, { recursive: true });
 const fresh = await open();
 const view = fresh.page;
+await view.waitForTimeout(STORY_MS);
 const max = await view.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 for (let i = 0; i < POSITIONS; i += 1) {
   const y = Math.round((max * i) / (POSITIONS - 1));

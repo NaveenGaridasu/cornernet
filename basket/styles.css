@@ -802,22 +802,8 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 .problem-label { margin: 0 0 var(--s-4); font-size: var(--fs-14); font-weight: 600; color: var(--muted); }
 .problem-fix b { font-size: var(--fs-12); font-weight: 600; color: var(--primary); }
 
-/* How it works: five steps in a row, then the ledger, drawn complete. */
+/* How it works: five scenes in a row (v2 layer, below). */
 .how-head { text-align: center; max-width: 760px; margin: 0 auto var(--s-10); }
-.how-steps { list-style: none; counter-reset: how; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-4); margin: 0 0 var(--s-5); padding: 0; }
-.how-steps li { counter-increment: how; background: var(--card); border-radius: var(--radius-lg); padding: var(--s-5); }
-.how-steps li::before { content: counter(how); display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: var(--s-3); border-radius: var(--radius-full); background: var(--primary); color: var(--on-primary); font-size: var(--fs-14); font-weight: 600; }
-.how-steps h3 { margin: 0 0 6px; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; }
-.how-steps p { margin: 0; font-size: var(--fs-14); line-height: 1.45; color: var(--muted); }
-.how-scene { background: var(--card); border-radius: var(--radius-xl); padding: clamp(14px, 2.2vw, 28px); }
-.how-key { margin: var(--s-4) auto 0; text-align: center; font-size: var(--fs-14); color: var(--muted); }
-@media (max-width: 1000px) { .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how-steps li:last-child { grid-column: 1 / -1; } }
-@media (max-width: 700px) {
-  .how-steps { grid-template-columns: 1fr; }
-  .how-steps li { display: grid; grid-template-columns: 28px 1fr; column-gap: var(--s-4); }
-  .how-steps li::before { grid-row: span 2; margin: 0; }
-  .how-scene, .how-key { display: none; } /* too small to read here; the five steps say the same */
-}
 
 /* Who it is for; the closing card. */
 .uses-scene { background: transparent; }
@@ -980,8 +966,7 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
    reduced motion) does a .reveal block wait, and it rises once, the first time 40% of it is on screen:
    320 ms plus a stagger of at most 160 ms. Inside a block, small parts may follow in a short sequence
    (each part 600 ms or less, the whole sequence over inside 2 s); every one uses fill-mode "backwards", so
-   when it ends the part is simply in its normal style. The one thing tied to the scroll position is the
-   pinned "How it works" story on a large screen (.has-story, set in how-story.js). */
+   when it ends the part is simply in its normal style. Nothing is tied to the scroll position. */
 .has-reveal .reveal { opacity: 0; translate: 0 12px; }
 .has-reveal .reveal.is-in { opacity: 1; translate: none; transition: opacity 320ms var(--ease) var(--d, 0ms), translate 320ms var(--ease) var(--d, 0ms); }
 @media (prefers-reduced-motion: reduce) { .has-reveal .reveal, .has-reveal .reveal.is-in { opacity: 1; translate: none; transition: none; } }
@@ -1054,7 +1039,6 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .rcpt-ok:focus-visible { outline: 2px solid var(--primary); }
 .rcpt-ok.is-linked { background: var(--primary-tint); color: var(--ink); box-shadow: -8px 0 0 var(--primary-tint), 8px 0 0 var(--primary-tint); }
 .split-grid.has-link .rcpt-ok:not(.is-linked) { color: var(--muted); }
-.how-progress { display: none; }
 
 /* ---------- Played-once motion (only under .has-reveal, so never with scripts off or reduced motion) ---------- */
 @keyframes m-rise { from { opacity: 0; transform: translateY(0.6em); } }
@@ -1093,29 +1077,6 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .claims-band.is-marquee:hover .claims-run, .claims-band.is-marquee:focus-within .claims-run { animation-play-state: paused; }
 @keyframes m-marquee { to { transform: translateX(-50%); } }
 
-/* ---------- How it works, pinned (large screens with motion only; see how-story.js) ----------
-   The section is a tall track; the stage sticks under the header while the reader scrolls through it.
-   The scroll position picks the step (1 to 5); each step adds one part of the ledger, with a 400 ms
-   change. The thin bar under the drawing follows the scroll. Everywhere else the five steps and the
-   finished ledger are shown as they are written. */
-.has-story .how-track { height: calc(100vh + 5 * 62vh); }
-.has-story .how-stage { position: sticky; top: var(--bar, 64px); height: calc(100vh - var(--bar, 64px)); display: flex; flex-direction: column; justify-content: center; gap: var(--s-4); }
-.has-story .how-steps { margin: 0; }
-.has-story .how-steps li { background: transparent; box-shadow: inset 0 0 0 1px var(--n2); transition: background 400ms var(--ease), box-shadow 400ms var(--ease); }
-.has-story .how-steps li::before { background: var(--n2); color: var(--ink); transition: background 400ms var(--ease), color 400ms var(--ease); }
-.has-story .how-steps li h3, .has-story .how-steps li p { color: var(--muted); transition: color 400ms var(--ease); }
-.has-story .how-steps li.is-now { background: var(--card); box-shadow: inset 0 0 0 2px var(--primary); }
-.has-story .how-steps li.is-now h3, .has-story .how-steps li.is-done h3 { color: var(--ink); }
-.has-story .how-steps li.is-done::before, .has-story .how-steps li.is-now::before { background: var(--primary); color: var(--on-primary); }
-.has-story .how-scene { position: relative; }
-.has-story .how-progress { display: block; position: absolute; left: clamp(14px, 2.2vw, 28px); right: clamp(14px, 2.2vw, 28px); bottom: 10px; height: 3px; border-radius: 3px; background: var(--n2); overflow: hidden; }
-.has-story .how-progress span { display: block; height: 100%; width: 100%; background: var(--primary); transform-origin: left center; transform: scaleX(var(--ps, 0)); }
-.has-story .scene-ledger :is(.led-dot, .led-col, .led-consent, .led-quote, .led-split) { transition: opacity 400ms var(--ease), transform 400ms var(--ease); transform-box: fill-box; transform-origin: 50% 0; }
-.has-story #how[data-step="1"] .scene-ledger :is(.led-dot, .led-col, .led-consent, .led-quote, .led-split),
-.has-story #how[data-step="2"] .scene-ledger :is(.led-consent, .led-quote, .led-split),
-.has-story #how[data-step="3"] .scene-ledger :is(.led-quote, .led-split),
-.has-story #how[data-step="4"] .scene-ledger .led-split { opacity: 0; transform: translateY(10px); }
-.has-story .how-key { margin-top: var(--s-6); }
 
 
 
@@ -1142,7 +1103,7 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 .link-arrow { font-weight: 500; }
 
 /* Cards sit on the paper with a warm layered shadow instead of a rule. */
-.rcpt, .privacy, .winner, .basket, .ask-rows, .alts, .ai-card, .replay-offer, .timeline, .partners > li, .problem-grid li, .use-list li { box-shadow: var(--shadow-2); }
+.rcpt, .privacy, .winner, .basket, .ask-rows, .alts, .ai-card, .replay-offer, .timeline, .problem-grid li, .use-list li { box-shadow: var(--shadow-2); }
 
 /* ---- The hero: the words, then the product as the picture ---- */
 .hero { position: relative; padding: clamp(24px, 4vh, 64px) 0 clamp(40px, 6vh, 72px); overflow: hidden; }
@@ -1228,4 +1189,80 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
   .hero-best { padding: 20px 22px; }
   .hero-best .hero-best-total { font-size: 56px; }
 }
+/* "Play again" (made by hero-story.js): a quiet pill under the best basket. */
+.hero-again { position: absolute; left: 72.2%; top: 324px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px 7px 10px; border: 0; border-radius: var(--radius-full); background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 500 var(--fs-14)/1 var(--font-body); cursor: pointer; transition: background var(--dur-quick) var(--ease-standard), opacity var(--dur-smooth) var(--ease-standard); }
+.hero-stage.is-telling .hero-again { opacity: 0; pointer-events: none; }
+.hero-again:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.hero-again:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 899px) { .hero-again { position: static; justify-self: end; } }
 @media (prefers-reduced-motion: reduce) { .hero-shop, .hero-shop:hover { transition: none; translate: none; } }
+
+/* ---- How it works: five scenes, each a small piece of the product, played once in turn (motion.css) ---- */
+.how-scenes { list-style: none; counter-reset: how; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-4); margin: 0; padding: 0; }
+.how-card { counter-increment: how; display: flex; flex-direction: column; padding: 12px 12px 20px; background: var(--card); border-radius: var(--r-24); box-shadow: var(--shadow-2); }
+.how-card h3 { margin: var(--s-4) 8px 6px; font-size: var(--fs-18); font-weight: 650; letter-spacing: -0.012em; line-height: 1.25; }
+.how-card h3::before { content: counter(how); display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 10px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 650 var(--fs-14)/1 var(--font-body); vertical-align: 2px; }
+.how-card > p { margin: 0 8px; font-size: var(--fs-16); line-height: 1.45; color: var(--muted); }
+.how-art { position: relative; height: 204px; padding: 12px; border-radius: var(--r-16); background: var(--paper); display: flex; flex-direction: column; justify-content: center; gap: 8px; overflow: hidden; }
+.how-art p { margin: 0; }
+.mini-paper { padding: 12px 14px; background: var(--card); border-radius: var(--r-10); box-shadow: var(--shadow-1); rotate: -1.5deg; }
+.mini-paper p { display: flex; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--n2); font: italic 420 var(--fs-16)/1.3 var(--font-heading); }
+.mini-paper p:last-child { border-bottom: 0; }
+.mini-paper span { margin-left: auto; font: 400 var(--fs-14)/1.3 var(--font-body); color: var(--muted); font-style: normal; }
+.mini-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; background: var(--ink); vertical-align: -3px; }
+.mini-av { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 9px; background: var(--shop); color: var(--on-shop); font: 700 var(--fs-14)/1 var(--font-body); font-style: normal; }
+.mini-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; background: var(--card); border-radius: var(--r-10); box-shadow: var(--shadow-1); font-size: var(--fs-14); line-height: 1.25; }
+.mini-row span { min-width: 0; }
+.mini-quote span { color: var(--muted); white-space: nowrap; }
+.mini-quote b { margin-left: auto; font-size: var(--fs-16); font-weight: 650; font-variant-numeric: tabular-nums; }
+.mini-oks { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.mini-ok { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 6px; border-radius: 50%; background: var(--success-tint); color: var(--success); }
+.mini-ok svg { width: 18px; height: 18px; }
+.mini-chip { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius-full); background: var(--card); box-shadow: var(--shadow-1); font-size: var(--fs-14); font-weight: 600; }
+.mini-chip svg { width: 18px; height: 18px; }
+.how-art-best { align-items: flex-start; padding: 18px 20px; background: var(--card); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.mini-k { font-size: var(--fs-14); font-weight: 600; color: var(--muted); }
+.mini-total { font: 540 56px/1 var(--font-heading); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.mini-bar { display: flex; gap: 5px; width: 100%; margin-top: 6px; }
+.mini-bar i { height: 6px; border-radius: 3px; background: var(--shop); }
+@media (max-width: 1100px) { .how-scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how-card:last-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .how-scenes { grid-template-columns: 1fr; } .how-art { height: auto; min-height: 140px; } }
+
+/* ---- The difference: two paper receipts. The old way lies flat and quiet; CornerNet's is lifted and stamped. ---- */
+.rcpt { position: relative; background: var(--card); border-radius: var(--r-16) var(--r-16) 0 0;
+  -webkit-mask: radial-gradient(9px 9px at 50% 100%, transparent 96%, black) 0 0 / 20px 100%; mask: radial-gradient(9px 9px at 50% 100%, transparent 96%, black) 0 0 / 20px 100%;
+  padding-bottom: calc(var(--pad-card) + 10px); filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--ink) 10%, transparent)); box-shadow: none; }
+.rcpt-rows li, .rcpt-total { border-color: var(--n2); }
+.rcpt-rows li { border-bottom-style: dashed; }
+.rcpt-old { rotate: -0.6deg; }
+.rcpt-new { rotate: 0.4deg; filter: drop-shadow(0 28px 36px color-mix(in srgb, var(--ink) 16%, transparent)); }
+.rcpt-total b { font-family: var(--font-heading); font-weight: 560; letter-spacing: -0.02em; }
+.rcpt-new .rcpt-total b { font-size: var(--fs-40); }
+.rcpt-new .rcpt-stamp { rotate: -5deg; box-shadow: 0 0 0 3px var(--card), 0 0 0 4.5px var(--accent); font-family: var(--font-body); font-weight: 650; }
+.rcpt-rows li[data-shop] .tagn { background: var(--shop); color: var(--on-shop); }
+.split-arrow { color: var(--muted); }
+.partners-row { gap: var(--s-4); }
+.partners-row .partner { border-top: 0; background: var(--card); border-radius: var(--r-24); box-shadow: var(--shadow-2); padding: var(--s-5); height: 100%; }
+
+/* ---- Your list: a guided flow. The tracker is four numbered steps; "Who sees what" is a compact card whose
+   two lists sit under Details. ---- */
+#path-tracker.tracker { border: 0; background: none; gap: var(--s-2); margin-bottom: var(--s-10); }
+#path-tracker.tracker li { flex: 1; padding: 10px 14px; border: 0; border-radius: var(--radius-full); background: var(--card); box-shadow: var(--shadow-1); color: var(--muted); font: 600 var(--fs-14)/1.2 var(--font-body); letter-spacing: -0.005em; text-transform: none; }
+#path-tracker.tracker li::before { content: counter(step); width: 24px; height: 24px; border-radius: 50%; background: var(--n2); color: var(--ink); display: grid; place-items: center; font-size: var(--fs-14); }
+#path-tracker.tracker li.is-current { background: var(--ink); color: var(--paper); box-shadow: var(--shadow-2); }
+#path-tracker.tracker li.is-current::before { background: var(--accent); color: var(--on-accent); }
+#path-tracker.tracker li.is-done { color: var(--ink); }
+#path-tracker.tracker li.is-done::before { content: "✓"; background: var(--success-tint); color: var(--success); }
+.privacy { border: 0; padding: var(--s-6); box-shadow: var(--shadow-2); }
+.privacy-head { background: none; padding: 0; }
+.privacy h3 { color: var(--ink); font: 520 var(--fs-28)/1.1 var(--font-heading); letter-spacing: -0.015em; text-transform: none; }
+.privacy-body { padding: 0; }
+.privacy-label { font-family: var(--font-body); font-size: var(--fs-14); letter-spacing: 0; text-transform: none; }
+.privacy-more { margin: var(--s-4) 0 var(--s-3); border-top: 1px solid var(--n2); }
+.privacy-more summary { display: flex; align-items: center; gap: 8px; padding: 12px 0 4px; cursor: pointer; font-weight: 600; list-style: none; }
+.privacy-more summary::-webkit-details-marker { display: none; }
+.privacy-more summary::after { content: ""; width: 8px; height: 8px; border-right: 1.75px solid currentColor; border-bottom: 1.75px solid currentColor; rotate: 45deg; translate: 0 -2px; transition: rotate var(--dur-quick) var(--ease-standard); }
+.privacy-more[open] summary::after { rotate: 225deg; translate: 0 2px; }
+.privacy-more summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.privacy-more .leaves-stays { margin-top: var(--s-3); }
+@media (max-width: 700px) { #path-tracker.tracker li { flex-direction: column; padding: 8px 6px; font-size: var(--fs-14); text-align: center; border-radius: var(--r-16); } }

@@ -81,7 +81,7 @@ export function auditPage() {
     }
     checked += 1;
     const eyebrow = Boolean(el.closest(".micro"));
-    const mark = Boolean(el.closest(".tagn, .av, .how-steps li")) && text.trim().length <= 2; // a one- or two-character badge
+    const mark = Boolean(el.closest(".tagn, .av, .mini-av")) && text.trim().length <= 2; // a one- or two-character badge
     const px = parseFloat(s.fontSize);
     if (px < (eyebrow ? 13 : mark ? 12 : 14) - 0.01) fail("under 14 px", el, text, `${px}px`);
     const mono = /mono|menlo|consolas|courier/i.test(s.fontFamily.split(",")[0]);
@@ -125,29 +125,19 @@ if (isMain) {
       for (const d of drawingBad) console.log(`       drawing text under 14 px: ${d}`);
       await context.close();
     }
-    // With motion on, on a large screen "How it works" is a pinned story: check its steps and drawing
-    // as they look part-way through (step 3) and at the end (step 5).
+    // With motion on: the first screen once the hero story is over, and How it works once its scenes have played.
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
     await context.addInitScript((t) => { try { localStorage.setItem("cornernet.theme", t); } catch { /* private mode */ } }, theme);
     const page = await context.newPage();
     await page.goto(`${BASKET}/`, { waitUntil: "networkidle" });
-    for (const step of [3, 5]) {
-      const ok = await page.evaluate((n) => {
-        const track = document.getElementById("how-track");
-        if (!document.documentElement.classList.contains("has-story") || !track) return false;
-        const top = track.getBoundingClientRect().top + scrollY;
-        const run = track.offsetHeight - track.querySelector(".how-stage").offsetHeight;
-        scrollTo({ top: Math.round(top - 64 + (run * (n - 0.5)) / 5), behavior: "instant" });
-        return true;
-      }, step);
-      await page.waitForTimeout(1800);
-      const result = ok ? await page.evaluate(auditPage) : null;
-      const shown = ok ? await page.evaluate(() => document.getElementById("how").dataset.step) : "none";
-      const bad = !ok || shown !== String(step) ? 1 : result.failures.length + result.drawing.small.length;
+    for (const [label, prepare] of [["after the hero story", async () => page.waitForTimeout(6800)], ["How it works, played", async () => { await page.locator("#how").scrollIntoViewIfNeeded(); await page.waitForTimeout(2400); }]]) {
+      await prepare();
+      const result = await page.evaluate(auditPage);
+      const bad = result.failures.length + result.drawing.small.length;
       failed += bad;
-      console.log(`${bad ? "FAIL" : "ok  "} ${theme} 1440px, How it works pinned at step ${shown}: ${ok ? `${result.checked} pieces of text checked` : "the story did not pin"}`);
-      for (const f of result?.failures || []) console.log(`       ${f.rule}: ${f.where} "${f.text}" (${f.detail})`);
-      for (const d of result?.drawing.small || []) console.log(`       drawing text under 14 px: ${d}`);
+      console.log(`${bad ? "FAIL" : "ok  "} ${theme} 1440px, motion on, ${label}: ${result.checked} pieces of text checked`);
+      for (const f of result.failures) console.log(`       ${f.rule}: ${f.where} "${f.text}" (${f.detail})`);
+      for (const d of result.drawing.small) console.log(`       drawing text under 14 px: ${d}`);
     }
     await context.close();
   }

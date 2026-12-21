@@ -1,0 +1,36 @@
+/* CornerNet motion v2 (the brief's section 6). Every site loads this after tokens.css.
+   Rules: transform and opacity only; the page as written is the final state, so nothing here hides anything
+   until a script has marked it as waiting; a moment plays once, when 30-40% of it is on screen, and never
+   follows the scroll; under reduced motion everything is a fade of 150 ms or less. The one loop allowed is the
+   listening waveform (voice). Durations, easings and the stagger are tokens (tokens.css). */
+:root {
+  /* A spring with stiffness 260 and damping 26 (mass 1), sampled over its 500 ms settle: a 1.4% overshoot. */
+  --ease-spring: linear(0, 0.0469, 0.1562, 0.2924, 0.4326, 0.5631, 0.6766, 0.7706, 0.8451, 0.9017, 0.9432, 0.9723, 0.9915, 1.0035, 1.0102, 1.0132, 1.0138, 1.013, 1.0114, 1.0095, 1.0075, 1.0058, 1.0042, 1.003, 1);
+  --dur-spring: 500ms;
+}
+
+@keyframes cn-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes cn-drop { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes cn-fade { from { opacity: 0; } }
+@keyframes cn-pop { from { opacity: 0; transform: scale(0.86); } }
+@keyframes cn-slide { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes cn-grow-x { from { transform: scaleX(0); } }
+
+/* A scene (data-scene): its parts (.sc-part, each with --i) wait unseen only while the script holds the scene as
+   .is-waiting, then play once as .is-playing; the script drops both classes when the last part lands. */
+.is-waiting .sc-part, .is-waiting.sc-part { opacity: 0; }
+.is-playing .sc-part { animation: cn-rise var(--dur-base) var(--ease-enter) backwards; animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--stagger)); }
+.is-playing .sc-part.sc-slide { animation-name: cn-slide; }
+.is-playing .sc-part.sc-pop { animation-name: cn-pop; animation-duration: var(--dur-spring); animation-timing-function: var(--ease-spring); }
+.is-playing .sc-part.sc-grow { animation-name: cn-grow-x; transform-origin: left center; animation-duration: var(--dur-smooth); }
+.is-playing.sc-part { animation: cn-rise var(--dur-smooth) var(--ease-enter) backwards; animation-delay: var(--d, 0ms); }
+
+/* Micro-interactions: a press settles, a focus ring arrives. */
+.btn, .chip-button, .hero-shop, .link-arrow { transition-timing-function: var(--ease-standard); }
+.btn:active, .chip-button:active { transform: scale(0.97); transition: transform var(--dur-instant) var(--ease-standard); }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-waiting .sc-part, .is-waiting.sc-part { opacity: 1; }
+  .is-playing .sc-part, .is-playing.sc-part, .is-playing .sc-part.sc-pop, .is-playing .sc-part.sc-grow { animation: cn-fade 150ms linear backwards; animation-delay: 0ms; }
+  .btn:active, .chip-button:active { transform: none; }
+}

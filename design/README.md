@@ -42,7 +42,9 @@ built site; each page's own `styles.css` holds layout only.
   are in Fraunces, everything else in Inter; no mono type and no set capitals anywhere (`tools/type-check.mjs`).
   Type scale 12/14/16/18/22/28/40/56/80/104, radius 10/16/24/32, three warm layered shadows, motion durations and
   easings as tokens. Icons: `design/icons.js` (24 px grid, 1.75 stroke). Shop fronts: `shopFront()` in
-  `basket/js/scenes.js`. The living style guide is `design/index.html` (serve the repo root to view it). The v2 layer
+  `basket/js/scenes.js`. Motion: `design/motion.css` and `design/motion.js` (spring, play-once scenes, odometer);
+  the hero story is `basket/js/hero-story.js`; nothing is tied to the scroll position; review recordings in
+  `design/motion-review/`. The living style guide is `design/index.html` (serve the repo root to view it). The v2 layer
   at the end of `basket/styles.css` has the final word.
 - **Motion:** the page is complete as written (the build writes the drawings into `index.html`), so it is right
   with scripts off, before scrolling, for a screen reader and under reduced motion. With scripts on, a `.reveal`

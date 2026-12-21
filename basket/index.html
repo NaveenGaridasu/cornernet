@@ -12,6 +12,7 @@
   <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/basket-page.js"></script>
@@ -47,7 +48,7 @@
         <p class="hero-note">CornerNet takes no cut and keeps no list. It runs in your browser.</p>
       </div>
       <!-- The product as the picture: the example list, the three shops that answer it, and the best basket. -->
-      <div class="hero-stage reveal" id="hero-scene" style="--d: 140ms">
+      <div class="hero-stage" id="hero-scene">
         <svg class="hero-wires" viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <path d="M320 110 C 372 110, 380 64, 430 64"/><path d="M322 180 C 375 180, 380 180, 430 180"/><path d="M324 250 C 372 250, 380 296, 430 296"/>
           <path d="M770 64 C 820 64, 820 165, 866 165"/><path d="M770 180 C 820 180, 820 180, 866 180"/><path d="M770 296 C 820 296, 820 195, 866 195"/>
@@ -144,19 +145,51 @@
           <p class="micro">How it works</p>
           <h2 id="how-heading">Five steps. You say OK before any shop is asked.</h2>
         </div>
-        <div class="how-track" id="how-track">
-        <div class="how-stage">
-        <ol class="how-steps" aria-label="How it works, step by step">
-          <li class="reveal" style="--d: 0ms"><h3>Write your list</h3><p>Type it any way you like.</p></li>
-          <li class="reveal" style="--d: 40ms"><h3>Each shop sees only its items</h3><p>No shop has been asked yet.</p></li>
-          <li class="reveal" style="--d: 80ms"><h3>You say OK to each shop</h3><p>For a quote, a shop gets your PIN area, not your address.</p></li>
-          <li class="reveal" style="--d: 120ms"><h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p></li>
-          <li class="reveal" style="--d: 160ms"><h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p></li>
+        <!-- Five scenes, each a small piece of the product; they play once, in turn, when the row is on screen. -->
+        <ol class="how-scenes" id="story-scene" data-scene aria-label="How it works, step by step">
+          <li class="how-card sc-part" style="--i: 0">
+            <div class="how-art" aria-hidden="true">
+              <div class="mini-paper">
+                <p class="sc-part sc-slide" style="--d: 200ms; --i: 0">toor dal <span>1kg</span></p>
+                <p class="sc-part sc-slide" style="--d: 200ms; --i: 1">onion <span>2kg</span></p>
+                <p class="sc-part sc-slide" style="--d: 200ms; --i: 2">milk <span>1L</span></p>
+                <p class="sc-part sc-slide" style="--d: 200ms; --i: 3">6 eggs, bread<i class="mini-caret"></i></p>
+              </div>
+            </div>
+            <h3>Write your list</h3><p>Type it any way you like.</p>
+          </li>
+          <li class="how-card sc-part" style="--i: 2">
+            <div class="how-art" aria-hidden="true">
+              <p class="mini-row sc-part sc-slide" style="--d: 400ms; --i: 0"><i class="mini-av" data-shop="01">R</i><span>dal · rice · eggs</span></p>
+              <p class="mini-row sc-part sc-slide" style="--d: 400ms; --i: 1"><i class="mini-av" data-shop="02">G</i><span>onion · tomato · potato · coriander</span></p>
+              <p class="mini-row sc-part sc-slide" style="--d: 400ms; --i: 2"><i class="mini-av" data-shop="03">D</i><span>milk · bread</span></p>
+            </div>
+            <h3>Each shop sees only its items</h3><p>No shop has been asked yet.</p>
+          </li>
+          <li class="how-card sc-part" style="--i: 4">
+            <div class="how-art" aria-hidden="true">
+              <p class="mini-oks"><i class="mini-av" data-shop="01">R</i><i class="mini-ok sc-part sc-pop" style="--d: 600ms; --i: 0">{{IC_CHECK}}</i><i class="mini-av" data-shop="02">G</i><i class="mini-ok sc-part sc-pop" style="--d: 600ms; --i: 2">{{IC_CHECK}}</i><i class="mini-av" data-shop="03">D</i><i class="mini-ok sc-part sc-pop" style="--d: 600ms; --i: 4">{{IC_CHECK}}</i></p>
+              <p class="mini-chip sc-part" style="--d: 600ms; --i: 6">{{IC_PIN}}<span>PIN 560···</span></p>
+            </div>
+            <h3>You say OK to each shop</h3><p>For a quote, a shop gets your PIN area, not your address.</p>
+          </li>
+          <li class="how-card sc-part" style="--i: 6">
+            <div class="how-art" aria-hidden="true">
+              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 0"><i class="mini-av" data-shop="01">R</i><span>2–4 pm</span><b class="sc-part sc-pop" style="--d: 900ms; --i: 0">₹476</b></p>
+              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 2"><i class="mini-av" data-shop="02">G</i><span>5–7 pm</span><b class="sc-part sc-pop" style="--d: 900ms; --i: 2">₹140</b></p>
+              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 4"><i class="mini-av" data-shop="03">D</i><span>2:30–3 pm</span><b class="sc-part sc-pop" style="--d: 900ms; --i: 4">₹132</b></p>
+            </div>
+            <h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p>
+          </li>
+          <li class="how-card sc-part" style="--i: 8">
+            <div class="how-art how-art-best" aria-hidden="true">
+              <p class="mini-k sc-part" style="--d: 1000ms; --i: 0">You pay</p>
+              <p class="mini-total sc-part sc-pop" style="--d: 1000ms; --i: 1">₹748</p>
+              <p class="mini-bar"><i class="sc-part sc-grow" data-shop="01" style="flex: 476; --d: 1100ms; --i: 2"></i><i class="sc-part sc-grow" data-shop="02" style="flex: 140; --d: 1100ms; --i: 3"></i><i class="sc-part sc-grow" data-shop="03" style="flex: 132; --d: 1100ms; --i: 4"></i></p>
+            </div>
+            <h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p>
+          </li>
         </ol>
-        <div class="how-scene reveal" id="story-scene">{{SCENE_LEDGER}}<div class="how-progress" aria-hidden="true"><span></span></div></div>
-        </div>
-        </div>
-        <p class="how-key reveal">In the drawing: the small numbers beside an item are the shops that sell it (1 Ravi's, 2 Green Leaf, 3 Daily Bake). A grey line is cheaper at another shop, or out of stock.</p>
       </div>
     </section>
 
@@ -257,16 +290,19 @@
             <div id="privacy-body" class="privacy-body">
             <p class="muted small privacy-lead">Nothing is sent to a shop until you say OK.</p>
             <div id="share-shops" class="share-shops"></div>
-            <div class="leaves-stays">
-              <div>
-                <p class="privacy-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Each shop gets</p>
-                <ul id="share-list" class="share-list"></ul>
+            <details class="privacy-more">
+              <summary>Details</summary>
+              <div class="leaves-stays">
+                <div>
+                  <p class="privacy-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Each shop gets</p>
+                  <ul id="share-list" class="share-list"></ul>
+                </div>
+                <div>
+                  <p class="privacy-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>No shop gets</p>
+                  <ul id="keep-list" class="keep-list"></ul>
+                </div>
               </div>
-              <div>
-                <p class="privacy-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>No shop gets</p>
-                <ul id="keep-list" class="keep-list"></ul>
-              </div>
-            </div>
+            </details>
             <p class="muted small share-provider" id="share-provider"></p>
             </div>
           </section>

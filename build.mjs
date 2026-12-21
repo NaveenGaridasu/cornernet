@@ -108,6 +108,8 @@ async function copyDesign(dest) {
   await cp(path.join(ROOT, "design/components.css"), path.join(dest, "components.css"));
   await mkdir(path.join(dest, "js"), { recursive: true });
   await cp(path.join(ROOT, "design/motion.js"), path.join(dest, "js/motion.js"));
+  await cp(path.join(ROOT, "design/motion.css"), path.join(dest, "motion.css"));
+  await cp(path.join(ROOT, "design/icons.js"), path.join(dest, "js/icons.js"));
   await cp(path.join(ROOT, "shop-kit/js/illustrations.js"), path.join(dest, "js/illustrations.js"));
 }
 
@@ -245,9 +247,12 @@ async function buildBasket(shops) {
   // The drawings are written into the page here, so they are complete with scripts off and before any scrolling.
   const scenes = await import(pathToFileURL(path.join(ROOT, "basket/js/scenes.js")).href);
   Object.assign(tokens, {
-    FRONT_RAVI: scenes.shopFront("ravi"), FRONT_GREENLEAF: scenes.shopFront("greenleaf"), FRONT_DAILYBAKE: scenes.shopFront("dailybake"), SCENE_LEDGER: scenes.ledger(), SCENE_STREET: scenes.street(), SCENE_STILL: scenes.stillLife(), SCENE_WORDMARK: scenes.wordmark(),
+    FRONT_RAVI: scenes.shopFront("ravi"), FRONT_GREENLEAF: scenes.shopFront("greenleaf"), FRONT_DAILYBAKE: scenes.shopFront("dailybake"), SCENE_STREET: scenes.street(), SCENE_STILL: scenes.stillLife(), SCENE_WORDMARK: scenes.wordmark(),
     ICON_COMMISSION: scenes.problemIcon("commission"), ICON_HIDDEN: scenes.problemIcon("hidden"), ICON_ONESHOP: scenes.problemIcon("oneshop"), ICON_LEAKY: scenes.problemIcon("leaky"),
   });
+  // The icon set (design/icons.js) as {{IC_NAME}} tokens, for icons written into the page.
+  const icons = await import(pathToFileURL(path.join(ROOT, "design/icons.js")).href);
+  for (const name of Object.keys(icons.ICONS)) tokens[`IC_${name.toUpperCase().replace(/-/g, "_")}`] = icons.icon(name);
   for (const file of ["index.html", "cornernet_basket.hocon", "agent-manifest.json"]) {
     const p = path.join(dest, file);
     await writeFile(p, fill(await readFile(p, "utf8"), tokens));

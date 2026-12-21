@@ -8,8 +8,9 @@
 // its parts may follow in a short sequence (styles.css); each plays once and then stays. The hero's
 // words rise and its numbers count up once on arrival, and the promises band runs slowly sideways.
 // The one thing tied to the scroll position is the pinned "How it works" story (how-story.js).
-import { shopFront, ledger, stillLife, street, problemIcon, wordmark } from "./scenes.js";
-import { startHowStory } from "./how-story.js";
+import { shopFront, stillLife, street, problemIcon, wordmark } from "./scenes.js";
+import { startHeroStory } from "./hero-story.js";
+import { Motion } from "./motion.js";
 
 const byId = (id) => document.getElementById(id);
 const SHOP_KIND = { "01": "ravi", "02": "greenleaf", "03": "dailybake" };
@@ -18,7 +19,7 @@ const scrollBehaviour = () => (media("(prefers-reduced-motion: reduce)") ? "auto
 
 /** The build writes each drawing into its mount; this only fills one that is still empty (the unbuilt page). */
 function mountScenes() {
-  const mounts = { "cta-scene": stillLife, "story-scene": ledger, "uses-scene": street, "footer-wordmark": wordmark };
+  const mounts = { "cta-scene": stillLife, "uses-scene": street, "footer-wordmark": wordmark };
   for (const [id, draw] of Object.entries(mounts)) {
     const node = byId(id);
     if (node && !node.querySelector("svg")) node.innerHTML = draw();
@@ -159,6 +160,7 @@ function wordRise() {
 function countUp() {
   if (still()) return;
   for (const node of document.querySelectorAll("[data-count]")) {
+    if (node.closest(".hero-stage")) continue; // the hero story rolls its own numbers
     const end = Number(node.dataset.count);
     const prefix = node.dataset.prefix || "";
     if (!Number.isFinite(end)) continue;
@@ -199,7 +201,8 @@ function start() {
   countUp();
   marquee();
   revealOnScroll();
-  startHowStory();
+  startHeroStory();
+  for (const scene of document.querySelectorAll("[data-scene]")) Motion.scene(scene, { total: 2000 });
   heroShops();
   receiptLinks();
   themeToggle();
