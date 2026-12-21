@@ -1323,3 +1323,18 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 .receipt-list .seal { margin-left: 8px; }
 .receipt-list .empty { padding: var(--s-6) 0; }
 @media (max-width: 700px) { .receipt-list { padding: var(--s-5) var(--s-4) calc(var(--s-5) + 10px); } }
+
+/* ---- Phone: a bottom bar with the step you are on and the next move (phone-bar.js). Hidden above 700 px. ---- */
+.phone-bar { display: none; }
+@media (max-width: 700px) {
+  .phone-bar:not([hidden]) { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 35; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow-3); transition: translate var(--dur-base) var(--ease-enter), opacity var(--dur-base) var(--ease-standard), visibility 0s; }
+  .phone-bar.is-away { translate: 0 calc(100% + 24px); opacity: 0; visibility: hidden; transition: translate var(--dur-quick) var(--ease-exit), opacity var(--dur-quick) var(--ease-standard), visibility 0s var(--dur-quick); }
+  .phone-bar-step { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-weight: 600; font-size: var(--fs-14); }
+  .phone-bar-n { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: var(--fs-14); }
+  .phone-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .phone-bar-go { min-height: 44px; flex: none; }
+  body.has-phone-bar { padding-bottom: 84px; }
+  html:has(body.has-phone-bar) { scroll-padding-bottom: 96px; } /* focus and jumps stop clear of the bar */
+  body:has(.replay-bar) .phone-bar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .phone-bar, .phone-bar.is-away { translate: none; } }

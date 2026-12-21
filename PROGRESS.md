@@ -567,6 +567,24 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
     e2e type audit, decline, down, misread).
   - Recordings added: `04-ask-and-reveal` (1x, 0.25x), `05-phone-ask-and-reveal`, `06-handoff`
     (`node tools/motion-review.mjs` with the scripted model on 8091).
+- Checkpoint 5 (phone bar, accessibility, speed, polish, gallery), on `design/v2`, not deployed:
+  - Phone bottom bar (`basket/js/phone-bar.js`): the step you are on, from the page's own tracker, and one button
+    for the next move ("Try the example list", then "Ask CornerNet", then "Best basket"; all existing words). It
+    steps aside over the hero's own buttons, over the chat (its consent sheet pins there) and while you type;
+    focus and jumps stop clear of it (scroll-padding). New label for screen readers: "Next step". motion-check covers it.
+  - Speed: new `tools/perf-check.mjs`, a lab check with nothing to install (Playwright Chromium, 412 px phone, CPU 4x
+    slower, Lighthouse's slow 4G, the built sites served brotli-compressed as Cloudflare does, median of 3).
+    CornerNet LCP 1584 ms, CLS 0.000, TBT 7 ms; the three shops LCP 604-632 ms, CLS 0.000. Gate (LCP < 2.0 s, CLS <
+    0.02) met. Not Lighthouse's own score: run PageSpeed Insights on the live sites after the deploy. On the local
+    uncompressed dev servers CornerNet's LCP is 3.4 s and Green Leaf shows a 0.051 shift while its font swaps in; no
+    visitor gets uncompressed files.
+  - Accessibility: keyboard walk at 1440 and 390 px, every stop has a visible ring and a name; screen-reader tree of
+    the hero (list, three shop buttons, basket group, Play again), How it works (five headed steps, pictures hidden)
+    and Who sees what read cleanly; reduced motion covered by motion-check. axe not run: it is not installed here
+    (a download; asked the owner).
+  - Gallery preview from the local build: `design/v2/gallery/` (cover, hero, list, hand-off, shops, phone).
+  - All checks pass (npm test, shops, motion light + dark, type, site-check 48/48, voice, replay, perf, e2e type
+    audit, decline, down, misread). Review recordings retaken.
 
 ## Next
 

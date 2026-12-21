@@ -116,6 +116,18 @@ const drawings = () => ["#hero-scene", "#story-scene", "#uses-scene", "#cta-scen
 {
   const { context, page } = await open({ viewport: { width: 390, height: 844 } });
   check(!(await page.evaluate(() => Boolean(document.querySelector(".how-track, .has-story")))), "phone: nothing is pinned");
+  const bar = () => page.evaluate(() => { const b = document.getElementById("phone-bar"); return { shown: !b.hidden && !b.classList.contains("is-away"), go: b.querySelector(".phone-bar-go").textContent }; });
+  const atTop = await bar();
+  await page.evaluate(() => document.getElementById("how").scrollIntoView({ behavior: "instant" }));
+  await page.waitForTimeout(400);
+  const below = await bar();
+  check(!atTop.shown && below.shown && below.go === "Try the example list", "phone: the bottom bar steps aside over the hero and offers the next step below it", JSON.stringify({ atTop, below }));
+  await page.click("#phone-bar .phone-bar-go");
+  await page.waitForTimeout(600);
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.waitForTimeout(300);
+  const next = await bar();
+  check(next.go === "Ask CornerNet", "phone: with a list, the bar's next step is the assistant", JSON.stringify(next));
   await context.close();
 }
 

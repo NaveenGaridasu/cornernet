@@ -10,6 +10,7 @@
 // The one thing tied to the scroll position is the pinned "How it works" story (how-story.js).
 import { shopFront, stillLife, street, problemIcon, wordmark } from "./scenes.js";
 import { startHeroStory } from "./hero-story.js";
+import { startPhoneBar } from "./phone-bar.js";
 import { Motion } from "./motion.js";
 
 const byId = (id) => document.getElementById(id);
@@ -176,6 +177,7 @@ function countUp() {
 }
 
 function start() {
+  startPhoneBar();
   mountScenes();
   wordRise();
   countUp();
