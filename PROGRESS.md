@@ -495,6 +495,21 @@ chose **black + white bands** (like Apple's Pro pages).
   CornerNet live matches the build, site-check (prod) 48/48, motion, type and voice checks on live pass, live clip
   equals the repo's.
 
+## v2 premium brief: diagnosis and art directions (Dec 21, branch design/v2, not deployed)
+
+Owner pasted "CornerNet: premium UI and motion master brief". Design freeze Jan 5; live sites change only after
+the owner approves screenshots and a screen recording. Work happens on branch `design/v2`.
+
+- §1 diagnosis confirmed from the live site, with screenshots: `design/v2/DIAGNOSIS.md`. All seven points hold;
+  also noted the assistant's builder chrome in the main flow, consent as a box in a chat bubble, two sets of
+  shop numbers on the board (quotes vs split, both correct), the two-row phone header.
+- §3 three art-direction boards: `design/art-direction.html` (pictures in `design/v2/boards/`): A Morning market
+  (Fraunces + Inter, warm paper, filled shop fronts), B Neighbourhood at dusk (Bricolage Grotesque + Inter, lit
+  shops on deep ink), C Apple-calm (Plus Jakarta Sans + Inter, near-white, colour tiles). Each has a hero, the
+  Best basket reveal and a phone frame with real copy and numbers, and a "Play the sketch" motion idea.
+  All fonts are already bundled (OFL); nothing was downloaded.
+- Waiting on the owner's pick.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.
