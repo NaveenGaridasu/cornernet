@@ -646,9 +646,15 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   so its button keeps the keyboard (before, every switch threw the focus away; on the live sites until the next deploy).
 - At rest nothing changed: full-page pictures of CornerNet (both themes) and Green Leaf, desktop and phone, with motion reduced,
   match the Tier 2 build.
-- Tier 3 checks so far: tests, shop configs, type, site check 48/48, replay, motion (light and dark), craft, and the four
-  end-to-end runs pass. Waiting for a quiet machine (other work had it saturated): perf, story, app-motion and shop-motion
-  (they measure frame times), the voice check (passed 2 of 3 runs under that load) and the take 13 recordings.
+- Tier 3 checks: tests, shop configs, type, site check 48/48, replay, motion (light and dark), craft, app-motion, voice
+  (three runs) and the four end-to-end runs pass.
+- Frame times were measured on a saturated machine (other work: emulators and builds, load average about 150), so the
+  absolute gates are not met by either build and prove nothing yet. Side by side with the Tier 2 build under the same load:
+  perf, CornerNet LCP 2036 and 1984 ms (Tier 2: 3052 and 2228), shops 590 to 1070 ms, CLS 0 everywhere; hero story at 4x
+  slower CPU, longest step 20.6 to 169 ms over six runs (Tier 2: 36 to 48 over five), phone 19.8 to 176 (Tier 2: 17 to 36);
+  Add in a shop, longest step 15.7 to 47 ms (Tier 2: 14.9 and 16.0). No sign that Tier 3 is slower, and no clean pass:
+  perf, story and shop-motion must be run again on a quiet machine before the merge.
+- Take 13 recorded (`13-craft`, `13-craft-shop`, 1x and 0.25x).
 - Still not run: axe, Lighthouse on this branch, a real voice. Nothing merged, deployed or pushed. Motion freeze Jan 4.
 
 ## Next

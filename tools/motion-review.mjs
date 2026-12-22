@@ -205,10 +205,10 @@ for (const rate of [1, 0.25]) {
     await page.goto(`${BASKET}/`);
     await page.waitForTimeout(900);
     await page.mouse.click(8, 300); // the hero story jumps to its end
-    await page.mouse.move(500, 420); await page.waitForTimeout(500);
+    await page.mouse.move(1010, 470); await page.waitForTimeout(500);
     await over(page, "#hero-example"); await wait(500);
     await page.mouse.down(); await wait(350);
-    await page.mouse.move(500, 420, { steps: 10 }); await page.mouse.up(); await wait(400); // let go elsewhere: nothing is pressed
+    await page.mouse.move(1010, 470, { steps: 10 }); await page.mouse.up(); await wait(400); // let go off the button: nothing is pressed
     for (let i = 0; i < 4; i += 1) { await page.keyboard.press("Tab"); await wait(420); } // focus rings
     await over(page, "#theme-toggle"); await page.mouse.down(); await page.mouse.up(); await wait(1100);
     await page.mouse.down(); await page.mouse.up(); await wait(900);
