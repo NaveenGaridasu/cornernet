@@ -657,6 +657,42 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
 - Take 13 recorded (`13-craft`, `13-craft-shop`, 1x and 0.25x).
 - Still not run: axe, Lighthouse on this branch, a real voice. Nothing merged, deployed or pushed. Motion freeze Jan 4.
 
+### Motion merged and deployed (Dec 22, night; not pushed)
+
+- Owner's answer to "merge the motion work into main and deploy all four sites once the timing checks pass on a quiet
+  Mac": "Yes, when they pass".
+- Timing checks on a quiet machine (50 to 75% idle), code `bb75d19`: perf, CornerNet LCP 1732 ms, shops 576 to 608 ms,
+  CLS 0, TBT 0 to 2 ms; hero story at 4x slower CPU, longest step 12.2 ms desktop and 8.3 ms phone, no late frame; Add
+  in a shop, the press 28 ms then longest step 4.5 ms; the reveal, longest 11.4 ms. All inside the gates.
+- `main` fast-forwarded to `bb75d19`. Full suite on main passed (tests, shop configs, type, site check 48/48, replay,
+  craft, motion light and dark, voice, and the four end-to-end runs). Four zips built with the real service address;
+  uploaded to Cloudflare Pages, "Success" four times.
+- On the live sites: every file matches the build; site check 48/48; motion, type, craft, voice and end-to-end (with the
+  type audit) pass; perf, CornerNet LCP 1844 ms, shops 636 to 680 ms, CLS 0, TBT 0 to 18 ms; the reveal check passes
+  (one run failed "each Sent seal is stamped once", then passed twice on live and on the local build: not reproduced).
+- `tools/shop-motion-check.mjs` failed on live three times: a 125 to 260 ms step after Add. A trace showed it was the
+  page still starting up (one full layout when late files arrived), not the motion; the same press after the network
+  had gone quiet took 5 to 16 ms. The check now waits for a quiet network and the fonts before it measures. It passes
+  on live twice and on the local build.
+- PageSpeed Insights, mobile, on live: CornerNet, Green Leaf and Daily Bake 100 / 100 / 100 / 100. **Ravi's 91 / 100 /
+  100 / 100, layout shift 0.191, in two runs.** PageSpeed names the hero and the two font files: the page is first
+  drawn in a stand-in face, then jumps when Inter and Fraunces arrive. Not from the motion work: yesterday's build
+  (`43c3036`) loads its fonts the same way, and yesterday's PageSpeed run covered CornerNet only. CornerNet preloads its
+  fonts; the shops never did. On this Mac the stand-in faces are close to the real ones, so no local check saw it.
+- Fix, built and not deployed: `build.mjs` writes preload tags for each shop's own faces (Ravi's: Fraunces and Inter;
+  Green Leaf: Nunito; Daily Bake: Plus Jakarta Sans). Measured on a 412 px phone on a slow connection with a much wider
+  stand-in face, four runs each: yesterday's build 0.103, 0.198 and 0.246; with the tags 0.078 (Ravi's, when Inter is
+  later than the first paint), 0.000 and 0.000. The full suite passes on the fixed build.
+- What the tags cost: the faces now load alongside the page's own files. Side by side under the same load, two rounds:
+  Ravi's LCP 1072 and 1220 ms without, 1460 and 1448 with (two faces, 170 KB); Green Leaf 1116 and 1164 without (one
+  run over the gate with a 0.051 jump), 1184 and 1180 with; Daily Bake 1104 and 1080 without, 1164 and 1112 with. On a
+  quiet spell (71% idle) the fixed build is inside the gate: CornerNet 1624 ms, shops 688 to 808 ms, CLS 0, TBT 0 to
+  41 ms; Add in a shop, longest step 15.3 ms. PageSpeed's own number for Ravi's can only be read after a deploy.
+- Gallery retaken from live (`shots/gallery/`): 02 and 09 differ by a hair, the rest are the same to the byte. The
+  walkthrough clip was recorded again from live and looks the same as the one on the site (frame by frame, 98 to 99.9%
+  alike; the only difference is the header's shadow line), so the clip on the site stays.
+- Still not run: axe, a real voice, a real phone. Not pushed.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

@@ -30,6 +30,10 @@ async function open(url, { reduced = false, size = { width: 1280, height: 860 } 
   const page = await context.newPage();
   page.on("pageerror", (e) => check(false, "no page error", e.message));
   await page.goto(url, { waitUntil: "load" });
+  // Over a network the page goes on starting up after "load" (fonts, the assistant finding its files) and lays itself out
+  // again when they arrive: that is loading, not the motion measured here. Wait until the network has gone quiet.
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.evaluate(() => document.fonts.ready);
   return { context, page };
 }
 const count = (page, name) => page.evaluate((n) => window.__log.waapi.filter((c) => c === n || c.startsWith(`${n} `)).length, name);
