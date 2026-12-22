@@ -1,50 +1,46 @@
 #!/usr/bin/env node
 // Records the v2 signature moments for review (the brief's section 6), each at 1x and at 0.25x, into
-// design/motion-review/ as MP4: the hero story, the How it works scenes, and a 1x walk from the hero into
-// "Your list" with the example list, the shops being asked (each consent sheet answered) through the Best basket
-// reveal, the same on a phone, and the hand-off on a shop's own page. The asking takes need the scripted model:
+// design/motion-review/ as MP4 (and once at 1x on a phone): the hero story, the How it works scenes, a walk from
+// the hero into "Your list", the items flying to their shops, the consent sheets, the asking rows, the Best basket's
+// reveal, and the hand-off on a shop's own page. The asking takes need the scripted model:
 // python3 tools/mock_llm.py 8091 (or --mock <port>). The 0.25x takes slow every CSS and script animation through the
 // browser's animation clock; the number roll (a timer, not an animation) runs at its normal speed there.
 // Needs the local CornerNet server and ffmpeg. No model and no key are used.
-// Usage: node tools/motion-review.mjs [--basket http://localhost:8084] [--mock 8091] [--shop http://127.0.0.1:8081] [--only 01]
+// Usage: node tools/motion-review.mjs [--basket http://localhost:8084] [--mock 8091] [--shop http://127.0.0.1:8081] [--only 01,04] [--rate 1] [--phone]
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdir, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { routeScriptedModel } from "./scripted-model.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
 const BASKET = arg("--basket", "http://localhost:8084").replace(/\/$/, "");
 const MOCK = arg("--mock", "8091");
 const SHOP = arg("--shop", "http://127.0.0.1:8081").replace(/\/$/, "");
-const SCRIPTED = "https://scripted-model.test/v1";
 const OUT = path.join(ROOT, "design/motion-review");
-const TMP = path.join(OUT, ".raw");
+const TMP = path.join(OUT, `.raw-${process.pid}`);
 const SIZE = { width: 1440, height: 900 };
 await mkdir(TMP, { recursive: true });
 const browser = await chromium.launch();
 
-// Point this one browser at the scripted model, as tools/e2e-mock.mjs --route-mock does; nothing deployed changes.
-async function routeMock(context) {
-  await context.route("**/agent-manifest.json", async (route) => {
-    const response = await route.fetch();
-    const manifest = await response.json();
-    manifest.llm_router = { base_url: SCRIPTED, publisher_funded: true, mock: false, byok_router: manifest.llm_router?.byok_router };
-    await route.fulfill({ response, json: manifest });
-  });
-  await context.route(`${new URL(SCRIPTED).origin}/**`, async (route) => {
-    const request = route.request();
-    const answer = await fetch(`http://127.0.0.1:${MOCK}${new URL(request.url()).pathname}`, { method: request.method(), headers: { "content-type": "application/json" }, body: request.postData() ?? undefined });
-    await route.fulfill({ status: answer.status, headers: { "content-type": answer.headers.get("content-type") || "text/event-stream", "access-control-allow-origin": "*" }, body: await answer.text() });
-  });
+const still = (page) => page.mouse.move(2, 2); // off every linked row, so no shop is lit by the pointer
+const goTo = (page, id, top = 90) => page.evaluate(([i, t]) => scrollTo({ top: document.getElementById(i).getBoundingClientRect().top + scrollY - t, behavior: "instant" }), [id, top]);
+
+// 04: the example list writes itself and each item flies to every shop that will be asked about it.
+async function itemsFly(page, wait) {
+  await page.goto(`${BASKET}/`);
+  await goTo(page, "list");
+  await page.waitForTimeout(700);
+  await page.click("#list-example");
+  await still(page);
+  await wait(4600);
 }
 
-// Fill the example list, ask for quotes, answer each shop's sheet with Allow, then watch the reveal.
-async function askAndReveal(page, wait) {
-  await page.goto(`${BASKET}/`);
+// 05: each shop's consent sheet, answered with Allow; the seal leaves for the data receipt. Then the asking rows.
+async function askAll(page, wait, onAllowed = async () => {}) {
   await page.waitForFunction(() => /connected/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 20000 });
-  await page.click("#list-example");
   await page.locator("#ns-input").scrollIntoViewIfNeeded();
   await page.fill("#ns-input", "get quotes for my list");
   await page.press("#ns-input", "Enter");
@@ -52,23 +48,45 @@ async function askAndReveal(page, wait) {
     const card = page.locator(".ns-consent").nth(i);
     await card.waitFor({ timeout: 30000 });
     await card.scrollIntoViewIfNeeded();
-    await wait(1100);
+    await wait(1500);
     await card.locator('button[data-d="allow"]').click();
+    await still(page);
+    await onAllowed(i);
   }
-  await page.mouse.move(2, 2); // off every linked row, so no shop is lit by the pointer
-  await page.locator("#board-winner").waitFor({ state: "visible", timeout: 30000 });
-  await page.evaluate(() => document.getElementById("board").scrollIntoView({ block: "start", behavior: "instant" }));
-  await wait(1200);
-  await page.evaluate(() => document.getElementById("board-winner").scrollIntoView({ block: "start", behavior: "instant" }));
-  await wait(2000);
+}
+async function fillList(page) {
+  await page.goto(`${BASKET}/`);
+  await page.fill("#list-pin", "560034");
+  await page.click("#list-example");
+  await page.keyboard.press("Shift"); // any key finishes the typing
+}
+async function consent(page, wait) { await fillList(page); await askAll(page, wait, () => wait(1100)); await wait(600); }
+async function asking(page, wait) {
+  await fillList(page);
+  await askAll(page, async () => {}, async (i) => { if (i === 0) { await goTo(page, "board-quotes", 260); await wait(900); } });
+  await goTo(page, "board-quotes", 260);
+  await wait(2600);
+}
+// 07: the answers are in; you come to the Best basket, and it is told once.
+async function bestBasket(page, wait) {
+  await fillList(page);
+  await askAll(page, async () => {});
+  await page.waitForFunction(() => document.querySelectorAll("#board-quotes :is(.is-answered, .is-corrected)").length === 3, null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  await goTo(page, "board-winner", 70);
+  await wait(2800);
+  await goTo(page, "board-baskets", 120);
+  await wait(1500);
 }
 
+const SPEED = Number(arg("--rate", "0")); // only the takes at this speed
 const ONLY = arg("--only", ""); // record just the takes whose name starts with this, such as 01
 async function take(name, rate, act, { size = SIZE, mock = false } = {}) {
-  if (!name.startsWith(ONLY)) return;
+  if (process.argv.includes("--phone") && size.width > 600) return;
+  if (!ONLY.split(",").some((start) => name.startsWith(start)) || (SPEED && rate !== SPEED)) return;
   const frame = size.width < 600 ? size : { width: 1280, height: 800 };
   const context = await browser.newContext({ viewport: size, recordVideo: { dir: TMP, size: frame } });
-  if (mock) await routeMock(context);
+  if (mock) await routeScriptedModel(context, MOCK);
   const page = await context.newPage();
   if (rate !== 1) {
     const cdp = await context.newCDPSession(page);
@@ -109,9 +127,16 @@ await take("03-hero-to-list", 1, async (page) => {
   await privacy.scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
   await privacy.click(); await page.waitForTimeout(2200);
 });
-for (const rate of [1, 0.25]) await take("04-ask-and-reveal", rate, askAndReveal, { mock: true });
-await take("05-phone-ask-and-reveal", 1, askAndReveal, { mock: true, size: { width: 390, height: 844 } });
-await take("06-handoff", 1, async (page) => { await page.goto(`${SHOP}/#cart=toor-dal:1kg,rice:5kg,eggs:x6`); await page.waitForTimeout(2500); });
+const PHONE = { width: 390, height: 844 };
+const both = async (name, act) => {
+  for (const rate of [1, 0.25]) await take(name, rate, act, { mock: true });
+  await take(`${name}-phone`, 1, act, { mock: true, size: PHONE });
+};
+await both("04-items-fly", itemsFly);
+await both("05-consent-sheet", consent);
+await both("06-asking", asking);
+await both("07-best-basket", bestBasket);
+await take("08-handoff", 1, async (page) => { await page.goto(`${SHOP}/#cart=toor-dal:1kg,rice:5kg,eggs:x6`); await page.waitForTimeout(2500); });
 await browser.close();
 for (const f of await readdir(TMP)) await rm(path.join(TMP, f));
 await rm(TMP, { recursive: true });

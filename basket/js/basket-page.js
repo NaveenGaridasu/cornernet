@@ -92,7 +92,16 @@ export class BasketPage {
     // Item codes whose chips have already popped in, so a re-render does not replay it.
     this.popped = new Set();
     this.flown = new Set();
-    this.lastRequests = "";
+    // Items on their way to a shop's card, by shop: its count goes up as each one lands.
+    this.inAir = new Map();
+    // The asking rows on the board, by shop, kept while they say the same thing.
+    this.rowNodes = new Map();
+    // What the board and the data receipt last drew, so the same thing is not drawn (or announced) twice.
+    this.boardKey = "";
+    this.receiptKey = "";
+    this.revealed = "";
+    this.stamped = new Set();
+    this.receiptWatch = [];
     this.opened = new Set();
   }
 
@@ -368,7 +377,12 @@ export class BasketPage {
         if (shop) hot(block, `shop:${shop.id}`, [`shop:${shop.id}`, ...(mine ? mine.items.map((item) => `item:${item.item}`) : [])]);
         const head = el("div", "share-shop-head");
         const names = el("div");
-        names.append(el("p", "share-shop-name", entry.name), el("p", "share-shop-meta", `${count} item${count === 1 ? "" : "s"} · PIN area ${this.settings.pin ? `${this.settings.pin.slice(0, 3)}xxx` : "not given"}${this.settings.needBy ? ` · by ${clock12(this.settings.needBy)}` : ""}`));
+        const meta = el("p", "share-shop-meta");
+        const tally = el("span", "share-count");
+        tally.dataset.count = String(count);
+        meta.append(tally, el("span", null, ` · PIN area ${this.settings.pin ? `${this.settings.pin.slice(0, 3)}xxx` : "not given"}${this.settings.needBy ? ` · by ${clock12(this.settings.needBy)}` : ""}`));
+        this.showCount(tally, shop?.id);
+        names.append(el("p", "share-shop-name", entry.name), meta);
         if (shop) head.append(avatar(shop));
         head.append(names);
         block.append(head, requestLine(entry.request, mine ? mine.items.map((item) => item.item) : []));
@@ -384,15 +398,24 @@ export class BasketPage {
     byId("keep-list").replaceChildren(...sharing.keptFromShops.map((line) => el("li", null, line)));
     const provider = byId("share-provider");
     if (provider) provider.textContent = sharing.aiProvider;
-    const key = sharing.shops.map((entry) => entry.request).join("|");
-    if (key !== this.lastRequests && this.lastRequests) Motion.flash(shops);
-    this.lastRequests = key;
+  }
+
+  /** A shop's item count. While items are on their way it shows those that have landed; a screen reader gets the count. */
+  showCount(tally, shopId) {
+    const count = Number(tally.dataset.count);
+    const say = (n) => `${n} item${n === 1 ? "" : "s"}`;
+    const away = this.inAir.get(shopId) || 0;
+    if (!away) { tally.textContent = say(count); return; }
+    const seen = el("span", null, say(Math.max(0, count - away)));
+    seen.setAttribute("aria-hidden", "true");
+    tally.replaceChildren(el("span", "roll-said", say(count)), seen);
   }
 
   /**
-   * The signature moment: each newly recognised item glides from its chip to the card of the
-   * shop that will be asked about it, so "each shop only sees its own items" is visible.
-   * Once per item; nothing under reduced motion or when a side is off screen.
+   * The signature moment: each newly recognised item flies from its chip to the card of every shop that will be asked
+   * about it, wearing that shop's colour, and that shop's count goes up as it lands. So "each shop sees only its own
+   * items" is something you watch happen. Once per item; on a phone, where the cards are folded away, they fly to the
+   * panel's button. An item whose shop is off screen has simply arrived.
    */
   flyNew() {
     if (Motion.reduced()) return;
@@ -400,17 +423,40 @@ export class BasketPage {
     const shops = byId("share-shops");
     if (!parsed || !shops || typeof parsed.querySelectorAll !== "function") return;
     const routed = BasketRules.route(this.items).shops;
+    const cardOf = (id) => shops.querySelector(`.share-shop[data-shop="${id}"]`);
+    const onScreen = (r) => r.width > 0 && r.top < innerHeight && r.bottom > 0;
+    const flights = [];
     let i = 0;
     for (const chip of parsed.querySelectorAll(".chip[data-item]")) {
       const code = chip.dataset.item;
       if (this.flown.has(code)) continue;
       this.flown.add(code);
-      const targets = routed.filter((entry) => entry.items.some((item) => item.item === code)).map((entry) => shops.querySelector(`.share-shop[data-shop="${entry.shop.id}"]`)).filter(Boolean);
-      for (const target of targets) {
-        Motion.fly(chip, target, { delay: 360 + i * 70, onLand: () => Motion.flash(target) });
+      const from = chip.getBoundingClientRect();
+      if (!onScreen(from)) continue;
+      const delay = 240 + Motion.staggerAt(i);
+      for (const entry of routed.filter((shop) => shop.items.some((item) => item.item === code))) {
+        const card = cardOf(entry.shop.id);
+        const to = [card?.querySelector(".av"), byId("privacy-toggle")].filter(Boolean).map((node) => node.getBoundingClientRect()).find(onScreen);
+        if (to) flights.push({ from, to, delay, shop: entry.shop.id, name: chip.querySelector(".chip-name").firstChild.textContent });
       }
-      if (targets.length) i += 1;
+      i += 1;
     }
+    for (const { from, to, delay, shop, name } of flights) {
+      this.inAir.set(shop, (this.inAir.get(shop) || 0) + 1);
+      Motion.send(el("span", "air-item", name), from, to, { delay, colour: `var(--shop-${shop})`, onLand: () => this.itemLanded(shop, cardOf(shop)) });
+    }
+    for (const shop of new Set(flights.map((flight) => flight.shop))) {
+      const tally = cardOf(shop)?.querySelector(".share-count");
+      if (tally) this.showCount(tally, shop);
+    }
+  }
+
+  itemLanded(shop, card) {
+    this.inAir.set(shop, Math.max(0, (this.inAir.get(shop) || 0) - 1));
+    const tally = card?.querySelector(".share-count");
+    if (!tally) return;
+    this.showCount(tally, shop);
+    Motion.spring(tally, [{ transform: "translateY(-4px)" }, { transform: "none" }], { duration: 260 });
   }
 
   /**
@@ -458,6 +504,102 @@ export class BasketPage {
     return rows;
   }
 
+  /** The asking rows. A row that says the same thing stays the same node: nothing replays and nothing is re-announced. */
+  renderRows(box, rows) {
+    const nodes = rows.map((row) => {
+      const key = JSON.stringify([row.state, row.label, row.meta, row.total, row.stale]);
+      const kept = this.rowNodes.get(row.shop.id);
+      if (kept && kept.key === key) return kept.node;
+      const node = this.shopRow(row);
+      this.rowNodes.set(row.shop.id, { key, node });
+      return node;
+    });
+    const now = Array.from(box.children);
+    if (now.length === nodes.length && nodes.length && typeof now[0].replaceWith === "function") {
+      nodes.forEach((node, i) => { if (now[i] !== node) now[i].replaceWith(node); });
+    } else {
+      box.replaceChildren(...nodes);
+    }
+  }
+
+  shopRow(row) {
+    const li = el("li", `ask-row is-${row.state}${row.stale ? " is-stale" : ""}`);
+    const text = el("div");
+    text.append(el("span", "ask-name", row.shop.name), el("br"), el("span", "ask-meta", row.meta));
+    const state = el("span", "ask-state");
+    if (row.state === "answered" || row.state === "corrected" || row.state === "unverified") state.append(art(ICON_CHECK, "ask-icon"));
+    else if (row.state === "declined" || row.state === "silent") state.append(art(SHUTTER, "ask-icon"));
+    else if (row.state === "asking") state.append(el("span", "ask-dot"));
+    else if (row.state === "waiting") state.append(art(ICON_CLOCK, "ask-icon"));
+    state.append(el("span", null, row.label));
+    if (row.total) state.append(el("span", "ask-total", row.total));
+    li.append(avatar(row.shop, "lg"), text, state);
+    // A shop's row slides in once; after that only its status line moves, once for each new state.
+    const seen = `${row.shop.id}:${row.state}:${row.total || ""}`;
+    if (!this.seenRows.has(seen) && row.state !== "skip" && !Motion.reduced()) li.classList.add(this.seenRows.has(row.shop.id) ? "is-changed" : "is-arriving");
+    this.seenRows.add(seen);
+    this.seenRows.add(row.shop.id);
+    hot(li, `shop:${row.shop.id}`, [`shop:${row.shop.id}`]);
+    return li;
+  }
+
+  /**
+   * The Best basket's reveal, once per result: when no shop is still to answer, and not before it is on screen (the
+   * answers arrive while you are down in the chat). Until then it is held back, but it is in the page and announced.
+   * What is already showing never leaves in order to arrive: an earlier result being read, or a strip of the card at
+   * the screen's edge, keeps its place (.is-kept) and only its total and its saving move.
+   *
+   * :param from: the total shown before this one, in rupees; 0 when there was none.
+   */
+  reveal(winner, baskets, total, key, settled, from) {
+    this.stopReveal?.();
+    if (!settled || Motion.reduced() || this.revealed === key || typeof IntersectionObserver !== "function") return;
+    const timers = [];
+    const watches = [];
+    let stopRoll = () => {};
+    let first = 0;
+    // Where things are is the observer's to say. Measuring now would be too early: the board has just grown, and the
+    // browser has yet to put the scroll position right.
+    const watch = (node, share, onPlay) => {
+      let placed = false;
+      if (!from) node.classList.add("is-held");
+      const io = new IntersectionObserver(([entry]) => {
+        const shown = entry.isIntersecting && entry.intersectionRect.height >= 24; // less is only the card's own padding
+        const enough = shown && entry.intersectionRect.height >= Math.min(entry.boundingClientRect.height, innerHeight) * share;
+        if (!placed) {
+          placed = true;
+          const kept = shown && (from > 0 || !enough);
+          node.classList.toggle("is-kept", kept);
+          node.classList.toggle("is-held", !shown);
+        }
+        if (!enough) return;
+        io.disconnect();
+        onPlay();
+        node.classList.remove("is-held");
+        node.classList.add("rise");
+        timers.push(setTimeout(() => node.classList.remove("rise", "is-kept"), 2300));
+      }, { rootMargin: "-72px 0px 0px 0px", threshold: [0, 0.02, 0.04, 0.1, 0.2, 0.35, 0.5, 0.75, 1] }); // the page's header covers its top 72 px
+      io.observe(node);
+      watches.push(io);
+    };
+    watch(winner, 0.35, () => {
+      this.revealed = key;
+      first = performance.now();
+      const kept = winner.classList.contains("is-kept");
+      if (!kept || from) stopRoll = Motion.countTo(total, total.textContent, { from: kept ? from : 0, duration: 700 });
+    });
+    // Seen together, the shops' baskets follow the total; further down the page they wait for you, and come as soon as
+    // their edge shows, so there is never an empty strip on screen.
+    watch(baskets, 0.04, () => baskets.style.setProperty("--d", first && performance.now() - first < 300 ? "420ms" : "0ms"));
+    this.stopReveal = () => {
+      for (const io of watches) io.disconnect();
+      for (const timer of timers) clearTimeout(timer);
+      stopRoll();
+      for (const node of [winner, baskets]) node.classList.remove("rise", "is-held", "is-kept");
+      this.stopReveal = null;
+    };
+  }
+
   renderBoard() {
     const requests = BasketRules.requests(this.items, this.settings);
     const split = BasketRules.split(this.items, this.quotes, this.settings.priority, this.settings.needBy);
@@ -469,24 +611,7 @@ export class BasketPage {
     const options = byId("board-options");
     const quotesBox = byId("board-quotes");
     const shopRows = this.items.length || this.quotes.length ? this.shopRows(requests) : [];
-    quotesBox.replaceChildren(...shopRows.map((row) => {
-      const li = el("li", `ask-row is-${row.state}${row.stale ? " is-stale" : ""}`);
-      const text = el("div");
-      text.append(el("span", "ask-name", row.shop.name), el("br"), el("span", "ask-meta", row.meta));
-      const state = el("span", "ask-state");
-      if (row.state === "answered" || row.state === "corrected" || row.state === "unverified") state.append(art(ICON_CHECK, "ask-icon"));
-      else if (row.state === "declined" || row.state === "silent") state.append(art(SHUTTER, "ask-icon"));
-      else if (row.state === "asking") state.append(el("span", "ask-dot"));
-      else if (row.state === "waiting") state.append(art(ICON_CLOCK, "ask-icon"));
-      state.append(el("span", null, row.label));
-      if (row.total) state.append(el("span", "ask-total", row.total));
-      li.append(avatar(row.shop, "lg"), text, state);
-      // Each change of a shop's row (asked, answered) arrives once; a re-render of the same state is still.
-      const seen = `${row.shop.id}:${row.state}:${row.total || ""}`;
-      if (!this.seenRows.has(seen)) { this.seenRows.add(seen); if (row.state !== "skip" && !Motion.reduced()) li.classList.add("is-arriving"); }
-      hot(li, `shop:${row.shop.id}`, [`shop:${row.shop.id}`]);
-      return li;
-    }));
+    this.renderRows(quotesBox, shopRows);
     this.renderTracker(split);
     if (!split) {
       if (!this.items.length) {
@@ -500,6 +625,10 @@ export class BasketPage {
       winner.hidden = true;
       baskets.replaceChildren();
       options.replaceChildren();
+      this.stopReveal?.();
+      this.boardKey = "";
+      this.revealed = "";
+      this.shownTotal = 0;
       return;
     }
     empty.hidden = true;
@@ -507,16 +636,19 @@ export class BasketPage {
     const best = split.best;
     const c = split.comparison;
     const stale = this.quotes.some((quote) => BasketRules.isStale(quote, requests));
+    const states = shopRows.map((row) => [row.shop.id, row.state]);
+    const boardKey = JSON.stringify([split, this.settings, stale, states, this.quotes, [...this.opened], DemoClock.time()]);
+    if (boardKey === this.boardKey) return;
+    this.boardKey = boardKey;
+    this.stopReveal?.();
     winner.className = stale ? "winner is-stale" : "winner";
     const head = el("div", "winner-head");
     const title = el("div");
-    const total = el("p", "winner-total price-hero");
-    Motion.countUp(total, rupees(best.totalPaise), `${best.totalPaise}:${this.quotes.length}`, 700);
+    const total = el("p", "winner-total price-hero", rupees(best.totalPaise));
     title.append(el("p", "winner-badge", best.shops > 1 ? `Best split · ${best.shops} shops${best.meetsNeedBy && this.settings.needBy ? ` · all by ${clock12(this.settings.needBy)}` : ""}` : "Best buy · one shop"), total);
     const badges = el("div", "winner-badges");
     if (c.single && c.savingPaise > 0 && best.shops > 1) {
       const save = el("span", "badge-save", `${c.saving} less on the same ${c.like.items} item${c.like.items === 1 ? "" : "s"}`);
-      Motion.shimmer(save, `${best.totalPaise}`);
       badges.append(save);
     }
     if (c.feesAvoidedPaise) badges.append(el("span", "pill pill-success", `${c.feesAvoided} in fees avoided`));
@@ -524,7 +656,6 @@ export class BasketPage {
     if (!best.meetsNeedBy && this.settings.needBy) badges.append(el("span", "pill pill-danger", `Misses your ${clock12(this.settings.needBy)}`));
     head.append(title, badges);
     const why = el("p", "winner-why", c.why);
-    Motion.rise(winner, `${best.totalPaise}:${this.quotes.length}`);
     const facts = el("dl", "winner-facts");
     const rows = [["Items covered", `${c.bestCovers} of ${c.itemCount}`], ["Fees you avoided", c.feesAvoidedPaise ? c.feesAvoided : "None to avoid"]];
     if (c.usual) rows.push(["One shop first, then filling the gaps", `${c.usual.total} for ${c.usual.covers} of ${c.itemCount}: ${c.usual.first} first, then the other shops`]);
@@ -605,7 +736,8 @@ export class BasketPage {
       return tab;
     });
     options.replaceChildren(...tabs);
-    Motion.rise(baskets, `${best.totalPaise}:${this.quotes.length}`);
+    this.reveal(winner, baskets, total, `${best.totalPaise}:${this.quotes.length}`, !states.some(([, state]) => state === "asking" || state === "waiting"), this.shownTotal / 100 || 0);
+    this.shownTotal = best.totalPaise;
     this.renderAlternatives(split);
   }
 
@@ -701,8 +833,14 @@ export class BasketPage {
       const empty = el("li", "empty");
       empty.append(el("b", null, "No shop has been contacted yet."), el("span", "small", "Each contact appears here with the exact text sent, like a bank statement."));
       list.replaceChildren(empty);
+      this.receiptKey = "";
       return;
     }
+    const receiptKey = JSON.stringify([this.contacts, this.settings.pin]);
+    if (receiptKey === this.receiptKey) return;
+    this.receiptKey = receiptKey;
+    for (const stop of this.receiptWatch) stop();
+    this.receiptWatch = [];
     list.replaceChildren(...this.contacts.map((entry) => {
       const row = el("li", "contact-row");
       const shop = PARTNERS.find((candidate) => candidate.name === entry.shop || new URL(candidate.origin).host === entry.host);
@@ -715,6 +853,10 @@ export class BasketPage {
         const seal = el("span", "seal");
         seal.append(art(ICON_SEAL, "seal-icon"), el("span", null, `Sent · ${count} item${count === 1 ? "" : "s"}${this.settings.pin ? ` · ${this.settings.pin.slice(0, 3)}xxx` : ""}`));
         what.append(seal);
+        // Each seal is stamped once, the first time it is on screen (its row, as Motion.onceVisible asks).
+        if (!Motion.reduced() && !this.stamped.has(entry)) {
+          this.receiptWatch.push(Motion.onceVisible(row, () => { this.stamped.add(entry); seal.classList.add("is-stamped"); }));
+        }
       }
       what.append(el("code", "receipt-request", entry.request || ""));
       row.append(el("time", null, entry.at), shop ? avatar(shop) : el("span", "av", "·"), what);

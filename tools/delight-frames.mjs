@@ -54,13 +54,13 @@ const listBox = await page.locator("#list").boundingBox();
 const clip = { x: 0, y: Math.max(0, listBox.y), width: 1280, height: Math.min(860, 860) };
 const flyCount = page.evaluate(() => new Promise((resolve) => {
   let seen = 0;
-  const obs = new MutationObserver((muts) => { for (const m of muts) for (const n of m.addedNodes) if (n.classList && n.classList.contains("fly-ghost")) seen += 1; });
-  obs.observe(document.body, { childList: true });
+  const obs = new MutationObserver((muts) => { for (const m of muts) for (const n of m.addedNodes) if (n.firstElementChild?.classList.contains("air-item")) seen += 1; });
+  obs.observe(document.body, { childList: true, subtree: true });
   setTimeout(() => { obs.disconnect(); resolve(seen); }, 2600);
 }));
 await page.click("#list-example");
 await capture(page, "items-fly", { clip, frames: 18, every: 100 });
-report.push(`fly ghosts created: ${await flyCount}`);
+report.push(`items flown: ${await flyCount}`);
 
 // 2. The board reveal with count-up and the delivery timeline.
 await page.fill("#list-pin", "560034");

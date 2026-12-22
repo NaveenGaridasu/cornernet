@@ -42,6 +42,9 @@
 .air > * { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .air > * > * { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; will-change: transform, opacity; }
 
+/* The same for flights that cross sections of the page. It never widens the page. */
+.air.is-page { inset: 0 0 auto 0; height: 0; z-index: 60; overflow-x: clip; overflow-y: visible; }
+
 /* The footer's "Reduce motion" switch, and what it does: the same as the system setting. */
 .motion-toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-14); cursor: pointer; }
 .motion-toggle[hidden] { display: none; }
@@ -52,4 +55,5 @@
 [data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
 [data-motion="reduce"] .is-waiting .sc-part, [data-motion="reduce"] .is-waiting.sc-part { opacity: 1; }
 [data-motion="reduce"].has-reveal .reveal { opacity: 1; translate: none; }
+[data-motion="reduce"] .is-held, [data-motion="reduce"] .is-held > .basket { opacity: 1; }
 [data-motion="reduce"] .hero-again { display: none; }

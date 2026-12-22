@@ -7,6 +7,7 @@
 import { BasketPage } from "./js/basket-page.js";
 import { QuoteVerifier } from "./js/quote-verifier.js";
 import { PARTNERS } from "./js/partners.js";
+import { openSheet, closeSheet, sendSeal } from "./js/consent-sheet.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -173,9 +174,13 @@ export class AssistantMount {
     // hides the status line while it waits, so name the card and focus its title.
     const answer = AssistantMount.defaultConsent(info);
     AssistantMount.focusConsentCard();
+    const card = [...document.querySelectorAll("#ns-msgs .ns-consent")].pop();
+    if (card) openSheet(card);
     const decision = await answer;
+    closeSheet();
     // The data receipt records every shop contact and the visitor's answer.
     BasketPage.page.logContact({ shop: info.peerLabel, host: info.peerOrigin, what: "asked its assistant", request: info.requestText, decision: decision === "decline" ? "declined" : "allowed" });
+    if (decision !== "decline") sendSeal(card, [...document.querySelectorAll("#receipt-list .seal")].pop(), card?.dataset.shopId ? `var(--shop-${card.dataset.shopId})` : "");
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
     return decision;

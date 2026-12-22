@@ -4,6 +4,8 @@ What moves on the four sites today, recorded in Chromium (every CSS animation, t
 started while the page was loaded, scrolled, used for a full ask-and-reveal, and a shop order), then checked against
 the source. The three shops share one kit, so they are one table.
 
+**Status, Dec 22:** 1 to 5 in the table below are fixed (Tier 1). 6 and 7 wait for their steps in Tiers 2 and 3.
+
 **Short version.** Nothing follows the scroll position and nothing found here freezes half-way. The motion system the
 brief asks for mostly exists already (tokens, easings, the 260/26 spring). Seven things break the brief's rules and
 should be fixed; five leftovers should go. The biggest gap is the story itself: in the hero nothing travels from the

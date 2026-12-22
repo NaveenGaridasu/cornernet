@@ -194,9 +194,8 @@
 .alt-amount b { font-size: var(--fs-16); }
 
 /* Privacy seals in the data receipt */
-.seal { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 10px 2px 6px; border-radius: var(--radius-full); background: var(--accent-tint); color: var(--ink); font-size: var(--fs-12); font-weight: 700; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); vertical-align: middle; animation: stamp var(--dur-slow) var(--ease) both; }
+.seal { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 10px 2px 6px; border-radius: var(--radius-full); background: var(--accent-tint); color: var(--ink); font-size: var(--fs-12); font-weight: 700; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); vertical-align: middle; }
 .seal svg { width: 18px; height: 18px; color: var(--accent); }
-@keyframes stamp { from { transform: scale(1.4) rotate(-6deg); opacity: 0; } 60% { transform: scale(0.96) rotate(1deg); opacity: 1; } to { transform: none; opacity: 1; } }
 
 /* Assistant agents trace: home mark */
 .av-home { background: var(--primary); }
@@ -1250,7 +1249,7 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 
 /* ---- Consent sheet: each shop's OK is a small sheet in the shop's colour, rising on the spring. On a phone the
    waiting sheet stays pinned to the bottom of the chat until it is answered. ---- */
-#agent-app .ns-consent { position: relative; max-width: 560px; padding: 22px 22px 20px; background: var(--card); border: 0; border-radius: var(--r-24); box-shadow: var(--shadow-3), inset 0 5px 0 var(--shop, var(--accent)); animation: cn-rise var(--dur-spring) var(--ease-spring) backwards; }
+#agent-app .ns-consent { position: relative; max-width: 560px; padding: 22px 22px 20px; background: var(--card); border: 0; border-radius: var(--r-24); box-shadow: var(--shadow-3), inset 0 5px 0 var(--shop, var(--accent)); animation: sheet-in var(--dur-spring) var(--ease-spring) backwards; transform-origin: 0 100%; }
 :root:not([data-theme="dark"]) #agent-app .ns-chat .ns-msg.bot.ns-consent { background: var(--card); }
 #agent-app .ns-consent-title { display: block; margin: 0 0 4px; font: 520 var(--fs-22)/1.2 var(--font-heading); letter-spacing: -0.01em; }
 #agent-app .ns-consent-title .av { display: inline-grid; width: 32px; height: 32px; margin-right: 10px; vertical-align: 3px; border-radius: 10px; font: 700 var(--fs-14)/1 var(--font-body); }
@@ -1274,29 +1273,80 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 .ask-row .ask-total { font: 560 var(--fs-22)/1 var(--font-heading); letter-spacing: -0.015em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .ask-row.is-waiting, .ask-row.is-skip { box-shadow: var(--shadow-1), inset 4px 0 0 var(--n2); }
 .ask-dot { display: inline-block; width: 14px; height: 14px; margin-right: 2px; border-radius: 50%; border: 2px solid var(--shop, var(--ink)); background: linear-gradient(90deg, var(--shop, var(--ink)) 50%, transparent 50%); vertical-align: -2px; }
+/* A row slides in once. After that its status line moves on: Waiting, Asking, Answered or Declined, each once. The tick
+   draws itself; a shop being asked gets three passes of light along the row's foot, then rests; a refusal just closes. */
+.ask-row { position: relative; }
 .ask-row.is-arriving { animation: cn-slide var(--dur-base) var(--ease-enter) backwards; }
-.ask-row.is-arriving .ask-total { display: inline-block; animation: cn-pop var(--dur-spring) var(--ease-spring) 120ms backwards; }
-.ask-row:not(.is-arriving) .av { animation: none; }
+.ask-row.is-changed .ask-state > * { animation: cn-status var(--dur-base) var(--ease-enter) backwards; }
+.ask-row.is-changed .ask-meta { display: inline-block; animation: cn-fade var(--dur-base) var(--ease-standard) backwards; }
+.ask-row:is(.is-changed, .is-arriving) .ask-total { display: inline-block; animation: cn-pop var(--dur-spring) var(--ease-spring) 180ms backwards; }
+.ask-row:is(.is-changed, .is-arriving) .ask-check path { stroke-dasharray: 24; animation: draw var(--dur-smooth) var(--ease-standard) 120ms backwards; }
+.ask-row:is(.is-declined, .is-silent).is-changed .ask-icon { animation: cn-fade var(--dur-smooth) var(--ease-standard) backwards; }
+.ask-row.is-asking { overflow: hidden; }
+.ask-row.is-asking::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--shop, var(--ink)), transparent); animation: ask-pass 1400ms var(--ease-standard) 260ms 3; }
+@keyframes cn-status { from { opacity: 0; transform: translateY(8px); } }
+@keyframes draw { from { stroke-dashoffset: 24; } }
+@keyframes ask-pass { to { transform: translateX(100%); } }
 
 /* ---- Best basket reveal: the card rises, the total rolls (basket-page.js), the saving is stamped, the
    deliveries draw left to right and each shop's basket follows. Played once per result. ---- */
 .winner { border: 0; border-radius: var(--r-32); box-shadow: var(--shadow-3), inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); }
 .winner .winner-total { font-family: var(--font-heading); font-weight: 540; letter-spacing: -0.035em; }
+/* The reveal (basket-page.js, reveal()), once per result, when it is on screen: the card rises with a bloom of shadow and
+   its total rolls up; the deliveries draw left to right against the "need by" line; then the saving pops, once.
+   The shops' baskets stack in after the total (--d), or when you reach them. .is-kept: it was already being read. */
+.winner { overflow: visible; position: relative; isolation: isolate; }
+.is-held.winner, .is-held > .basket { opacity: 0; }
+.winner::before { content: ""; position: absolute; inset: 0; z-index: -1; margin: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 36px 90px -12px color-mix(in srgb, var(--accent) 46%, transparent), 0 14px 40px -8px color-mix(in srgb, var(--ink) 26%, transparent); }
 .winner.rise { animation: cn-rise var(--dur-smooth) var(--ease-enter) backwards; }
-.winner.rise .winner-badges > * { animation: cn-pop var(--dur-spring) var(--ease-spring) backwards; }
-.winner.rise .winner-badges > :nth-child(1) { animation-delay: 520ms; }
-.winner.rise .winner-badges > :nth-child(2) { animation-delay: 565ms; }
-.winner.rise .winner-badges > :nth-child(3) { animation-delay: 610ms; }
-.winner.rise .winner-badges > :nth-child(n+4) { animation-delay: 655ms; }
-.winner .badge-save { rotate: -2deg; box-shadow: 0 0 0 3px var(--card), 0 0 0 4.5px var(--accent); }
-.winner.rise .timeline-bar { transform-origin: left center; animation: cn-grow-x var(--dur-smooth) var(--ease-enter) backwards; animation-delay: calc(700ms + var(--i, 0) * 90ms); }
-.winner.rise .timeline-row:nth-of-type(1) .timeline-bar { --i: 0; } .winner.rise .timeline-row:nth-of-type(2) .timeline-bar { --i: 1; } .winner.rise .timeline-row:nth-of-type(3) .timeline-bar { --i: 2; }
-.winner.rise .winner-facts { animation: cn-fade var(--dur-smooth) var(--ease-standard) 900ms backwards; }
+.winner.rise::before { animation: cn-bloom 900ms var(--ease-standard) 80ms; }
+.winner.rise .timeline-needby { transform-origin: 50% 0; animation: cn-grow-y var(--dur-base) var(--ease-enter) 560ms backwards; }
+.winner.rise .timeline-bar { animation: cn-draw-x var(--dur-smooth) var(--ease-standard) backwards; animation-delay: calc(680ms + var(--i, 0) * 90ms); }
+.winner.rise .winner-badges > * { animation: cn-pop var(--dur-spring) var(--ease-spring) backwards; animation-delay: calc(1120ms + var(--n, 0) * var(--stagger)); }
+.winner.rise .winner-badges > :nth-child(2) { --n: 1; } .winner.rise .winner-badges > :nth-child(3) { --n: 2; } .winner.rise .winner-badges > :nth-child(n+4) { --n: 3; }
+.winner.rise .winner-facts { animation: cn-fade var(--dur-smooth) var(--ease-standard) 1000ms backwards; }
+.winner .badge-save { position: relative; overflow: hidden; }
+.winner.rise .badge-save::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--card) 60%, transparent) 50%, transparent 70%); transform: translateX(-100%); animation: shine 700ms var(--ease-standard) 1300ms; }
 .baskets.rise { animation: none; }
-.baskets.rise > .basket { animation: cn-rise var(--dur-smooth) var(--ease-enter) backwards; }
-.baskets.rise > .basket:nth-child(1) { animation-delay: 950ms; }
-.baskets.rise > .basket:nth-child(2) { animation-delay: 995ms; }
-.baskets.rise > .basket:nth-child(n+3) { animation-delay: 1040ms; }
+.baskets.rise > .basket { animation: cn-stack var(--dur-smooth) var(--ease-enter) backwards; animation-delay: calc(var(--d, 0ms) + var(--n, 0) * 70ms); }
+.baskets.rise > .basket:nth-child(2) { --n: 1; } .baskets.rise > .basket:nth-child(n+3) { --n: 2; }
+.winner.rise.is-kept, .winner.rise.is-kept :is(.timeline-needby, .timeline-bar, .winner-facts, .winner-badges > *), .baskets.rise.is-kept > .basket { animation: none; }
+.winner.rise.is-kept .badge-save { animation: cn-nudge var(--dur-spring) var(--ease-spring) 760ms; }
+@keyframes cn-nudge { 30% { transform: scale(1.05); } }
+@keyframes cn-bloom { 45% { opacity: 1; } }
+@keyframes cn-grow-y { from { transform: translateX(-1px) scaleY(0); } }
+@keyframes cn-draw-x { from { clip-path: inset(0 100% 0 0 round 99px); } to { clip-path: inset(0 0 0 0 round 99px); } }
+@keyframes cn-stack { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .is-held.winner, .is-held > .basket { opacity: 1; } }
+
+@media (max-width: 700px) {
+  .winner .winner-badges { margin-left: var(--s-5); }
+  /* Tall enough for a whole consent sheet: the shop's name, at its top, must never be cut off. */
+  #agent-app .ns-msgs { min-height: 448px; }
+}
+
+/* The consent sheet: it opens from its own corner on a large screen and springs up from the bottom on a phone. The page
+   behind it is out of focus while it waits (consent-sheet.js); nothing behind it is locked. */
+@keyframes sheet-in { from { opacity: 0; transform: scale(0.94); } }
+@media (max-width: 700px) { @keyframes sheet-in { from { opacity: 0; transform: translateY(56px); } } }
+.sheet-veil { position: fixed; inset: 0; z-index: 38; pointer-events: none; opacity: 0; visibility: hidden; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: opacity var(--dur-quick) var(--ease-standard), visibility 0s var(--dur-quick); }
+.sheet-veil.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur-smooth) var(--ease-standard); }
+#agent-app .ns-consent.is-sheet { z-index: 39; }
+/* Allowed: the sheet folds, and its seal flies to the data receipt, where it is stamped once. */
+.air .air-sheet { border-radius: var(--r-24); background: var(--card); box-shadow: var(--shadow-3), inset 0 5px 0 var(--shop, var(--accent)); }
+.air .air-seal { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px 5px 9px; border-radius: var(--radius-full); background: var(--card); color: var(--ink); font: 600 var(--fs-14)/1.4 var(--font-body); box-shadow: var(--shadow-3), 0 0 0 1.5px var(--shop, var(--accent)); }
+.air .air-seal svg { width: 20px; height: 20px; color: var(--shop, var(--accent)); }
+.seal.is-stamped { animation: cn-stamp 420ms var(--ease-spring); }
+@keyframes cn-stamp { from { transform: scale(1.35) rotate(-7deg); } }
+
+/* The agent panel's own loops (the runtime's): a step's dot pulses once, and the spinner turns for about 20 seconds
+   and then rests; the words beside it keep saying what is happening. */
+#agent-app :is(.ns-adot, .ns-tdot) { animation-iteration-count: 2 !important; }
+#agent-app :is(.ns-spin, .ns-turn-status-spinner) { animation-iteration-count: 24 !important; }
+
+/* A shop's item count goes up as its items land. */
+.share-count { display: inline-block; font-variant-numeric: tabular-nums; }
+
 .basket { border: 0; border-radius: var(--r-24); box-shadow: var(--shadow-2), inset 0 4px 0 var(--shop, var(--n3)); }
 
 /* ---- Data receipt: one paper slip, a line per contact, like a bank statement. ---- */

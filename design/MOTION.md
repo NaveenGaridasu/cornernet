@@ -31,9 +31,10 @@ Distances: small parts 4-12 px, cards 12-24 px; only a flight goes further.
 | `Motion.motionOK()` / `reduced()` | may it move? |
 | `Motion.onceVisible(node, play)` | plays once, at 35% on screen (the brief's `reveal`); `Motion.scene(node)` for a scene of parts |
 | `Motion.flip(ghost, layer, from, to)` | a shared-element flight on a bent path |
+| `Motion.send(inner, from, to)` | the same across sections of the page; lands at once on a press or key |
 | `Motion.spring(node, frames)` | `animate` on the spring |
 | `Motion.countTo(node, "₹748")` | the accessible number roll |
 | `Motion.staggerAt(i)` | the delay of the i-th item |
 
 Check with `tools/motion-check.mjs` (rules, reduced motion, nothing half-way) and `tools/story-check.mjs` (the hero story
-stopped at set moments, and its frame times). Record with `tools/motion-review.mjs`.
+stopped at set moments, and its frame times) and `tools/app-motion-check.mjs` (flights, consent sheet, asking rows, reveal). Record with `tools/motion-review.mjs`.

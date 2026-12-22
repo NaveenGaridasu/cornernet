@@ -102,18 +102,6 @@ export const Motion = {
     node.classList.add("rise");
   },
 
-  /**
-   * Count a rupee amount up to its final text over ~400 ms (or `duration`). The final text is always the
-   * page's own string (never a rounded animation value).
-   */
-  countUp(node, finalText, key, duration = 400) {
-    if (!node) return;
-    node.textContent = finalText;
-    if (Motion.reduced() || node.dataset.counted === key) return;
-    node.dataset.counted = key;
-    Motion.countTo(node, finalText, { duration });
-  },
-
   /** Shimmer a badge once per key (the savings badge, the "free delivery unlocked" bar). */
   shimmer(node, key) {
     if (!node || node.dataset.shimmered === key) return;
@@ -170,13 +158,66 @@ export const Motion = {
     node.classList.add("glow");
   },
 
+  /** The page's own layer for flights that cross sections: it moves with the page, so a scroll does not lose them. */
+  air() {
+    let layer = document.querySelector(".air.is-page");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.className = "air is-page";
+      layer.setAttribute("aria-hidden", "true");
+      document.body.append(layer);
+    }
+    return layer;
+  },
+
+  /** Put `inner` in the air and run `fly(ghost, layer)`; it leaves the page when it lands, or at the next press or key. */
+  launch(inner, colour, fly, onLand) {
+    const ghost = document.createElement("span");
+    if (colour) inner.style.setProperty("--shop", colour);
+    ghost.append(inner);
+    const layer = Motion.air();
+    layer.append(ghost);
+    const moves = fly(ghost, layer);
+    const skip = () => { for (const move of moves) move.finish(); };
+    document.addEventListener("pointerdown", skip, true);
+    document.addEventListener("keydown", skip, true);
+    document.addEventListener("motionchange", skip);
+    Promise.all(moves.map((move) => move.finished)).catch(() => {}).then(() => {
+      document.removeEventListener("pointerdown", skip, true);
+      document.removeEventListener("keydown", skip, true);
+      document.removeEventListener("motionchange", skip);
+      ghost.remove();
+      onLand?.();
+    });
+  },
+
+  /** Fly `inner` across the page from one rect to another. When motion is reduced it has simply landed. */
+  send(inner, from, to, { colour, onLand, ...how } = {}) {
+    if (Motion.reduced()) { onLand?.(); return; }
+    Motion.launch(inner, colour, (ghost, layer) => Motion.flip(ghost, layer, from, to, how), onLand);
+  },
+
+  /** Fold a sheet the size of `at` down into its own middle. */
+  fold(inner, at, { colour, duration = 340 } = {}) {
+    if (Motion.reduced()) return;
+    Motion.launch(inner, colour, (ghost, layer) => {
+      const box = layer.getBoundingClientRect();
+      const place = `translate(${at.left - box.left}px, ${at.top - box.top}px)`;
+      return [
+        inner.animate([{ transform: `${place} scale(1)` }, { transform: `${place} scale(${Math.min(1, 110 / at.width)}, ${Math.min(1, 34 / at.height)})` }], { duration, easing: Motion.ease.standard, fill: "both" }),
+        inner.animate([{ opacity: 0 }, { opacity: 0.96, offset: 0.2 }, { opacity: 0.96, offset: 0.7 }, { opacity: 0 }], { duration, fill: "both" }),
+      ];
+    });
+  },
+
   /**
    * Run `play` once, the first time `node` is at least `share` on screen (or fills that share of a short
    * screen). Without IntersectionObserver it runs at once. Never tied to the scroll position.
+   * Returns a function that stops waiting.
    */
   onceVisible(node, play, share = 0.35) {
-    if (!node) return;
-    if (typeof IntersectionObserver !== "function") { play(); return; }
+    if (!node) return () => {};
+    if (typeof IntersectionObserver !== "function") { play(); return () => {}; }
     const seen = (e) => e.isIntersecting && (e.intersectionRatio >= share || e.intersectionRect.height >= innerHeight * share);
     const io = new IntersectionObserver((entries) => {
       if (!entries.some(seen)) return;
@@ -184,6 +225,7 @@ export const Motion = {
       play();
     }, { threshold: [0, share, 0.5, 1] });
     io.observe(node);
+    return () => io.disconnect();
   },
 
   /**

@@ -219,10 +219,6 @@ textarea:focus, input:focus, select:focus { border-color: var(--primary); outlin
 .ask-row.is-silent .ask-state { color: var(--warning); }
 .ask-row.is-stale { opacity: 0.7; }
 .ask-row.is-skip { opacity: 0.6; }
-.ask-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw var(--dur-slow) var(--ease) forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-.ask-row.is-answered .av, .ask-row.is-corrected .av { animation: ring 0.5s var(--ease) 1; }
-@keyframes ring { 0% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-6deg); } 100% { transform: rotate(0); } }
 @media (max-width: 560px) { .ask-row { grid-template-columns: auto 1fr; } .ask-row .ask-state { grid-column: 2; justify-self: start; } }
 
 /* ---------- Progress bar (free delivery) ---------- */

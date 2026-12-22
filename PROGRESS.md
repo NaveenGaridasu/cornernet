@@ -615,7 +615,18 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   "Replay" is the recorded run's word on this site.
 - `tools/story-check.mjs` (new): ten stopped moments on a desktop and a phone, and no main-thread task over 16 ms with the
   CPU slowed 4x. Recordings: `design/motion-review/01-*`. axe is not installed (needs a download the owner has not OK'd).
-- Waiting for the owner's look at the hero before steps 2 to 5. Motion freeze Jan 4.
+- Owner approved the hero ("Yes, go on"). Tier 1, steps 2 to 5 built the same day (`design/motion-review/README.md` has the timings).
+  Decisions: the Best basket's reveal waits until it is on screen (answers arrive while the visitor is in the chat, so it was never
+  seen) and until every shop has answered; the blur behind the consent sheet goes away when you scroll, press or tab elsewhere;
+  "asking" gets three passes of light, not an endless shimmer (the brief asks for both a shimmer and no loops); the runtime's
+  spinner rests after about 20 s. Rows, board and receipt are no longer redrawn when nothing changed, so nothing replays.
+- Found and fixed: on phones the top of the consent sheet, with the shop's name, was cut off by the chat box (it still is on the
+  live site until the next deploy); the saving badge sat outside the card's margin.
+- A strip of the Best basket hidden under the page's header counts as not seen; a strip really on screen is never taken away to be
+  brought back. Reveal at 4x slower CPU: longest step about 14 ms, none over 16 ms in the last nine runs.
+- Not run: axe (needs a download the owner has not approved) and Lighthouse on this branch.
+- `tools/app-motion-check.mjs` (new) covers steps 2 to 5; `tools/scripted-model.mjs` is the shared route to the test model.
+- Waiting for the owner's look at Tier 1; then Tier 2. Motion freeze Jan 4.
 
 ## Next
 
