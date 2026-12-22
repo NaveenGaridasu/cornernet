@@ -2,6 +2,8 @@
 // the voice into text; this file only receives that text and puts it in the list box, where the
 // same reader as for typing takes over. Nothing here stores, records or sends audio: the level
 // meter reads loudness numbers from the microphone and draws them, and that is all.
+import { Motion } from "./motion.js";
+
 const LANGS = [
   { code: "en-IN", label: "English (India)", example: "two kilos of onions, one litre of milk" },
   { code: "te-IN", label: "తెలుగు · Telugu", example: "రెండు కిలోల ఉల్లిపాయలు, ఒక లీటర్ పాలు" },
@@ -149,7 +151,7 @@ export class VoiceInput {
           interim += `${words} `;
         }
       }
-      byId("voice-interim").textContent = interim.trim();
+      VoiceInput.showInterim(interim);
     };
     recognition.onaudiostart = () => {
       if (!phone) this.startMeter();
@@ -174,15 +176,36 @@ export class VoiceInput {
     byId("voice").dataset.listening = "on";
     byId("voice-live").hidden = false;
     byId("voice-heard").textContent = "";
-    byId("voice-interim").textContent = "";
+    VoiceInput.showInterim("");
     this.say(`Listening in ${this.lang.label.split(" · ").pop()}. Say your list, for example “${this.lang.example}”. Your browser's speech service is turning your voice into text.`);
   }
 
-  /** A finished phrase: into the list box as text, and read back for screen readers. */
+  /** The words so far. Each new word fades in once; the ones already there stay as they are. */
+  static showInterim(text) {
+    const box = byId("voice-interim");
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    words.forEach((word, i) => {
+      let node = box.children[i];
+      if (!node) {
+        node = document.createElement("span");
+        if (i) box.append(" ");
+        box.append(node);
+      }
+      if (node.textContent !== word) node.textContent = word;
+    });
+    if (box.children.length > words.length) {
+      while (box.children.length > words.length) box.lastElementChild.remove();
+      while (box.lastChild && box.lastChild !== box.lastElementChild) box.lastChild.remove(); // the spaces between them
+    }
+  }
+
+  /** A finished phrase: into the list box as text, and read back for screen readers. Its words become chips from where they stood. */
   heard(words) {
     this.gotWords = true;
+    const live = byId("voice-interim");
+    const said = live.children.length ? live.getBoundingClientRect() : null;
     byId("voice-heard").textContent = `Heard: ${words}`;
-    this.onText(words);
+    this.onText(words, said || byId("voice-heard").getBoundingClientRect());
   }
 
   stop() {
@@ -203,7 +226,7 @@ export class VoiceInput {
     this.mic.setAttribute("aria-pressed", "false");
     byId("voice-mic-label").textContent = "Speak your list";
     delete byId("voice").dataset.listening;
-    byId("voice-interim").textContent = "";
+    VoiceInput.showInterim("");
     byId("voice-live").hidden = !this.gotWords;
     if (this.failed && this.failed !== "aborted" && !(this.failed === "no-speech" && this.gotWords)) {
       this.say(ERRORS[this.failed] || "Listening stopped unexpectedly. You can try again, or type your list.");
@@ -217,7 +240,7 @@ export class VoiceInput {
     const canvas = byId("voice-wave");
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!canvas || !canvas.getContext || !AudioContextClass || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (Motion.reduced()) return;
     let stream = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -233,22 +256,31 @@ export class VoiceInput {
     analyser.fftSize = 64;
     context.createMediaStreamSource(stream).connect(analyser);
     const levels = new Uint8Array(analyser.frequencyBinCount);
+    canvas.width = 192; // twice its size on the page, both ways, so the round ends stay round
+    canvas.height = 64;
     const paint = canvas.getContext("2d");
     const ink = getComputedStyle(canvas).color;
     const meter = { stream, context, frame: 0 };
     this.meter = meter;
     canvas.dataset.live = "on";
+    const bars = 24;
+    const step = canvas.width / bars;
+    const heights = new Float32Array(bars);
     const draw = () => {
       if (this.meter !== meter) return;
+      if (Motion.reduced()) { this.stopMeter(); return; } // the footer's switch, while listening
       analyser.getByteFrequencyData(levels);
       paint.clearRect(0, 0, canvas.width, canvas.height);
       paint.fillStyle = ink;
-      const bars = 24;
-      const step = canvas.width / bars;
+      paint.beginPath();
       for (let bar = 0; bar < bars; bar += 1) {
-        const height = Math.max(2, (levels[bar] / 255) * canvas.height);
-        paint.fillRect(bar * step + 1, (canvas.height - height) / 2, step - 3, height);
+        // The voice's low notes in the middle, the high ones at both ends; a bar jumps up and falls back gently.
+        const level = levels[Math.floor(Math.abs(bar - (bars - 1) / 2))] / 255;
+        heights[bar] = Math.max(level, heights[bar] * 0.86);
+        const height = Math.max(step - 4, heights[bar] * canvas.height);
+        paint.roundRect(bar * step + 2, (canvas.height - height) / 2, step - 4, height, (step - 4) / 2);
       }
+      paint.fill();
       meter.frame = requestAnimationFrame(draw);
     };
     draw();

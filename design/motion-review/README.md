@@ -17,4 +17,18 @@ rest; the tick draws itself in 400 ms. The jump between the chat and the board i
 **07 Best basket.** Waits until it is on screen. Rises 16 px with a bloom (400 and 900 ms); the total rolls (700 ms); the need-by line, then
 the deliveries draw left to right (400 ms, 90 ms apart); the saving pops last on the spring. The baskets stack in 70 ms apart.
 
-Takes 02 and 03 are from the v2 work and have not changed. 08 is the hand-off as it is today, before step 7.
+**08 Hand-off.** One 250 ms cross-fade from the shop's front to "Your cart"; its lines settle 40 ms apart on the 500 ms spring and the
+free-delivery bar fills (400 ms). Not a View Transition between the pages: browsers allow those only inside one site, in one tab.
+
+**09 Receipts.** Lines print 80 ms apart, 6 px, 180 ms each (two beats, so it reads as printing); CornerNet's starts 480 ms after the old
+way's on a desktop, and its stamp lands last on the spring. Pointing at a line lights its match softly (180 ms).
+
+**10 Shop cart.** Add folds to the stepper's width on the spring (400 ms); the picture arcs to the cart (620 ms) and the count bumps
+1, 1.15, 1 (260 ms). The free-delivery bar fills from where you last saw it (400 ms) and pulses once at the end (700 ms).
+
+**11 Order.** The confirmation prints a line at a time (180 ms each, 80 ms apart, about 1.2 s at most), then the stamp lands on the spring.
+
+**12 Voice.** The waveform follows real loudness (here a test tone, and a stand-in for the speech service: no real voice is shown).
+Words fade in (260 ms), then travel into their chips (420 ms, 40 ms apart) before the items fly to their shops. The phone take is a desktop browser at phone width: a real phone shows the red dot, not the waveform.
+
+Takes 02 and 03 are from the v2 work and have not changed.

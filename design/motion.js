@@ -150,6 +150,42 @@ export const Motion = {
     animation.oncancel = () => ghost.remove();
   },
 
+  /**
+   * Hold these nodes at the first frame of their animations until `watch` shows on screen, then play them. For things
+   * that arrive while you are looking elsewhere on the page. `moves`: [node, frames, timing]. Returns a stop function
+   * that leaves everything as written.
+   */
+  whenSeen(watch, moves, onPlay) {
+    if (Motion.reduced() || typeof watch?.animate !== "function") { onPlay?.(); return () => {}; }
+    const held = moves.map(([node, frames, timing]) => {
+      const move = node.animate(frames, { duration: Motion.dur.base, easing: Motion.ease.enter, fill: "backwards", ...timing });
+      move.pause();
+      return move;
+    });
+    const stop = Motion.onceVisible(watch, () => { for (const move of held) move.play(); onPlay?.(); }, 0.01);
+    return () => { stop(); for (const move of held) move.cancel(); };
+  },
+
+  /** A count that has just changed: 1, 1.15, 1. */
+  bump(node) {
+    if (!node || Motion.reduced() || typeof node.animate !== "function") return;
+    node.animate([{ transform: "scale(1)" }, { transform: "scale(1.15)", offset: 0.4 }, { transform: "scale(1)" }], { duration: Motion.dur.base, easing: Motion.ease.standard });
+  },
+
+  /**
+   * Change the page inside one cross-fade (a same-page View Transition). A browser without them changes at once and
+   * fades `node` in; with motion reduced it just changes. `update` always runs.
+   */
+  crossfade(update, node) {
+    if (Motion.reduced()) { update(); return; }
+    if (typeof document.startViewTransition !== "function") {
+      update();
+      node?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: Motion.dur.base, easing: Motion.ease.enter });
+      return;
+    }
+    document.startViewTransition(update).finished.catch(() => {});
+  },
+
   /** Glow a node once (the better-value pack when the smaller one is picked). */
   glow(node) {
     if (!node || Motion.reduced()) return;

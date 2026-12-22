@@ -32,9 +32,13 @@ Distances: small parts 4-12 px, cards 12-24 px; only a flight goes further.
 | `Motion.onceVisible(node, play)` | plays once, at 35% on screen (the brief's `reveal`); `Motion.scene(node)` for a scene of parts |
 | `Motion.flip(ghost, layer, from, to)` | a shared-element flight on a bent path |
 | `Motion.send(inner, from, to)` | the same across sections of the page; lands at once on a press or key |
+| `Motion.whenSeen(node, moves, done)` | holds animations at their first frame until the node is on screen |
+| `Motion.crossfade(update)` | one same-page View Transition, or a fade where there are none |
+| `Motion.bump(node)` | a changed count: 1, 1.15, 1 |
 | `Motion.spring(node, frames)` | `animate` on the spring |
 | `Motion.countTo(node, "₹748")` | the accessible number roll |
 | `Motion.staggerAt(i)` | the delay of the i-th item |
 
 Check with `tools/motion-check.mjs` (rules, reduced motion, nothing half-way) and `tools/story-check.mjs` (the hero story
-stopped at set moments, and its frame times) and `tools/app-motion-check.mjs` (flights, consent sheet, asking rows, reveal). Record with `tools/motion-review.mjs`.
+stopped at set moments, and its frame times) and `tools/app-motion-check.mjs` (flights, consent sheet, asking rows, reveal),
+and `tools/shop-motion-check.mjs` (receipts, hand-off, the shops' cart and order); voice is in `tools/voice-check.mjs`. Record with `tools/motion-review.mjs`.

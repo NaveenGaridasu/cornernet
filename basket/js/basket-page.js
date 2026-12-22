@@ -288,6 +288,7 @@ export class BasketPage {
     this.renderBoard();
     this.renderReceipt();
     this.flyNew();
+    this.landChips();
   }
 
   renderForm() {
@@ -343,7 +344,7 @@ export class BasketPage {
       list.append(chip);
     }
     parsed.replaceChildren(list);
-    Motion.popIn(fresh);
+    this.fresh = fresh;
     if (this.unknown.length) {
       unknown.hidden = false;
       const chips = el("ul", "chips");
@@ -433,7 +434,7 @@ export class BasketPage {
       this.flown.add(code);
       const from = chip.getBoundingClientRect();
       if (!onScreen(from)) continue;
-      const delay = 240 + Motion.staggerAt(i);
+      const delay = (this.spokenAt ? 560 : 240) + Motion.staggerAt(i); // spoken words become chips first
       for (const entry of routed.filter((shop) => shop.items.some((item) => item.item === code))) {
         const card = cardOf(entry.shop.id);
         const to = [card?.querySelector(".av"), byId("privacy-toggle")].filter(Boolean).map((node) => node.getBoundingClientRect()).find(onScreen);
@@ -449,6 +450,23 @@ export class BasketPage {
       const tally = cardOf(shop)?.querySelector(".share-count");
       if (tally) this.showCount(tally, shop);
     }
+  }
+
+  /** New chips arrive: spoken ones from where their words stood, the rest where they are. */
+  landChips() {
+    const fresh = this.fresh || [];
+    this.fresh = null;
+    const from = this.spokenAt;
+    if (!from || Motion.reduced()) { Motion.popIn(fresh); return; }
+    const places = fresh.map((chip) => chip.getBoundingClientRect());
+    fresh.forEach((chip, i) => {
+      const to = places[i];
+      const x = from.left + (from.width * (i + 0.5)) / fresh.length - (to.left + to.width / 2);
+      const y = from.top + from.height / 2 - (to.top + to.height / 2);
+      const how = { duration: 420, delay: Motion.staggerAt(i), fill: "backwards" };
+      chip.animate([{ transform: `translate(${x}px, ${y}px) scale(0.85)` }, { transform: "none" }], { ...how, easing: Motion.ease.standard });
+      chip.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], how);
+    });
   }
 
   itemLanded(shop, card) {
@@ -986,18 +1004,29 @@ export class BasketPage {
 
   static onOpenShop(event) {
     BasketPage.page.opened.add(event.currentTarget.dataset.shop);
+    const { shop } = event.currentTarget.dataset;
     const note = event.currentTarget.nextSibling;
-    if (note && !note.children.length) note.prepend(el("span", "pill pill-success opened", "Opened"));
+    if (!note || note.children.length) return;
+    note.prepend(el("span", "pill pill-success opened", "Opened"));
+    // The shop opens in its own tab, over this one: the mark arrives when you come back to see it.
+    const back = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", back);
+      Motion.spring(document.querySelector(`#board-baskets [data-shop="${shop}"] + .handoff-note .opened`), [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "none" }], { delay: 160 });
+    };
+    document.addEventListener("visibilitychange", back);
   }
 
   /** Parse as you type, a moment after the last keystroke. */
   /** A phrase from the mic: added to the list box as text, then read like anything typed. */
-  static onSpoken(words) {
+  static onSpoken(words, said) {
     BasketPage.finishTyping?.();
     const box = byId("list-text");
     const before = box.value.trim();
     box.value = before ? `${before.replace(/[,;]$/, "")}, ${words}` : words;
+    BasketPage.page.spokenAt = said?.width ? said : null;
     BasketPage.onListChange();
+    BasketPage.page.spokenAt = null;
   }
 
   static onListInput() {

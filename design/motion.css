@@ -13,6 +13,7 @@
 @keyframes cn-fade { from { opacity: 0; } }
 @keyframes cn-pop { from { opacity: 0; transform: scale(0.86); } }
 @keyframes cn-slide { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes cn-print { from { opacity: 0; transform: translateY(6px); } }
 @keyframes cn-grow-x { from { transform: scaleX(0); } }
 
 /* A scene (data-scene): its parts (.sc-part, each with --i) wait unseen only while the script holds the scene as
@@ -23,6 +24,13 @@
 .is-playing .sc-part.sc-pop { animation-name: cn-pop; animation-duration: var(--dur-spring); animation-timing-function: var(--ease-spring); }
 .is-playing .sc-part.sc-grow { animation-name: cn-grow-x; transform-origin: left center; animation-duration: var(--dur-smooth); }
 .is-playing.sc-part { animation: cn-rise var(--dur-smooth) var(--ease-enter) backwards; animation-delay: var(--d, 0ms); }
+
+/* Paper prints a line at a time: two beats (80 ms) apart, so it reads as printing and not as a wave. Each line has
+   its place in --i; --print is when the paper starts. */
+:root { --print-step: calc(var(--stagger) * 2); }
+
+/* A cross-fade of the page never takes a press. */
+::view-transition { pointer-events: none; }
 
 /* Micro-interactions: a press settles, a focus ring arrives. */
 .btn, .chip-button, .hero-shop, .link-arrow { transition-timing-function: var(--ease-standard); }

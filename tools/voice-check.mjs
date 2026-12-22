@@ -9,6 +9,7 @@
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { STAND_IN } from "./speech-stand-in.mjs";
 
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
 const BASKET = arg("--basket", "http://[::1]:8084").replace(/\/$/, "");
@@ -19,43 +20,6 @@ const check = (ok, label, detail = "") => {
   console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && detail ? ` (${detail})` : ""}`);
 };
 const NOTE = "CornerNet doesn't record or keep your audio. Your browser turns speech into text, and in Chrome that uses Google's speech service. Only the text becomes your list.";
-
-const STAND_IN = () => {
-  const log = { made: 0, started: [], recorders: 0, micOpened: 0, tracks: [] };
-  window.__speech = log;
-  class StandInRecognition {
-    constructor() { log.made += 1; log.last = this; }
-    start() { log.started.push({ lang: this.lang, continuous: this.continuous, interim: this.interimResults }); setTimeout(() => this.onaudiostart && this.onaudiostart({}), 10); }
-    stop() { setTimeout(() => this.onend && this.onend({}), 10); }
-    abort() { this.stop(); }
-  }
-  window.__speak = (text, final) => {
-    const result = [{ transcript: text }];
-    result.isFinal = final;
-    log.last.onresult({ resultIndex: 0, results: [result] });
-  };
-  window.__speechError = (error) => { log.last.onerror({ error }); log.last.onend({}); };
-  if (!window.__noSpeech) {
-    window.SpeechRecognition = StandInRecognition;
-    window.webkitSpeechRecognition = StandInRecognition;
-  } else {
-    delete window.SpeechRecognition;
-    delete window.webkitSpeechRecognition;
-  }
-  if (window.MediaRecorder) {
-    const Real = window.MediaRecorder;
-    window.MediaRecorder = class extends Real { constructor(...args) { super(...args); log.recorders += 1; } };
-  }
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia = async (...args) => {
-      log.micOpened += 1;
-      const stream = await real(...args);
-      log.tracks.push(...stream.getTracks());
-      return stream;
-    };
-  }
-};
 
 const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 
@@ -129,10 +93,21 @@ const shot = async (page, name) => {
   await page.evaluate(() => window.__speak("two kilos of", false));
   check((await page.textContent("#voice-interim")) === "two kilos of" && (await page.inputValue("#list-text")) === "", "words in progress show beside the meter and are not yet in the list");
   await shot(page, "voice-desktop-listening.png");
+  // Motion: a word fades in once; the ones before it are left alone; only the waveform keeps moving.
+  const words = await page.evaluate(() => {
+    const first = document.querySelector("#voice-interim span");
+    window.__speak("two kilos of onion", false);
+    return { kept: document.querySelector("#voice-interim span") === first, text: document.getElementById("voice-interim").textContent, endless: document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length };
+  });
+  check(words.kept && words.text === "two kilos of onion" && words.endless === 0, "a new word fades in after the others, which stay as they are; only the waveform keeps moving", JSON.stringify(words));
+  await page.evaluate(() => window.__speak("two kilos", false));
+  check((await page.textContent("#voice-interim")) === "two kilos", "when the browser changes its mind, the words follow exactly");
+  await page.evaluate(() => { const real = Element.prototype.animate; window.__from = []; Element.prototype.animate = function animate(frames, how) { if (this.matches(".chip") && frames[0].transform) window.__from.push(this.dataset.item); return real.call(this, frames, how); }; });
   await page.evaluate(() => window.__speak("2 kg onion 1 litre milk half kg toor dal", true));
   check((await page.inputValue("#list-text")) === "2 kg onion 1 litre milk half kg toor dal", "the finished phrase goes into the list box as text");
   let got = await chips(page);
   check(JSON.stringify(got.map((chip) => chip.item)) === JSON.stringify(["onion", "milk", "toor-dal"]), "three items appear as chips", JSON.stringify(got));
+  check((await page.evaluate(() => window.__from.join())) === "onion,milk,toor-dal" && (await page.textContent("#voice-interim")) === "", "the spoken words become those chips, each once");
   check((await page.getAttribute("#voice-heard", "aria-live")) === "polite" && (await page.textContent("#voice-heard")) === "Heard: 2 kg onion 1 litre milk half kg toor dal", "the phrase is read back in a polite live region");
   await page.evaluate(() => window.__speak("6 eggs", true));
   check((await page.inputValue("#list-text")) === "2 kg onion 1 litre milk half kg toor dal, 6 eggs", "a second phrase is added after a comma");

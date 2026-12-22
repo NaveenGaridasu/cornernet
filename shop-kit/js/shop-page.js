@@ -40,6 +40,10 @@ export class ShopPage {
   static page = null;
 
   constructor() {
+    // What the visitor has already watched happen: lines settled in the cart, the free-delivery bar, the printed order.
+    this.settled = new Set();
+    this.barAt = { full: 0, unlocked: false };
+    this.printed = null;
     this.cart = { items: {}, slotId: null };
     this.version = 0;
     this.orders = [];
@@ -331,6 +335,35 @@ export class ShopPage {
     return box;
   }
 
+  /**
+   * After a press on Add, − or +: the card's button and the stepper turn into each other (the page has already drawn
+   * the new one), and a keyboard keeps its place, on the button that now does the same job.
+   */
+  static morph({ region, code, delta, width, focused }) {
+    const now = region?.querySelector?.(`[data-product="${code}"][data-delta="${delta}"]`) || region?.querySelector?.(`[data-product="${code}"][data-delta="1"]`);
+    if (!now) return;
+    if (focused) now.focus({ preventScroll: true });
+    if (Motion.reduced()) return;
+    const stepper = now.closest(".stepper");
+    const count = stepper?.querySelector(".step-count");
+    if (width && stepper && !stepper.classList.contains("stepper-sm") && count.textContent === "1" && delta > 0) {
+      // Add folds down to the stepper's width, then hands over to it.
+      const fold = el("span", "add-fold");
+      fold.setAttribute("aria-hidden", "true");
+      const to = stepper.offsetWidth;
+      fold.style.width = `${to}px`;
+      stepper.parentElement.append(fold);
+      fold.animate([{ transform: `scaleX(${width / to})` }, { transform: "none" }], { duration: Motion.dur.smooth, easing: Motion.ease.spring });
+      fold.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: Motion.dur.smooth }).finished.catch(() => {}).then(() => fold.remove());
+      for (const [step, x] of [[stepper.firstElementChild, 10], [stepper.lastElementChild, -10]]) step.animate([{ opacity: 0, transform: `translateX(${x}px)` }, { opacity: 1, transform: "none" }], { duration: Motion.dur.base, delay: 120, easing: Motion.ease.enter, fill: "backwards" });
+    } else if (width && now.classList.contains("add")) {
+      // The last one is taken out: the stepper opens back up into Add.
+      now.animate([{ clipPath: `inset(0 ${Math.max(0, now.offsetWidth - width)}px 0 0 round 10px)` }, { clipPath: "inset(0 0 0 0 round 10px)" }], { duration: Motion.dur.base, easing: Motion.ease.enter });
+    } else {
+      Motion.bump(count);
+    }
+  }
+
   renderCart() {
     const quote = ShopRules.cartQuote(this.cart);
     byId("cart-badge").textContent = quote.count ? `${quote.count} · ${quote.total}` : "Cart";
@@ -345,6 +378,10 @@ export class ShopPage {
       lines.replaceChildren(el("p", "cart-empty-hint", "Your cart is empty. Add from today's prices above, or ask the assistant."));
       receipt.replaceChildren();
       receipt.hidden = true;
+      this.stopSettle?.();
+      this.stopFill?.();
+      this.settled = new Set();
+      this.barAt = { full: 0, unlocked: false };
       button.disabled = true;
       if (panel) panel.hidden = true;
       if (bar) { bar.hidden = true; bar.replaceChildren(); }
@@ -362,8 +399,12 @@ export class ShopPage {
       list.append(row);
     }
     lines.replaceChildren(list);
+    this.settleLines(list, quote.lines);
     const children = [];
+    this.stopFill?.();
+    this.stopFill = null;
     const freeOver = SHOP.delivery.freeOver || 0;
+    let fillBar = null;
     if (freeOver) {
       const unlocked = !quote.freeDeliveryGapPaise && !quote.deliveryFeePaise;
       const progress = el("div", unlocked ? "progress is-unlocked" : "progress");
@@ -372,11 +413,12 @@ export class ShopPage {
       else label.append(el("span", null, `Add ${rupees(quote.freeDeliveryGapPaise)} more for free delivery`));
       const track = el("div", "progress-track");
       const fill = el("div", "progress-fill");
-      fill.style.width = `${Math.min(100, Math.round((quote.itemsTotalPaise / freeOver) * 100))}%`;
+      const full = Math.min(100, Math.round((quote.itemsTotalPaise / freeOver) * 100));
+      fill.style.transform = `translateX(${full - 100}%)`;
       track.append(fill);
       progress.append(label, track);
-      if (unlocked) Motion.shimmer(progress, "unlocked");
       children.push(progress);
+      fillBar = () => this.fillBar(progress, fill, full, unlocked);
     }
     const dl = el("dl", "receipt");
     const rows = [["Items", quote.itemsTotal]];
@@ -416,17 +458,45 @@ export class ShopPage {
     }
     receipt.replaceChildren(...children);
     receipt.hidden = false;
+    fillBar?.();
     button.disabled = quote.belowMinimum;
     if (panel) panel.hidden = false;
     if (bar) {
+      const arriving = bar.hidden;
       bar.hidden = false;
       const text = el("div");
       text.append(el("b", null, quote.total), el("small", null, `${quote.count} item${quote.count === 1 ? "" : "s"} · ${quote.deliveryFeePaise ? `${quote.deliveryFee} delivery` : "free delivery"}`));
       const go = el("a", "btn btn-accent btn-sm", quote.belowMinimum ? `Add ${quote.shortfall} more` : "Go to cart");
       go.href = "#cart";
       bar.replaceChildren(text, go);
+      if (arriving) Motion.spring(bar, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }]);
       if (typeof document !== "undefined" && document.body && document.body.classList) document.body.classList.add("has-cart-bar");
     }
+  }
+
+  /** Lines new to the cart settle in, 40 ms apart, once the cart is on screen: one from "Add", or a whole handed-over basket. */
+  settleLines(list, lines) {
+    this.stopSettle?.();
+    const here = new Set(lines.map((line) => line.product));
+    for (const code of this.settled) if (!here.has(code)) this.settled.delete(code);
+    const fresh = lines.map((line, i) => [line.product, list.children[i]]).filter(([code]) => !this.settled.has(code));
+    if (!fresh.length) return;
+    const wait = this.handedOver ? 260 : 0; // after the page's own cross-fade
+    this.stopSettle = Motion.whenSeen(list, fresh.map(([, row], i) => [row, [{ opacity: 0, transform: "translateY(-12px)" }, { opacity: 1, transform: "none" }], { duration: Motion.dur.spring, easing: Motion.ease.spring, delay: wait + Motion.staggerAt(i) }]), () => {
+      for (const [code] of fresh) this.settled.add(code);
+      this.handedOver = false;
+    });
+  }
+
+  /** The free-delivery bar fills from where you last saw it; reaching the end earns one pulse. */
+  fillBar(progress, fill, full, unlocked) {
+    const from = this.barAt;
+    const pulse = unlocked && !from.unlocked;
+    if (from.full === full && !pulse) { this.barAt = { full, unlocked }; return; }
+    this.stopFill = Motion.whenSeen(progress, [[fill, [{ transform: `translateX(${from.full - 100}%)` }, { transform: `translateX(${full - 100}%)` }], { duration: Motion.dur.smooth, easing: Motion.ease.standard }]], () => {
+      this.barAt = { full, unlocked };
+      if (pulse && Motion.motionOK()) progress.classList.add("is-pulse");
+    });
   }
 
   renderSlots() {
@@ -477,13 +547,16 @@ export class ShopPage {
       box.replaceChildren();
       return;
     }
+    const cartNote = byId("cart-note");
+    if (cartNote) { cartNote.hidden = true; cartNote.textContent = ""; }
+    if (this.printed === order.orderCode) return; // it is on the page already, and it prints once
+    this.printed = order.orderCode;
     box.hidden = false;
     const stamp = el("span", "order-stamp");
-    stamp.append(art(ICON_CHECK, "stamp-icon"), el("span", null, "Order placed"));
+    stamp.append(art(ICON_CHECK, "stamp-icon"), el("span", null, `Order placed · ${order.slot.replace(/ today$/, "")}`));
     const items = el("ul", "lines");
-    order.lines.forEach((line, index) => {
+    order.lines.forEach((line) => {
       const row = el("li", "line");
-      row.style.setProperty?.("--i", String(index));
       const name = el("span");
       name.append(el("span", "line-name", line.name), el("span", "line-meta", ` · ${line.pack} × ${line.count}`));
       row.append(name, el("span", "line-amount", line.lineTotal));
@@ -501,9 +574,18 @@ export class ShopPage {
     for (const step of order.nextSteps) steps.append(el("li", null, step));
     box.replaceChildren(stamp, el("h3", null, "Thank you, your order is in"), el("p", "order-code", `Order ${order.orderCode} · ${order.payment}`), items, dl, steps);
     if (SHOP.thanks) box.append(el("p", "order-thanks", SHOP.thanks));
-    const note = byId("cart-note");
-    if (note) { note.hidden = true; note.textContent = ""; }
-    Motion.rise(box, order.orderCode);
+    this.printOrder(box, stamp, [...box.children].flatMap((node) => (node === stamp ? [] : node === items ? [...items.children] : node === dl ? [...dl.children] : [node])));
+  }
+
+  /** The confirmation prints a line at a time where you can see it, and the stamp lands last. */
+  printOrder(box, stamp, parts) {
+    let line = -1;
+    const at = parts.map((node) => { if (node.tagName !== "DD") line += 1; return line; }); // a label and its amount are one line
+    const step = Math.min(Motion.stagger * 2, 1100 / (line + 1));
+    Motion.whenSeen(box, [
+      ...parts.map((node, i) => [node, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: Motion.dur.quick, delay: 120 + at[i] * step }]),
+      [stamp, [{ opacity: 0, transform: "scale(1.35) rotate(-9deg)" }, { opacity: 1, transform: "rotate(-4deg)" }], { duration: Motion.dur.spring, delay: 240 + line * step, easing: Motion.ease.spring }],
+    ]);
   }
 
   static renderDelivery(result) {
@@ -599,15 +681,20 @@ export class ShopPage {
     const source = button.closest?.(".product, .topup-item");
     const picture = delta > 0 ? source?.querySelector?.(".product-art, .topup-art") : null;
     const fromRect = picture?.getBoundingClientRect?.();
+    const region = button.closest?.("#product-grid, #cart-lines, #cart-receipt");
+    const width = button.closest?.(".product") ? (button.closest(".stepper") || button).offsetWidth : 0;
+    const focused = document.activeElement === button;
     const result = ShopPage.page.setCart([{ product: code, count: Math.max(0, count) }]);
     if (!result.ok) {
       byId("cart-receipt").prepend(el("p", "quote-warning", result.reason));
       return;
     }
+    ShopPage.morph({ region, code, delta, width, focused });
     if (picture) {
-      // The item's illustration arcs into the cart and the count ticks up.
-      const badge = byId("cart-badge");
-      if (badge) Motion.fly(picture, badge, { duration: 620, shrink: 0.3, fromRect, onLand: () => Motion.flash(badge) });
+      // The item's illustration arcs into the cart (on a phone, the bar at the foot of the screen) and its count bumps.
+      const bar = byId("cart-bar");
+      const cart = bar?.offsetHeight ? bar.querySelector("b") : byId("cart-badge");
+      if (cart) Motion.fly(picture, cart, { duration: 620, shrink: 0.3, fromRect, onLand: () => Motion.bump(cart.isConnected ? cart : bar.querySelector("b")) });
     }
   }
 
@@ -661,10 +748,14 @@ export class ShopPage {
     byId("delivery-form").addEventListener("submit", ShopPage.onDelivery);
     byId("order-form").addEventListener("submit", ShopPage.onOrder);
     if (typeof window !== "undefined" && window.location && window.location.hash) {
-      const handed = page.applyCartHash(window.location.hash);
-      if (handed && handed.ok) {
-        byId("cart")?.scrollIntoView?.({ block: "start" });
-      }
+      // Handed over from CornerNet: one cross-fade to the filled cart, then its items settle in. (A View Transition
+      // between the two pages is not possible: they are different sites, and the shop opens in its own tab.)
+      const arrive = () => {
+        page.handedOver = true;
+        const handed = page.applyCartHash(window.location.hash);
+        if (handed && handed.ok) byId("cart")?.scrollIntoView?.({ block: "start", behavior: "instant" });
+      };
+      if (/[#&]cart=/.test(window.location.hash)) Motion.crossfade(arrive, byId("top"));
     }
     return page;
   }

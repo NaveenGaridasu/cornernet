@@ -140,6 +140,14 @@ async function fullRun() {
   check(n("cn-stamp") === 3, "each Sent seal is stamped once", `${n("cn-stamp")} for 3 seals`);
   check(log.endless.length === 0, "nothing loops for ever, in the page or the agent panel", log.endless.join("; "));
   check(log.widest <= 0, "no flight ever widens the page", `${log.widest}px`);
+  // ---- 7: the shop opens in its own tab; "Opened" arrives when the visitor is back to see it
+  const [shop] = await Promise.all([context.waitForEvent("page"), page.locator('#board-baskets a[data-shop="ravi"]').click()]);
+  const openedMark = () => page.evaluate(() => { const n = document.querySelector("#board-baskets .opened"); return { text: n?.textContent, moving: n ? n.getAnimations().length : -1 }; });
+  const away7 = await openedMark();
+  const show = (hidden) => page.evaluate((h) => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, hidden);
+  await show(true); await show(false);
+  const back7 = await openedMark();
+  check(away7.text === "Opened" && away7.moving === 0 && back7.moving === 1 && /#cart=/.test(shop.url()), "hand-off: the shop opens in its own tab, and the Opened mark pops when you come back", JSON.stringify({ away7, back7 }));
   await context.close();
 }
 

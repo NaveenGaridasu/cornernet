@@ -626,7 +626,17 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   brought back. Reveal at 4x slower CPU: longest step about 14 ms, none over 16 ms in the last nine runs.
 - Not run: axe (needs a download the owner has not approved) and Lighthouse on this branch.
 - `tools/app-motion-check.mjs` (new) covers steps 2 to 5; `tools/scripted-model.mjs` is the shared route to the test model.
-- Waiting for the owner's look at Tier 1; then Tier 2. Motion freeze Jan 4.
+- Owner approved Tier 1 ("Yes, go on"). Tier 2, steps 6 to 9 built the same day (`design/motion-review/README.md`, takes 08 to 12).
+  Decisions: no View Transition between CornerNet and a shop (different sites, and the shop opens in its own tab on purpose, so the
+  comparison stays open): the shop cross-fades to the filled cart instead. Receipts print 80 ms apart, not the 40 ms stagger, which
+  read as a wave. The order stamp now says "Order placed · 2–4 pm" (the brief's words). On a real phone there is still no
+  waveform while listening, as before, only the red dot, which no longer pulses.
+- Found and fixed on the way: the order receipt printed again on every redraw; after Add or −, a keyboard lost its place; on phones
+  "Your cart" and the order's top landed under the header; the "listening" dot pulsed for ever. All four are on the live sites until
+  the next deploy.
+- `tools/shop-motion-check.mjs` (new) covers steps 6 to 8 and the voice check covers step 9; `tools/speech-stand-in.mjs` is shared.
+- Still not run: axe, Lighthouse on this branch, and a real voice (the owner's microphone tests, by Jan 2).
+- Waiting for the owner's look at Tier 2; then Tier 3 if wanted. Motion freeze Jan 4.
 
 ## Next
 

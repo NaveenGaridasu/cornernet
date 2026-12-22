@@ -451,8 +451,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 /* The two receipts: point at a line to follow the same goods across both. */
 .rcpt-rows li { cursor: default; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); outline-offset: 2px; }
 .rcpt-rows li:focus-visible { outline: 2px solid var(--primary); }
-.split-grid.has-link .rcpt-rows li:not(.is-linked), .split-grid.has-link .rcpt-rows li:not(.is-linked) b { color: var(--muted); font-weight: 400; }
-.rcpt-rows li.is-linked { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: -14px 0 0 color-mix(in srgb, var(--accent) 14%, transparent), 14px 0 0 color-mix(in srgb, var(--accent) 14%, transparent), inset 0 0 0 0 transparent; }
+.split-grid.has-link .rcpt-rows li:not(.is-linked), .split-grid.has-link .rcpt-rows li:not(.is-linked) b { color: var(--muted); }
 .split-note { margin: var(--s-6) 0 0; min-height: 3em; max-width: 72ch; font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.04em; line-height: 1.6; color: var(--muted); }
 .split-note.is-on { color: var(--ink); }
 .split-note.is-on::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; background: var(--accent); }
@@ -643,18 +642,18 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
 .voice-note-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .voice-choice { flex: 1 1 140px; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
 .voice-choice:hover { background: var(--ink); color: var(--paper); }
-.voice-live { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); min-width: 0; }
+.voice-live { min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); min-width: 0; }
 .voice-dot { width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--n4); flex: none; }
-.voice[data-listening="on"] .voice-dot { background: var(--danger); animation: voice-pulse 1.2s var(--ease) infinite; }
+.voice[data-listening="on"] .voice-dot { background: var(--danger); animation: cn-pop var(--dur-spring) var(--ease-spring) backwards; } /* the waveform is what keeps moving */
 .voice-wave { color: var(--ink); width: 96px; height: 32px; flex: none; display: none; }
 .voice-wave[data-live="on"] { display: block; }
 .voice-words { margin: 0; font-size: var(--fs-14); min-width: 0; overflow-wrap: anywhere; flex: 1 1 200px; }
+@media (prefers-reduced-motion: reduce) { .voice[data-listening="on"] .voice-dot { animation: none; } }
 .voice-interim { color: var(--muted); }
+.voice-interim span { animation: cn-fade var(--dur-base) var(--ease-enter) backwards; }
 .voice-status { min-height: 1.4em; }
 .chip .chip-name:has(.chip-heard) { display: inline-flex; flex-direction: column; line-height: 1.25; text-align: left; }
 .chip .chip-heard { font-size: var(--fs-12); font-weight: 500; color: var(--muted); }
-@keyframes voice-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
-@media (prefers-reduced-motion: reduce) { .voice[data-listening="on"] .voice-dot { animation: none; } }
 
 /* Small laptops: the list column is too narrow for PIN, time and priority side by side (the PIN
    box shrank to 36 px at 1024). Priority drops to its own row, as it already does on phones. */
@@ -773,7 +772,10 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 .split-arrow { align-self: center; }
 .split-arrow text { font-family: var(--font-body); letter-spacing: 0; }
 .rcpt-stamp { position: absolute; right: var(--pad-card); top: calc(var(--pad-card) - 4px); rotate: none; border: 0; background: var(--accent); color: var(--on-accent); font: 600 var(--fs-14) / 1.2 var(--font-body); letter-spacing: 0; text-transform: none; padding: 6px 14px; border-radius: var(--radius-full); }
-.rcpt-rows li.is-linked { background: var(--shop-tint, var(--primary-tint)); box-shadow: -12px 0 0 var(--shop-tint, var(--primary-tint)), 12px 0 0 var(--shop-tint, var(--primary-tint)); }
+/* The match lights up softly behind its words, on both receipts; nothing crosses the text. */
+.rcpt-rows li { position: relative; isolation: isolate; }
+.rcpt-rows li::after { content: ""; position: absolute; inset: 2px -12px; z-index: -1; border-radius: 10px; background: var(--shop-tint, var(--primary-tint)); box-shadow: 0 0 18px 2px var(--shop-tint, var(--primary-tint)); opacity: 0; transition: opacity var(--dur-quick) var(--ease-standard); pointer-events: none; }
+.rcpt-rows li.is-linked::after { opacity: 1; }
 .split-note { text-align: center; margin-inline: auto; font-size: var(--fs-14); }
 .split-note.is-on::before { border-radius: var(--radius-full); width: 6px; height: 6px; vertical-align: 2px; }
 .split-arrow { color: var(--n5); }
@@ -1035,16 +1037,12 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .has-reveal .m-word > span { display: inline-block; animation: m-rise 520ms var(--ease) backwards; animation-delay: calc(80ms + var(--w, 0) * 55ms); }
 
 
-/* The two receipts print a line at a time once they arrive; the stamp lands last. */
-.has-reveal .rcpt.is-in .rcpt-rows li { animation: m-slide 360ms var(--ease) backwards; }
-.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(1) { animation-delay: 200ms; }
-.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(2) { animation-delay: 270ms; }
-.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(3) { animation-delay: 340ms; }
-.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(4) { animation-delay: 410ms; }
-.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(5) { animation-delay: 480ms; }
-.has-reveal .rcpt.is-in .rcpt-rows li:nth-child(6) { animation-delay: 550ms; }
-.has-reveal .rcpt.is-in .rcpt-total, .has-reveal .rcpt.is-in .rcpt-ok, .has-reveal .rcpt.is-in .rcpt-note { animation: m-slide 360ms var(--ease) 660ms backwards; }
-.has-reveal .rcpt.is-in .rcpt-stamp { animation: m-thump 520ms var(--ease) 900ms backwards; }
+/* The two receipts print a line at a time once they arrive: the old way first, then CornerNet's, whose stamp lands last. */
+.rcpt-rows li:nth-child(2) { --i: 1; } .rcpt-rows li:nth-child(3) { --i: 2; } .rcpt-rows li:nth-child(4) { --i: 3; }
+.rcpt-rows li:nth-child(5) { --i: 4; } .rcpt-rows li:nth-child(6) { --i: 5; } .rcpt-total { --i: 6; } .rcpt-ok, .rcpt-note { --i: 7; }
+.has-reveal .rcpt.is-in :is(.rcpt-rows li, .rcpt-total, .rcpt-ok, .rcpt-note) { animation: cn-print var(--dur-quick) var(--ease-enter) backwards; animation-delay: calc(160ms + var(--print, 0ms) + var(--i, 0) * var(--print-step)); }
+.has-reveal .rcpt.is-in .rcpt-stamp { animation: cn-pop var(--dur-spring) var(--ease-spring) calc(960ms + var(--print, 0ms)) backwards; }
+@media (min-width: 1000px) { .rcpt-new { --print: 480ms; } }
 .has-reveal .split-arrow.is-in path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: m-draw 600ms var(--ease) 200ms backwards; }
 
 /* The old-way icons pop, the closing bag's price tag swings once, the five steps arrive in turn. */

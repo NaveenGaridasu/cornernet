@@ -2,7 +2,7 @@
 // Records the v2 signature moments for review (the brief's section 6), each at 1x and at 0.25x, into
 // design/motion-review/ as MP4 (and once at 1x on a phone): the hero story, the How it works scenes, a walk from
 // the hero into "Your list", the items flying to their shops, the consent sheets, the asking rows, the Best basket's
-// reveal, and the hand-off on a shop's own page. The asking takes need the scripted model:
+// reveal, the hand-off, the receipts, a shop's cart, its order and voice (with a stand-in for the speech service). The asking takes need the scripted model:
 // python3 tools/mock_llm.py 8091 (or --mock <port>). The 0.25x takes slow every CSS and script animation through the
 // browser's animation clock; the number roll (a timer, not an animation) runs at its normal speed there.
 // Needs the local CornerNet server and ffmpeg. No model and no key are used.
@@ -13,17 +13,20 @@ import { mkdir, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { routeScriptedModel } from "./scripted-model.mjs";
+import { STAND_IN } from "./speech-stand-in.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
 const BASKET = arg("--basket", "http://localhost:8084").replace(/\/$/, "");
 const MOCK = arg("--mock", "8091");
 const SHOP = arg("--shop", "http://127.0.0.1:8081").replace(/\/$/, "");
+const GREEN = arg("--green", "http://127.0.0.1:8082").replace(/\/$/, "");
+const CART = "#cart=toor-dal:1kg,rice:5kg,eggs:x6";
 const OUT = path.join(ROOT, "design/motion-review");
 const TMP = path.join(OUT, `.raw-${process.pid}`);
 const SIZE = { width: 1440, height: 900 };
 await mkdir(TMP, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] }); // 12: a test tone, not a voice
 
 const still = (page) => page.mouse.move(2, 2); // off every linked row, so no shop is lit by the pointer
 const goTo = (page, id, top = 90) => page.evaluate(([i, t]) => scrollTo({ top: document.getElementById(i).getBoundingClientRect().top + scrollY - t, behavior: "instant" }), [id, top]);
@@ -81,11 +84,12 @@ async function bestBasket(page, wait) {
 
 const SPEED = Number(arg("--rate", "0")); // only the takes at this speed
 const ONLY = arg("--only", ""); // record just the takes whose name starts with this, such as 01
-async function take(name, rate, act, { size = SIZE, mock = false } = {}) {
+async function take(name, rate, act, { size = SIZE, mock = false, speech = false } = {}) {
   if (process.argv.includes("--phone") && size.width > 600) return;
   if (!ONLY.split(",").some((start) => name.startsWith(start)) || (SPEED && rate !== SPEED)) return;
   const frame = size.width < 600 ? size : { width: 1280, height: 800 };
-  const context = await browser.newContext({ viewport: size, recordVideo: { dir: TMP, size: frame } });
+  const context = await browser.newContext({ viewport: size, recordVideo: { dir: TMP, size: frame }, permissions: speech ? ["microphone"] : [] });
+  if (speech) await context.addInitScript(STAND_IN);
   if (mock) await routeScriptedModel(context, MOCK);
   const page = await context.newPage();
   if (rate !== 1) {
@@ -128,15 +132,56 @@ await take("03-hero-to-list", 1, async (page) => {
   await privacy.click(); await page.waitForTimeout(2200);
 });
 const PHONE = { width: 390, height: 844 };
-const both = async (name, act) => {
-  for (const rate of [1, 0.25]) await take(name, rate, act, { mock: true });
-  await take(`${name}-phone`, 1, act, { mock: true, size: PHONE });
+const both = async (name, act, more = {}) => {
+  for (const rate of [1, 0.25]) await take(name, rate, act, { mock: true, ...more });
+  await take(`${name}-phone`, 1, act, { mock: true, size: PHONE, ...more });
 };
 await both("04-items-fly", itemsFly);
 await both("05-consent-sheet", consent);
 await both("06-asking", asking);
 await both("07-best-basket", bestBasket);
-await take("08-handoff", 1, async (page) => { await page.goto(`${SHOP}/#cart=toor-dal:1kg,rice:5kg,eggs:x6`); await page.waitForTimeout(2500); });
+// Tier 2: the hand-off (08), the two receipts (09), a shop's Add and free-delivery bar (10), the order (11), voice (12).
+await both("08-handoff", async (page, wait) => { await page.goto(`${SHOP}/${CART}`); await wait(2400); });
+await both("09-receipts", async (page, wait) => {
+  await page.goto(`${BASKET}/`);
+  await page.waitForTimeout(700);
+  const phone = page.viewportSize().width < 600;
+  await page.evaluate((top) => scrollTo({ top: document.querySelector(".split-grid").getBoundingClientRect().top + scrollY - top, behavior: "instant" }), phone ? 90 : 130);
+  await wait(phone ? 1700 : 2600);
+  if (phone) { await page.evaluate(() => scrollTo({ top: document.querySelector(".rcpt-new").getBoundingClientRect().top + scrollY - 90, behavior: "instant" })); await wait(2000); return; }
+  for (const link of ["veg", "delivery", "dairy"]) { await page.hover(`.rcpt-old li[data-link="${link}"]`); await wait(900); }
+});
+await both("10-shop-cart", async (page, wait) => {
+  await page.goto(`${GREEN}/`);
+  await goTo(page, "prices", 60);
+  await page.waitForTimeout(600);
+  const press = (selector) => page.locator(`#product-grid ${selector}`).first().click();
+  await press(".add"); await wait(1100);
+  await press(".add"); await wait(1100);
+  await press('.step[data-delta="1"]'); await wait(1000);
+  await press('.step[data-delta="-1"]'); await wait(700);
+  await press(".add"); await wait(1100);
+  await press(".add"); await wait(1100); // past free delivery
+  await goTo(page, "cart", 90); await wait(1900);
+});
+await both("11-order", async (page, wait) => {
+  await page.goto(`${SHOP}/${CART}`);
+  await page.waitForTimeout(1500);
+  await page.locator("#slot-list input").first().check();
+  for (const [id, value] of [["name", "Test Visitor"], ["phone", "9876543210"], ["address", "1 Test Street"], ["pin", "560034"]]) await page.fill(`#order-${id}`, value);
+  await page.click("#order-submit"); await still(page);
+  await wait(3200);
+});
+await both("12-voice", async (page, wait) => {
+  await page.goto(`${BASKET}/`);
+  await goTo(page, "list-form", 90);
+  await page.click("#voice-mic"); await page.click("#voice-ok"); await still(page);
+  await wait(900);
+  const words = "2 kg onion 1 litre milk half kg toor dal".split(" ");
+  for (let i = 1; i <= words.length; i += 1) { await page.evaluate((text) => window.__speak(text, false), words.slice(0, i).join(" ")); await wait(230); }
+  await page.evaluate((text) => window.__speak(text, true), words.join(" "));
+  await wait(2600);
+}, { speech: true });
 await browser.close();
 for (const f of await readdir(TMP)) await rm(path.join(TMP, f));
 await rm(TMP, { recursive: true });
