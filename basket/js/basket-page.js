@@ -799,7 +799,7 @@ export class BasketPage {
     BasketPage.finishTyping?.();
     const box = byId("list-text");
     if (!byId("list-pin").value) byId("list-pin").value = "560034";
-    byId("list")?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    byId("list")?.scrollIntoView?.({ block: "start", behavior: Motion.reduced() ? "auto" : "smooth" });
     if (Motion.reduced() || box.value === BasketPage.EXAMPLE || BasketPage.page.quotes.length) {
       box.value = BasketPage.EXAMPLE;
       BasketPage.onListChange();

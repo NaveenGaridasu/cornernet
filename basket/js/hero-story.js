@@ -1,69 +1,148 @@
-// The hero's story, about 6 seconds, played once when the picture is first on screen and again on
-// "Play again": the example list writes itself, the three shops answer with their prices, and the best basket
-// arrives with its total rolling up to ₹748. Transform and opacity only; every animation fills backwards, so
-// the page as written is the final state (scripts off, reduced motion, or the story over). Any press inside
-// the picture, or a key, jumps to the end. Nothing here reads the scroll position.
+// The hero's story, under 6 seconds, played once when the picture is first on screen and again on "Play again":
+// the example list writes itself; each item lifts off and flies to the one shop that is asked about it; each shop's
+// price comes up; the three prices fly into the total, which rolls up to ₹748 as they land.
+// The cards never leave, so the picture reads at every frame, and the page as written is the final state (scripts
+// off, motion reduced, or the story over). Any press on the page, or any key, jumps to the end.
 import { Motion } from "./motion.js";
 
 const E = Motion.ease;
+// The clock, in milliseconds. One shop at a time, so there is one thing to follow.
+const T = { write: 160, items: 1050, shopEvery: 520, flight: 640, prices: 3000, priceEvery: 240, priceFlight: 580, save: 4560 };
+const LAND = 0.78; // how far through a flight it reads as landed
+const CLEAR = 160; // what will arrive steps out first, rather than blinking out
 
 export function startHeroStory() {
   const stage = document.querySelector(".hero-stage");
   if (!stage || typeof stage.animate !== "function") return;
+  const one = (s) => stage.querySelector(s);
   const q = (s) => [...stage.querySelectorAll(s)];
-  const total = stage.querySelector(".hero-best-total .num-accent");
-  const count = stage.querySelector(".hero-count [data-count]");
+  const total = one(".hero-best-total .num-accent");
+  const count = one(".hero-count [data-count]");
+  const save = one(".hero-best-save");
+  const wires = q(".hero-wires path");
+  const shops = q(".hero-shop");
+  // Which shop each line goes to is already in the page: the dot in front of it wears that shop's colour.
+  const colour = (node) => node.style.getPropertyValue("--shop").trim();
+  const bars = q(".hero-best-bar i");
+  const lines = q(".hero-list li").map((li) => ({ li, name: li.children[1], shop: colour(li.children[0]) }));
   let running = [];
   let stops = [];
+  let layer = null;
 
   const finish = () => {
-    for (const a of running) a.finish();
     for (const stop of stops) stop();
+    for (const a of running) a.cancel(); // nothing is held at an end state: without them the page is as written
     running = []; stops = [];
+    layer?.remove(); layer = null;
+    save.classList.remove("shimmer-once");
     stage.classList.remove("is-telling");
   };
+
+  const go = (node, frames, { at = 0, dur = Motion.dur.base, ease = E.enter } = {}) => {
+    const a = node.animate(frames, { duration: dur, delay: at, easing: ease, fill: "backwards" });
+    running.push(a);
+    return a;
+  };
+  /** Bring a part in at `at`; until then it is away, after a short fade out (the later animation wins). */
+  const arrive = (node, frames, options) => {
+    const a = go(node, frames, options);
+    go(node, [{ opacity: 1, transform: "none", clipPath: "none" }, { opacity: 0, transform: "none", clipPath: "none" }], { dur: CLEAR, ease: "linear" });
+    return a;
+  };
+  /** A traveller for the air: an unsized box (across) holding what is seen (down, size, fade). */
+  const traveller = (className, text, shop) => {
+    const outer = document.createElement("span");
+    const inner = document.createElement("span");
+    inner.className = className;
+    inner.textContent = text;
+    inner.style.setProperty("--shop", shop);
+    outer.append(inner);
+    layer.append(outer);
+    return outer;
+  };
+
   const play = () => {
     finish();
     if (Motion.reduced()) return;
     stage.classList.add("is-telling");
-    const go = (node, frames, { at = 0, dur = Motion.dur.base, ease = E.enter } = {}) => {
-      if (!node) return;
-      running.push(node.animate(frames, { duration: dur, delay: at, easing: ease, fill: "backwards" }));
-    };
-    const rise = (y = 24) => [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: "none" }];
-    const fade = [{ opacity: 0 }, { opacity: 1 }];
+    layer = document.createElement("div");
+    layer.className = "air";
+    layer.setAttribute("aria-hidden", "true");
+    stage.append(layer);
 
-    // 0.0 s: the list arrives and writes itself, a line at a time (the stagger stops growing after 8).
-    go(stage.querySelector(".hero-list"), rise(28), { dur: 600 });
-    q(".hero-list li").forEach((li, i) => go(li, [{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { at: 250 + Math.min(i, 7) * Motion.stagger }));
-    stops.push(Motion.countTo(count, "9", { duration: 500, delay: 250 }));
-    // 1.1 s: the list reaches out to the shops; each shop drops in on a spring, then its price lands.
-    q(".hero-wires path").slice(0, 3).forEach((p, i) => go(p, fade, { at: 1100 + i * 90, dur: Motion.dur.base }));
-    q(".hero-shop").forEach((shop, i) => go(shop, [{ opacity: 0, transform: "translateY(-28px)" }, { opacity: 1, transform: "none" }], { at: 1400 + i * 180, dur: 600, ease: E.spring }));
-    q(".hero-shop-price").forEach((price, i) => go(price, [{ opacity: 0, transform: "scale(0.7)" }, { opacity: 1, transform: "none" }], { at: 2300 + i * 180, dur: Motion.dur.spring, ease: E.spring }));
-    // 3.0 s: the answers travel on to the best basket, which rises; the total rolls up to ₹748.
-    q(".hero-wires path").slice(3).forEach((p, i) => go(p, fade, { at: 3000 + i * 90 }));
-    go(stage.querySelector(".hero-best"), [{ opacity: 0, transform: "translateY(28px) scale(0.97)" }, { opacity: 1, transform: "none" }], { at: 3400, dur: 700 });
-    stops.push(Motion.countTo(total, "₹748", { duration: 1000, delay: 3800 }));
-    // 4.8 s: the saving is stamped, the three shares of the total draw in, the delivery line settles.
-    go(stage.querySelector(".hero-best-save"), [{ opacity: 0, transform: "scale(0.85)" }, { opacity: 1, transform: "none" }], { at: 4800, dur: Motion.dur.spring, ease: E.spring });
-    q(".hero-best-bar i").forEach((bar, i) => go(bar, [{ transform: "scaleX(0)" }, { transform: "none" }], { at: 5000 + i * 90, dur: Motion.dur.smooth, ease: E.standard }));
-    go(stage.querySelector(".hero-best-when"), fade, { at: 5400, dur: Motion.dur.smooth });
-    Promise.all(running.map((a) => a.finished)).then(() => stage.classList.remove("is-telling"), () => {});
+    // Measure once, before anything moves.
+    const box = (node) => node.getBoundingClientRect();
+    const flights = [];
+    shops.forEach((shop, s) => {
+      const key = colour(bars[s]);
+      const front = box(shop.querySelector(".hero-front"));
+      const mine = lines.filter((line) => line.shop === key);
+      // They land side by side on the shop's front, not on top of each other.
+      const spot = (i) => ({ left: front.left + (i - (mine.length - 1) / 2) * 16, top: front.top + (i % 2 ? 9 : -9), width: front.width, height: front.height });
+      mine.forEach((line, i) => flights.push({ from: box(line.name), to: spot(i), at: T.items + s * T.shopEvery + Motion.staggerAt(i), text: line.name.textContent, shop: key, kind: "air-item", dur: T.flight, shrink: 0.55 }));
+      const price = shop.querySelector(".hero-shop-price");
+      flights.push({ from: box(price), to: box(bars[s]), at: T.prices + s * T.priceEvery, text: price.textContent, shop: key, kind: "air-price", dur: T.priceFlight, shrink: 0.7 });
+    });
+    for (const f of flights) f.ghost = traveller(f.kind, f.text, f.shop);
+
+    // The list writes itself, a line at a time.
+    lines.forEach(({ li }, i) => arrive(li, [{ clipPath: "inset(0 100% 0 0)", opacity: 0 }, { opacity: 1, offset: 0.3 }, { clipPath: "inset(0 0 0 0)", opacity: 1 }], { at: T.write + Motion.staggerAt(i), dur: Motion.dur.smooth, ease: E.standard }));
+    stops.push(Motion.countTo(count, count.dataset.count, { duration: 600, delay: T.write }));
+
+    // Each item flies to its shop. As the first lands the shop gives a soft pulse, then its price comes up.
+    for (const f of flights) running.push(...Motion.flip(f.ghost, layer, f.from, f.to, { delay: f.at, duration: f.dur, shrink: f.shrink }));
+    shops.forEach((shop, s) => {
+      const leaves = T.items + s * T.shopEvery;
+      const lands = leaves + T.flight * LAND;
+      if (wires[s]) arrive(wires[s], [{ opacity: 0 }, { opacity: 1 }], { at: leaves, dur: Motion.dur.smooth });
+      go(shop, [{ transform: "none" }, { transform: "scale(1.025)", offset: 0.35 }, { transform: "none" }], { at: lands, dur: 460, ease: E.standard });
+      arrive(shop.querySelector(".hero-shop-price"), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { at: lands + 120, dur: Motion.dur.smooth });
+    });
+
+    // The three prices fly into the total card, each to its own share of the bar, which waits there faintly. The
+    // total starts with the first and rolls on with each one that lands.
+    const amount = (text) => Number(text.replace(/\D/g, ""));
+    const prices = shops.map((shop) => amount(shop.querySelector(".hero-shop-price").textContent));
+    let sum = 0;
+    prices.forEach((price, s) => {
+      const leaves = T.prices + s * T.priceEvery;
+      const lands = leaves + T.priceFlight * LAND;
+      if (wires[s + 3]) arrive(wires[s + 3], [{ opacity: 0 }, { opacity: 1 }], { at: leaves, dur: Motion.dur.smooth });
+      if (s === 0) arrive(total, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { at: lands, dur: Motion.dur.base });
+      const last = s === prices.length - 1;
+      stops.push(Motion.countTo(total, `₹${sum + price}`, { from: sum, delay: lands, duration: last ? 520 : T.priceEvery, say: total.dataset.say }));
+      go(bars[s], [{ opacity: 1 }, { opacity: 0.22 }], { dur: CLEAR, ease: "linear" });
+      go(bars[s], [{ opacity: 0.22 }, { opacity: 1 }], { at: lands, dur: Motion.dur.smooth, ease: E.standard });
+      sum += price;
+    });
+
+    // The saving settles, with one shimmer; then the delivery line.
+    const settled = arrive(save, [{ opacity: 0, transform: "scale(0.9)" }, { opacity: 1, transform: "none" }], { at: T.save, dur: Motion.dur.spring, ease: E.spring });
+    settled.finished.then(() => { if (running.includes(settled)) save.classList.add("shimmer-once"); }, () => {});
+    const when = arrive(one(".hero-best-when"), [{ opacity: 0 }, { opacity: 1 }], { at: T.save + 120, dur: Motion.dur.smooth });
+    const all = running;
+    Promise.all([when.finished, settled.finished]).then(() => {
+      if (running !== all) return;
+      layer?.remove(); layer = null;
+      stage.classList.remove("is-telling");
+    }, () => {});
   };
 
-  // "Play again": made here, so it is not there with scripts off or under reduced motion.
-  if (!Motion.reduced()) {
+  total.dataset.say = total.textContent;
+  // "Play again": made here, so it is not there with scripts off or where the system reduces motion.
+  if (!Motion.reduced() || document.documentElement.dataset.motion === "reduce") {
     const again = document.createElement("button");
     again.type = "button";
     again.className = "hero-again";
     again.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Play again';
-    again.addEventListener("click", (e) => { e.stopPropagation(); play(); });
+    again.addEventListener("click", play);
     stage.append(again);
   }
-  // Interruptible: a press in the picture, or any key, jumps to the end.
-  stage.addEventListener("pointerdown", (e) => { if (!e.target.closest(".hero-again")) finish(); });
-  addEventListener("keydown", () => { if (stage.classList.contains("is-telling")) finish(); });
+  // Interruptible: a press anywhere, any key, or the switch to reduced motion jumps to the end.
+  const cut = () => { if (stage.classList.contains("is-telling")) finish(); };
+  document.addEventListener("pointerdown", cut);
+  document.addEventListener("keydown", cut);
+  document.addEventListener("motionchange", cut);
 
   stage.dataset.story = "ready";
   Motion.onceVisible(stage, play, 0.35);

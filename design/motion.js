@@ -1,19 +1,76 @@
-// Small motion utilities for CornerNet and the shops. Every moment is 150–400 ms, means
-// something (a chip recognised, a shop answering, a total arriving), never blocks input,
-// never plays twice for the same event, and becomes an instant state change under
-// prefers-reduced-motion. Transform and opacity only.
+// The motion layer for CornerNet and the shops (rules in design/MOTION.md). Every moment means something (an item
+// going to its shop, a shop answering, a total arriving), plays once per event, never blocks input, and becomes
+// an instant state change when motion is reduced, by the system setting or by the footer's own switch.
+// Movement is transform and opacity. The page as written is always the final state: animations run towards it.
 const SPRING = "linear(0, 0.0469, 0.1562, 0.2924, 0.4326, 0.5631, 0.6766, 0.7706, 0.8451, 0.9017, 0.9432, 0.9723, 0.9915, 1.0035, 1.0102, 1.0132, 1.0138, 1.013, 1.0114, 1.0095, 1.0075, 1.0058, 1.0042, 1.003, 1)";
+const ENTER = "cubic-bezier(0.05, 0.7, 0.1, 1)";
+// A browser without linear() would refuse the whole animation, so it gets the enter curve instead.
+const springEase = typeof CSS !== "undefined" && CSS.supports?.("animation-timing-function", "linear(0, 1)") ? SPRING : ENTER;
+const MOTION_KEY = "cornernet.motion";
+const systemReduces = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const Motion = {
   /** The v2 tokens, for scripts (the same values as tokens.css and motion.css). */
   dur: { instant: 100, quick: 180, base: 260, smooth: 400, story: 750, spring: 500 },
-  ease: { standard: "cubic-bezier(0.2, 0, 0, 1)", enter: "cubic-bezier(0.05, 0.7, 0.1, 1)", exit: "cubic-bezier(0.3, 0, 0.8, 0.15)", spring: SPRING },
-  stagger: 45,
+  ease: { standard: "cubic-bezier(0.2, 0, 0, 1)", enter: "cubic-bezier(0.05, 0.7, 0.1, 1)", exit: "cubic-bezier(0.3, 0, 0.8, 0.15)", spring: springEase },
+  stagger: 40,
 
   reduced() {
     // Outside a browser (the tests' DOM stub) every moment is an instant state change.
     if (typeof matchMedia !== "function" || typeof requestAnimationFrame !== "function") return true;
-    return matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return systemReduces() || document.documentElement?.dataset?.motion === "reduce";
+  },
+
+  /** The brief's name for the same question, the other way round. */
+  motionOK() { return !Motion.reduced(); },
+
+  /**
+   * The footer's "Reduce motion" switch ([data-motion-toggle], hidden in the HTML so it is not there without
+   * scripts). The choice is kept in this browser only. Where the system already reduces motion there is nothing to
+   * switch, so it stays hidden. Listeners hear "motionchange" on the document.
+   */
+  mountToggle() {
+    const root = document.documentElement;
+    try { if (localStorage.getItem(MOTION_KEY) === "reduce") root.dataset.motion = "reduce"; } catch { /* private mode: the default */ }
+    for (const button of document.querySelectorAll("[data-motion-toggle]")) {
+      button.hidden = systemReduces();
+      const show = () => button.setAttribute("aria-pressed", String(root.dataset.motion === "reduce"));
+      show();
+      button.addEventListener("click", () => {
+        if (root.dataset.motion === "reduce") delete root.dataset.motion; else root.dataset.motion = "reduce";
+        try { localStorage.setItem(MOTION_KEY, root.dataset.motion || "full"); } catch { /* private mode: this visit only */ }
+        show();
+        document.dispatchEvent(new Event("motionchange"));
+      });
+    }
+  },
+
+  /** `node.animate` on the house spring (stiffness 260, damping 26). Returns the animation, or null when still. */
+  spring(node, frames, { duration = Motion.dur.spring, delay = 0 } = {}) {
+    if (!node || Motion.reduced() || typeof node.animate !== "function") return null;
+    return node.animate(frames, { duration, delay, easing: springEase, fill: "backwards" });
+  },
+
+  /** The delay of the i-th item of a list: 40 ms apart, and no later than the eighth. */
+  staggerAt(i) { return Math.min(i, 7) * Motion.stagger; },
+
+  /**
+   * A shared-element flight: `ghost` (already in `layer`, a positioned box that moves with the page) travels from
+   * the middle of `from` to the middle of `to`, both rects from getBoundingClientRect. Across and down run on
+   * different curves, which is what bends the path. Returns the animations, for the caller to finish or cancel.
+   */
+  flip(ghost, layer, from, to, { delay = 0, duration = 620, shrink = 0.6 } = {}) {
+    const box = layer.getBoundingClientRect();
+    const mid = (r) => [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
+    const [x0, y0] = mid(from);
+    const [x1, y1] = mid(to);
+    const inner = ghost.firstElementChild;
+    const run = (node, frames, easing) => node.animate(frames, { duration, delay, easing, fill: "both" });
+    return [
+      run(ghost, [{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], "cubic-bezier(0.5, 0, 0.2, 1)"),
+      run(inner, [{ transform: `translate(-50%, ${y0}px) translateY(-50%) scale(1)` }, { transform: `translate(-50%, ${y1}px) translateY(-50%) scale(${shrink})` }], "cubic-bezier(0.3, 0.1, 0.2, 1)"),
+      run(inner, [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], "linear"),
+    ];
   },
 
   /** Pop a list of nodes in with a 40 ms stagger (the "list comes alive" moment). */
@@ -54,17 +111,7 @@ export const Motion = {
     node.textContent = finalText;
     if (Motion.reduced() || node.dataset.counted === key) return;
     node.dataset.counted = key;
-    const match = /^(₹)([\d,]+)(.*)$/.exec(finalText);
-    if (!match) return;
-    const target = Number(match[2].replace(/,/g, ""));
-    const start = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - (1 - t) ** 3;
-      node.textContent = t < 1 ? `${match[1]}${Math.round(target * eased).toLocaleString("en-IN")}${match[3]}` : finalText;
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    Motion.countTo(node, finalText, { duration });
   },
 
   /** Shimmer a badge once per key (the savings badge, the "free delivery unlocked" bar). */
@@ -158,24 +205,48 @@ export const Motion = {
   },
 
   /**
-   * Roll an amount up like an odometer: from zero to `finalText` ("₹748", "9"), ease-out, tabular figures
-   * in CSS. The node ends on the page's own string. Returns a stop function that jumps to the end.
+   * Roll an amount up to `finalText` ("₹748", "9"), ease-out, tabular figures in CSS. While it rolls, a screen
+   * reader still finds the final amount (`say`): the moving digits are a copy marked aria-hidden. It runs on an
+   * animation's clock, so it slows, pauses and finishes with everything else. Nothing changes until `delay` is over.
+   * Returns a stop function that jumps to the end.
    */
-  countTo(node, finalText, { duration = 900, delay = 0 } = {}) {
+  countTo(node, finalText, { duration = 900, delay = 0, from = 0, say = finalText } = {}) {
     if (!node) return () => {};
     const match = /^(\D*)([\d,]+)(.*)$/.exec(finalText);
-    if (Motion.reduced() || !match || typeof requestAnimationFrame !== "function") { node.textContent = finalText; return () => {}; }
+    if (Motion.reduced() || !match || typeof node.animate !== "function") { node.textContent = say; return () => {}; }
     const target = Number(match[2].replace(/,/g, ""));
-    let raf = 0; let start = 0;
-    node.textContent = `${match[1]}0${match[3]}`;
-    const tick = (now) => {
-      if (!start) start = now + delay;
-      const t = Math.min(1, Math.max(0, (now - start) / duration));
-      const eased = 1 - (1 - t) ** 3;
-      node.textContent = t < 1 ? `${match[1]}${Math.round(target * eased).toLocaleString("en-IN")}${match[3]}` : finalText;
-      if (t < 1) raf = requestAnimationFrame(tick);
+    const clock = node.animate(null, { duration, delay, fill: "forwards" });
+    let digits = null;
+    let over = false;
+    const show = (value) => {
+      if (!digits || digits.parentNode !== node) {
+        const said = document.createElement("span");
+        said.className = "roll-said";
+        said.textContent = say;
+        digits = document.createElement("span");
+        digits.setAttribute("aria-hidden", "true");
+        node.replaceChildren(said, digits);
+      }
+      digits.textContent = `${match[1]}${Math.round(value).toLocaleString("en-IN")}${match[3]}`;
     };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); node.textContent = finalText; };
+    const end = () => {
+      if (over) return;
+      over = true;
+      clock.cancel();
+      if (say === finalText) node.textContent = finalText; else show(target);
+    };
+    const tick = () => {
+      if (over) return;
+      const t = clock.effect.getComputedTiming().progress;
+      if (t === 1) { end(); return; }
+      if (t !== null) show(from + (target - from) * (1 - (1 - t) ** 3));
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    clock.finished.then(end, () => {}); // also where frames are not drawn: a tab in the background
+    return () => { over = true; clock.cancel(); node.textContent = say; };
   },
 };
+
+// In a browser only: the tests' page stand-in has no matchMedia and no footer to search.
+if (typeof matchMedia === "function") Motion.mountToggle();

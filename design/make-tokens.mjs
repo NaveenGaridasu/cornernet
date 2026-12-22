@@ -102,7 +102,7 @@ ${shopVars("light")}
   /* Motion (design/motion.css and motion.js use these): durations, easings, stagger. */
   --dur-instant: 100ms; --dur-quick: 180ms; --dur-base: 260ms; --dur-smooth: 400ms; --dur-story: 750ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1); --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1); --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
-  --stagger: 45ms;
+  --stagger: 40ms;
   --dur-fast: var(--dur-quick); --dur: var(--dur-base); --dur-slow: var(--dur-smooth); --ease: var(--ease-standard);
 
   --wrap: 1160px;

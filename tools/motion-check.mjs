@@ -31,7 +31,7 @@ const SETTLE_MS = 700; // every reveal must be over in 600 ms
 const LIMIT_MS = 600; // a reveal, or one part of a sequence
 const SEQUENCE_MS = 2000; // a whole played-once sequence, delays included
 const ARRIVE_MS = 2100; // wait this long for a sequence to finish
-const STORY_MS = 6500; // the hero story, the one longer moment (the brief's 6 s story)
+const STORY_MS = 6000; // the hero story, the one longer moment (the motion brief: 6 s at most)
 const PART_MS = 900; // the longest single step of a signature moment (the brief's story duration)
 let failures = 0;
 const check = (ok, label, detail = "") => {
@@ -215,17 +215,21 @@ const state = () => {
   await p.waitForTimeout(1500);
   const mid = await read();
   const longest = Math.max(0, ...mid.running.map((a) => a.end));
-  check(mid.running.length > 10 && mid.total !== "₹748", "the hero story is playing on arrival", JSON.stringify({ n: mid.running.length, total: mid.total }));
+  const flying = await p.evaluate(() => ({ items: document.querySelectorAll(".air .air-item").length, prices: [...document.querySelectorAll(".air .air-price")].map((n) => n.textContent).join(" "), hidden: document.querySelector(".air")?.getAttribute("aria-hidden") }));
+  check(mid.running.length > 10 && flying.items === 9 && flying.prices === "₹476 ₹140 ₹132" && flying.hidden === "true", "the hero story is playing on arrival: nine items and three prices fly, unseen by screen readers", JSON.stringify({ n: mid.running.length, ...flying }));
+  const heard = [];
+  for (let i = 0; i < 12; i += 1) { await p.waitForTimeout(120); heard.push(await p.evaluate(() => { const n = document.querySelector(".hero-best-total .num-accent").cloneNode(true); for (const x of n.querySelectorAll("[aria-hidden]")) x.remove(); return n.textContent; })); }
+  check(heard.every((x) => x === "₹748"), "while the total rolls, a screen reader still finds ₹748", [...new Set(heard)].join(" "));
   check(longest <= STORY_MS, `the hero story is over inside ${STORY_MS} ms (its last part ends at ${Math.round(longest)} ms)`);
-  await p.waitForTimeout(STORY_MS - 1500 + 300);
+  await p.waitForTimeout(STORY_MS - 1500 + 1200);
   const end = await read();
-  check(end.running.length === 0 && end.total === "₹748" && end.again && (await p.evaluate(heroHidden, HERO_PARTS)) === 0, "after the story the hero is the page as written (₹748), with Play again", JSON.stringify(end));
+  check(end.running.length === 0 && end.total === "₹748" && end.again && !(await p.evaluate(() => document.querySelector(".air"))) && (await p.evaluate(heroHidden, HERO_PARTS)) === 0, "after the story the hero is the page as written (₹748), with Play again", JSON.stringify(end));
   await p.click(".hero-again"); await p.waitForTimeout(400);
   const replay = await read();
   check(replay.running.length > 5, "Play again plays the story again", JSON.stringify({ n: replay.running.length }));
-  await p.mouse.click(700, 700); await p.waitForTimeout(100);
+  await p.mouse.click(8, 300); await p.waitForTimeout(100);
   const cut = await read();
-  check(cut.running.length === 0 && cut.total === "₹748", "a press in the picture jumps to the end", JSON.stringify(cut));
+  check(cut.running.length === 0 && cut.total === "₹748" && !(await p.evaluate(() => document.querySelector(".air"))), "a press anywhere jumps to the end", JSON.stringify(cut));
   const how = await p.evaluate(() => { const n = document.getElementById("story-scene"); return { top: n.getBoundingClientRect().top + scrollY, waiting: n.classList.contains("is-waiting") }; });
   check(how.waiting, "below the fold, the How it works scenes wait for their turn");
   await p.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(how.top - 200));
@@ -249,7 +253,25 @@ const state = () => {
   await story.context.close();
 }
 
-// ---- 7. Ten scroll positions, top to bottom: nothing is caught mid-animation.
+// ---- 7. The footer's "Reduce motion" switch: the same as the system setting, and remembered.
+{
+  const { context: c, page: p } = await open();
+  const toggle = p.locator("[data-motion-toggle]");
+  await p.click(".hero-again", { timeout: 9000 }).catch(() => {});
+  await toggle.evaluate((n) => n.click());
+  await p.waitForTimeout(100);
+  const now = () => p.evaluate(() => ({ pressed: document.querySelector("[data-motion-toggle]").getAttribute("aria-pressed"), air: Boolean(document.querySelector(".air")), again: getComputedStyle(document.querySelector(".hero-again")).display, waiting: [...document.querySelectorAll(".reveal, .sc-part")].filter((n) => getComputedStyle(n).opacity !== "1").length, total: document.querySelector(".hero-best-total .num-accent").textContent }));
+  const on = await now();
+  check(on.pressed === "true" && !on.air && on.again === "none" && on.waiting === 0 && on.total === "₹748", "Reduce motion: the story stops at its end and nothing on the page is left waiting", JSON.stringify(on));
+  await p.reload({ waitUntil: "networkidle" });
+  const after = await p.evaluate(() => ({ running: document.getAnimations().length, pressed: document.querySelector("[data-motion-toggle]").getAttribute("aria-pressed"), reveal: document.documentElement.classList.contains("has-reveal") }));
+  check(after.running === 0 && after.pressed === "true" && !after.reveal, "the choice is remembered: after a reload nothing moves", JSON.stringify(after));
+  await toggle.evaluate((n) => n.click());
+  check((await toggle.getAttribute("aria-pressed")) === "false" && !(await p.evaluate(() => document.documentElement.dataset.motion)), "and it switches back");
+  await c.close();
+}
+
+// ---- 8. Ten scroll positions, top to bottom: nothing is caught mid-animation.
 await mkdir(OUT, { recursive: true });
 const fresh = await open();
 const view = fresh.page;

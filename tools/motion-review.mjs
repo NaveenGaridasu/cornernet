@@ -6,7 +6,7 @@
 // python3 tools/mock_llm.py 8091 (or --mock <port>). The 0.25x takes slow every CSS and script animation through the
 // browser's animation clock; the number roll (a timer, not an animation) runs at its normal speed there.
 // Needs the local CornerNet server and ffmpeg. No model and no key are used.
-// Usage: node tools/motion-review.mjs [--basket http://localhost:8084] [--mock 8091] [--shop http://127.0.0.1:8081]
+// Usage: node tools/motion-review.mjs [--basket http://localhost:8084] [--mock 8091] [--shop http://127.0.0.1:8081] [--only 01]
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdir, readdir, rm } from "node:fs/promises";
@@ -63,7 +63,9 @@ async function askAndReveal(page, wait) {
   await wait(2000);
 }
 
+const ONLY = arg("--only", ""); // record just the takes whose name starts with this, such as 01
 async function take(name, rate, act, { size = SIZE, mock = false } = {}) {
+  if (!name.startsWith(ONLY)) return;
   const frame = size.width < 600 ? size : { width: 1280, height: 800 };
   const context = await browser.newContext({ viewport: size, recordVideo: { dir: TMP, size: frame } });
   if (mock) await routeMock(context);
@@ -83,7 +85,12 @@ async function take(name, rate, act, { size = SIZE, mock = false } = {}) {
 }
 
 for (const rate of [1, 0.25]) {
-  await take("01-hero-story", rate, async (page, wait) => { await page.goto(`${BASKET}/`); await wait(7200); });
+  await take("01-hero-story", rate, async (page, wait) => { await page.goto(`${BASKET}/`); await wait(6600); });
+  await take("01-hero-story-phone", rate, async (page, wait) => {
+    await page.goto(`${BASKET}/`);
+    await page.evaluate(() => document.querySelector(".hero-stage").scrollIntoView({ block: "center", behavior: "instant" }));
+    await wait(6600);
+  }, { size: { width: 390, height: 844 } });
   await take("02-how-it-works", rate, async (page, wait) => {
     await page.goto(`${BASKET}/`);
     await page.waitForTimeout(7000);

@@ -13,5 +13,6 @@ real-shop/*filled*
 
 # The motion test writes its 10 screenshots here on every run
 shots/motion/
+shots/story/
 shots/polish-2026-12-20/gallery-preview/parts/
 shots/walkthrough/

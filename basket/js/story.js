@@ -6,8 +6,8 @@
 // right with scripts off, before any scrolling, for a screen reader and under reduced motion. With
 // scripts on, a block marked .reveal plays one short rise the first time 40% of it is on screen, and
 // its parts may follow in a short sequence (styles.css); each plays once and then stays. The hero's
-// words rise and its numbers count up once on arrival, and the promises band runs slowly sideways.
-// The one thing tied to the scroll position is the pinned "How it works" story (how-story.js).
+// words rise once on arrival, and its picture tells its story (hero-story.js). Nothing is tied to the scroll
+// position. The rules are in design/MOTION.md.
 import { shopFront, stillLife, street, problemIcon, wordmark } from "./scenes.js";
 import { startHeroStory } from "./hero-story.js";
 import { startPhoneBar } from "./phone-bar.js";
@@ -16,7 +16,7 @@ import { Motion } from "./motion.js";
 const byId = (id) => document.getElementById(id);
 const SHOP_KIND = { "01": "ravi", "02": "greenleaf", "03": "dailybake" };
 const media = (q) => typeof matchMedia === "function" && matchMedia(q).matches;
-const scrollBehaviour = () => (media("(prefers-reduced-motion: reduce)") ? "auto" : "smooth");
+const scrollBehaviour = () => (Motion.reduced() ? "auto" : "smooth");
 
 /** The build writes each drawing into its mount; this only fills one that is still empty (the unbuilt page). */
 function mountScenes() {
@@ -44,7 +44,7 @@ function mountScenes() {
 function revealOnScroll() {
   const root = document.documentElement;
   const targets = [...document.querySelectorAll(".reveal, [data-play]")]; // [data-play]: never hidden, only told when to play
-  if (!("IntersectionObserver" in window) || media("(prefers-reduced-motion: reduce)")) return;
+  if (!("IntersectionObserver" in window) || Motion.reduced()) return;
   const seen = (entry) => entry.isIntersecting && (entry.intersectionRatio >= 0.4 || entry.intersectionRect.height >= innerHeight * 0.4);
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
@@ -120,7 +120,7 @@ function themeToggle() {
   };
   button.addEventListener("click", () => {
     // Where it can, the new theme opens in a circle from the button itself.
-    if (typeof document.startViewTransition !== "function" || media("(prefers-reduced-motion: reduce)")) { flip(); return; }
+    if (typeof document.startViewTransition !== "function" || Motion.reduced()) { flip(); return; }
     const r = button.getBoundingClientRect();
     root.style.setProperty("--tx", `${Math.round(r.left + r.width / 2)}px`);
     root.style.setProperty("--ty", `${Math.round(r.top + r.height / 2)}px`);
@@ -129,7 +129,7 @@ function themeToggle() {
   });
 }
 
-const still = () => !("IntersectionObserver" in window) || media("(prefers-reduced-motion: reduce)");
+const still = () => !("IntersectionObserver" in window) || Motion.reduced();
 
 /**
  * The hero headline arrives a word at a time. Each word is wrapped in two spans; the text, its

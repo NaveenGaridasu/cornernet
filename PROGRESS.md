@@ -604,6 +604,19 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   loads only when "See a run first" is opened) and CornerNet redeployed (only that file changed); live matches on all
   four, site-check prod 48/48.
 
+## Motion brief (Dec 22, branch design/motion, not deployed)
+
+- Audit: `design/MOTION_AUDIT.md` (from a recording of every animation that ran on the sites). Seven things to fix, five
+  leftovers removed. Totals were rolling in the text a screen reader reads; `Motion.countTo` now hides the moving digits.
+- Rules and helpers: `design/MOTION.md`, `design/motion.js`, `design/motion.css`. Stagger 45 to 40 ms. A "Reduce motion"
+  switch in every footer (a new label, named in the brief), kept in that browser only.
+- Tier 1, step 1, hero story rebuilt: items fly to their shops, the three prices fly into the total. Decisions: the cards
+  never disappear; prices land on their share of the bar, not over the total; the control stays "Play again", because
+  "Replay" is the recorded run's word on this site.
+- `tools/story-check.mjs` (new): ten stopped moments on a desktop and a phone, and no main-thread task over 16 ms with the
+  CPU slowed 4x. Recordings: `design/motion-review/01-*`. axe is not installed (needs a download the owner has not OK'd).
+- Waiting for the owner's look at the hero before steps 2 to 5. Motion freeze Jan 4.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.
