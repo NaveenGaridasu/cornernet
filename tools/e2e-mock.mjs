@@ -16,7 +16,7 @@
 // the router address in each agent-manifest.json as the browser reads it and answers the model
 // calls from tools/mock_llm.py. The sites, their files and every other visitor are untouched.
 // --no-logs skips the shops' server logs (there are none for a hosted site); the browser's own
-// request list is checked instead. --no-shots saves no screenshots.
+// request list is checked instead. --no-shots saves no screenshots. --axe adds axe-core scans (see below).
 import { chromium } from "playwright";
 import { readFile } from "node:fs/promises";
 import os from "node:os";
@@ -37,6 +37,14 @@ const SHOPS = { ravi: "Ravi Kirana Stores", greenleaf: "Green Leaf Vegetables", 
 const LOGS = Object.fromEntries(Object.keys(SHOPS).map((id) => [id, path.join(process.env.CORNERNET_LOGS || path.join(os.homedir(), "cornernet-logs"), `${id}.log`)]));
 const failures = [];
 const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failures.push(what); };
+// --axe: an axe-core scan of the states only a run reaches (a consent card, the finished board with its receipt and
+// answer in both themes, a shop's cart filled by a hand-off link). Serious and critical findings fail.
+const AXE = process.argv.includes("--axe");
+const axeNotes = [];
+async function axe(target, state) {
+  const { axeScan, axeReport } = await import("./axe-check.mjs");
+  axeReport(`axe, ${state}`, await axeScan(target), check, axeNotes);
+}
 
 async function logLines(file) {
   if (NO_LOGS) return [];
@@ -112,6 +120,7 @@ for (let i = 0; i < 3; i += 1) {
   // Nothing has reached this shop yet.
   const soFar = (await logLines(LOGS[id])).slice(before[id]);
   check(fromBasket(soFar, basketOrigin).length === 0 && sentTo(id) === 0, `${label}: no request from CornerNet before its card is answered (${NO_LOGS ? "browser request list" : `${soFar.length} other log lines`})`);
+  if (i === 0 && AXE) await axe(page, "the first consent card, waiting for an answer");
   if (i === 0 && !NO_SHOTS) {
     await card.scrollIntoViewIfNeeded();
     await card.screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-consent.png`) });
@@ -220,6 +229,14 @@ if (process.argv.includes("--type-audit")) {
   }
   await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
 }
+if (AXE) {
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; for (const d of document.querySelectorAll("details")) if (!d.hidden && d.offsetParent) d.open = true; }, theme);
+    await page.waitForTimeout(1500); // arrivals and the theme's cross-fade are over
+    await axe(page, `the finished page with every fold-out open, ${theme} theme`);
+  }
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+}
 if (!NO_SHOTS) {
   // The sticky header would sit across a tall element picture: hide it for the two shots.
   await page.evaluate(() => { const bar = document.querySelector(".topbar"); if (bar) bar.style.visibility = "hidden"; });
@@ -236,9 +253,11 @@ if (baskets[0]?.link) {
   const note = await shopPage.textContent("#cart-note");
   const badge = await shopPage.textContent("#cart-badge");
   check(/CornerNet/.test(note) && /₹/.test(badge), `hand-off filled ${baskets[0].shop}'s cart: ${badge}`);
+  if (AXE) { await shopPage.waitForTimeout(1200); await axe(shopPage, "a shop's cart filled by a hand-off link"); }
   if (!NO_SHOTS) await shopPage.locator("#cart").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-handoff.png`) });
   await shopPage.close();
 }
 await browser.close();
+if (axeNotes.length) { console.log("\naxe, not failing the check:"); for (const note of [...new Set(axeNotes)]) console.log(`     ${note.slice(0, 420)}`); }
 console.log(failures.length ? `\n${failures.length} failure(s)` : "\nall checks passed");
 process.exit(failures.length ? 1 : 0);

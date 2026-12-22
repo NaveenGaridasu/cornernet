@@ -51,3 +51,5 @@ Check with `tools/motion-check.mjs` (rules, reduced motion, nothing half-way) an
 stopped at set moments, and its frame times) and `tools/app-motion-check.mjs` (flights, consent sheet, asking rows, reveal),
 and `tools/shop-motion-check.mjs` (receipts, hand-off, the shops' cart and order) and `tools/craft-check.mjs` (buttons, focus
 rings, card pictures, the theme, the clock); voice is in `tools/voice-check.mjs`. Record with `tools/motion-review.mjs`.
+`tools/axe-check.mjs` scans the settled pages with axe-core (it waits for arrivals to finish: text read mid-fade measures as
+low contrast), and `tools/e2e-mock.mjs --axe` scans the states only a run reaches.

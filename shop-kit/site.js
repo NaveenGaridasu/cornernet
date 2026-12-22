@@ -53,6 +53,7 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       // Without a key the chat cannot answer yet. This is the same test as the
       // runtime's "API key required" badge in runtime/ui.js.
+      AssistantMount.reachable();
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
@@ -68,6 +69,19 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * The runtime's message area scrolls but takes no keyboard focus, so someone without a mouse or touch could not
+   * read back up a long answer (axe: scrollable-region-focusable, on phones). Give it a tab stop and the section's
+   * own heading as its name. No live region is added: the status line and the cards already speak for themselves.
+   */
+  static reachable() {
+    const messages = document.querySelector("#ns-msgs");
+    if (!messages) return;
+    messages.setAttribute("tabindex", "0");
+    messages.setAttribute("role", "group");
+    messages.setAttribute("aria-labelledby", "assistant-heading");
   }
 
   /**

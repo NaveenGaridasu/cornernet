@@ -302,6 +302,9 @@ body > dialog button { margin-right: 8px; }
 /* Chat */
 #agent-app .ns-chat { border: 1px solid var(--n2); border-radius: var(--radius-lg); background: var(--card); }
 #agent-app .ns-msgs { padding: var(--s-4); gap: 12px; }
+/* The message area takes keyboard focus (site.js) so a long answer can be scrolled without a mouse. Its card clips
+   anything drawn outside it, so the ring is drawn just inside. */
+#agent-app .ns-msgs:focus-visible { outline-offset: -3px; }
 #agent-app .ns-msg { border-radius: var(--radius-lg); line-height: 1.55; padding: 12px 16px; font-size: var(--fs-16); max-width: 80%; }
 #agent-app .ns-msg.bot { background: var(--n1); color: var(--ink); border-bottom-left-radius: 6px; }
 #agent-app .ns-msg.user { background: var(--primary); color: var(--on-primary); border-bottom-right-radius: 6px; }
