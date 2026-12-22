@@ -679,7 +679,7 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   drawn in a stand-in face, then jumps when Inter and Fraunces arrive. Not from the motion work: yesterday's build
   (`43c3036`) loads its fonts the same way, and yesterday's PageSpeed run covered CornerNet only. CornerNet preloads its
   fonts; the shops never did. On this Mac the stand-in faces are close to the real ones, so no local check saw it.
-- Fix, built and not deployed: `build.mjs` writes preload tags for each shop's own faces (Ravi's: Fraunces and Inter;
+- Fix: `build.mjs` writes preload tags for each shop's own faces (Ravi's: Fraunces and Inter;
   Green Leaf: Nunito; Daily Bake: Plus Jakarta Sans). Measured on a 412 px phone on a slow connection with a much wider
   stand-in face, four runs each: yesterday's build 0.103, 0.198 and 0.246; with the tags 0.078 (Ravi's, when Inter is
   later than the first paint), 0.000 and 0.000. The full suite passes on the fixed build.
@@ -691,6 +691,12 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
 - Gallery retaken from live (`shots/gallery/`): 02 and 09 differ by a hair, the rest are the same to the byte. The
   walkthrough clip was recorded again from live and looks the same as the one on the site (frame by frame, 98 to 99.9%
   alike; the only difference is the header's shadow line), so the clip on the site stays.
+- **Font fix deployed to the three shops (Dec 22, 23:40; owner: "Yes, deploy").** One file differed per shop
+  (`index.html`); "Success" three times; every live file matches the build; site check 48/48 on live. PageSpeed
+  Insights, mobile, after the fix: Ravi's 100 / 100 / 100 / 100 in three runs, layout shift 0, LCP 0.9 s (before:
+  91, 0.191); Green Leaf and Daily Bake 100 / 100 / 100 / 100, layout shift 0. On live after it: craft, type and
+  end-to-end (with the type audit) pass; perf, CornerNet LCP 1676 ms, shops 772 to 876 ms, CLS 0, TBT 0 to 53 ms; Add
+  in a shop, longest step 13.3 ms.
 - Still not run: axe, a real voice, a real phone. Not pushed.
 
 ## Next
