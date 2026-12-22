@@ -739,7 +739,8 @@ export class ShopPage {
   static start() {
     const page = new ShopPage();
     ShopPage.page = page;
-    DemoClock.mount(byId("demo-clock"));
+    DemoClock.mount(byId("demo-clock"), Motion.tick);
+    Motion.parallax(byId("product-grid"), ".product", ".product-art svg");
     DemoClock.onChange(() => page.render());
     page.renderTabs();
     page.renderProducts();

@@ -2,7 +2,8 @@
 // Records the v2 signature moments for review (the brief's section 6), each at 1x and at 0.25x, into
 // design/motion-review/ as MP4 (and once at 1x on a phone): the hero story, the How it works scenes, a walk from
 // the hero into "Your list", the items flying to their shops, the consent sheets, the asking rows, the Best basket's
-// reveal, the hand-off, the receipts, a shop's cart, its order and voice (with a stand-in for the speech service). The asking takes need the scripted model:
+// reveal, the hand-off, the receipts, a shop's cart, its order and voice (with a stand-in for the speech service), and the
+// craft details (13: buttons, focus rings, card pictures, the theme, the clock) with a drawn pointer, since a recording has none. The asking takes need the scripted model:
 // python3 tools/mock_llm.py 8091 (or --mock <port>). The 0.25x takes slow every CSS and script animation through the
 // browser's animation clock; the number roll (a timer, not an animation) runs at its normal speed there.
 // Needs the local CornerNet server and ffmpeg. No model and no key are used.
@@ -82,14 +83,25 @@ async function bestBasket(page, wait) {
   await wait(1500);
 }
 
+// A recording shows no pointer, so take 13 draws one: a dot that follows the mouse. It is the recorder's, not the page's.
+const POINTER = () => addEventListener("DOMContentLoaded", () => {
+  const dot = document.createElement("div");
+  dot.setAttribute("aria-hidden", "true");
+  dot.style.cssText = "position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(0,0,0,.4);border:2px solid #fff;z-index:2147483647;pointer-events:none;view-transition-name:recorder-pointer";
+  document.documentElement.append(dot);
+  addEventListener("mousemove", (e) => { dot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; }, true);
+  addEventListener("mousedown", () => { dot.style.background = "rgba(0,0,0,.75)"; }, true);
+  addEventListener("mouseup", () => { dot.style.background = "rgba(0,0,0,.4)"; }, true);
+});
 const SPEED = Number(arg("--rate", "0")); // only the takes at this speed
 const ONLY = arg("--only", ""); // record just the takes whose name starts with this, such as 01
-async function take(name, rate, act, { size = SIZE, mock = false, speech = false } = {}) {
+async function take(name, rate, act, { size = SIZE, mock = false, speech = false, pointer = false } = {}) {
   if (process.argv.includes("--phone") && size.width > 600) return;
   if (!ONLY.split(",").some((start) => name.startsWith(start)) || (SPEED && rate !== SPEED)) return;
   const frame = size.width < 600 ? size : { width: 1280, height: 800 };
   const context = await browser.newContext({ viewport: size, recordVideo: { dir: TMP, size: frame }, permissions: speech ? ["microphone"] : [] });
   if (speech) await context.addInitScript(STAND_IN);
+  if (pointer) await context.addInitScript(POINTER);
   if (mock) await routeScriptedModel(context, MOCK);
   const page = await context.newPage();
   if (rate !== 1) {
@@ -182,6 +194,42 @@ await both("12-voice", async (page, wait) => {
   await page.evaluate((text) => window.__speak(text, true), words.join(" "));
   await wait(2600);
 }, { speech: true });
+// Tier 3: the craft details, on a desktop (a phone has no pointer to lift or lean under).
+const over = async (page, selector, dx = 0.5, dy = 0.5) => {
+  const box = await page.locator(selector).first().boundingBox();
+  await page.mouse.move(box.x + box.width * dx, box.y + box.height * dy, { steps: 14 });
+};
+const centre = (page, selector) => page.locator(selector).first().evaluate((n) => n.scrollIntoView({ block: "center", behavior: "instant" }));
+for (const rate of [1, 0.25]) {
+  await take("13-craft", rate, async (page, wait) => {
+    await page.goto(`${BASKET}/`);
+    await page.waitForTimeout(900);
+    await page.mouse.click(8, 300); // the hero story jumps to its end
+    await page.mouse.move(500, 420); await page.waitForTimeout(500);
+    await over(page, "#hero-example"); await wait(500);
+    await page.mouse.down(); await wait(350);
+    await page.mouse.move(500, 420, { steps: 10 }); await page.mouse.up(); await wait(400); // let go elsewhere: nothing is pressed
+    for (let i = 0; i < 4; i += 1) { await page.keyboard.press("Tab"); await wait(420); } // focus rings
+    await over(page, "#theme-toggle"); await page.mouse.down(); await page.mouse.up(); await wait(1100);
+    await page.mouse.down(); await page.mouse.up(); await wait(900);
+    await over(page, ".clock-toggle"); await page.mouse.down(); await page.mouse.up(); await wait(1000);
+    await page.mouse.down(); await page.mouse.up(); await wait(800);
+    await centre(page, ".problem-grid"); await page.mouse.move(640, 880); await page.waitForTimeout(1400);
+    for (const n of [1, 2, 3]) { const tile = `.problem-grid li:nth-child(${n})`; await over(page, tile, 0.12, 0.12); await wait(350); await over(page, tile, 0.88, 0.5); await wait(350); await over(page, tile, 0.3, 0.9); await wait(350); }
+    await page.mouse.move(640, 880, { steps: 10 }); await wait(500);
+  }, { pointer: true });
+  await take("13-craft-shop", rate, async (page, wait) => {
+    await page.goto(`${GREEN}/`);
+    await page.waitForTimeout(600);
+    await over(page, ".hero-actions .btn-accent"); await wait(500);
+    await over(page, ".hero-actions .btn-ghost"); await wait(500);
+    await over(page, ".clock-toggle"); await page.mouse.down(); await page.mouse.up(); await wait(1000);
+    await page.mouse.down(); await page.mouse.up(); await wait(800);
+    await goTo(page, "prices", 60); await page.mouse.move(640, 820); await page.waitForTimeout(600);
+    for (const n of [1, 2]) { const card = `#product-grid .product:nth-child(${n})`; await over(page, card, 0.1, 0.15); await wait(350); await over(page, card, 0.9, 0.5); await wait(350); await over(page, card, 0.5, 0.92); await wait(400); }
+    await page.mouse.down(); await wait(300); await page.mouse.up(); await wait(900); // on Add
+  }, { pointer: true });
+}
 await browser.close();
 for (const f of await readdir(TMP)) await rm(path.join(TMP, f));
 await rm(TMP, { recursive: true });

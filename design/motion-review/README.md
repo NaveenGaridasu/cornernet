@@ -31,4 +31,8 @@ way's on a desktop, and its stamp lands last on the spring. Pointing at a line l
 **12 Voice.** The waveform follows real loudness (here a test tone, and a stand-in for the speech service: no real voice is shown).
 Words fade in (260 ms), then travel into their chips (420 ms, 40 ms apart) before the items fly to their shops. The phone take is a desktop browser at phone width: a real phone shows the red dot, not the waveform.
 
-Takes 02 and 03 are from the v2 work and have not changed.
+**13 Craft details** (desktop only, with a drawn pointer; `13-craft` is CornerNet, `13-craft-shop` is Green Leaf). Buttons lift 1 px on
+a shadow (120 ms) and press to 0.98 (100 ms); focus rings ease in from 4 px out (150 ms); the theme is one 300 ms cross-fade; the clock's
+new time drops 6 px into place (260 ms) and its dot follows 80 ms later; a card's picture leans up to 3 px towards the pointer.
+
+Takes 02 and 03 are from the v2 work and have not changed (sections now rise 8 px instead of 12).

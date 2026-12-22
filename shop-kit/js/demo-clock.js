@@ -107,34 +107,38 @@ export class DemoClock {
     };
   }
 
-  /** Render the clock and its toggle into a header container, and keep it current. */
-  static mount(container) {
+  /**
+   * Render the clock and its toggle into a header container, and keep it current. The parts are made once and only
+   * their words change, so the button keeps the keyboard's place. `onSwitch(container)` runs after demo and live time
+   * change places, not when a minute passes.
+   */
+  static mount(container, onSwitch) {
     if (!container || typeof document === "undefined") return;
+    container.textContent = "";
+    const text = document.createElement("span");
+    text.className = "clock-text";
+    const strong = document.createElement("b");
+    text.appendChild(strong);
+    const place = document.createElement("span");
+    place.className = "clock-place";
+    text.appendChild(place);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "clock-toggle";
+    button.addEventListener("click", DemoClock.toggle);
+    container.appendChild(text);
+    container.appendChild(button);
     const draw = () => {
       const parts = DemoClock.parts();
-      container.textContent = "";
-      const text = document.createElement("span");
-      text.className = "clock-text";
-      const strong = document.createElement("b");
-      strong.textContent = parts.text;
-      text.appendChild(strong);
-      const place = document.createElement("span");
-      place.className = "clock-place";
-      place.textContent = parts.place;
-      text.appendChild(place);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "clock-toggle";
-      button.textContent = parts.button;
+      if (strong.textContent !== parts.text) strong.textContent = parts.text;
+      if (place.textContent !== parts.place) place.textContent = parts.place;
+      if (button.textContent !== parts.button) button.textContent = parts.button;
       button.title = parts.title;
-      button.addEventListener("click", DemoClock.toggle);
-      container.appendChild(text);
-      container.appendChild(button);
-      // The HTML already holds the demo clock; this marks the one whose button works.
-      if (typeof container.setAttribute === "function") container.setAttribute("data-mounted", "");
     };
     draw();
-    DemoClock.onChange(draw);
+    // The HTML already holds the demo clock; this marks the one whose button works.
+    if (typeof container.setAttribute === "function") container.setAttribute("data-mounted", "");
+    DemoClock.onChange(() => { draw(); onSwitch?.(container); });
     if (typeof setInterval === "function" && !DemoClock.timer) {
       DemoClock.timer = setInterval(() => { if (DemoClock.mode === "live") draw(); }, 30000);
       if (DemoClock.timer && typeof DemoClock.timer.unref === "function") DemoClock.timer.unref();

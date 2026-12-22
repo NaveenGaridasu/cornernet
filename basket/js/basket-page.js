@@ -1037,7 +1037,7 @@ export class BasketPage {
   static start() {
     const page = new BasketPage();
     BasketPage.page = page;
-    DemoClock.mount(byId("demo-clock"));
+    DemoClock.mount(byId("demo-clock"), Motion.tick);
     DemoClock.onChange(() => page.render());
     page.fillSelects();
     page.render();

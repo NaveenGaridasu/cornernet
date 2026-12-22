@@ -282,9 +282,6 @@ body { --paper-sheet: var(--paper); --ink-sheet: var(--ink); }
 .cta-scene, .cta-scene .scene { color: var(--ink); }
 
 /* Hover craft on the sheets' actions. */
-.hero-actions .btn-accent { transition: translate var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
-.hero-actions .btn-accent:hover { translate: -2px -2px; box-shadow: 4px 4px 0 var(--shade); }
-.hero-actions .btn-accent:active { translate: 0 0; box-shadow: none; }
 
 
 /* ---------- Display type: Bricolage Grotesque, drawn a little narrow like painted signboards ---------- */
@@ -350,8 +347,8 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 .share-list li::before, .keep-list li::before { border-radius: 0; }
 
 /* Buttons: ink, lifting onto a marigold drafting shadow. */
-.btn-primary { background: var(--ink); color: var(--paper); transition: translate var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
-.btn-primary:hover { background: var(--ink); color: var(--paper); translate: -2px -2px; box-shadow: 4px 4px 0 var(--accent); }
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: var(--ink); color: var(--paper); }
 .btn-quiet { background: transparent; border-color: var(--line); color: var(--ink); font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
 .btn-quiet:hover { background: var(--ink); color: var(--paper); }
 
@@ -431,7 +428,6 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 /* ---------- Dark theme, white buttons ---------- */
 /* Every main action is the page's ink: white on the dark sheet, black on the light one. Marigold is never a button. */
 .btn-accent, .btn-accent:hover { background: var(--ink); color: var(--paper); }
-.hero-actions .btn-accent:hover { box-shadow: 4px 4px 0 var(--accent); }
 .btn-primary, .btn-accent, #agent-app .ns-send, #agent-app #ns-apply, #agent-app #ns-connect-otari, #agent-app #ns-connect-openrouter { font-weight: 700; }
 #agent-app .ns-consent-actions button:not(.ghost) { background: var(--ink); color: var(--paper); }
 #agent-app .ns-msg.user { background: var(--ink); color: var(--paper); }
@@ -440,7 +436,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 [data-theme="dark"] .hero { background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--n2) 70%, transparent), transparent 70%); }
 [data-theme="dark"] .rcpt, [data-theme="dark"] .privacy, [data-theme="dark"] .winner { box-shadow: 0 24px 60px -20px var(--paper), 0 0 0 1px var(--n2); }
 [data-theme="dark"] .winner { border-color: var(--n5); }
-.theme-toggle { width: 36px; height: 36px; display: inline-grid; place-items: center; padding: 0; background: transparent; border: 1px solid var(--n3); color: var(--muted); cursor: pointer; transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.theme-toggle { width: 36px; height: 36px; display: inline-grid; place-items: center; padding: 0; background: transparent; border: 1px solid var(--n3); color: var(--muted); cursor: pointer; }
 .theme-toggle:hover { color: var(--ink); border-color: var(--ink); }
 .theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .theme-toggle svg { width: 16px; height: 16px; }
@@ -538,7 +534,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 .rcpt-head { border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0; }
 .tracker, .seg { border-radius: var(--radius); border-color: var(--line); }
 .tagn, .av, .winner-badges .pill, .badge-save, .theme-toggle, .clock, .clock-toggle { border-radius: var(--radius-sm); }
-.hero-actions .btn-accent:hover, .btn-primary:hover, .btn-accent:hover { translate: none; box-shadow: none; background: var(--n8); color: var(--paper); }
+.hero-actions .btn-accent:hover, .btn-primary:hover, .btn-accent:hover { background: var(--n8); color: var(--paper); }
 .cta .hero-actions .btn-accent:hover { background: var(--ink); opacity: 0.86; }
 textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(--n6); outline: 2px solid var(--ink); outline-offset: 2px; }
 .badge-save { rotate: none; }
@@ -564,21 +560,8 @@ textarea:focus, input:focus, select:focus { box-shadow: none; border-color: var(
 .timeline-track { border-radius: var(--radius-sm); }
 
 
-/* The theme opens in a circle from its button. */
-.is-theming::view-transition-old(root), .is-theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-.is-theming::view-transition-new(root) { animation: theme-open 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-@keyframes theme-open { from { clip-path: circle(0 at var(--tx, 100%) var(--ty, 0)); } to { clip-path: circle(150vmax at var(--tx, 100%) var(--ty, 0)); } }
-.theme-toggle svg { transition: rotate 0.5s var(--ease); }
 [data-theme="light"] .theme-toggle svg { rotate: 180deg; }
 
-/* Presses feel like presses; the example list shows it is being written. */
-.btn, .chip-button, .theme-toggle, .clock-toggle { transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), scale 0.16s var(--ease), opacity 0.2s var(--ease); }
-.btn:active, .chip-button:active, .theme-toggle:active, .clock-toggle:active { transform: none; scale: 0.97; }
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle svg { transition: none; }
-  .btn:active, .chip-button:active, .theme-toggle:active, .clock-toggle:active { scale: none; }
-}
 
 
 /* The 60-second key guide in the assistant section. */
@@ -712,7 +695,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 /* Buttons: teal pills; the second action is an outlined pill; text links carry a small chevron. */
 .btn, .btn-primary, .btn-accent, .btn-quiet, .assistant-review button { border-radius: var(--radius-full); font-family: var(--font-body); font-size: 1.0625rem; font-weight: 400; letter-spacing: -0.012em; text-transform: none; padding: 11px 22px; }
 .btn-sm { padding: 7px 16px; font-size: var(--fs-14); }
-.btn-primary, .btn-accent, .btn-primary:hover, .btn-accent:hover, .hero-actions .btn-accent:hover, .cta .hero-actions .btn-accent:hover, .assistant-review button { background: var(--action); color: var(--on-action); border-color: transparent; box-shadow: none; translate: none; opacity: 1; }
+.btn-primary, .btn-accent, .btn-primary:hover, .btn-accent:hover, .hero-actions .btn-accent:hover, .cta .hero-actions .btn-accent:hover, .assistant-review button { background: var(--action); color: var(--on-action); border-color: transparent; opacity: 1; }
 .btn-primary:hover, .btn-accent:hover, .hero-actions .btn-accent:hover, .cta .hero-actions .btn-accent:hover { background: var(--action-deep); }
 .btn-quiet, .voice-mic, .voice-choice, .chip-button, .assistant-review .assistant-decline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
 .btn-quiet:hover, .voice-mic:hover, .voice-choice:hover, .chip-button:hover { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
@@ -954,8 +937,8 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
    320 ms plus a stagger of at most 160 ms. Inside a block, small parts may follow in a short sequence
    (each part 600 ms or less, the whole sequence over inside 2 s); every one uses fill-mode "backwards", so
    when it ends the part is simply in its normal style. Nothing is tied to the scroll position. */
-.has-reveal .reveal { opacity: 0; translate: 0 12px; }
-.has-reveal .reveal.is-in { opacity: 1; translate: none; transition: opacity 320ms var(--ease) var(--d, 0ms), translate 320ms var(--ease) var(--d, 0ms); }
+.has-reveal .reveal { opacity: 0; translate: 0 8px; }
+.has-reveal .reveal.is-in { opacity: 1; translate: none; transition: opacity 320ms var(--ease-enter) var(--d, 0ms), translate 320ms var(--ease-enter) var(--d, 0ms); }
 @media (prefers-reduced-motion: reduce) { .has-reveal .reveal, .has-reveal .reveal.is-in { opacity: 1; translate: none; transition: none; } }
 
 /* ---------- The hero, standing still: the sentence, what to do, then the lane at full width ---------- */
@@ -1108,7 +1091,7 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 
 .hero-shops { position: absolute; left: 35.8%; top: 14px; width: 28.4%; display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
 .hero-shop { display: flex; align-items: center; gap: 14px; width: 100%; height: 100px; padding: 10px 20px 10px 10px; border: 0; border-radius: var(--r-24); background: var(--card); color: var(--ink); box-shadow: var(--shadow-2); font: inherit; text-align: left; cursor: pointer;
-  transition: translate var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard); }
+  transition: translate var(--dur-quick) var(--ease-standard), scale var(--dur-lift) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard); }
 .hero-shop:hover { translate: 0 -2px; box-shadow: var(--shadow-3); }
 .hero-shop:active { translate: 0 0; }
 .hero-shop:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
@@ -1168,7 +1151,7 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 .air-item::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--shop); }
 .air-price { padding: 6px 13px; border-radius: var(--radius-full); background: var(--card); color: var(--ink); font-size: var(--fs-22); font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; box-shadow: var(--shadow-3); }
 /* "Play again" (made by hero-story.js): a quiet pill under the best basket. */
-.hero-again { position: absolute; left: 72.2%; top: 324px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px 7px 10px; border: 0; border-radius: var(--radius-full); background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 500 var(--fs-14)/1 var(--font-body); cursor: pointer; transition: background var(--dur-quick) var(--ease-standard), opacity var(--dur-smooth) var(--ease-standard); }
+.hero-again { position: absolute; left: 72.2%; top: 324px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px 7px 10px; border: 0; border-radius: var(--radius-full); background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 500 var(--fs-14)/1 var(--font-body); cursor: pointer; }
 .hero-stage.is-telling .hero-again { opacity: 0; pointer-events: none; }
 .hero-again:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
 .hero-again:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }

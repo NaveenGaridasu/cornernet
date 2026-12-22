@@ -118,15 +118,13 @@ function themeToggle() {
     try { localStorage.setItem("cornernet.theme", root.dataset.theme); } catch { /* private mode: the choice lasts for this visit */ }
     label();
   };
-  button.addEventListener("click", () => {
-    // Where it can, the new theme opens in a circle from the button itself.
-    if (typeof document.startViewTransition !== "function" || Motion.reduced()) { flip(); return; }
-    const r = button.getBoundingClientRect();
-    root.style.setProperty("--tx", `${Math.round(r.left + r.width / 2)}px`);
-    root.style.setProperty("--ty", `${Math.round(r.top + r.height / 2)}px`);
-    root.classList.add("is-theming");
-    document.startViewTransition(flip).finished.finally(() => root.classList.remove("is-theming"));
-  });
+  button.addEventListener("click", () => Motion.crossfade(flip, null, "is-theming"));
+}
+
+/** Under a mouse, the pictures on the old-way tiles and the shop cards lean a little towards the pointer. */
+function cardDepth() {
+  Motion.parallax(document.querySelector(".problem-grid"), "li", ".problem-art svg");
+  Motion.parallax(byId("partner-list"), ".partner", ".av");
 }
 
 const still = () => !("IntersectionObserver" in window) || Motion.reduced();
@@ -187,6 +185,7 @@ function start() {
   heroShops();
   receiptLinks();
   themeToggle();
+  cardDepth();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

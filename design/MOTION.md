@@ -26,6 +26,12 @@ For anyone adding or changing movement on CornerNet or the shops. The tokens are
 
 Distances: small parts 4-12 px, cards 12-24 px; only a flight goes further.
 
+Small things (in `motion.css`, so every site has them): a button lifts 1 px on a shadow under a mouse (120 ms) and presses to
+0.98 (100 ms), with `translate` and `scale`, never `transform`, so it cannot fight an animation; nothing lifts on touch. A focus
+ring eases in from 4 px further out (150 ms); the ring itself stays each part's own. A section rises 8 px as it arrives. The
+theme changes in one 300 ms cross-fade, and parts do not run their own colour transitions during it. Do not give a colour
+transition to anything that can sit inside a closed `<details>`: it keeps the old theme's colour until it is opened.
+
 | Helper | Does |
 | --- | --- |
 | `Motion.motionOK()` / `reduced()` | may it move? |
@@ -33,7 +39,9 @@ Distances: small parts 4-12 px, cards 12-24 px; only a flight goes further.
 | `Motion.flip(ghost, layer, from, to)` | a shared-element flight on a bent path |
 | `Motion.send(inner, from, to)` | the same across sections of the page; lands at once on a press or key |
 | `Motion.whenSeen(node, moves, done)` | holds animations at their first frame until the node is on screen |
-| `Motion.crossfade(update)` | one same-page View Transition, or a fade where there are none |
+| `Motion.crossfade(update, node, as)` | one same-page View Transition, or a fade where there are none; the page wears class `as` meanwhile |
+| `Motion.parallax(area, card, picture)` | under a mouse, a card's picture leans up to 3 px towards the pointer; never the words, never on touch |
+| `Motion.tick(clock)` | the header clock after a switch between demo and live time |
 | `Motion.bump(node)` | a changed count: 1, 1.15, 1 |
 | `Motion.spring(node, frames)` | `animate` on the spring |
 | `Motion.countTo(node, "₹748")` | the accessible number roll |
@@ -41,4 +49,5 @@ Distances: small parts 4-12 px, cards 12-24 px; only a flight goes further.
 
 Check with `tools/motion-check.mjs` (rules, reduced motion, nothing half-way) and `tools/story-check.mjs` (the hero story
 stopped at set moments, and its frame times) and `tools/app-motion-check.mjs` (flights, consent sheet, asking rows, reveal),
-and `tools/shop-motion-check.mjs` (receipts, hand-off, the shops' cart and order); voice is in `tools/voice-check.mjs`. Record with `tools/motion-review.mjs`.
+and `tools/shop-motion-check.mjs` (receipts, hand-off, the shops' cart and order) and `tools/craft-check.mjs` (buttons, focus
+rings, card pictures, the theme, the clock); voice is in `tools/voice-check.mjs`. Record with `tools/motion-review.mjs`.

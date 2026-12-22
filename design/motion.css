@@ -32,14 +32,37 @@
 /* A cross-fade of the page never takes a press. */
 ::view-transition { pointer-events: none; }
 
-/* Micro-interactions: a press settles, a focus ring arrives. */
-.btn, .chip-button, .hero-shop, .link-arrow { transition-timing-function: var(--ease-standard); }
-.btn:active, .chip-button:active { transform: scale(0.97); transition: transform var(--dur-instant) var(--ease-standard); }
+/* The theme change: the whole page crosses from one set of colours to the other in 300 ms. The parts' own colour
+   transitions stand aside meanwhile, or they would lag behind it. */
+.is-theming::view-transition-old(root), .is-theming::view-transition-new(root) { animation-duration: 300ms; animation-timing-function: var(--ease-standard); }
+.is-theming *, .is-theming *::before, .is-theming *::after { transition: none !important; }
+
+/* Buttons: under a mouse they lift 1 px on a soft shadow (120 ms); a press settles to 0.98 (100 ms). `translate` and
+   `scale` are their own properties, so neither disturbs an animation's transform. The assistant's own buttons only
+   press: their colours never ease, because the ones inside a closed panel would keep the last theme's colours waiting. */
+:root { --dur-lift: 120ms; --shadow-lift: 0 3px 8px -2px rgb(0 0 0 / 0.24); }
+:root :is(.btn, .chip-button, .nav-cta, .hero-again, .clock-toggle, .theme-toggle, .tab, .pack) { transition: translate var(--dur-lift) var(--ease-standard), scale var(--dur-lift) var(--ease-standard), box-shadow var(--dur-lift) var(--ease-standard), background-color var(--dur-lift) var(--ease-standard), color var(--dur-lift) var(--ease-standard), border-color var(--dur-lift) var(--ease-standard), opacity var(--dur-quick) var(--ease-standard); }
+#agent-app button { transition: scale var(--dur-lift) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) {
+  :root :is(.btn, .chip-button, .nav-cta, .hero-again):not(:disabled):hover { translate: 0 -1px; box-shadow: var(--shadow-lift); }
+}
+:root :is(.btn, .chip-button, .nav-cta, .hero-again, .clock-toggle, .theme-toggle, .tab, .pack, .hero-shop):not(:disabled):active,
+#agent-app button:not(:disabled):active { scale: 0.98; translate: none; transition-duration: var(--dur-instant); }
+
+/* A focus ring eases in from 4 px further out. The ring itself is each part's own; a field's glow fades in.
+   No specificity at all, so a part that has an animation of its own keeps it and never replays it. */
+@keyframes cn-focus { from { outline-color: transparent; outline-offset: 6px; } }
+:where(a, button, summary, [tabindex]):where(:focus-visible), :where(.seg input:focus-visible + span) { animation: cn-focus 150ms var(--ease-enter); }
+:where(textarea, select, input:not([type="radio"]):not([type="checkbox"])) { transition: box-shadow var(--dur-lift) var(--ease-standard); }
+
+/* A picture that leans 3 px towards the pointer (Motion.parallax), and back when it leaves. */
+.has-depth { transition: translate var(--dur-base) var(--ease-enter); }
 
 @media (prefers-reduced-motion: reduce) {
   .is-waiting .sc-part, .is-waiting.sc-part { opacity: 1; }
   .is-playing .sc-part, .is-playing.sc-part, .is-playing .sc-part.sc-pop, .is-playing .sc-part.sc-grow { animation: cn-fade 150ms linear backwards; animation-delay: 0ms; }
-  .btn:active, .chip-button:active { transform: none; }
+  :root :is(.btn, .chip-button, .nav-cta, .hero-again, .clock-toggle, .theme-toggle, .tab, .pack, .hero-shop):is(:hover, :active), #agent-app button:active { translate: none !important; scale: none !important; }
+  :focus-visible { animation: none; }
 }
 
 /* The final amount a screen reader finds while the digits roll (Motion.countTo). */
@@ -65,3 +88,4 @@
 [data-motion="reduce"].has-reveal .reveal { opacity: 1; translate: none; }
 [data-motion="reduce"] .is-held, [data-motion="reduce"] .is-held > .basket { opacity: 1; }
 [data-motion="reduce"] .hero-again { display: none; }
+:root[data-motion="reduce"] :is(.btn, .chip-button, .nav-cta, .clock-toggle, .theme-toggle, .tab, .pack, .hero-shop):is(:hover, :active), [data-motion="reduce"] #agent-app button:active { translate: none !important; scale: none !important; }

@@ -636,7 +636,20 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   the next deploy.
 - `tools/shop-motion-check.mjs` (new) covers steps 6 to 8 and the voice check covers step 9; `tools/speech-stand-in.mjs` is shared.
 - Still not run: axe, Lighthouse on this branch, and a real voice (the owner's microphone tests, by Jan 2).
-- Waiting for the owner's look at Tier 2; then Tier 3 if wanted. Motion freeze Jan 4.
+- Owner chose "Build Tier 3". Steps 10 to 14 built the same day, on all four sites (`tools/craft-check.mjs`, take 13):
+  buttons lift 1 px and press to 0.98; focus rings ease in; sections rise 8 px (was 12); a card's picture leans up to 3 px
+  towards a mouse (the old-way tiles, the three shop cards, the shops' products), words never move, nothing on touch; the theme
+  is one 300 ms cross-fade (the 600 ms circle is gone); the clock ticks when it switches between demo and live time.
+- Decisions: the lift uses `translate` and `scale`, not `transform`, so it never fights an animation. The assistant's own
+  buttons press but their colours do not ease: inside the closed Settings panel they kept the light theme's colours after a
+  switch to dark (the dark type audit caught it at 1.01:1). The clock's parts are now made once and only their words change,
+  so its button keeps the keyboard (before, every switch threw the focus away; on the live sites until the next deploy).
+- At rest nothing changed: full-page pictures of CornerNet (both themes) and Green Leaf, desktop and phone, with motion reduced,
+  match the Tier 2 build.
+- Tier 3 checks so far: tests, shop configs, type, site check 48/48, replay, motion (light and dark), craft, and the four
+  end-to-end runs pass. Waiting for a quiet machine (other work had it saturated): perf, story, app-motion and shop-motion
+  (they measure frame times), the voice check (passed 2 of 3 runs under that load) and the take 13 recordings.
+- Still not run: axe, Lighthouse on this branch, a real voice. Nothing merged, deployed or pushed. Motion freeze Jan 4.
 
 ## Next
 

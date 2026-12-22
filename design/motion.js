@@ -174,16 +174,61 @@ export const Motion = {
 
   /**
    * Change the page inside one cross-fade (a same-page View Transition). A browser without them changes at once and
-   * fades `node` in; with motion reduced it just changes. `update` always runs.
+   * fades `node` in; with motion reduced it just changes. `update` always runs. `as` is a class the page wears while
+   * the fade runs, for its own timing; pressing again starts a new fade, and only the last one takes the class off.
    */
-  crossfade(update, node) {
+  crossfade(update, node, as) {
     if (Motion.reduced()) { update(); return; }
+    const root = document.documentElement;
+    if (as) root.classList.add(as);
     if (typeof document.startViewTransition !== "function") {
       update();
       node?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: Motion.dur.base, easing: Motion.ease.enter });
+      if (as) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove(as))); // every part changes in the same frame
       return;
     }
-    document.startViewTransition(update).finished.catch(() => {});
+    const fade = document.startViewTransition(update);
+    Motion.fading = fade;
+    fade.finished.catch(() => {}).then(() => { if (as && Motion.fading === fade) root.classList.remove(as); });
+  },
+
+  /**
+   * Depth under a mouse: the `picture` of the `card` under the pointer leans up to 3 px towards it, and settles back
+   * when the pointer leaves. One listener on `area`, so cards may be redrawn. Never on touch, never with motion reduced.
+   */
+  parallax(area, card, picture, reach = 3) {
+    if (!area || typeof matchMedia !== "function") return;
+    let art = null;
+    let event = null;
+    const rest = () => { if (art) art.style.translate = ""; art = null; event = null; };
+    const lean = () => {
+      if (!event) return;
+      const over = event.target.closest?.(card);
+      const next = over?.querySelector(picture) || null;
+      if (next !== art) { const move = event; rest(); event = move; art = next; art?.classList.add("has-depth"); }
+      if (art) {
+        const r = over.getBoundingClientRect();
+        const at = (v, start, size) => (Math.min(1, Math.max(-1, ((v - start) / size) * 2 - 1)) * reach).toFixed(1);
+        art.style.translate = `${at(event.clientX, r.left, r.width)}px ${at(event.clientY, r.top, r.height)}px`;
+      }
+      event = null;
+    };
+    area.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || Motion.reduced()) return;
+      if (!event) requestAnimationFrame(lean);
+      event = e;
+    });
+    area.addEventListener("pointerleave", rest);
+    document.addEventListener("motionchange", rest);
+  },
+
+  /** The header clock has switched between demo and live time: the new time drops the last 6 px into place, its dot follows. */
+  tick(clock) {
+    const time = clock?.querySelector?.("b");
+    if (!time || Motion.reduced() || typeof time.animate !== "function") return;
+    const swing = { duration: Motion.dur.base, easing: Motion.ease.enter, fill: "backwards" };
+    clock.querySelector(".clock-text").animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], swing);
+    clock.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)", offset: 0.4 }, { transform: "scale(1)" }], { ...swing, delay: 80, pseudoElement: "::before" });
   },
 
   /** Glow a node once (the better-value pack when the smaller one is picked). */
