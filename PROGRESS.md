@@ -738,7 +738,7 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   1684 ms, shops 780 to 880 ms, CLS 0; Add in a shop, longest step 13.9 ms.
 - Not pushed. Still not run: a screen reader, a real voice, a real phone.
 
-### Typeface: Jost on CornerNet (Dec 23, branch design/jost; not merged, not deployed)
+### Typeface: Jost on CornerNet (Dec 23, branch design/jost; owner: "Keep Jost"; not merged, not deployed)
 
 - Owner asked for "the Futura free version". Futura is a paid face with no free version, and the free files on font
   sites are unlicensed copies. Owner chose **Jost** (SIL OFL 1.1, drawn after Futura) for **all CornerNet text**; the
@@ -756,9 +756,12 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   axe 26/26, e2e with type audit and axe: all pass. No sideways scroll or clipped text at 360, 390, 768, 1024, 1440.
   perf-check: CornerNet LCP 1456 ms, CLS 0, shops 764–996 ms. With fonts held back 1.5 s the page shifts 0.012 as
   Jost swaps in (0.002 on live with Fraunces/Inter); the gate is 0.02.
-- Frame-timing checks (story, app-motion) could not be read: another app held this Mac at 3–12% idle all session.
-  Under that load the story check failed the same way on the live site, which passed on a quiet Mac yesterday, so the
-  failures are the machine. **Still to do before a deploy: story-check and app-motion-check on a quiet Mac.**
+- Frame-timing checks, run alone on a quiet Mac (59–80% idle) after the owner's "Keep Jost": story-check passes
+  (longest task 9.4 ms desktop, 9.8 ms phone at 4x CPU slow-down, 0 frames late), app-motion-check passes, shop-motion
+  passes, perf-check CornerNet LCP 1376 ms, shops 696–848 ms, CLS 0. Earlier the same day, with another app holding
+  the Mac at 3–12% idle, story failed on both this build and the unchanged live site; that was the machine.
+- Packaged for a deploy (`package-sites`): CornerNet differs from live in 7 files (three font files, `fonts.css`,
+  `tokens.css`, `index.html`, `styles.css`), each shop in 5 (three font files, `fonts.css`, `tokens.css`).
 - Before/after pictures for the owner: `design/jost-review/` (five desktop, three phone).
 - If deployed: all four zips change (the shops share `fonts.css` and carry the two new files, though they never
   request them). The gallery pictures, cover and walkthrough clip would need retaking from live.
