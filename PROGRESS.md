@@ -774,8 +774,11 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   100 performance, 100 best practices, 100 SEO, **96 accessibility** (was 100).
 - The 96: the two stacked "For agents" links in CornerNet's footer. Jost's letter box is taller than Inter's (22 px at
   14 px type, on a 20.6 px line), so the two links overlapped as touch targets and each was under 24 px. Fixed
-  locally: footer links are inline blocks with 2 px of padding (24.6 px each, no overlap). **Not on live yet: needs
-  one more CornerNet upload (only `styles.css` differs).**
+  with footer links as inline blocks with 2 px of padding (24.6 px each, no overlap).
+- **Footer fix deployed (Dec 23, 15:46; owner: "Yes, deploy").** One CornerNet upload (only `styles.css` differed; the
+  three shops already matched and were not touched), "Success!". Live after it: every file matches the build;
+  site-check 48/48; axe 26/26 with `target-size` on; PageSpeed mobile for CornerNet 100/100/100/100. All four sites
+  are back at 100s. Main is not pushed.
 - Why axe-check had passed it: axe leaves `target-size` (WCAG 2.2) off by default; Lighthouse turns it on.
   `tools/axe-check.mjs` now turns it on too. With it on: live CornerNet fails 8 of its 8 scans on exactly those two
   links, the 18 shop scans pass, and the local build with the fix passes 26/26.
