@@ -912,8 +912,14 @@ Merged and deployed (Dec 23, about 8:10 pm; the owner said "Yes, merge and deplo
   no-key run (48 checks) and the four Stage 1 lines (check 1.0.0, agentic-web 6d14439, no warnings).
 
 Not done, and what it means:
-- Firefox: not run. Playwright's Firefox is not on this Mac (a download, needs the owner's yes). The page's own
-  fallback covers a browser without service workers, and that path is tested in Chromium and WebKit.
+- Firefox: run on Dec 23 night after the owner said "Yes, download Firefox and test it". Playwright's own
+  Firefox 159 build (300 MB in the Playwright cache folder, nothing in the project) with
+  `node tools/e2e-mock.mjs --no-key --browser firefox`. Six runs, all pass: live with the service worker; live with
+  service workers blocked (the page answers); live with Green Leaf declined; live with Daily Bake offline; live with
+  the type and axe audits; the local build. Each time the split is ₹748 with the "Scripted test run" labels and the
+  browser sent nothing to any address but CornerNet and the three shops. Looked at on live at 1300 and 390 px: Jost
+  loads, no sideways scroll, no page or console errors. Nothing needed fixing. Firefox has no speech recognition,
+  so the list shows its "type or paste it" note there, as designed. Not part of the hourly check (Chromium only).
 - Gallery retaken from live on Dec 23 after the deploy (owner: "Yes, retake"). `node tools/gallery.mjs` changed
   three pictures, the ones that show "Who sees what" (its AI line now reads the no-key text):
   `02-list-and-who-sees-what`, `09-on-a-phone`, `parts/phone-3-who-sees-what`. The rest came out identical.

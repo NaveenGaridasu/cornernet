@@ -176,7 +176,7 @@ More browser checks, none of which need a key or change the build:
 ```sh
 node tools/site-check.mjs --env local   # or --env prod: all four sites, partner checks and the ₹748 flow (51 checks)
 node tools/e2e-mock.mjs --no-key        # the flow as a visitor with no key gets it: on the site's own scripted model
-                                        # add --no-worker (no service worker) or --browser webkit
+                                        # add --no-worker (no service worker) or --browser webkit|firefox
 node tools/replay-check.mjs             # records a scripted run, replays it, proves zero requests during playback
 node tools/voice-check.mjs              # the mic controls, with a stand-in for the browser's speech service
 ```
