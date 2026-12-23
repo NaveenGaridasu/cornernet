@@ -23,6 +23,15 @@ export class AssistantMount {
   static GREETING = "Hi! Paste your shopping list (for example \"2kg onion, 1L milk, toor dal 1kg, 6 eggs, bread\"), your PIN area and when you need it. I'll ask each shop that sells something on it, with your OK, and the page works out the cheapest split.";
 
   /**
+   * The first chat message when no key is connected and the scripted test model answers
+   * (scripted-model.js). It must say plainly that no AI is answering.
+   */
+  static SCRIPTED_GREETING = "Hi! No AI key is connected, so CornerNet's scripted test model is answering: a script, not an AI. It can do one thing: work through a shopping list. Press \"Try the example list\" or paste your own list, then type \"get quotes for my list\". It asks each shop with your OK, and the page works out the cheapest split. To use a real AI model, add your key in AI model settings below.";
+
+  /** The status line while the scripted test model answers. */
+  static SCRIPTED_STATUS = "Running on the scripted test model: no AI, no key.";
+
+  /**
    * The confirmation dialog's words for each irreversible action. Name each button after
    * what it does, so that "Cancel" never has two meanings. With no irreversible action,
    * leave this empty.
@@ -57,10 +66,16 @@ export class AssistantMount {
       // runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
-      status.textContent = needsKey
+      // No key, and the manifest names the scripted test model as the default: start it, and say so.
+      if (booted.engine.mockLLM && await AssistantMount.scripted(siteBase, booted.engine)) {
+        status.textContent = AssistantMount.SCRIPTED_STATUS;
+        AssistantMount.greet(AssistantMount.SCRIPTED_GREETING);
+        return booted.engine;
+      }
+      status.textContent = needsKey || booted.engine.mockLLM
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
         : "Assistant connected to this page.";
-      if (!needsKey) {
+      if (!needsKey && !booted.engine.mockLLM) {
         AssistantMount.greet();
       }
       return booted.engine;
@@ -69,6 +84,28 @@ export class AssistantMount {
       status.textContent = "The assistant could not load. You can still use the page directly.";
       console.error("Assistant startup failed", error);
       return null;
+    }
+  }
+
+  /**
+   * Start the scripted test model for a visitor with no key, and label the page: the Best basket,
+   * the data receipt and the privacy panel each say that a script, not an AI, ran this.
+   *
+   * :param siteBase: The folder this site is served from.
+   * :param engine: The runtime engine, for the address its model calls go to.
+   * :return: True when the scripted model's address answers in this browser.
+   */
+  static async scripted(siteBase, engine) {
+    try {
+      const { ScriptedModelClient } = await import("./js/scripted-model-client.js");
+      const how = await ScriptedModelClient.ready(siteBase, engine.top?.llm?.baseUrl);
+      document.documentElement.dataset.model = "scripted";
+      document.documentElement.dataset.modelAnswers = how;
+      BasketPage.page.setScriptedModel(true);
+      return true;
+    } catch (error) {
+      console.error("The scripted test model did not start", error);
+      return false;
     }
   }
 
@@ -126,10 +163,10 @@ export class AssistantMount {
    * Replace the runtime's general first chat message with GREETING. "New chat" keeps the
    * first message, so the greeting stays for the whole visit.
    */
-  static greet() {
+  static greet(text = AssistantMount.GREETING) {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) {
-      first.textContent = AssistantMount.GREETING;
+      first.textContent = text;
     }
   }
 

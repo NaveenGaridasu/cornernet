@@ -1359,3 +1359,6 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
   body:has(.replay-bar) .phone-bar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .phone-bar, .phone-bar.is-away { translate: none; } }
+
+/* The label on the data receipt when the scripted test model ran the agents (no key connected). */
+.receipt-model { margin: var(--s-3) 0 0; }

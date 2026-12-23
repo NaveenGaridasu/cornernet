@@ -35,8 +35,14 @@ Good to know:
   paste it in the same settings for a faster run.
 - The key is saved only in your browser. On OpenRouter's keys page you can set a spending limit on
   it or revoke it at any time.
-- No key? The list, the "who sees what" panel, the shop pages and every price work without one.
-  Only the chat and the cross-shop quotes need the assistant.
+- No key? The agents still run. CornerNet's scripted test model stands in for the AI model: a
+  script, not an AI (`basket/scripted-model.js`). It runs the same agent network, with the same
+  approval cards and the same price re-checks, and it can do one thing: work through a shopping
+  list. Press **Try the example list**, then type **get quotes for my list**. The page says a script
+  is answering on the status line, in the chat, on the best basket and on the data receipt. It runs
+  inside your browser (a service worker answers the address the manifest names,
+  `/scripted-model/v1`), so nothing goes to any AI provider. Add a key and the same page runs on a
+  real model.
 
 ![A seven-step walkthrough: the example list, one approval card, the quotes, the best basket and the shop's cart](basket/media/walkthrough.gif)
 
@@ -165,7 +171,9 @@ node build.mjs                          # back to the real router. Never deploy 
 More browser checks, none of which need a key or change the build:
 
 ```sh
-node tools/site-check.mjs --env local   # or --env prod: all four sites, partner checks and the ₹748 flow (48 checks)
+node tools/site-check.mjs --env local   # or --env prod: all four sites, partner checks and the ₹748 flow (51 checks)
+node tools/e2e-mock.mjs --no-key        # the flow as a visitor with no key gets it: on the site's own scripted model
+                                        # add --no-worker (no service worker) or --browser webkit
 node tools/replay-check.mjs             # records a scripted run, replays it, proves zero requests during playback
 node tools/voice-check.mjs              # the mic controls, with a stand-in for the browser's speech service
 ```

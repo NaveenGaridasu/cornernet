@@ -17,7 +17,15 @@
 // calls from tools/mock_llm.py. The sites, their files and every other visitor are untouched.
 // --no-logs skips the shops' server logs (there are none for a hosted site); the browser's own
 // request list is checked instead. --no-shots saves no screenshots. --axe adds axe-core scans (see below).
-import { chromium } from "playwright";
+//
+// With no key and no test wiring, on the site's own scripted model (basket/scripted-model.js):
+//   node tools/e2e-mock.mjs --basket https://cornernet.pages.dev --no-key --no-logs --no-shots
+// --no-key changes nothing in the browser: the page finds no key, so its manifest sends the chat to the
+// scripted test model that the page's service worker answers. The same flow must reach the same split, the
+// page must say a script is answering (status line, chat, Best basket, receipt), and the browser must send
+// nothing to any address but CornerNet and the three shops. --no-worker blocks service workers, to prove the
+// page answers the same address itself where a browser has none. --browser webkit|firefox picks another engine.
+import * as playwright from "playwright";
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -30,6 +38,11 @@ const DECLINE = arg("--decline", "");
 const DOWN = arg("--down", "");
 const PREFIX = arg("--shots-prefix", "mock");
 const ROUTE_MOCK = arg("--route-mock", "");
+const NO_KEY = process.argv.includes("--no-key");
+const NO_WORKER = process.argv.includes("--no-worker");
+const BROWSER = arg("--browser", "chromium");
+if (NO_KEY && ROUTE_MOCK) { console.log("FAIL --no-key and --route-mock cannot be used together"); process.exit(1); }
+if (!playwright[BROWSER]?.launch) { console.log(`FAIL --browser ${BROWSER}: use chromium, webkit or firefox`); process.exit(1); }
 const NO_LOGS = process.argv.includes("--no-logs");
 const NO_SHOTS = process.argv.includes("--no-shots");
 const SCRIPTED = "https://scripted-model.test/v1";
@@ -53,8 +66,8 @@ async function logLines(file) {
 }
 const fromBasket = (lines, origin) => lines.filter((l) => (l.origin || "") === origin || (l.path || "").startsWith("/bridge"));
 
-const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const browser = await playwright[BROWSER].launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, serviceWorkers: NO_WORKER ? "block" : "allow" });
 if (ROUTE_MOCK) {
   await context.route("**/agent-manifest.json", async (route) => {
     const response = await route.fetch();
@@ -77,15 +90,35 @@ if (ROUTE_MOCK) {
 }
 // Every request this browser makes, by origin, so "nothing before your OK" can be read from the browser too.
 const sent = [];
-context.on("request", (request) => { try { sent.push(new URL(request.url()).origin); } catch { /* not a URL */ } });
+// Chat requests to the site's own scripted model (--no-key), as the browser reports them.
+let modelCalls = 0;
+context.on("request", (request) => {
+  try {
+    const url = new URL(request.url());
+    sent.push(url.origin);
+    if (url.pathname === "/scripted-model/v1/chat/completions") modelCalls += 1;
+  } catch { /* not a URL */ }
+});
 const page = await context.newPage();
 page.on("pageerror", (e) => check(false, `page error: ${e.message}`));
 const before = {};
 for (const id of Object.keys(SHOPS)) before[id] = (await logLines(LOGS[id])).length;
 
 await page.goto(`${BASKET}/`);
-await page.waitForFunction(() => /connected/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 20000 });
-check(true, "assistant booted on the mock router");
+if (NO_KEY) {
+  await page.waitForFunction(() => !/Connecting/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 20000 });
+  const status = (await page.textContent("#assistant-status")).trim();
+  check(status === "Running on the scripted test model: no AI, no key.", `with no key the status line says a script is answering ("${status}")`);
+  const how = await page.evaluate(() => document.documentElement.dataset.modelAnswers);
+  check(how === (NO_WORKER ? "page" : "worker"), `the scripted model's address is answered in this browser by the ${NO_WORKER ? "page (service workers blocked)" : "service worker"} (${how})`);
+  check(/no real model/i.test(await page.textContent("#agent-app .ns-llmbadge")) && /no real model/i.test(await page.textContent("#ns-in-use")), "the chat's badge and its settings line both say no real model is in use");
+  check(/scripted test model is answering: a script, not an AI/.test(await page.textContent("#ns-msgs .ns-msg.bot")), "the first chat message says a script, not an AI, is answering");
+  check(/^No AI key is connected, so the scripted test model is answering\./.test(await page.textContent("#share-provider")), "the privacy panel says no AI provider receives anything while no key is connected");
+  check(await page.evaluate(() => document.querySelector("#receipt-model").hidden), "the receipt carries no label before any shop is contacted");
+} else {
+  await page.waitForFunction(() => /connected/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 20000 });
+  check(true, "assistant booted on the mock router");
+}
 const basketOrigin = new URL(BASKET).origin;
 const shopOrigin = await page.evaluate(async () => Object.fromEntries((await import("/js/partners.js")).PARTNERS.map((p) => [p.id, p.origin])));
 const sentTo = (id) => sent.filter((origin) => origin === shopOrigin[id]).length;
@@ -217,6 +250,18 @@ check(/Best split: ₹\d+/.test(answer) && !/could not be recorded/.test(answer)
 if (DOWN) check(answer.includes(`${SHOPS[DOWN]}: no quote recorded yet, so this basket is built without it.`), `the assistant's answer says ${SHOPS[DOWN]} gave no quote`);
 if (DECLINE) check(answer.includes(`${SHOPS[DECLINE]}: declined by the shopper, so this basket is built without it.`), `the assistant's answer says ${SHOPS[DECLINE]} was declined`);
 
+if (NO_KEY) {
+  const labels = await page.$$eval("#board-winner .winner-badges .pill-scripted", (nodes) => nodes.map((n) => n.textContent));
+  check(labels.length === 1 && labels[0] === "Scripted test run", `the Best basket is labelled "Scripted test run" (${labels.join(", ") || "no label"})`);
+  check(await page.evaluate(() => { const label = document.querySelector("#receipt-model"); return !label.hidden && label.textContent.trim() === "Scripted test run"; }), 'the data receipt is labelled "Scripted test run"');
+  check(answer.trim().endsWith("Scripted test run: no AI wrote this answer. Every figure comes from the shops' own price tools."), "the assistant's answer ends by saying no AI wrote it");
+  const allowed = new Set([basketOrigin, ...Object.values(shopOrigin)]);
+  const elsewhere = [...new Set(sent.filter((origin) => origin !== "null" && !allowed.has(origin)))];
+  check(elsewhere.length === 0, `the browser sent nothing to any address but CornerNet and the three shops (${sent.length} requests${elsewhere.length ? `; also ${elsewhere.join(", ")}` : ""})`);
+  // CornerNet's agent takes at least four steps, and each shop that answers takes two.
+  if (!NO_WORKER) check(modelCalls >= 4 + 2 * expected, `the agents ran on the scripted model at CornerNet's own address (${modelCalls} chat requests to /scripted-model/v1)`);
+}
+
 // Screenshots: the board and the chat with the agents panel.
 // --type-audit: the finished board, assistant and receipt keep the type rules (14 px, sans labels, 4.5:1) in both themes.
 if (process.argv.includes("--type-audit")) {
@@ -256,6 +301,18 @@ if (baskets[0]?.link) {
   if (AXE) { await shopPage.waitForTimeout(1200); await axe(shopPage, "a shop's cart filled by a hand-off link"); }
   if (!NO_SHOTS) await shopPage.locator("#cart").screenshot({ path: path.join(ROOT, "shots", `${PREFIX}-handoff.png`) });
   await shopPage.close();
+}
+if (NO_KEY) {
+  // Anything that is not a list gets the script's one fixed reply, and no shop is contacted for it.
+  const contactsBefore = await page.$$eval("#receipt-list li", (nodes) => nodes.length);
+  const shopRequests = Object.keys(SHOPS).map(sentTo).join(",");
+  await page.fill("#ns-input", "What will the shops see about me if I ask you?");
+  await page.press("#ns-input", "Enter");
+  await page.waitForFunction(() => /scripted test model, not an AI/.test([...document.querySelectorAll("#ns-msgs .ns-msg.bot")].pop()?.textContent || ""), null, { timeout: 20000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector(".ns-inputbar")?.dataset.turnActive === "false", null, { timeout: 20000 }).catch(() => {});
+  const reply = (await page.locator("#ns-msgs .ns-msg.bot").last().textContent()).trim();
+  check(reply.startsWith("I'm CornerNet's scripted test model, not an AI, so I can do one thing: work through a shopping list."), `a question gets the script's fixed reply (${reply.slice(0, 60)}…)`);
+  check(await page.$$eval("#receipt-list li", (nodes) => nodes.length) === contactsBefore && Object.keys(SHOPS).map(sentTo).join(",") === shopRequests, "that question contacted no shop");
 }
 await browser.close();
 if (axeNotes.length) { console.log("\naxe, not failing the check:"); for (const note of [...new Set(axeNotes)]) console.log(`     ${note.slice(0, 420)}`); }

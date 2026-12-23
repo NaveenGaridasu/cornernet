@@ -49,8 +49,19 @@ try {
     // Never pack a test build: the manifest must name a real router and no local address.
     const manifest = await readFile(path.join(dir, "agent-manifest.json"), "utf8");
     const partners = await readFile(path.join(dir, "js/partners.js"), "utf8").catch(() => "");
-    if (/127\.0\.0\.1|localhost|\[::1\]|scripted-model|publisher_funded/.test(manifest + partners)) {
+    if (/127\.0\.0\.1|localhost|\[::1\]|scripted-model\.test|publisher_funded/.test(manifest + partners)) {
       console.error(`${id}: the build names a local or test address. Not packed.`);
+      failed = true;
+      continue;
+    }
+    // A visitor's key goes to the real router on every site. Only CornerNet has a no-key default: its own
+    // scripted test model, marked as one (mock: true). Anything else is not packed.
+    const router = JSON.parse(manifest).llm_router || {};
+    const wanted = id === "cornernet"
+      ? { base_url: "/scripted-model/v1", mock: true, byok_router: "https://api.otari.ai/api/v1" }
+      : { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" };
+    if (JSON.stringify(router) !== JSON.stringify(wanted)) {
+      console.error(`${id}: llm_router is ${JSON.stringify(router)}, expected ${JSON.stringify(wanted)}. Not packed.`);
       failed = true;
       continue;
     }

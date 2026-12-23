@@ -825,29 +825,86 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   all 52 checks pass, and its log shows the four Stage 1 lines (check 1.0.0, agentic-web 6d14439, no warnings).
   From now on the hourly run includes the judges' script.
 
-### Proposed, not started: a no-key fallback that runs the agent network (Dec 23; waiting for the owner's decision)
+### No-key fallback that runs the agent network (Dec 23; built on branch `feature/no-key-fallback`, not merged, not deployed)
 
-- Why: the Dec 17 FAQ allows a no-key demo only if it "must still run the agent network instructions", with the
-  fallback script "behind the base URL listed in the manifest". CornerNet has none today (see above). It is optional.
-- What was read to plan it: the runtime already runs a network with no key when the manifest says `mock: true`
-  (it calls `llm_router.base_url` with no key, labels the chat "MOCK LLM, no real model", and moves to
-  `byok_router` as soon as a visitor adds a key). The test builds have used this keyless path with
-  `tools/mock_llm.py` since Dec 10, so the runtime side is proven; shops called from CornerNet run on the same
-  router. The judges' script reads `mock: true` with an https or same-site `base_url` as PASS with an INFO, and
-  still tests such a site on the key path (to be confirmed by a run before any deploy).
-- Recommended shape (A): port the 216-line scripted test model to one JS module; serve it from a service worker
-  on CornerNet's own address (for example `/demo-model/v1`), so nothing leaves the browser and "CornerNet has no
-  server" stays true; manifest `base_url` → that address, `mock: true`, `byok_router` unchanged; clear
-  "scripted test model" labels (copy needs the owner's OK); CornerNet only, shops stay key-only.
-- Other shapes: (B) the same module in a hosted Cloudflare Worker (a real address, but the list then goes to a
-  server CornerNet runs: privacy copy must change, new account resource); (C) a real model the owner pays for
-  through a proxy (`publisher_funded`): cost, abuse limits, same privacy change.
-- Gates if built: judges' script PASS with no WARN on the local build and after deploy; keyless example run gives
-  the ₹748 split in Chromium, WebKit and Firefox with no request to any origin but the four sites; key path
-  unchanged; label visible start to end; axe, motion, replay, voice, PageSpeed unchanged; the service worker
-  handles only that one address and caches nothing; cut cleanly if not passing by Jan 5.
-- This also needs the owner's OK to put `mock: true` in the live manifest (the standing rule is "never deploy a
-  mock-router build"; this is a different, labelled thing, but it is the owner's rule to relax).
+Why: the Dec 17 FAQ allows a no-key demo only if it "must still run the agent network instructions", with the
+fallback script "behind the base URL listed in the manifest". CornerNet had none. The owner said "Yes, plan it",
+then "Yes, build it" (on a branch, for review).
+
+What a visitor with no key gets now (local build):
+- The status line says "Running on the scripted test model: no AI, no key." The runtime's own badge says
+  "MOCK LLM, no real model" and its settings line says "In use: the demo mock, no real model".
+- The first chat message says a script, not an AI, is answering, and what it can do.
+- "Try the example list", then "get quotes for my list" runs the real agent network: three approval cards, each
+  shop's assistant run in the browser, three quotes re-checked with each shop's own tool, the ₹748 split.
+- The Best basket and the data receipt carry a "Scripted test run" label; the answer ends with "Scripted test
+  run: no AI wrote this answer. Every figure comes from the shops' own price tools."; the downloaded receipt
+  names the model; the privacy panel says no AI provider receives anything while no key is connected.
+- Anything that is not a list or a request for quotes gets one fixed reply and no shop is contacted.
+- Add a key and the page reloads onto the real router, as before. Nothing about the key path changed.
+
+How it is built:
+- `basket/scripted-model.js`: the scripted model, one plain script (the service worker, the page and the tests
+  load the same file). It ports `tools/mock_llm.py`; four differences, each on purpose and each tested: a closing
+  line saying a script wrote the answer; a substitution helper that restates what the shops reported (the Python
+  one has a fixed coriander sentence that is only right for the example list); it reads a shop's wrapped answer
+  as JSON; a fixed reply to anything that is not a list. It has no `--misread`.
+- `basket/scripted-model-sw.js`: a service worker that answers `/scripted-model/v1` on CornerNet's own address
+  and nothing else. No cache, no storage, no request of its own. Nothing goes to any server, so "CornerNet has
+  no server" stays true.
+- `basket/js/scripted-model-client.js`: registers the worker, waits for it, then proves the address answers with
+  one request. Where a browser gives the page no service worker (blocked, some private windows, a forced
+  reload), the page answers the same address with the same script.
+- `basket/agent-manifest.json`: `llm_router` is now `base_url: "/scripted-model/v1"`, `mock: true`,
+  `byok_router` unchanged (Otari). Shops unchanged: key only.
+- `basket/site.js`, `basket/js/basket-page.js`, `basket/index.html`, `basket/styles.css`: the labels above.
+- The runtime is untouched. Only CornerNet's files change (8 files differ from live; the three shops match live).
+
+New copy, all for the owner to approve before any deploy (proposed in the plan, built as proposed):
+- Status line: "Running on the scripted test model: no AI, no key."
+- Label: "Scripted test run" (Best basket, data receipt).
+- Answer's last line, the first chat message, the fixed reply and the privacy panel's no-key line: see
+  `ScriptedModel.NOTE`, `AssistantMount.SCRIPTED_GREETING`, `ScriptedModel.ONLY`, `BasketPage.SCRIPTED_PROVIDER`.
+- Not changed, owner may want to: the "Try it in 60 seconds" card still only describes connecting a key.
+
+Checks (all on the local build, Dec 23 night):
+- Unit tests: CornerNet 97 → 109 (12 new in `basket/tests/scripted-model.test.mjs`): every step of two recorded
+  runs matches the Python model (fixtures recorded by `tools/scripted-model-fixtures.mjs`); every rupee amount
+  in the answer is in a tool result; the helper only restates; the worker answers only its own address.
+- `tools/e2e-mock.mjs --no-key` (new): 48 checks pass in Chromium and WebKit, with the service worker and with
+  service workers blocked (`--no-worker`), with a shop declined and with a shop offline. The browser sent
+  nothing to any address but CornerNet and the three shops.
+- The old path (`--route-mock`, Python model) still passes, with the type and axe audits; the no-key path
+  passes the same audits.
+- The judges' Stage 1 script on the local build: PASS, exit 0. M4 says "Default router: /scripted-model/v1" with
+  an INFO that the router may answer from a script; P1 still passes on the key path (9 model requests for
+  api.otari.ai). The one WARN is S2 "uses http on this computer", which every local run has.
+  Full output: `conformance/cornernet-local-no-key-2026-12-23.txt`.
+- `tools/site-check.mjs --env local --conformance …`: 55 of 55 (was 52): the manifest check now expects the
+  scripted default on CornerNet and a real router on the shops; two new checks that the two script files on
+  the site are the repo's; one new no-key run. Against today's live site the three new CornerNet checks fail,
+  as they should: live has no scripted model yet. So at release: deploy CornerNet first, push second.
+- `tools/package-sites.mjs` now refuses any `llm_router` but the two expected ones.
+- check-shops, type-check, voice-check, replay-check, motion-check (both themes), axe-check 26/26, perf-check
+  (CornerNet LCP 1384 ms, CLS 0, TBT 0), story-check, app-motion-check, shop-motion-check: pass. craft-check:
+  pass on the third run at 62% idle (two earlier runs at 52–57% idle each failed one hover timing, a different
+  button each time, one of them on a shop page this change does not touch).
+
+Not done, and what it means:
+- Firefox: not run. Playwright's Firefox is not on this Mac (a download, needs the owner's yes). The page's own
+  fallback covers a browser without service workers, and that path is tested in Chromium and WebKit.
+- The judges' script on the deployed site: only possible after a deploy. It is the first check to run then.
+- PageSpeed on live, gallery pictures and the walkthrough clip: after a deploy. The no-key state on the page
+  looks different now (status line, first message, badge), so the gallery needs a retake.
+- A tool that fetches `/scripted-model/v1/chat/completions` directly, outside a browser, gets Cloudflare's 405:
+  the address only answers inside a browser. This is the known cost of keeping CornerNet serverless.
+- A real run with a key (P2) is still the owner's to do, as before.
+- Review pictures (local build, so the agents panel shows local addresses): `design/no-key-review/`.
+
+Owner's rule touched: "Never upload or deploy a `--mock-router` build" still stands and is still enforced
+(`--mock-router` builds are refused by the packing guard). Deploying this branch would put `mock: true` in the
+live manifest for the first time: the labelled scripted model, not the test router. That needs the owner's
+explicit yes.
 
 ## Next
 

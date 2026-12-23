@@ -16,6 +16,8 @@
 //      live CornerNet page and runs the whole flow (three consent cards, three quotes re-checked
 //      with each shop's own tool, the split, the hand-off link) with the scripted test model
 //      (tools/mock_llm.py). The scripted model is wired in for that one test browser only.
+//      Then the same flow with nothing wired in, as a visitor with no key gets it: the page runs on
+//      the scripted model CornerNet serves itself (basket/scripted-model.js), and says so;
 //   6. with --conformance <agentic-web folder>: the challenge's Stage 1 script, conformance/check_site.mjs,
 //      gives PASS for each site. Judges run the same script on the submitted URL. It needs a copy of the
 //      agentic-web repo that has the conformance folder (added upstream on Dec 12) and Chrome. No key is
@@ -37,6 +39,9 @@ const AGENTIC_WEB = process.env.AGENTIC_WEB || path.resolve(ROOT, "../agentic-we
 const CHECK_PARTNER = path.join(AGENTIC_WEB, "skills/agentify-website/scripts/check_partner.mjs");
 const CONFORMANCE = arg("--conformance", "");
 const CHECK_SITE = CONFORMANCE ? path.join(path.resolve(CONFORMANCE), "conformance/check_site.mjs") : "";
+// A visitor's key goes here on every site. CornerNet's no-key default is its own scripted test model.
+const REAL_ROUTER = "https://api.otari.ai/api/v1";
+const SCRIPTED_MODEL = "/scripted-model/v1";
 const SITES = {
   cornernet: { name: "CornerNet", marker: "CornerNet" },
   ravi: { name: "Ravi Kirana Stores", marker: "Ravi Kirana Stores" },
@@ -131,7 +136,15 @@ for (const [id, site] of Object.entries(SITES)) {
       if (file === "agent-manifest.json") {
         networkFile = String(data.networks?.[0]?.hocon || "").replace(/^\.\//, "");
         bridge = String(data.actions?.bridge || "").replace(/^\.\//, "");
-        note(!/127\.0\.0\.1|localhost|scripted-model|\[::1\]/.test(JSON.stringify(data.llm_router || {})) || ENV !== "prod", id, "the manifest points at a real router, not a test one", data.llm_router?.base_url);
+        // CornerNet's no-key default is its own scripted test model, labelled as one (mock: true); a visitor's
+        // key goes to the real router. The shops have no such default. A test build names a local model.
+        const router = data.llm_router || {};
+        const real = router.byok_router === REAL_ROUTER && !router.publisher_funded;
+        if (id === "cornernet") {
+          note((real && router.base_url === SCRIPTED_MODEL && router.mock === true) || ENV !== "prod", id, "the manifest's no-key default is the site's own scripted test model, marked as one, and a visitor's key goes to a real router", `${router.base_url}, mock ${router.mock}, key to ${router.byok_router}`);
+        } else {
+          note((real && router.base_url === REAL_ROUTER && router.mock === false) || ENV !== "prod", id, "the manifest points at a real router, not a test one", router.base_url);
+        }
       }
     } catch (error) {
       note(false, id, `${name} parses`, error.message);
@@ -144,6 +157,21 @@ for (const [id, site] of Object.entries(SITES)) {
     } catch (error) {
       note(false, id, "the action bridge page loads", error.message);
     }
+  }
+}
+
+// 3b. The scripted test model that answers a visitor with no key: the two files CornerNet serves are the
+// ones in this repo, byte for byte, and are served as scripts (a service worker must be).
+for (const file of ["scripted-model.js", "scripted-model-sw.js"]) {
+  const what = `${file} is served as a script and is the one in this repo`;
+  try {
+    const response = await get(`${caller}/${file}`);
+    const live = await response.text();
+    const ours = await readFile(path.join(ROOT, "basket", file), "utf8");
+    const type = response.headers.get("content-type") || "";
+    note(response.status === 200 && /javascript/.test(type) && live === ours, "cornernet", what, response.status !== 200 ? `HTTP ${response.status}` : !/javascript/.test(type) ? `content type ${type}` : live === ours ? `${live.length} bytes` : "the site's copy differs from basket/ in this repo");
+  } catch (error) {
+    note(false, "cornernet", what, error.message);
   }
 }
 
@@ -177,6 +205,15 @@ if (FLOW) {
   const passed = lines.filter((line) => line.startsWith("ok  ")).length;
   const failed = lines.filter((line) => line.startsWith("FAIL")).map((line) => line.slice(5));
   note(flow.code === 0, "cornernet", "the example list gives the hand-checked ₹748 split, end to end with the scripted model", flow.code === 0 ? `${passed} checks` : failed.slice(0, 4).join("; ") || lines.filter(Boolean).slice(-2).join(" | ").slice(0, 300));
+  // 5b. The same flow as a visitor with no key sees it: nothing is wired in, so the page runs its agents on
+  // the site's own scripted test model, must say so, and must send nothing beyond CornerNet and the shops.
+  let keyless = { code: 1, out: "not run" };
+  for (let attempt = 1; attempt <= 2 && keyless.code !== 0; attempt += 1) {
+    keyless = await run(process.execPath, [path.join(ROOT, "tools/e2e-mock.mjs"), "--basket", caller, "--no-key", "--no-logs", "--no-shots"], { timeoutMs: 300000 });
+  }
+  const keylessLines = keyless.out.split("\n");
+  const keylessFailed = keylessLines.filter((line) => line.startsWith("FAIL")).map((line) => line.slice(5));
+  note(keyless.code === 0, "cornernet", "with no key the page runs its agents on the site's own scripted model, says so, and reaches the ₹748 split", keyless.code === 0 ? `${keylessLines.filter((line) => line.startsWith("ok  ")).length} checks` : keylessFailed.slice(0, 4).join("; ") || keylessLines.filter(Boolean).slice(-2).join(" | ").slice(0, 300));
 }
 
 // 6. The challenge's Stage 1 conformance script, the one judges run, for each site.

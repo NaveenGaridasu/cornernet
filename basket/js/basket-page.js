@@ -74,6 +74,10 @@ function byId(id) {
 export class BasketPage {
   static page = null;
   static EXAMPLE = "toor dal 1kg, rice 5kg, onion 2kg, tomato 1kg, potato 1kg, coriander 1 bunch, milk 1L, 6 eggs, bread";
+  /** The label on the Best basket and the data receipt when the scripted test model ran the agents. */
+  static SCRIPTED_LABEL = "Scripted test run";
+  /** The privacy panel's line about the AI model while no key is connected. */
+  static SCRIPTED_PROVIDER = "No AI key is connected, so the scripted test model is answering. It runs inside this browser and sends nothing to any AI provider. Each shop still gets only what its approval card shows. If you add an AI key, that AI provider receives what the assistant reads: your list, your PIN code and the shops' quotes. CornerNet itself has no server and keeps nothing.";
 
   constructor() {
     this.seenRows = new Set();
@@ -88,6 +92,8 @@ export class BasketPage {
     this.version = 0;
     // Set by site.js once the runtime is up: re-checks quotes with the shops' own tools.
     this.verifier = null;
+    // True while no key is connected and the scripted test model answers (set by site.js).
+    this.scriptedModel = false;
     this.now = undefined;
     // Item codes whose chips have already popped in, so a re-render does not replay it.
     this.popped = new Set();
@@ -251,6 +257,16 @@ export class BasketPage {
     return { ok: true, version: this.version };
   }
 
+  /**
+   * Say whether the scripted test model is answering (no key connected). The Best basket, the data
+   * receipt and the privacy panel then say so. Called by site.js once the assistant has started.
+   */
+  setScriptedModel(on) {
+    this.scriptedModel = Boolean(on);
+    this.renderSharing();
+    this.renderReceipt();
+  }
+
   /** Add a line to the data receipt: who was contacted, with what. */
   logContact(entry) {
     this.contacts.push({ at: new Date().toISOString().slice(11, 19), ...entry });
@@ -398,7 +414,7 @@ export class BasketPage {
     byId("share-list").replaceChildren(...sharing.shared.map((line) => el("li", null, line)));
     byId("keep-list").replaceChildren(...sharing.keptFromShops.map((line) => el("li", null, line)));
     const provider = byId("share-provider");
-    if (provider) provider.textContent = sharing.aiProvider;
+    if (provider) provider.textContent = this.scriptedModel ? BasketPage.SCRIPTED_PROVIDER : sharing.aiProvider;
   }
 
   /** A shop's item count. While items are on their way it shows those that have landed; a screen reader gets the count. */
@@ -669,6 +685,8 @@ export class BasketPage {
       const save = el("span", "badge-save", `${c.saving} less on the same ${c.like.items} item${c.like.items === 1 ? "" : "s"}`);
       badges.append(save);
     }
+    // A run on the scripted test model says so on the answer itself (a replayed run carries its own label).
+    if (this.scriptedModel && document.documentElement.dataset.replay !== "on") badges.append(el("span", "pill pill-neutral pill-scripted", BasketPage.SCRIPTED_LABEL));
     if (c.feesAvoidedPaise) badges.append(el("span", "pill pill-success", `${c.feesAvoided} in fees avoided`));
     if (best.substitutions.length) badges.append(el("span", "pill pill-info", best.substitutions.join("; ")));
     if (!best.meetsNeedBy && this.settings.needBy) badges.append(el("span", "pill pill-danger", `Misses your ${clock12(this.settings.needBy)}`));
@@ -847,6 +865,8 @@ export class BasketPage {
     const list = byId("receipt-list");
     const download = byId("receipt-download");
     if (download) download.hidden = !this.contacts.length;
+    const label = byId("receipt-model");
+    if (label) label.hidden = !(this.scriptedModel && this.contacts.length);
     if (!this.contacts.length) {
       const empty = el("li", "empty");
       empty.append(el("b", null, "No shop has been contacted yet."), el("span", "small", "Each contact appears here with the exact text sent, like a bank statement."));
@@ -886,6 +906,7 @@ export class BasketPage {
   static downloadReceipt() {
     const page = BasketPage.page;
     const data = { site: "CornerNet", clock: DemoClock.stamp(), contacts: page.contacts, quotes: page.getState().quotes };
+    if (page.scriptedModel) data.model = "CornerNet's scripted test model: a script, not an AI, and no key";
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
