@@ -2,9 +2,16 @@
    Variable fonts, Latin subset plus the rupee sign, served as woff2 with font-display: swap.
    Inter keeps both axes (opsz 14–32, wght 100–900) so headings get the display cut.
    Bricolage Grotesque is CornerNet's display face: its 96 pt optical size, width 75–100, weight
-   200–800. Geist Mono sets the drafting labels the same on every machine. */
+   200–800. Geist Mono sets the drafting labels the same on every machine.
+   Jost (owner's choice, Dec 23: the free face closest to Futura) sets all of CornerNet's words. It is the Latin cut
+   from @fontsource-variable/jost 5.3.1 and has no rupee sign, arrow or tick: those three come from Inter, the next
+   face in CornerNet's stack. Jost's small letters are 11% shorter than Inter's at the same size (x-height 0.46 against
+   0.52), so it is drawn 5% larger: small print keeps its size, and its capitals and figures (0.735) meet Inter's
+   rupee sign (0.728). */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/Inter.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/Inter-Italic.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-style: normal; font-weight: 100 900; font-display: swap; size-adjust: 105%; src: url("fonts/Jost.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-style: italic; font-weight: 100 900; font-display: swap; size-adjust: 105%; src: url("fonts/Jost-Italic.woff2") format("woff2"); }
 @font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/Fraunces.woff2") format("woff2"); }
 @font-face { font-family: "Fraunces"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/Fraunces-Italic.woff2") format("woff2"); }
 @font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("fonts/Nunito.woff2") format("woff2"); }

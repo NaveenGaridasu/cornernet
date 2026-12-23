@@ -700,7 +700,7 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
 - Pushed later that night (owner: "Yes, push"): origin = `e861a62`, main only on the remote, Site check green on it.
 - Still not run then: axe, a real voice, a real phone.
 
-### axe (Dec 23; deployed, not pushed)
+### axe (Dec 23; deployed and pushed)
 
 - Owner: "Yes, download axe and run it". `axe-core` 4.14.1 added as a dev dependency (3.3 MB, no install scripts).
 - New `tools/axe-check.mjs` (`npm run axe`): 26 scans without a key. CornerNet as it loads and with the example list
@@ -737,6 +737,31 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   read a hover lift at 0.99 px once while two other checks ran beside it, and passed twice alone); perf, CornerNet LCP
   1684 ms, shops 780 to 880 ms, CLS 0; Add in a shop, longest step 13.9 ms.
 - Not pushed. Still not run: a screen reader, a real voice, a real phone.
+
+### Typeface: Jost on CornerNet (Dec 23, branch design/jost; not merged, not deployed)
+
+- Owner asked for "the Futura free version". Futura is a paid face with no free version, and the free files on font
+  sites are unlicensed copies. Owner chose **Jost** (SIL OFL 1.1, drawn after Futura) for **all CornerNet text**; the
+  three shops keep their own faces.
+- Files: `design/fonts/Jost.woff2` (27 KB) and `Jost-Italic.woff2` (31 KB), the Latin cut from
+  `@fontsource-variable/jost` 5.3.1 (npm, owner's OK for the download), licence in `OFL-Jost.txt`. CornerNet's stacks
+  in `make-tokens.mjs` are now `"Jost", "Inter", …` for body and headings; the preload in `basket/index.html` is
+  Jost + Inter. Fraunces is no longer loaded on CornerNet (Ravi's still uses it).
+- Two things about the face, both handled in `fonts.css`:
+  - Jost's Latin cut has no ₹, → or ✓. They fall through to Inter, which is why Inter stays in the stack and the preload.
+  - Jost's small letters are 11% shorter than Inter's at the same size, so it is drawn at `size-adjust: 105%`: small
+    print keeps its size and Jost's figures (0.735 em) sit level with Inter's ₹ (0.728 em).
+- No copy, number, colour, layout rule or motion changed. Weights and sizes are the ones v2 set.
+- Checks on the branch: tests, shop configs, type-check, site-check 48/48, replay, craft, motion light and dark, voice,
+  axe 26/26, e2e with type audit and axe: all pass. No sideways scroll or clipped text at 360, 390, 768, 1024, 1440.
+  perf-check: CornerNet LCP 1456 ms, CLS 0, shops 764–996 ms. With fonts held back 1.5 s the page shifts 0.012 as
+  Jost swaps in (0.002 on live with Fraunces/Inter); the gate is 0.02.
+- Frame-timing checks (story, app-motion) could not be read: another app held this Mac at 3–12% idle all session.
+  Under that load the story check failed the same way on the live site, which passed on a quiet Mac yesterday, so the
+  failures are the machine. **Still to do before a deploy: story-check and app-motion-check on a quiet Mac.**
+- Before/after pictures for the owner: `design/jost-review/` (five desktop, three phone).
+- If deployed: all four zips change (the shops share `fonts.css` and carry the two new files, though they never
+  request them). The gallery pictures, cover and walkthrough clip would need retaking from live.
 
 ## Next
 

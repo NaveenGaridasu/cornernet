@@ -29,7 +29,8 @@ built site; each page's own `styles.css` holds layout only.
   `--n1`…`--n9` (paper → ink). On CornerNet: `--shop-ravi`, `--shop-greenleaf`, `--shop-dailybake` for avatars.
 - **Semantic (shared):** `--success`, `--warning`, `--danger`, `--info`, each with `-tint` (7% into white) and `-border` (30%).
 - **Type:** `--font-body`, `--font-heading`; `--fs-12`…`--fs-64`; tabular numerals on every price (`.num`, `.price`, `.receipt dd`, …).
-  CornerNet: Inter. Ravi's: Fraunces headings + Inter. Green Leaf: Nunito. Daily Bake: Plus Jakarta Sans.
+  CornerNet: Jost (owner's choice, Dec 23: the open-licensed face closest to Futura; Inter behind it for ₹, → and ✓,
+  which Jost's Latin cut lacks). Ravi's: Fraunces headings + Inter. Green Leaf: Nunito. Daily Bake: Plus Jakarta Sans.
   Fraunces, Nunito and Plus Jakarta Sans are self-hosted under `design/fonts/` (OFL, variable,
   Latin subset plus ₹, woff2, `@font-face` with `font-display: swap` in `fonts.css`; Fraunces has
   SOFT and WONK pinned to 0). Inter is bundled too (both opsz and wght axes kept), so every site renders the same without local fonts.
@@ -38,8 +39,8 @@ built site; each page's own `styles.css` holds layout only.
   and one accent, saffron (`#F2B33D`), for savings and success, used as a surface (pills, bars), never as text.
   The three shops have their colours back on CornerNet (`CN_SHOPS` in `make-tokens.mjs`: terracotta, leaf, berry, each
   with a darker text ink and a tint) for names, dots, chips and drawings; never for prices. Statuses are warm
-  (`CN_SEMANTIC`). The dark theme is "evening" (`DARK`): the same paper turned down, lamps lit. Headlines and big money
-  are in Fraunces, everything else in Inter; no mono type and no set capitals anywhere (`tools/type-check.mjs`).
+  (`CN_SEMANTIC`). The dark theme is "evening" (`DARK`): the same paper turned down, lamps lit. All of CornerNet's
+  words and figures are in Jost (v2 shipped with Fraunces headlines over Inter); no mono type and no set capitals anywhere (`tools/type-check.mjs`).
   Type scale 12/14/16/18/22/28/40/56/80/104, radius 10/16/24/32, three warm layered shadows, motion durations and
   easings as tokens. Icons: `design/icons.js` (24 px grid, 1.75 stroke). Shop fronts: `shopFront()` in
   `basket/js/scenes.js`. Motion: `design/motion.css` and `design/motion.js` (spring, play-once scenes, odometer);

@@ -27,8 +27,8 @@
   --n7: #6C645B;
   --n8: #4B423A;
   --n9: #2A2119;
-  --font-body: "Inter", "Inter Variable", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --font-heading: "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-body: "Jost", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-heading: "Jost", "Inter", "Futura", "Century Gothic", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --radius: 16px;
   --radius-sm: 12px;

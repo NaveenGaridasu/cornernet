@@ -1040,8 +1040,8 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 
 
 /* ---------- v2, "Morning market" (owner's pick, Dec 21; branch design/v2) ----------
-   Warm ivory paper with a faint grain, soft daylight, Fraunces for headlines and big money, Inter for everything
-   else, warm layered shadows, and the three shops in their own colours (names, dots, drawings; never prices).
+   Warm ivory paper with a faint grain, soft daylight, one geometric face (Jost, since Dec 23) for everything,
+   warm layered shadows, and the three shops in their own colours (names, dots, drawings; never prices).
    This layer is last, so it has the final word; the older layers above move into it screen by screen. */
 :root { --radius: var(--r-16); --radius-sm: var(--r-10); --radius-lg: var(--r-24); --radius-xl: var(--r-32); --wrap: var(--grid-max); --pad-section: var(--section); }
 body { background: var(--paper); }
@@ -1051,7 +1051,7 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 [data-theme="dark"]::after { opacity: 0.3; }
 @media print { html::after { display: none; } }
 
-/* Type: Fraunces for the headlines, Inter for the rest. */
+/* Type: Jost throughout since Dec 23 (v2 shipped with Fraunces headlines over Inter); the weights below are unchanged. */
 .hero h1, .split h2, .problems h2, .how h2, .uses h2, .cta h2, #list-heading, #board-heading, #assistant-heading, #receipt-heading { font-family: var(--font-heading); font-weight: 520; letter-spacing: -0.022em; line-height: var(--lh-display); font-optical-sizing: auto; }
 .split h2, .problems h2, .how h2, .uses h2, .cta h2 { font-size: clamp(36px, 4.4vw, var(--fs-56)); }
 #list-heading, #board-heading, #assistant-heading, #receipt-heading { font-size: clamp(32px, 3.4vw, 48px); }

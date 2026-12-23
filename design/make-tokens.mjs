@@ -14,7 +14,7 @@ export const PALETTES = {
   // CornerNet (CN_SHOPS, below) for avatars, dots, chips and drawings; never on prices.
   cornernet: { name: "CornerNet", mood: "Morning market: warm paper, soft daylight", ink: "#2A2119", primary: "#2A2119", accent: "#F2B33D", onAccent: "#2A2119", paper: "#F7F1E6", card: "#FFFCF6", muted: "#6B5E50",
     action: "#2A2119", onAction: "#FFF8EC",
-    fontBody: '"Inter", "Inter Variable", system-ui, -apple-system, "Segoe UI", Arial, sans-serif', fontHeading: '"Fraunces", "Iowan Old Style", "Palatino", Georgia, serif',
+    fontBody: '"Jost", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif', fontHeading: '"Jost", "Inter", "Futura", "Century Gothic", system-ui, sans-serif',
     fontMono: '"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace', radius: 16 },
   ravi: { name: "Ravi Kirana Stores", mood: "Turmeric & terracotta", ink: "#2A1810", primary: "#9C3D24", accent: "#E0A52C", paper: "#FBF5EC", muted: "#6B5446",
     fontBody: '"Inter", "Inter Variable", system-ui, sans-serif', fontHeading: '"Fraunces", "Iowan Old Style", "Palatino", Georgia, serif', radius: 8 },
