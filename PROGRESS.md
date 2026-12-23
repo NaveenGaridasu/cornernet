@@ -927,7 +927,11 @@ Not done, and what it means:
   run, so the frames show what a visitor with no key sees (the scripted first message, "MOCK LLM — no real model",
   "Scripted test run" on the Best basket). It refuses to record unless the split is ₹748 and that label is there.
   Same seven steps, same captions and note, 960×640, about 19 s, 688 KB. README's description of the clip updated.
-  The new clip is in the repo only: the live site still plays the old one until a deploy.
+  Deployed to CornerNet only on Dec 23 night (owner: "Yes, deploy"): the pack showed one file different from live
+  (`media/walkthrough.gif`), Cloudflare said "Success!" with 114/114 files, the live clip is byte-for-byte the
+  repo's and plays under "See a run first", the pack now says "live already matches" on all four, the judges'
+  script gives PASS with no warnings and site-check prod with conformance passes 55/55. PageSpeed and axe were not
+  rerun: only a lazy-loaded picture of the same size changed. Not pushed yet.
 - Pushed Dec 23 about 8:45 pm (owner: "Yes, push"): two commits, authors clean, no private strings; GitHub has
   `main` only, at `f4a8f5c`. Site check run 51365167368 on GitHub: all 55 checks passed, with the no-key run and
   the four Stage 1 lines.
