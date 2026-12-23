@@ -922,6 +922,9 @@ Not done, and what it means:
   the run ends at ₹748 with the "Scripted test run" label on the Best basket and the receipt). They are still
   stand-ins: the final 03, 04, 05 and 07 come from a run with a real key. `SUBMISSION.md` updated to say so.
   The walkthrough clip is not re-recorded.
+- Pushed Dec 23 about 8:45 pm (owner: "Yes, push"): two commits, authors clean, no private strings; GitHub has
+  `main` only, at `f4a8f5c`. Site check run 51365167368 on GitHub: all 55 checks passed, with the no-key run and
+  the four Stage 1 lines.
 - A tool that fetches `/scripted-model/v1/chat/completions` directly, outside a browser, gets Cloudflare's 405:
   the address only answers inside a browser. This is the known cost of keeping CornerNet serverless.
 - A real run with a key (P2) is still the owner's to do, as before.
