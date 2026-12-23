@@ -825,7 +825,7 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   all 52 checks pass, and its log shows the four Stage 1 lines (check 1.0.0, agentic-web 6d14439, no warnings).
   From now on the hourly run includes the judges' script.
 
-### No-key fallback that runs the agent network (Dec 23; built on branch `feature/no-key-fallback`, not merged, not deployed)
+### No-key fallback that runs the agent network (Dec 23; merged into main and deployed to CornerNet; not pushed yet)
 
 Why: the Dec 17 FAQ allows a no-key demo only if it "must still run the agent network instructions", with the
 fallback script "behind the base URL listed in the manifest". CornerNet had none. The owner said "Yes, plan it",
@@ -893,21 +893,36 @@ Checks (all on the local build, Dec 23 night):
   pass on the third run at 62% idle (two earlier runs at 52–57% idle each failed one hover timing, a different
   button each time, one of them on a shop page this change does not touch).
 
+Merged and deployed (Dec 23, about 8:10 pm; the owner said "Yes, merge and deploy"):
+- `main` fast-forwarded to the branch. Only CornerNet was uploaded (114 files; 8 differed from live); the three
+  shops already matched live and were not touched. Cloudflare said "Success!".
+- The judges' Stage 1 script on live CornerNet: PASS, exit 0, 26 pass, 2 info, no warnings. M4: "Default router:
+  /scripted-model/v1" with the INFO that a mock router may answer from a script. P1 passes on the key path.
+  Full output: `conformance/cornernet-no-key-2026-12-23.txt`.
+- `tools/site-check.mjs --env prod --conformance …`: 55 of 55, with the Stage 1 line for all four sites.
+- No-key run on live: passes in Chromium (service worker), in Chromium with service workers blocked (the page
+  answers) and in WebKit. Each time the browser sent nothing to any address but CornerNet and the three shops.
+- axe on live: 26 of 26. `package-sites`: live matches the build on all four sites.
+- PageSpeed mobile, CornerNet: 100 / 100 / 100 / 100 (report 20:19:14).
+- For a few seconds after the upload the service worker file came back as the home page (Cloudflare's edge
+  catching up); seconds later it was served as a script and matched the repo.
+- Not pushed: GitHub's `main` is still at 01e65a4, so the hourly check there still runs the old 52 checks and
+  stays green. After a push it runs the new 55.
+
 Not done, and what it means:
 - Firefox: not run. Playwright's Firefox is not on this Mac (a download, needs the owner's yes). The page's own
   fallback covers a browser without service workers, and that path is tested in Chromium and WebKit.
-- The judges' script on the deployed site: only possible after a deploy. It is the first check to run then.
-- PageSpeed on live, gallery pictures and the walkthrough clip: after a deploy. The no-key state on the page
-  looks different now (status line, first message, badge), so the gallery needs a retake.
+- Gallery pictures and the walkthrough clip: not retaken. The no-key state on the page looks different now
+  (status line, first message, badge), so gallery pictures that show the assistant before a run are out of date.
 - A tool that fetches `/scripted-model/v1/chat/completions` directly, outside a browser, gets Cloudflare's 405:
   the address only answers inside a browser. This is the known cost of keeping CornerNet serverless.
 - A real run with a key (P2) is still the owner's to do, as before.
 - Review pictures (local build, so the agents panel shows local addresses): `design/no-key-review/`.
 
 Owner's rule touched: "Never upload or deploy a `--mock-router` build" still stands and is still enforced
-(`--mock-router` builds are refused by the packing guard). Deploying this branch would put `mock: true` in the
-live manifest for the first time: the labelled scripted model, not the test router. That needs the owner's
-explicit yes.
+(`--mock-router` builds are refused by the packing guard). The live CornerNet manifest now says `mock: true`:
+the labelled scripted model, not the test router. The owner approved that and the new wording with "Yes, merge
+and deploy" on Dec 23.
 
 ## Next
 
