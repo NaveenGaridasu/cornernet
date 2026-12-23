@@ -787,7 +787,7 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   links, the 18 shop scans pass, and the local build with the fix passes 26/26.
 - Gallery and cover retaken from live (01, 02, 09, cover and the three phone parts changed; none shows the footer).
 
-### Stage 1 conformance script and the Dec 17 office-hour FAQ (Dec 23, evening; local, not pushed)
+### Stage 1 conformance script and the Dec 17 office-hour FAQ (Dec 23, evening; pushed)
 
 - **It had not been run before today.** The challenge added `conformance/check_site.mjs` to the agentic-web repo on
   Dec 12 and announced on Dec 18 that judges run it for Stage 1. Our local copy of that repo was still the Dec 8
@@ -819,8 +819,11 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   with a bare environment (no token, no key). `.github/workflows/uptime.yml` checks out agentic-web's newest main
   for it (the partner check stays at the pinned Dec 8 commit) and now gives the GitHub token only to the two
   issue steps. Tested: a wrong site fails with `Result: FAIL (S1 site.url)`; a missing folder fails; without the
-  flag the check is the old 48. **Not pushed, so GitHub's hourly run does not include it yet**, and the workflow
-  change is untested on GitHub's runner until it is.
+  flag the check is the old 48.
+- **Pushed (Dec 23, evening; owner: "Yes, push").** Two commits, 3724ee4 to 01e65a4; authors and added lines
+  checked first; GitHub has `main` only. The site check run by hand on 01e65a4 is green on GitHub's runner:
+  all 52 checks pass, and its log shows the four Stage 1 lines (check 1.0.0, agentic-web 6d14439, no warnings).
+  From now on the hourly run includes the judges' script.
 
 ## Next
 
