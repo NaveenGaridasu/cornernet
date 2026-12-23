@@ -977,6 +977,9 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .replay-label b, .replay-stamp { font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
 .footer-title { margin: 0 0 var(--s-2); }
 .footer-note { color: var(--muted); }
+/* Footer links are touch targets: each is its own 24 px box. Jost's letter box is taller than the line it sits on, so
+   as plain inline text the two stacked "For agents" links overlapped (22 px boxes on a 20.6 px pitch). */
+.footer a { display: inline-block; padding-block: 2px; }
 @media (max-width: 860px) {
   .tracker li { font-size: var(--fs-14); }
   .rcpt-head { font-size: var(--fs-14); letter-spacing: 0; }

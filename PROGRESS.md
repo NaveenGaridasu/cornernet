@@ -738,7 +738,7 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   1684 ms, shops 780 to 880 ms, CLS 0; Add in a shop, longest step 13.9 ms.
 - Not pushed. Still not run: a screen reader, a real voice, a real phone.
 
-### Typeface: Jost on CornerNet (Dec 23, branch design/jost; owner: "Keep Jost"; not merged, not deployed)
+### Typeface: Jost on CornerNet (Dec 23; merged and deployed to all four sites; not pushed)
 
 - Owner asked for "the Futura free version". Futura is a paid face with no free version, and the free files on font
   sites are unlicensed copies. Owner chose **Jost** (SIL OFL 1.1, drawn after Futura) for **all CornerNet text**; the
@@ -765,6 +765,21 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
 - Before/after pictures for the owner: `design/jost-review/` (five desktop, three phone).
 - If deployed: all four zips change (the shops share `fonts.css` and carry the two new files, though they never
   request them). The gallery pictures, cover and walkthrough clip would need retaking from live.
+
+- **Merged and deployed (Dec 23, afternoon; owner: "Yes, merge and deploy").** `design/jost` fast-forwarded into main;
+  the walkthrough clip was re-recorded in Jost first (c43865d) so it went out in the same upload. All four zips
+  uploaded to Cloudflare Pages (CornerNet 108 files, each shop 94), each "Success!".
+- Live after the deploy: every file matches the build; site-check 48/48; axe 26/26; type, motion and the end-to-end
+  run with type audit and axe pass. PageSpeed mobile: Ravi's, Green Leaf and Daily Bake 100/100/100/100; CornerNet
+  100 performance, 100 best practices, 100 SEO, **96 accessibility** (was 100).
+- The 96: the two stacked "For agents" links in CornerNet's footer. Jost's letter box is taller than Inter's (22 px at
+  14 px type, on a 20.6 px line), so the two links overlapped as touch targets and each was under 24 px. Fixed
+  locally: footer links are inline blocks with 2 px of padding (24.6 px each, no overlap). **Not on live yet: needs
+  one more CornerNet upload (only `styles.css` differs).**
+- Why axe-check had passed it: axe leaves `target-size` (WCAG 2.2) off by default; Lighthouse turns it on.
+  `tools/axe-check.mjs` now turns it on too. With it on: live CornerNet fails 8 of its 8 scans on exactly those two
+  links, the 18 shop scans pass, and the local build with the fix passes 26/26.
+- Gallery and cover retaken from live (01, 02, 09, cover and the three phone parts changed; none shows the footer).
 
 ## Next
 

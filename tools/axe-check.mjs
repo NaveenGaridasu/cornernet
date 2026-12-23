@@ -27,7 +27,9 @@ export async function axeScan(page) {
   await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations !== Infinity), null, { timeout: 8000 }).catch(() => {});
   await page.evaluate(`${source}; void 0`);
   return page.evaluate(async () => {
-    const result = await window.axe.run(document, { resultTypes: ["violations", "incomplete"] });
+    // target-size (WCAG 2.2) is off in axe's default run but on in Lighthouse: PageSpeed caught two stacked footer
+    // links on Dec 23 that this scan had passed. It is on here too now.
+    const result = await window.axe.run(document, { resultTypes: ["violations", "incomplete"], rules: { "target-size": { enabled: true } } });
     const rows = (list) => list.map((v) => ({
       impact: v.impact || "unrated", id: v.id, help: v.help, count: v.nodes.length,
       where: v.nodes.slice(0, 4).map((n) => `${n.target.join(" ")}${n.any?.[0]?.message ? ` (${n.any[0].message})` : n.all?.[0]?.message ? ` (${n.all[0].message})` : ""}`),
