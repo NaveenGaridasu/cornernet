@@ -876,6 +876,9 @@ Checks (all on the local build, Dec 23 night):
   nothing to any address but CornerNet and the three shops.
 - The old path (`--route-mock`, Python model) still passes, with the type and axe audits; the no-key path
   passes the same audits.
+- A third browser, by chance: the Claude app's built-in browser refuses to register the service worker
+  ("An unknown error occurred when fetching the script"). The page noticed, answered the address itself, and
+  the example run reached ₹748 with every label in place. This is the case the page's own fallback is for.
 - The judges' Stage 1 script on the local build: PASS, exit 0. M4 says "Default router: /scripted-model/v1" with
   an INFO that the router may answer from a script; P1 still passes on the key path (9 model requests for
   api.otari.ai). The one WARN is S2 "uses http on this computer", which every local run has.
