@@ -825,7 +825,7 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   all 52 checks pass, and its log shows the four Stage 1 lines (check 1.0.0, agentic-web 6d14439, no warnings).
   From now on the hourly run includes the judges' script.
 
-### No-key fallback that runs the agent network (Dec 23; merged into main and deployed to CornerNet; not pushed yet)
+### No-key fallback that runs the agent network (Dec 23; merged into main, deployed to CornerNet and pushed)
 
 Why: the Dec 17 FAQ allows a no-key demo only if it "must still run the agent network instructions", with the
 fallback script "behind the base URL listed in the manifest". CornerNet had none. The owner said "Yes, plan it",
@@ -906,8 +906,10 @@ Merged and deployed (Dec 23, about 8:10 pm; the owner said "Yes, merge and deplo
 - PageSpeed mobile, CornerNet: 100 / 100 / 100 / 100 (report 20:19:14).
 - For a few seconds after the upload the service worker file came back as the home page (Cloudflare's edge
   catching up); seconds later it was served as a script and matched the repo.
-- Not pushed: GitHub's `main` is still at 01e65a4, so the hourly check there still runs the old 52 checks and
-  stays green. After a push it runs the new 55.
+- Pushed (Dec 23, about 8:25 pm; the owner said "Yes, push"): five commits, origin/main = 2233dd6, GitHub has
+  `main` only. Authors and added lines scanned first: no private strings. The Site check run started by hand on
+  that commit is green on GitHub's runner: "all 55 checks passed", with the three new CornerNet checks, the
+  no-key run (48 checks) and the four Stage 1 lines (check 1.0.0, agentic-web 6d14439, no warnings).
 
 Not done, and what it means:
 - Firefox: not run. Playwright's Firefox is not on this Mac (a download, needs the owner's yes). The page's own
