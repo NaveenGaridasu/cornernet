@@ -16,6 +16,10 @@
 //      live CornerNet page and runs the whole flow (three consent cards, three quotes re-checked
 //      with each shop's own tool, the split, the hand-off link) with the scripted test model
 //      (tools/mock_llm.py). The scripted model is wired in for that one test browser only.
+//   6. with --conformance <agentic-web folder>: the challenge's Stage 1 script, conformance/check_site.mjs,
+//      gives PASS for each site. Judges run the same script on the submitted URL. It needs a copy of the
+//      agentic-web repo that has the conformance folder (added upstream on Dec 12) and Chrome. No key is
+//      given to it, so it skips its one real model request and says so.
 // Exit code 1 when anything fails. The report is Markdown, for the GitHub issue.
 import { spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
@@ -31,6 +35,8 @@ const FLOW = !process.argv.includes("--no-flow");
 const MOCK_PORT = arg("--mock-port", "8097");
 const AGENTIC_WEB = process.env.AGENTIC_WEB || path.resolve(ROOT, "../agentic-web");
 const CHECK_PARTNER = path.join(AGENTIC_WEB, "skills/agentify-website/scripts/check_partner.mjs");
+const CONFORMANCE = arg("--conformance", "");
+const CHECK_SITE = CONFORMANCE ? path.join(path.resolve(CONFORMANCE), "conformance/check_site.mjs") : "";
 const SITES = {
   cornernet: { name: "CornerNet", marker: "CornerNet" },
   ravi: { name: "Ravi Kirana Stores", marker: "Ravi Kirana Stores" },
@@ -171,6 +177,50 @@ if (FLOW) {
   const passed = lines.filter((line) => line.startsWith("ok  ")).length;
   const failed = lines.filter((line) => line.startsWith("FAIL")).map((line) => line.slice(5));
   note(flow.code === 0, "cornernet", "the example list gives the hand-checked ₹748 split, end to end with the scripted model", flow.code === 0 ? `${passed} checks` : failed.slice(0, 4).join("; ") || lines.filter(Boolean).slice(-2).join(" | ").slice(0, 300));
+}
+
+// 6. The challenge's Stage 1 conformance script, the one judges run, for each site.
+if (CHECK_SITE && existsSync(CHECK_SITE)) {
+  const root = path.resolve(CONFORMANCE);
+  const version = (await run("git", ["-C", root, "rev-parse", "--short", "HEAD"], { timeoutMs: 10000 })).out.trim();
+  const at = /^[0-9a-f]{7,12}$/.test(version) ? `, agentic-web ${version}` : "";
+  // The script gets only what it needs to start Chrome: no token, and no CONFORMANCE_* key.
+  const env = Object.fromEntries(["PATH", "HOME", "TMPDIR", "LANG", "CHROME", "CHROME_DEVEL_SANDBOX"].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
+  for (const id of ["cornernet", "ravi", "greenleaf", "dailybake"]) {
+    if (!origins[id]) continue;
+    const what = id === "cornernet" ? "Stage 1 conformance script gives PASS (the submitted URL)" : "Stage 1 conformance script gives PASS";
+    const args = [CHECK_SITE, `${origins[id]}/`, "--json", ...(ENV === "local" ? ["--local-site"] : [])];
+    let report = null;
+    let problem = "";
+    // One more try when the script says it could not finish (the site or Chrome did not answer).
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      const { code, out } = await run(process.execPath, args, { cwd: root, env, timeoutMs: 900000 });
+      try {
+        report = JSON.parse(out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1));
+        problem = "";
+      } catch {
+        report = null;
+        problem = `exit ${code}: ${out.trim().split("\n").slice(-2).join(" | ").slice(0, 300)}`;
+      }
+      if (report && !(report.result !== "PASS" && report.retry)) break;
+      if (attempt < 2) await new Promise((done) => setTimeout(done, 20000));
+    }
+    if (!report) {
+      note(false, id, what, problem);
+      continue;
+    }
+    const by = (status) => report.checks.filter((c) => c.status === status).map((c) => `${c.code} ${c.id}`);
+    const warned = [...by("warn"), ...by("review")];
+    const real = report.page?.real_request?.made ? "real model request made" : "real model request skipped (no key given)";
+    const detail = report.result === "PASS"
+      ? `check ${report.check_version}${at}; ${report.checks.length} checks, ${by("pass").length} pass, ${by("info").length} info${warned.length ? `, WARN: ${warned.join(", ")}` : ", no warnings"}; ${real}`
+      : `${String(report.summary).slice(0, 300)}${at}`;
+    note(report.result === "PASS", id, what, detail);
+  }
+} else if (CONFORMANCE) {
+  note(false, "all", "the Stage 1 conformance script is available", `not found at ${CHECK_SITE}; give --conformance a copy of the agentic-web repo that has the conformance folder`);
+} else {
+  console.log("note: Stage 1 conformance not run (pass --conformance <agentic-web folder>)");
 }
 
 const failed = results.filter((r) => !r.ok);

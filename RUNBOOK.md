@@ -23,7 +23,7 @@ visitor's own AI key.
 ## How you hear about a problem
 
 1. **Hourly check** (`.github/workflows/uptime.yml`, at 23 minutes past each hour). It runs
-   `node tools/site-check.mjs`, 48 checks:
+   `node tools/site-check.mjs --conformance <agentic-web folder>`, 52 checks:
    - each home page answers 200 and is the right site;
    - each site's `agent-manifest.json`, network JSON, `links.json` and `agent-mcp.json` parse, are
      readable from another origin, and the action bridge page loads;
@@ -32,6 +32,10 @@ visitor's own AI key.
      scripted test model: three consent cards, three quotes re-checked with each shop's own tool,
      the ₹748 split, the hand-off link. The scripted model is wired in for that one test browser;
      nothing deployed changes.
+   - the challenge's Stage 1 script, `conformance/check_site.mjs`, gives PASS for each of the four
+     sites. Judges run the same script on the submitted URL (CornerNet). The workflow takes it from
+     the newest `main` of the agentic-web repo, so a change to the judges' script shows up here
+     first. It gets no key, so it skips its one real model request and says so.
 
    When it fails it opens an issue titled **"Site check failed"** (or adds a comment to the open
    one), and GitHub emails you. When the sites are healthy again it closes the issue with a note.
@@ -46,7 +50,10 @@ a free model at a busy hour may wait; that is the provider's limit and the page 
 
 1. Open the issue and read the table: which site, which check.
 2. Run the check yourself: `node tools/site-check.mjs` (about a minute; `--no-flow` skips the
-   browser run and takes ten seconds).
+   browser run and takes ten seconds). That is 48 checks. Add `--conformance <folder>` with an
+   up-to-date copy of the agentic-web repo for the four Stage 1 checks as well (about 20 seconds
+   a site; needs Chrome). To run the judges' script by hand, from that copy:
+   `node conformance/check_site.mjs https://cornernet.pages.dev/`.
 3. Decide which case it is:
 
 | What failed | Likely cause | What to do |
@@ -56,6 +63,7 @@ a free model at a busy hour may wait; that is the provider's limit and the page 
 | "readable from another origin" | `_headers` missing from the upload | Redeploy that site from the zip (the zip always contains `_headers`). |
 | `check_partner.mjs` for one shop | That shop's network or bridge file | Redeploy that shop. |
 | Only the ₹748 example run | A shop's data and CornerNet are out of step (deployed from different commits), or a browser update changed something | Redeploy all four from the same commit. If it still fails, run `node tools/e2e-mock.mjs --basket https://cornernet.pages.dev --route-mock 8091 --no-logs --no-shots` with `python3 tools/mock_llm.py 8091` running, and read which line fails. |
+| "Stage 1 conformance script gives PASS" | Either the site changed, or the challenge changed its script (the detail names the failed check, such as `M2 manifest.cors`, and the agentic-web commit) | Run the judges' script by hand (step 2) and read the failed check's message; it says what to fix. If the script changed and the site did not, read the new rule in the repo's `conformance/README.md` before changing anything. "The check couldn't finish" twice in a row means the site or Chrome did not answer: re-run. |
 | The workflow itself fails before the checks (install step) | GitHub or npm trouble | Re-run the workflow. The sites are probably fine: confirm with step 2. |
 
 ## Roll back (fastest, about 1 minute)

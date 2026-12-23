@@ -787,6 +787,41 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   links, the 18 shop scans pass, and the local build with the fix passes 26/26.
 - Gallery and cover retaken from live (01, 02, 09, cover and the three phone parts changed; none shows the footer).
 
+### Stage 1 conformance script and the Dec 17 office-hour FAQ (Dec 23, evening; local, not pushed)
+
+- **It had not been run before today.** The challenge added `conformance/check_site.mjs` to the agentic-web repo on
+  Dec 12 and announced on Dec 18 that judges run it for Stage 1. Our local copy of that repo was still the Dec 8
+  commit (349b090, 752 commits behind), which has no conformance folder. The local copy is left as it is (the build
+  and `check_partner.mjs` use it); the newest main (6d14439) was read from a copy outside the project.
+- **Run on live, Dec 23, no key set:** `node conformance/check_site.mjs https://cornernet.pages.dev/` gives
+  `Result: PASS` (check version 1.0.0, Chrome 159): 28 checks, 26 PASS, 2 INFO, no FAIL, no WARN, no REVIEW. The
+  two INFOs: P2 `page.model` (the one real model request was skipped, since no `CONFORMANCE_OTARI_API_KEY` was set)
+  and P4 `page.asks` (no action an agent can call is marked irreversible). The three shops give the same PASS.
+  The page check drove the real page: 9 model requests carrying `cornernet_assistant`'s instructions, the tool
+  call ran, and the consent card for Daily Bake was shown and declined with nothing sent.
+- **Not confirmed by it:** that a real model accepts the page's request (P2). That needs the owner's own key in
+  `CONFORMANCE_OTARI_API_KEY` in the owner's terminal (never in chat); it makes one request of at most 256 tokens.
+- **Dec 17 office-hour FAQ (Devpost update "Office Hour - Dec 17 - Summary FAQ").** Its three "before you submit"
+  points: run the conformance script (done, PASS); the submitted URL serves `agent-manifest.json` (it does: S1, M1);
+  keep the site live Jan 11 to at least Jan 18. On keys it says a no-key demo mode is allowed but "the agent must
+  still run the agent network instructions", with the fallback script behind the manifest's base URL, and that
+  visitors must also be able to enter a key.
+- **CornerNet has no no-key fallback.** Checked on live in a test browser with no key: the status line says
+  "Assistant needs your AI provider key", a chat message gets the "connect an AI provider" notice, and no request
+  leaves the page, so the agent network does not run. What a keyless visitor gets is the example list read into
+  chips by page code and "Watch a test run", a clip labelled as recorded with the scripted test model. Neither
+  claims to be the agents running. The key path (the part the FAQ requires) works and is what the script passed.
+  Whether to build a keyless fallback that runs the network is the owner's call (new feature, needs a hosted
+  script behind the manifest's base URL; freeze is Jan 7).
+- **Hourly check: conformance was not part of it; now added locally.** `tools/site-check.mjs` takes
+  `--conformance <agentic-web folder>` and runs the judges' script on all four sites (CornerNet is the submitted
+  URL): 52 checks, all pass on live. One more try when the script says it could not finish. The script is started
+  with a bare environment (no token, no key). `.github/workflows/uptime.yml` checks out agentic-web's newest main
+  for it (the partner check stays at the pinned Dec 8 commit) and now gives the GitHub token only to the two
+  issue steps. Tested: a wrong site fails with `Result: FAIL (S1 site.url)`; a missing folder fails; without the
+  flag the check is the old 48. **Not pushed, so GitHub's hourly run does not include it yet**, and the workflow
+  change is untested on GitHub's runner until it is.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

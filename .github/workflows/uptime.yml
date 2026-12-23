@@ -1,7 +1,8 @@
 # Hourly check that the four live sites are up and still work together.
 # What it checks and how to act on a failure: RUNBOOK.md. The check itself: tools/site-check.mjs.
 # It only reads the public sites. It never deploys and holds no secrets beyond the built-in token,
-# which it uses to open, update or close one issue titled "Site check failed".
+# which it uses to open, update or close one issue titled "Site check failed". Only those issue steps
+# get the token: the check steps run the challenge's own scripts and get none.
 name: Site check
 
 on:
@@ -29,10 +30,11 @@ jobs:
     env:
       AGENTIC_WEB: ${{ github.workspace }}/agentic-web
       ISSUE_TITLE: Site check failed
-      GH_TOKEN: ${{ github.token }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # The challenge's own partner check, at the commit the live runtime was built from.
       - uses: actions/checkout@v4
@@ -40,6 +42,16 @@ jobs:
           repository: cognizant-ai-labs/agentic-web
           ref: 349b090563e414c23acffd620d690e30dfa60952
           path: agentic-web
+          persist-credentials: false
+
+      # The challenge's Stage 1 conformance script, the one judges run on the submitted URL. Taken
+      # from the newest main on purpose, so a change to the judges' script shows up here first.
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: main
+          path: agentic-web-latest
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -55,10 +67,12 @@ jobs:
         id: check
         env:
           SITE_CHECK_ORIGINS: ${{ inputs.origins_override }}
-        run: node tools/site-check.mjs --env prod --report site-check.md
+        run: node tools/site-check.mjs --env prod --conformance agentic-web-latest --report site-check.md
 
       - name: Open or update the issue
         if: failure() && steps.check.conclusion == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           [ -s site-check.md ] || echo "The check stopped before it could write a report." > site-check.md
           printf '\n[Run log](%s)\n' "$RUN_URL" >> site-check.md
@@ -71,6 +85,8 @@ jobs:
 
       - name: Close the issue when the sites are healthy again
         if: success() && inputs.origins_override == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
           if [ -n "$number" ]; then
