@@ -825,6 +825,30 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   all 52 checks pass, and its log shows the four Stage 1 lines (check 1.0.0, agentic-web 6d14439, no warnings).
   From now on the hourly run includes the judges' script.
 
+### Proposed, not started: a no-key fallback that runs the agent network (Dec 23; waiting for the owner's decision)
+
+- Why: the Dec 17 FAQ allows a no-key demo only if it "must still run the agent network instructions", with the
+  fallback script "behind the base URL listed in the manifest". CornerNet has none today (see above). It is optional.
+- What was read to plan it: the runtime already runs a network with no key when the manifest says `mock: true`
+  (it calls `llm_router.base_url` with no key, labels the chat "MOCK LLM, no real model", and moves to
+  `byok_router` as soon as a visitor adds a key). The test builds have used this keyless path with
+  `tools/mock_llm.py` since Dec 10, so the runtime side is proven; shops called from CornerNet run on the same
+  router. The judges' script reads `mock: true` with an https or same-site `base_url` as PASS with an INFO, and
+  still tests such a site on the key path (to be confirmed by a run before any deploy).
+- Recommended shape (A): port the 216-line scripted test model to one JS module; serve it from a service worker
+  on CornerNet's own address (for example `/demo-model/v1`), so nothing leaves the browser and "CornerNet has no
+  server" stays true; manifest `base_url` → that address, `mock: true`, `byok_router` unchanged; clear
+  "scripted test model" labels (copy needs the owner's OK); CornerNet only, shops stay key-only.
+- Other shapes: (B) the same module in a hosted Cloudflare Worker (a real address, but the list then goes to a
+  server CornerNet runs: privacy copy must change, new account resource); (C) a real model the owner pays for
+  through a proxy (`publisher_funded`): cost, abuse limits, same privacy change.
+- Gates if built: judges' script PASS with no WARN on the local build and after deploy; keyless example run gives
+  the ₹748 split in Chromium, WebKit and Firefox with no request to any origin but the four sites; key path
+  unchanged; label visible start to end; axe, motion, replay, voice, PageSpeed unchanged; the service worker
+  handles only that one address and caches nothing; cut cleanly if not passing by Jan 5.
+- This also needs the owner's OK to put `mock: true` in the live manifest (the standing rule is "never deploy a
+  mock-router build"; this is a different, labelled thing, but it is the owner's rule to relax).
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.
