@@ -931,7 +931,9 @@ Not done, and what it means:
   (`media/walkthrough.gif`), Cloudflare said "Success!" with 114/114 files, the live clip is byte-for-byte the
   repo's and plays under "See a run first", the pack now says "live already matches" on all four, the judges'
   script gives PASS with no warnings and site-check prod with conformance passes 55/55. PageSpeed and axe were not
-  rerun: only a lazy-loaded picture of the same size changed. Not pushed yet.
+  rerun: only a lazy-loaded picture of the same size changed.
+  Pushed Dec 23 about 9 pm (owner: "Yes, push"): three commits, authors clean, no private strings; GitHub has
+  `main` only, at `63821e1`. Site check run 51368475806 on GitHub: all 55 checks passed.
 - Pushed Dec 23 about 8:45 pm (owner: "Yes, push"): two commits, authors clean, no private strings; GitHub has
   `main` only, at `f4a8f5c`. Site check run 51365167368 on GitHub: all 55 checks passed, with the no-key run and
   the four Stage 1 lines.
