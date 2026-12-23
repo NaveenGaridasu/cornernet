@@ -738,7 +738,7 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
   1684 ms, shops 780 to 880 ms, CLS 0; Add in a shop, longest step 13.9 ms.
 - Not pushed. Still not run: a screen reader, a real voice, a real phone.
 
-### Typeface: Jost on CornerNet (Dec 23; merged and deployed to all four sites; not pushed)
+### Typeface: Jost on CornerNet (Dec 23; merged, deployed to all four sites and pushed)
 
 - Owner asked for "the Futura free version". Futura is a paid face with no free version, and the free files on font
   sites are unlicensed copies. Owner chose **Jost** (SIL OFL 1.1, drawn after Futura) for **all CornerNet text**; the
@@ -778,7 +778,10 @@ the owner approves screenshots and a screen recording. Work happens on branch `d
 - **Footer fix deployed (Dec 23, 15:46; owner: "Yes, deploy").** One CornerNet upload (only `styles.css` differed; the
   three shops already matched and were not touched), "Success!". Live after it: every file matches the build;
   site-check 48/48; axe 26/26 with `target-size` on; PageSpeed mobile for CornerNet 100/100/100/100. All four sites
-  are back at 100s. Main is not pushed.
+  are back at 100s.
+- **Pushed (Dec 23, afternoon; owner: "Yes, push").** Five commits, 4c282f1 to 3724ee4. Before the push: authors are
+  the GitHub no-reply identity and the added lines and messages hold no private strings. After it: GitHub has `main`
+  only, and the site check run by hand on 3724ee4 is green. Local, live and GitHub are level.
 - Why axe-check had passed it: axe leaves `target-size` (WCAG 2.2) off by default; Lighthouse turns it on.
   `tools/axe-check.mjs` now turns it on too. With it on: live CornerNet fails 8 of its 8 scans on exactly those two
   links, the 18 shop scans pass, and the local build with the fix passes 26/26.
