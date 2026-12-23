@@ -921,7 +921,13 @@ Not done, and what it means:
   retaken from the live no-key run with the new `node tools/gallery-run.mjs` (the tool stops with an error unless
   the run ends at ₹748 with the "Scripted test run" label on the Best basket and the receipt). They are still
   stand-ins: the final 03, 04, 05 and 07 come from a run with a real key. `SUBMISSION.md` updated to say so.
-  The walkthrough clip is not re-recorded.
+  The walkthrough clip was re-recorded later the same evening (next item).
+- Walkthrough clip re-recorded from live on Dec 23 night (owner: "re-record the walkthrough clip").
+  `tools/walkthrough.mjs` has a new `--no-key` mode: no test routing at all, it records the live site's own no-key
+  run, so the frames show what a visitor with no key sees (the scripted first message, "MOCK LLM — no real model",
+  "Scripted test run" on the Best basket). It refuses to record unless the split is ₹748 and that label is there.
+  Same seven steps, same captions and note, 960×640, about 19 s, 688 KB. README's description of the clip updated.
+  The new clip is in the repo only: the live site still plays the old one until a deploy.
 - Pushed Dec 23 about 8:45 pm (owner: "Yes, push"): two commits, authors clean, no private strings; GitHub has
   `main` only, at `f4a8f5c`. Site check run 51365167368 on GitHub: all 55 checks passed, with the no-key run and
   the four Stage 1 lines.

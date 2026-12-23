@@ -2,11 +2,13 @@
 // on CornerNet and in the README. It drives the hero flow with the project's scripted test model, so it
 // needs no AI key, and every frame says so in its caption.
 //
-//   python3 tools/mock_llm.py 8091 &
-//   node tools/walkthrough.mjs --basket https://cornernet.pages.dev --route-mock 8091
+//   node tools/walkthrough.mjs --basket https://cornernet.pages.dev --no-key
 //
 // --basket   the CornerNet page to record (the live site, so the shops' real addresses show)
-// --route-mock <port>  the scripted model; only this one test browser is pointed at it
+// --no-key   record the site's own no-key run: the scripted test model the page answers with inside the
+//            browser (basket/scripted-model.js). The frames show the page's own "Scripted test run" labels.
+// --route-mock <port>  the older way: the Python scripted model (python3 tools/mock_llm.py <port>); only this
+//            one test browser is pointed at it. The page then looks as it does with a model connected.
 // --theme    light (default) or dark
 // --out      where the clip goes (default basket/media/walkthrough.gif); frames go next to it in
 //            shots/walkthrough/ (gitignored)
@@ -22,13 +24,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
 const BASKET = arg("--basket", "https://cornernet.pages.dev").replace(/\/$/, "");
 const ROUTE_MOCK = arg("--route-mock", "");
+const NO_KEY = process.argv.includes("--no-key");
 const THEME = arg("--theme", "light");
 const OUT = path.resolve(ROOT, arg("--out", "basket/media/walkthrough.gif"));
 const FRAMES = path.join(ROOT, "shots", "walkthrough");
 const SCRIPTED = "https://scripted-model.test/v1";
 const SECONDS = 2.75; // per frame: seven frames make a clip of about 19 seconds
 const W = 960, H = 640, SHOT_H = 540; // frame size; the page picture is 960 x 540, the caption band 100
-if (!ROUTE_MOCK) { console.log("Give --route-mock <port> (start it with: python3 tools/mock_llm.py <port>)."); process.exit(1); }
+if (!NO_KEY && !ROUTE_MOCK) { console.log("Give --no-key, or --route-mock <port> (start it with: python3 tools/mock_llm.py <port>)."); process.exit(1); }
 
 const CAPTIONS = [
   "Write one list. See exactly what each shop will be asked.",
@@ -44,13 +47,13 @@ const NOTE = "Recorded with the project's scripted test model. A real run uses y
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, reducedMotion: "reduce", colorScheme: THEME });
 await context.addInitScript((t) => { try { localStorage.setItem("cornernet.theme", t); } catch { /* shop pages may refuse */ } }, THEME);
-await context.route("**/agent-manifest.json", async (route) => {
+if (!NO_KEY) await context.route("**/agent-manifest.json", async (route) => {
   const response = await route.fetch();
   const manifest = await response.json();
   manifest.llm_router = { base_url: SCRIPTED, publisher_funded: true, mock: false, byok_router: manifest.llm_router?.byok_router };
   await route.fulfill({ response, json: manifest });
 });
-await context.route(`${new URL(SCRIPTED).origin}/**`, async (route) => {
+if (!NO_KEY) await context.route(`${new URL(SCRIPTED).origin}/**`, async (route) => {
   const request = route.request();
   const answer = await fetch(`http://127.0.0.1:${ROUTE_MOCK}${new URL(request.url()).pathname}`, { method: request.method(), headers: { "content-type": "application/json" }, body: request.postData() ?? undefined });
   await route.fulfill({ status: answer.status, headers: { "content-type": answer.headers.get("content-type") || "text/event-stream", "access-control-allow-origin": "*" }, body: await answer.text() });
@@ -69,7 +72,7 @@ const bring = async (p, selector, offset = 84) => {
 const snap = async (p) => { const file = path.join(FRAMES, `raw-${raw.length + 1}.png`); await p.screenshot({ path: file }); raw.push(file); console.log(`frame ${raw.length}: ${CAPTIONS[raw.length - 1]}`); };
 
 await page.goto(`${BASKET}/`);
-await page.waitForFunction(() => /connected/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 20000 });
+await page.waitForFunction((noKey) => (noKey ? /scripted test model/ : /connected/).test(document.querySelector("#assistant-status")?.textContent || ""), NO_KEY, { timeout: 20000 });
 await page.evaluate(() => document.fonts.ready);
 
 // 1. The example list and what each shop will be asked.
@@ -105,6 +108,7 @@ await page.waitForFunction(() => {
 await page.waitForFunction(() => document.querySelector(".ns-inputbar")?.dataset.turnActive === "false", null, { timeout: 60000 });
 const total = await page.textContent("#board-winner .winner-total");
 if (total.trim() !== "₹748") { console.log(`the split is ${total}, not the hand-checked ₹748: not recording`); process.exit(1); }
+if (NO_KEY && (await page.textContent("#board-winner .pill-scripted").catch(() => "")) !== "Scripted test run") { console.log("the Best basket does not carry the Scripted test run label: not recording"); process.exit(1); }
 
 // 4. The answered quotes, each re-checked.
 await bring(page, "#board", 64);
