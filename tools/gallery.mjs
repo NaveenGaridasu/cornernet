@@ -6,7 +6,8 @@
 // into shots/gallery). Taken in the light theme, CornerNet's default. A local build is a preview: give it its own --out.
 // No model and no key are used, so this covers only what the pages do on their own: the hero,
 // the list and "who sees what", the shops, and a shop's cart opened from a CornerNet hand-off
-// link. The consent card, the best-basket board and the data receipt come from a real run.
+// link. The consent card, the best-basket board and the data receipt come from a run: tools/gallery-run.mjs
+// takes them from the no-key run as labelled stand-ins; the final ones come from a run with a real key.
 import { chromium } from "playwright";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";

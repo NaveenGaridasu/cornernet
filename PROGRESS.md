@@ -914,8 +914,14 @@ Merged and deployed (Dec 23, about 8:10 pm; the owner said "Yes, merge and deplo
 Not done, and what it means:
 - Firefox: not run. Playwright's Firefox is not on this Mac (a download, needs the owner's yes). The page's own
   fallback covers a browser without service workers, and that path is tested in Chromium and WebKit.
-- Gallery pictures and the walkthrough clip: not retaken. The no-key state on the page looks different now
-  (status line, first message, badge), so gallery pictures that show the assistant before a run are out of date.
+- Gallery retaken from live on Dec 23 after the deploy (owner: "Yes, retake"). `node tools/gallery.mjs` changed
+  three pictures, the ones that show "Who sees what" (its AI line now reads the no-key text):
+  `02-list-and-who-sees-what`, `09-on-a-phone`, `parts/phone-3-who-sees-what`. The rest came out identical.
+  The six run stand-ins in `shots/gallery/stand-ins/` were from Dec 11 (old dark look, local addresses); they are
+  retaken from the live no-key run with the new `node tools/gallery-run.mjs` (the tool stops with an error unless
+  the run ends at ₹748 with the "Scripted test run" label on the Best basket and the receipt). They are still
+  stand-ins: the final 03, 04, 05 and 07 come from a run with a real key. `SUBMISSION.md` updated to say so.
+  The walkthrough clip is not re-recorded.
 - A tool that fetches `/scripted-model/v1/chat/completions` directly, outside a browser, gets Cloudflare's 405:
   the address only answers inside a browser. This is the known cost of keeping CornerNet serverless.
 - A real run with a key (P2) is still the owner's to do, as before.
