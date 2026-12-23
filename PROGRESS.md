@@ -947,7 +947,7 @@ Owner's rule touched: "Never upload or deploy a `--mock-router` build" still sta
 the labelled scripted model, not the test router. The owner approved that and the new wording with "Yes, merge
 and deploy" on Dec 23.
 
-### "Try it in 60 seconds" card rewritten for the no-key run (Dec 23 night; local, not deployed)
+### "Try it in 60 seconds" card rewritten for the no-key run (Dec 23 night; deployed to CornerNet, not pushed)
 
 Owner asked: "update the 'Try it in 60 seconds' card wording". The card only described connecting a key, though the
 site now runs with none. New card, true with or without a key connected:
@@ -972,8 +972,12 @@ type-check; axe-check 26/26; motion-check in both themes; perf-check (CornerNet 
 with the judges' script 55/55. Looked at on desktop, phone and dark: nothing overflows (card 371 px tall on
 desktop, 535 px on a phone).
 
-Not done: the wording is the owner's to approve, and it is not deployed. After a deploy the stand-in picture
-`03b-assistant-and-agents` (it shows the card) should be retaken with `node tools/gallery-run.mjs`.
+Deployed to CornerNet only on Dec 23 about 9:15 pm (owner: "Yes, deploy", which also approved the wording): the
+pack showed one file different from live (`index.html`); Cloudflare said "Success!" with 114/114 files; the pack
+now says "live already matches" on all four. On live: the judges' script gives PASS with no warnings, site-check
+prod with conformance 55/55, axe 26/26, PageSpeed mobile 100/100/100/100 (report 21:19:04). The run stand-ins
+were retaken from live with `node tools/gallery-run.mjs`: `03b-assistant-and-agents` now shows the new card
+(`03` and `07` changed too, by the run's clock times only). Not pushed yet.
 
 ## Next
 
