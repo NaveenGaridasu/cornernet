@@ -947,7 +947,7 @@ Owner's rule touched: "Never upload or deploy a `--mock-router` build" still sta
 the labelled scripted model, not the test router. The owner approved that and the new wording with "Yes, merge
 and deploy" on Dec 23.
 
-### "Try it in 60 seconds" card rewritten for the no-key run (Dec 23 night; deployed to CornerNet, not pushed)
+### "Try it in 60 seconds" card rewritten for the no-key run (Dec 23 night; deployed to CornerNet and pushed)
 
 Owner asked: "update the 'Try it in 60 seconds' card wording". The card only described connecting a key, though the
 site now runs with none. New card, true with or without a key connected:
@@ -977,7 +977,9 @@ pack showed one file different from live (`index.html`); Cloudflare said "Succes
 now says "live already matches" on all four. On live: the judges' script gives PASS with no warnings, site-check
 prod with conformance 55/55, axe 26/26, PageSpeed mobile 100/100/100/100 (report 21:19:04). The run stand-ins
 were retaken from live with `node tools/gallery-run.mjs`: `03b-assistant-and-agents` now shows the new card
-(`03` and `07` changed too, by the run's clock times only). Not pushed yet.
+(`03` and `07` changed too, by the run's clock times only).
+Pushed Dec 23 about 9:30 pm (owner: "Yes, push"): three commits, authors clean, no private strings; GitHub has
+`main` only, at `e994401`. Site check run 51374985171 on GitHub: all 55 checks passed.
 
 ## Next
 
