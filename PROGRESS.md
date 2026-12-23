@@ -947,6 +947,34 @@ Owner's rule touched: "Never upload or deploy a `--mock-router` build" still sta
 the labelled scripted model, not the test router. The owner approved that and the new wording with "Yes, merge
 and deploy" on Dec 23.
 
+### "Try it in 60 seconds" card rewritten for the no-key run (Dec 23 night; local, not deployed)
+
+Owner asked: "update the 'Try it in 60 seconds' card wording". The card only described connecting a key, though the
+site now runs with none. New card, true with or without a key connected:
+
+1. Press **Try the example list**.
+2. Type **get quotes for my list** in the box below.
+3. Press **Allow** on each shop's approval card. The Best basket fills in.
+
+"No AI key is needed. Without one, CornerNet's scripted test model answers inside this browser: a script, not an
+AI. It runs the same agents, approval cards and price re-checks."
+
+"**For a real AI model:** open ⚙ AI model settings below and press Connect with OpenRouter. Sign in there (a free
+account works) and approve. Nothing to copy or paste. It uses a free model with a daily limit, so answers can be
+slow. Already have an Otari or OpenRouter key? Paste it in the same settings."
+
+The last paragraph (where the key is saved, what the AI provider and each shop get) is unchanged. The heading is
+unchanged. README's "Try it in 60 seconds" section now leads with the no-key steps too (it said the assistant
+"needs" a key).
+
+Checks on the local build: npm test all green (109 CornerNet); e2e-mock --no-key with the type and axe audits;
+type-check; axe-check 26/26; motion-check in both themes; perf-check (CornerNet CLS 0, TBT 0); site-check local
+with the judges' script 55/55. Looked at on desktop, phone and dark: nothing overflows (card 371 px tall on
+desktop, 535 px on a phone).
+
+Not done: the wording is the owner's to approve, and it is not deployed. After a deploy the stand-in picture
+`03b-assistant-and-agents` (it shows the card) should be retaken with `node tools/gallery-run.mjs`.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

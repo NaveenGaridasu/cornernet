@@ -19,15 +19,26 @@ fictional sample data.
 
 ## Try it in 60 seconds
 
-The live site is **https://cornernet.pages.dev**. The assistant runs in your browser on your own
-AI key, so it needs one. The quickest free way:
+The live site is **https://cornernet.pages.dev**. It needs no AI key:
 
-1. Open the site, scroll to **Ask CornerNet**, open **⚙ AI model settings** and press
-   **Connect with OpenRouter**.
+1. Open the site and press **Try the example list**.
+2. Scroll to **Ask CornerNet** and type **get quotes for my list**.
+3. Press **Allow** on each shop's approval card. The best basket should read
+   **₹748 across three shops, ₹66 less for the same 8 items**.
+
+With no key, CornerNet's scripted test model stands in for the AI model: a script, not an AI
+(`basket/scripted-model.js`). It runs the same agent network, with the same approval cards and the
+same price re-checks, and it can do one thing: work through a shopping list. The page says a script
+is answering on the status line, in the chat, on the best basket and on the data receipt. It runs
+inside your browser (a service worker answers the address the manifest names,
+`/scripted-model/v1`), so nothing goes to any AI provider.
+
+For a real AI model, the quickest free way:
+
+1. Scroll to **Ask CornerNet**, open **⚙ AI model settings** and press **Connect with OpenRouter**.
 2. Sign in on OpenRouter (a free account works) and approve. There is nothing to copy or paste, and
    you come back to the page connected to a free model.
-3. Press **Try the example list**, then type **get quotes for my list**. Allow each shop when its
-   approval card appears. The best basket should read **₹748 across three shops, ₹66 less for the same 8 items**.
+3. Run the same three steps as above. The same page now runs on the real model.
 
 Good to know:
 
@@ -35,14 +46,6 @@ Good to know:
   paste it in the same settings for a faster run.
 - The key is saved only in your browser. On OpenRouter's keys page you can set a spending limit on
   it or revoke it at any time.
-- No key? The agents still run. CornerNet's scripted test model stands in for the AI model: a
-  script, not an AI (`basket/scripted-model.js`). It runs the same agent network, with the same
-  approval cards and the same price re-checks, and it can do one thing: work through a shopping
-  list. Press **Try the example list**, then type **get quotes for my list**. The page says a script
-  is answering on the status line, in the chat, on the best basket and on the data receipt. It runs
-  inside your browser (a service worker answers the address the manifest names,
-  `/scripted-model/v1`), so nothing goes to any AI provider. Add a key and the same page runs on a
-  real model.
 
 ![A seven-step walkthrough: the example list, one approval card, the quotes, the best basket and the shop's cart](basket/media/walkthrough.gif)
 
