@@ -16,3 +16,9 @@ shots/motion/
 shots/story/
 shots/polish-2026-12-20/gallery-preview/parts/
 shots/walkthrough/
+
+# Judge QA: pictures are local only; the brief names private topics to avoid, so it stays out of the repo
+qa/judge/before/
+qa/judge/after/
+qa/judge/JUDGE_QA_PROMPT.md
+shots/scroll/

@@ -1,0 +1,45 @@
+ok   CornerNet, light, desktop, as it loads: no serious or critical finding (47 rules passed)
+ok   CornerNet, light, desktop, example list filled and every fold-out open: no serious or critical finding (49 rules passed)
+ok   CornerNet, light, phone, as it loads: no serious or critical finding (47 rules passed)
+ok   CornerNet, light, phone, example list filled and every fold-out open: no serious or critical finding (49 rules passed)
+ok   CornerNet, dark, desktop, as it loads: no serious or critical finding (47 rules passed)
+ok   CornerNet, dark, desktop, example list filled and every fold-out open: no serious or critical finding (49 rules passed)
+ok   CornerNet, dark, phone, as it loads: no serious or critical finding (47 rules passed)
+ok   CornerNet, dark, phone, example list filled and every fold-out open: no serious or critical finding (49 rules passed)
+ok   Ravi Kirana, desktop, as it loads: no serious or critical finding (49 rules passed)
+ok   Ravi Kirana, desktop, three items in the cart: no serious or critical finding (49 rules passed)
+ok   Ravi Kirana, desktop, order placed: no serious or critical finding (49 rules passed)
+ok   Ravi Kirana, phone, as it loads: no serious or critical finding (49 rules passed)
+ok   Ravi Kirana, phone, three items in the cart: no serious or critical finding (49 rules passed)
+ok   Ravi Kirana, phone, order placed: no serious or critical finding (49 rules passed)
+ok   Green Leaf, desktop, as it loads: no serious or critical finding (48 rules passed)
+ok   Green Leaf, desktop, three items in the cart: no serious or critical finding (48 rules passed)
+ok   Green Leaf, desktop, order placed: no serious or critical finding (48 rules passed)
+ok   Green Leaf, phone, as it loads: no serious or critical finding (49 rules passed)
+ok   Green Leaf, phone, three items in the cart: no serious or critical finding (49 rules passed)
+ok   Green Leaf, phone, order placed: no serious or critical finding (49 rules passed)
+ok   Daily Bake, desktop, as it loads: no serious or critical finding (48 rules passed)
+ok   Daily Bake, desktop, three items in the cart: no serious or critical finding (48 rules passed)
+ok   Daily Bake, desktop, order placed: no serious or critical finding (48 rules passed)
+ok   Daily Bake, phone, as it loads: no serious or critical finding (49 rules passed)
+ok   Daily Bake, phone, three items in the cart: no serious or critical finding (49 rules passed)
+ok   Daily Bake, phone, order placed: no serious or critical finding (49 rules passed)
+
+Not failing the check (15 kinds across 26 scans):
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×56: .hero-copy > .micro (Element's background color could not be determined due to a pseudo element) ; #hero-heading (Element's background color could not be determined due to a pseudo element) [in 4 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×50: .hero-copy > .micro (Element's background color could not be determined due to a pseudo element) ; #hero-heading (Element's background color could not be determined due to a pseudo element) [in 3 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×51: .hero-copy > .micro (Element's background color could not be determined due to a pseudo element) ; #hero-heading (Element's background color could not be determined due to a pseudo element) [in 1 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×26: .eyebrow (Element's background color could not be determined due to a pseudo element) ; h1 (Element's background color could not be determined due to a pseudo element) [in 4 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×41: .eyebrow (Element's background color could not be determined due to a pseudo element) ; h1 (Element's background color could not be determined due to a pseudo element) [in 1 scans]
+     needs a person's eye, label-content-name-mismatch (Elements must have their visible text as part of their accessible name) ×12: #controls-RK-101 > .stepper > button[aria-label="One less Sona masoori rice"][data-product="RK-101"][data-delta="-1"] (Unable to determine if the visible text is part of the accessible name) ; #controls-RK-101 > .stepper > button[aria-label="One more Sona masoori rice"][data-product="RK-101"][data-delta="1"] (Unable to determine if the visible text is part of the accessible name) [in 2 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×39: .eyebrow (Element's background color could not be determined due to a pseudo element) ; h1 (Element's background color could not be determined due to a pseudo element) [in 1 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×28: .eyebrow (Element's background color could not be determined due to a pseudo element) ; h1 (Element's background color could not be determined due to a pseudo element) [in 2 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×16: .eyebrow (Element's background color could not be determined due to a pseudo element) ; h1 (Element's background color could not be determined due to a pseudo element) [in 3 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×27: .eyebrow (Element's background color could not be determined due to a pseudo element) ; h1 (Element's background color could not be determined due to a pseudo element) [in 1 scans]
+     needs a person's eye, label-content-name-mismatch (Elements must have their visible text as part of their accessible name) ×12: #controls-GL-01 > .stepper > button[aria-label="One less Onion"][data-product="GL-01"][data-delta="-1"] (Unable to determine if the visible text is part of the accessible name) ; #controls-GL-01 > .stepper > .step[aria-label="One more Onion"][data-product="GL-01"] (Unable to determine if the visible text is part of the accessible name) [in 2 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×18: .eyebrow (Element's background color could not be determined due to a pseudo element) ; h1 (Element's background color could not be determined due to a pseudo element) [in 4 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×34: .logo-text > small (Element's background color could not be determined because it's partially obscured by another element) ; nav > a[href$="#prices"] (Element's background color could not be determined because it's partially obscured by another element) [in 1 scans]
+     needs a person's eye, label-content-name-mismatch (Elements must have their visible text as part of their accessible name) ×12: #controls-DB-01 > .stepper > button[aria-label="One less Toned milk"][data-product="DB-01"][data-delta="-1"] (Unable to determine if the visible text is part of the accessible name) ; #controls-DB-01 > .stepper > button[aria-label="One more Toned milk"][data-product="DB-01"][data-delta="1"] (Unable to determine if the visible text is part of the accessible name) [in 2 scans]
+     needs a person's eye, color-contrast (Elements must meet minimum color contrast ratio thresholds) ×19: .eyebrow (Element's background color could not be determined due to a pseudo element) ; h1 (Element's background color could not be determined due to a pseudo element) [in 1 scans]
+
+all checks passed (26 scans, axe-core 4.14.1)

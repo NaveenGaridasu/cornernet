@@ -1,0 +1,60 @@
+# Phase 2b: proof audit (before any change)
+
+Dec 26, 2026. For every claim the site makes: where it is said, where a judge can see it proved on the site,
+what proves it in the code or tests, and the result. "Proof on the site" means something a visitor can see or
+click, not a file in the repo.
+
+Evidence used: one no-key run on the live sites with every request and cross-site message recorded; the page's
+own words; the code and tests named in each row.
+
+Results: **Pass** = true and a visitor can see the proof. **Pass, proof hidden** = true, but the proof is only in
+the code or needs a full run to see. **Too strong** = the words say more than is true. **TODO-VERIFY** = the
+repo cannot prove it.
+
+| # | Claim (where it is said) | Proof a visitor can see | Proof in code or tests | Result |
+| --- | --- | --- | --- | --- |
+| 1 | "No app in between" / "no delivery app in the middle" (hero) | The order button opens the shop's own page with the cart filled; the address is typed there. | The cart link carries items only (`basket/js/basket-rules.js:435`). CornerNet's agent is told it cannot place orders or pay (`cornernet_basket.hocon:49`). | **Pass.** Note: CornerNet is itself a site in between for the comparing step. The true claim is "no app takes the order or the money". |
+| 2 | "No commission" / "takes no cut" (hero, claims strip, old-way card, Shopkeepers) | Nothing to click. | No payment code exists anywhere in CornerNet. The shop's "Place demo order" stores the order in page memory only (`shop-kit/js/shop-page.js:151-184`). | **Pass, proof hidden.** True because no money moves at all in the demo. The page does not say that. |
+| 3 | "Free to host" (Shopkeepers) | Nothing. | The sites are static files (RUNBOOK.md:19). The repo has no cost figure. | **TODO-VERIFY.** Needs the owner to confirm the hosting plan and its limits before the page says "free". |
+| 4 | "Many delivery apps take a cut, add fees and keep your list" (old-way band) | Nothing; no source given. | None in the repo. | **TODO-VERIFY.** Hedged with "many", but a judge can ask "says who?". Needs a source or softer words. |
+| 5 | "No shop sees your full list" (claims strip, Private shoppers) | "Who sees what" lists each shop's items before anything is sent. | Split per shop in page code (`basket-rules.js:226-242`); privacy test `basket/tests/basket.test.mjs:131-171`. | **Too strong.** True for the example (5, 4 and 3 of 9 items). False when one shop sells everything on the list: a list of rice and dal goes whole to Ravi's (tested on live). The true claim, already used in two places, is "Each shop sees only its own items". |
+| 6 | "You say OK before any shop is asked" (How it works, claims strip, list, assistant) | A consent card per shop with the exact text; "Decline" works. | Live run: 0 requests to any shop's site before the first Allow; each shop's site is first contacted only after its own Allow. Runtime: `runner.js:466-490`; page: `quote-verifier.js:42-46`; test: `tools/e2e-mock.mjs:196-204` (a declined shop gets zero requests). | **Pass for "Allow" and "Decline". Fails after "Always allow"** (PRF-9 below): later requests to that shop show no card. |
+| 7 | "For a quote, a shop gets your PIN area, not your address" (How it works step 3) | Consent card and Data receipt show "Deliver to 560"; the PIN field says "Shops get the first 3 digits only". | `basket-rules.js:253` cuts the PIN; CornerNet has no address field. | **Pass.** |
+| 8 | "Every price re-checked with the shop" (footer; step 5 "The page checks each price") | After a run each shop row says "Verified with … (its own price tool)" and the Data receipt lists each re-check. | `basket-page.js:196-251`, `basket-rules.js:374-403`; tests `basket.test.mjs:222-264`; the misread run ends with all three quotes corrected and still ₹748 (PROGRESS.md:28). | **Pass, proof hidden** until a run. Caveat: if a re-check fails, the quote is marked "Not re-checked" but is still used in the split (`basket-rules.js:533`). So "every price" is true only when the shop's tool answers. |
+| 9 | "All fees included" / "No hidden fees" / "Every fee shown up front" | Each basket shows Delivery and Packing lines; "Ranked by: cheapest total, all fees included". | `subBasket` (`basket-rules.js:415-437`); shop `fees` (`shop-rules.js:291`); tests `basket.test.mjs:358-421`. | **Pass**, with one slip: the assistant's chat line for Daily Bake says "delivery ₹15 … total ₹132" and leaves out the ₹5 packing, so that one line does not add up (64 + 48 + 15 = 127). The basket card is right. |
+| 10 | "CornerNet keeps nothing" / "has no server" / "keeps no list" (hero, Details, Private shoppers) | The Details note under "Who sees what". | Live run: requests only to the four sites; after the run CornerNet had no cookies and nothing in browser storage. No analytics, no database (RUNBOOK.md:19-20). | **Pass, with a caveat to add.** The files are served by a web host, which sees ordinary page requests like any host. CornerNet also saves four settings in the browser (theme, voice language, clock mode, reduce motion), and an AI key if one is added. None of that is the list. |
+| 11 | "It runs in your browser" (hero) | "Scripted test model … answers inside this browser". | All 12 model calls in the live no-key run went to the page's own address and were answered by the service worker (`basket/scripted-model-sw.js`). Each shop's agent also runs in the visitor's browser (`engine.js:433-470`). | **Pass.** With a real key, the model calls go to the AI provider the visitor chose. The page says so in Details and in the key card. |
+| 12 | "Telugu, Hindi and Kannada words work too" (list) | Type a word and see the chip. | `basket/js/spoken-list.js`, `shop-kit/js/item-vocabulary.js`: 48 of 53 items have words in all three languages; 68 test phrases (`basket/tests/spoken.test.mjs`). | **Pass for typing. TODO-VERIFY for quality:** every phrase was written by the AI assistant, not checked by a native speaker (PROGRESS.md:237). Speaking them has not been tested with a real voice. |
+| 13 | "₹66 less for the same 8 items" / ₹802 vs ₹736 / ₹748 for all 9 (hero, The difference, Best basket) | The two receipts, line by line; the Best basket after a run shows the same figures worked out live. | `usual` and `compare` (`basket-rules.js:615-687`); tests `basket.test.mjs:358-421`; `tools/hero-demo.mjs` brute-force reference. The numbers recompute is in `01-numbers.md`. | **Pass** (see `01-numbers.md` for the full recompute). The prices are sample prices; the page says so. |
+| 14 | "Three shops, all by 7 pm" (hero, receipt, CTA) | Deliveries bar after a run: by 4 pm, by 7 pm, by 3 pm. | Slots come from each shop's `check_delivery`. | **Pass**, under the demo clock (Saturday 2 pm). On live time the slots differ; the page labels the demo clock. |
+| 15 | "Has its own agent" (each shop card); "Each shop has its own agent" | "Agents working for you" lists four agents with each shop's address; each shop's home page links its manifest and network. | Each shop publishes `agent-manifest.json` and its network file on its own site; Stage 1 PASS on all four. | **Pass, proof far down** (screen 10). Honest detail: each shop's agent is published by the shop's site and runs in the visitor's browser on the visitor's model. No shop computer answers. |
+| 16 | "Any corner shop can join. Add your prices; the kit builds the page." (footer) | A link to the README section. | One JSON file per shop (`shops/*.config.json`) plus `shop-kit/`. But a new shop also needs a line in `build.mjs:307`, its address in `deploy.config.json`, and a place on CornerNet's fixed list of allowed shops (`agent-manifest.json:28-35`, "closed" mode). | **Too strong.** Today a builder adds a shop by hand and rebuilds CornerNet. No shopkeeper can join alone, and no real shop has joined. |
+| 17 | "Three shops · made up for this demo"; "fictional shops with sample prices" | Said beside the shops, in the footer, and on every shop page ("Demo shop · sample prices", "Place demo order", "nothing is charged and nothing is delivered"). | Same strings in `shop-kit/`. | **Pass.** This is the site's strongest honesty point. |
+| 18 | "Exactly what each shop was sent" (Data receipt) | Six lines after a run: three requests and three re-checks, with the exact text; "Download JSON". | `basket-page.js:272`. | **Pass**, with one slip: the times are printed in UTC with no label (17:44 when the visitor's clock said 23:14). |
+| 19 | "Speaking your list works in Chrome and Edge" / "CornerNet doesn't record or keep your audio … in Chrome that uses Google's speech service" | The note appears before the first use of the mic. | No audio is kept or sent by our code (`voice-input.js`; guard test `spoken.test.mjs:89-97`). | **Pass** on the wording. Not proven with a real voice (PROGRESS.md:241). |
+| 20 | "Your key is saved only in this browser" (key card) | The settings panel. | `runtime/byok.js:11,172`; no shop receives the key (`e2e-mock.mjs:203`). | **Pass.** |
+| 21 | "No AI key is needed … It runs the same agents, approval cards and price re-checks" (Try it card) | The run itself, labelled "Scripted test run". | `basket/scripted-model.js`; site check, 55 of 55. | **Pass.** |
+
+## Summary
+
+- 21 claims. **Pass: 13** (two of them, rows 12 and 19, with a "not checked by a person yet" note). **Pass
+  with one gap: 1** (row 6, "Always allow"). **Pass with the proof hidden or far down: 3. Too strong: 2.
+  TODO-VERIFY: 2.**
+- **Fix first**: the "Always allow" gap (row 6), then the two "too strong" claims: "No shop sees your full
+  list" (row 5) and "Any corner shop can join" (row 16).
+- No claim was found false for the example run itself. Every figure a visitor sees for the example is produced
+  by the code.
+
+## Findings carried into the defect list
+
+| ID | Priority | Finding | Suggested fix (not applied) |
+| --- | --- | --- | --- |
+| PRF-1 | P1 (honesty) | "No shop sees your full list" is false when one shop sells the whole list. | Use "Each shop sees only the items it sells" in the claims strip and the Private shoppers card. |
+| PRF-9 | P0 (privacy) | The consent card has an "Always allow" button (from the challenge's runtime). After it is pressed, a later "get quotes" with new items (tested on live: sugar and butter added) goes to the shops with no card, and the Data receipt has no "Sent" line for it, only the re-check lines. So "You say OK before any shop is asked" and "Exactly what each shop was sent" both stop being true for the second request. It lasts until the page is reloaded. | In our own consent wrapper (`basket/site.js`), treat "Always allow" as a one-time "Allow" and hide that button, so every request shows a card and a receipt line. No change to the runtime. |
+| PRF-2 | P1 (honesty) | "Any corner shop can join" reads as possible today. A shop is added by hand by a builder, and CornerNet asks only its three listed shops. | Say how it works today and what is not built yet, in the footer and in Hard questions. |
+| PRF-3 | P2 | "Free to host" and "Many delivery apps take a cut…" have no proof in the repo. | Owner confirms the hosting plan; soften or source the delivery-app line. |
+| PRF-4 | P2 | The assistant's chat line for Daily Bake leaves out the ₹5 packing, so 64 + 48 + 15 does not make ₹132. | Print "delivery ₹15, packing ₹5" in that line. |
+| PRF-5 | P2 | Data receipt times are UTC with no label. | Print the visitor's local time. |
+| PRF-6 | P2 | A quote that could not be re-checked is still used in the split, while the footer says "Every price re-checked". | Keep the "Not re-checked" label and add it to the total's note, or leave such a quote out of the best split. Decide with the injection results (`02c-injection.md`). |
+| PRF-7 | P2 (docs) | Test counts disagree: README says 147, SUBMISSION.md says 59, the real count is 159. | Correct both. |
+| PRF-8 | P2 | The consent card's small line "est. ~202 tokens (~$0.00 (mock))" comes from the challenge's runtime. It is jargon for a shopper. | Hide that line with our own style sheet if the runtime allows it; do not edit the runtime. |

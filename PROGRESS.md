@@ -987,6 +987,33 @@ were retaken from live with `node tools/gallery-run.mjs`: `03b-assistant-and-age
 Pushed Dec 23 about 9:30 pm (owner: "Yes, push"): three commits, authors clean, no private strings; GitHub has
 `main` only, at `e994401`. Site check run 51374985171 on GitHub: all 55 checks passed.
 
+## Judge QA brief, Phases 0 to 3 (Dec 26): report only, nothing changed on the sites
+
+The owner's brief (kept out of the repo) asks for a baseline, user QA, judge QA and a question bank, then a
+stop before any building. All of it is in `qa/judge/`; pictures stay local (`qa/judge/before/`, git-ignored).
+
+- **Phase 0, live sites.** Stage 1 script: PASS on all four, no warnings. Lighthouse (PageSpeed, Dec 26 about
+  23:09): 100/100/100/100 on all four, mobile and desktop. axe: 26/26. 32 full-page pictures (1440, 1024, 390,
+  360; light and dark). New `tools/scroll-check.mjs` (`--judge`: one screen every 400 ms): 31 blank blocks and
+  13 steps with an entrance still playing on CornerNet, none on the shops. New `tools/judge-baseline.mjs`.
+- **Phase 1.** Personas (`01-personas.md`, `tools/judge-personas.mjs`): no-key run passes 6 of 6 across
+  Chromium, Firefox and WebKit; 24 findings, none P0 (no button asks the shops; the Best basket fills in off
+  screen; 200% text scrolls sideways; slow 3G never reaches a basket). Error cases (`01-errors.md`,
+  `tools/judge-errors.mjs`): 14 findings, one P0 (a double-click on Allow also allows the next shop). Numbers
+  (`01-numbers.md`, `tools/numbers-check.mjs`): 538 figures recomputed from the shops' configs, 526 match;
+  every figure of the example matches; two P0s on other lists (unit price of a part-pack; the minimum-order
+  top-up counted on CornerNet but not in the shop's cart).
+- **Phase 2.** Judge lenses (`02a`): 4 of 5 do not find their proof in two screens; the agents first appear on
+  screen 10 of 11. Proof audit (`02b`): 21 claims; "No shop sees your full list" and "Any corner shop can
+  join" are too strong; "Always allow" lets later requests through with no card and no receipt line (P0).
+  Injection tests (`02c`, `tools/judge-injection.mjs`, 38 runs on the local build): consent held every time;
+  two P0s in page code (the text a model sends to a shop is not checked against the page's own request; an
+  unverified quote still enters the Best basket).
+- **Phase 3.** `QUESTIONS.md`: 50 questions (26 proven, 6 proven in part, 5 TODO-VERIFY, 13 "not yet").
+  `PLAN.md`: 58 defects (6 P0, 26 P1, 26 P2) and the order for Phases 4 to 7, ending Jan 3.
+- **Not run:** the key visitor, real Telugu speech, a real screen reader, a real phone.
+- **Stopped here** for the owner's OK. No fix applied, nothing deployed, nothing pushed.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

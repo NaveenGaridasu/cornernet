@@ -1,0 +1,16 @@
+Lighthouse before (PageSpeed Insights, pagespeed.web.dev, reports from Dec 26, 2026, about 23:09 IST)
+Scores: Performance / Accessibility / Best Practices / SEO. Metrics: FCP, LCP, TBT, CLS, Speed Index.
+
+Mobile
+cornernet.pages.dev         100 / 100 / 100 / 100   FCP 1.1 s · LCP 1.1 s · TBT 0 ms · CLS 0 · SI 1.1 s
+ravi-kirana.pages.dev       100 / 100 / 100 / 100   FCP 0.9 s · LCP 0.9 s · TBT 0 ms · CLS 0 · SI 0.9 s
+green-leaf-veg.pages.dev    100 / 100 / 100 / 100   FCP 0.9 s · LCP 0.9 s · TBT 0 ms · CLS 0 · SI 0.9 s
+daily-bake-dairy.pages.dev  100 / 100 / 100 / 100   FCP 0.9 s · LCP 0.9 s · TBT 0 ms · CLS 0 · SI 0.9 s
+
+Desktop
+cornernet.pages.dev         100 / 100 / 100 / 100   FCP 0.3 s · LCP 0.3 s · TBT 0 ms · CLS 0 · SI 0.4 s
+ravi-kirana.pages.dev       100 / 100 / 100 / 100   FCP 0.2 s · LCP 0.2 s · TBT 0 ms · CLS 0 · SI 0.2 s
+green-leaf-veg.pages.dev    100 / 100 / 100 / 100   FCP 0.2 s · LCP 0.2 s · TBT 0 ms · CLS 0 · SI 0.2 s
+daily-bake-dairy.pages.dev  100 / 100 / 100 / 100   FCP 0.2 s · LCP 0.2 s · TBT 0 ms · CLS 0 · SI 0.5 s
+
+Regression bar for Phase 6: no score below 100 on any of the eight.

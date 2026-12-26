@@ -1,0 +1,77 @@
+     ravi desktop: checked
+     ravi phone: checked
+     greenleaf desktop: checked
+     greenleaf phone: checked
+     dailybake desktop: checked
+     dailybake phone: checked
+note cornernet desktop, judge scroll, at 0px: 20 entrance(s) still playing on screen 400 ms after the scroll
+FAIL cornernet desktop, judge scroll, stopped at 0px: span.hero-shop-price is on screen (32 of 32px, 4% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 0px: span.hero-shop-price is on screen (32 of 32px, 4% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 0px: span.num-accent is on screen (118 of 118px, 13% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 0px: button.hero-again is on screen (32 of 32px, 4% of the window) but still see-through (opacity 0.00)
+note cornernet desktop, judge scroll, at 900px: 10 entrance(s) still playing on screen 400 ms after the scroll
+FAIL cornernet desktop, judge scroll, stopped at 900px: li is on screen (51 of 51px, 6% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 900px: li is on screen (43 of 51px, 5% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 900px: li is on screen (51 of 51px, 6% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 900px: li is on screen (51 of 51px, 6% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 900px: li is on screen (51 of 51px, 6% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 900px: li is on screen (50 of 50px, 6% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 900px: li.rcpt-same is on screen (37 of 58px, 4% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 900px: span.rcpt-stamp is on screen (38 of 38px, 4% of the window) but still see-through (opacity 0.00)
+note cornernet desktop, judge scroll, at 1800px: 3 entrance(s) still playing on screen 400 ms after the scroll
+FAIL cornernet desktop, judge scroll, stopped at 1800px: li is on screen (50 of 50px, 6% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 1800px: p.rcpt-total is on screen (79 of 79px, 9% of the window) but still see-through (opacity 0.00)
+FAIL cornernet desktop, judge scroll, stopped at 1800px: p.rcpt-note is on screen (44 of 44px, 5% of the window) but still see-through (opacity 0.00)
+note cornernet desktop, judge scroll, at 2700px: 10 entrance(s) still playing on screen 400 ms after the scroll
+note cornernet desktop, judge scroll, at 3600px: 11 entrance(s) still playing on screen 400 ms after the scroll
+note cornernet desktop, judge scroll, at 5400px: 1 entrance(s) still playing on screen 400 ms after the scroll
+     cornernet desktop: checked
+note cornernet phone, judge scroll, at 844px: 10 entrance(s) still playing on screen 400 ms after the scroll
+FAIL cornernet phone, judge scroll, stopped at 844px: span.num-accent is on screen (85 of 85px, 10% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 844px: button.hero-again is on screen (32 of 32px, 4% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 844px: div.split-head.reveal is on screen (71 of 312px, 8% of the window) but still see-through (opacity 0.00)
+note cornernet phone, judge scroll, at 1688px: 6 entrance(s) still playing on screen 400 ms after the scroll
+FAIL cornernet phone, judge scroll, stopped at 1688px: li is on screen (50 of 50px, 6% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 1688px: li is on screen (50 of 50px, 6% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 1688px: li is on screen (73 of 73px, 9% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 1688px: p.rcpt-total is on screen (61 of 61px, 7% of the window) but still see-through (opacity 0.00)
+note cornernet phone, judge scroll, at 2532px: 8 entrance(s) still playing on screen 400 ms after the scroll
+FAIL cornernet phone, judge scroll, stopped at 2532px: li is on screen (72 of 72px, 9% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 2532px: li.rcpt-same is on screen (57 of 57px, 7% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 2532px: li.is-linked is on screen (72 of 72px, 9% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 2532px: p.rcpt-total is on screen (78 of 78px, 9% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 2532px: p.rcpt-note is on screen (43 of 43px, 5% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 2532px: span.rcpt-stamp is on screen (38 of 38px, 4% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 2532px: ul#partner-list.partners.partners-row.reveal is on screen (114 of 528px, 13% of the window) but still see-through (opacity 0.00)
+FAIL cornernet phone, judge scroll, stopped at 3376px: li.reveal is on screen (88 of 388px, 10% of the window) but still see-through (opacity 0.00)
+note cornernet phone, judge scroll, at 4220px: 4 entrance(s) still playing on screen 400 ms after the scroll
+FAIL cornernet phone, judge scroll, stopped at 4220px: li.reveal is on screen (117 of 388px, 14% of the window) but still see-through (opacity 0.00)
+note cornernet phone, judge scroll, at 5064px: 6 entrance(s) still playing on screen 400 ms after the scroll
+note cornernet phone, judge scroll, at 5908px: 8 entrance(s) still playing on screen 400 ms after the scroll
+note cornernet phone, judge scroll, at 6752px: 4 entrance(s) still playing on screen 400 ms after the scroll
+     cornernet phone: checked
+
+Blocks that stayed blank on screen, at their worst:
+  cornernet desktop span.num-accent: 118px (13% of the window), judge scroll at 0px
+  cornernet phone li.reveal: 117px (14% of the window), judge scroll at 4220px
+  cornernet phone ul#partner-list.partners.partners-row.reveal: 114px (13% of the window), judge scroll at 2532px
+  cornernet phone span.num-accent: 85px (10% of the window), judge scroll at 844px
+  cornernet desktop p.rcpt-total: 79px (9% of the window), judge scroll at 1800px
+  cornernet phone p.rcpt-total: 78px (9% of the window), judge scroll at 2532px
+  cornernet phone li: 73px (9% of the window), judge scroll at 1688px
+  cornernet phone li.is-linked: 72px (9% of the window), judge scroll at 2532px
+  cornernet phone div.split-head.reveal: 71px (8% of the window), judge scroll at 844px
+  cornernet phone li.rcpt-same: 57px (7% of the window), judge scroll at 2532px
+  cornernet desktop li: 51px (6% of the window), judge scroll at 900px
+  cornernet desktop p.rcpt-note: 44px (5% of the window), judge scroll at 1800px
+  cornernet phone p.rcpt-note: 43px (5% of the window), judge scroll at 2532px
+  cornernet desktop span.rcpt-stamp: 38px (4% of the window), judge scroll at 900px
+  cornernet phone span.rcpt-stamp: 38px (4% of the window), judge scroll at 2532px
+  cornernet desktop li.rcpt-same: 37px (4% of the window), judge scroll at 900px
+  cornernet desktop span.hero-shop-price: 32px (4% of the window), judge scroll at 0px
+  cornernet desktop button.hero-again: 32px (4% of the window), judge scroll at 0px
+  cornernet phone button.hero-again: 32px (4% of the window), judge scroll at 844px
+
+Dim on purpose or mid-fade (not failing): greenleaf p.eyebrow (0.80); dailybake p.eyebrow (0.80); cornernet span.hero-shop-price (0.97); cornernet li (0.90); cornernet li.reveal.is-in (0.98); cornernet li.how-card.sc-part (0.66); cornernet li.is-linked (0.99)
+
+72 stops on 4 site(s), 2 sizes, one screen every 400 ms. 31 blank block(s) seen: screenshots in qa/judge/before/fast-scroll/; 13 step(s) with an entrance still playing

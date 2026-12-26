@@ -1,0 +1,5 @@
+Page timing and weight (Chromium, 1440×900, cold cache, no throttling, middle of three loads)
+ravi       first paint 104 ms · largest paint 104 ms · load 111 ms · 54 requests · 385 KB over the wire · hosts: ravi-kirana.pages.dev
+greenleaf  first paint 100 ms · largest paint 100 ms · load 138 ms · 54 requests · 355 KB over the wire · hosts: green-leaf-veg.pages.dev
+dailybake  first paint 96 ms · largest paint 96 ms · load 109 ms · 54 requests · 349 KB over the wire · hosts: daily-bake-dairy.pages.dev
+cornernet  first paint 172 ms · largest paint 172 ms · load 171 ms · 67 requests · 466 KB over the wire · hosts: cornernet.pages.dev
