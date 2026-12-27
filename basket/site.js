@@ -29,6 +29,9 @@ export class AssistantMount {
    */
   static SCRIPTED_GREETING = "Hi! No AI key is connected, so CornerNet's scripted test model is answering: a script, not an AI. It can do one thing: work through a shopping list. Press \"Try the example list\" or paste your own list, then type \"get quotes for my list\". It asks each shop with your OK, and the page works out the cheapest split. To use a real AI model, add your key in AI model settings below.";
 
+  /** What the "Ask the shops" button under the list sends: the same words a visitor can type. */
+  static ASK = "get quotes for my list";
+
   /** The status line while the scripted test model answers. */
   static SCRIPTED_STATUS = "Running on the scripted test model: no AI, no key.";
 
@@ -45,6 +48,24 @@ export class AssistantMount {
    * :return: The runtime engine, or null when boot failed.
    */
   static async start() {
+    try {
+      return await AssistantMount.boot();
+    } finally {
+      AssistantMount.holdChat(false);
+    }
+  }
+
+  /** Switch the chat's box and Send button off while the assistant starts, and on again after. */
+  static holdChat(on) {
+    for (const id of ["#ns-input", "#ns-send"]) {
+      const control = document.querySelector(id);
+      if (!control) continue;
+      if (on) { control.disabled = true; control.dataset.starting = "true"; }
+      else if (control.dataset.starting) { control.disabled = false; delete control.dataset.starting; }
+    }
+  }
+
+  static async boot() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
@@ -55,12 +76,15 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      // A message sent in the first moments would reach a model that is not there yet.
+      AssistantMount.holdChat(true);
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       BasketPage.page.verifier = new QuoteVerifier(booted.engine.actions);
       AssistantMount.watchTurns();
+      AssistantMount.flowButtons();
       AssistantMount.replays(booted);
       AssistantMount.reachable();
       // Without a key the chat cannot answer yet. This is the same test as the
@@ -156,8 +180,80 @@ export class AssistantMount {
     const messages = document.querySelector("#ns-msgs");
     if (!messages) return;
     messages.setAttribute("tabindex", "0");
-    messages.setAttribute("role", "group");
-    messages.setAttribute("aria-labelledby", "assistant-heading");
+    // A log: each new reply is announced, politely, without moving the reader.
+    messages.setAttribute("role", "log");
+    messages.setAttribute("aria-live", "polite");
+    messages.setAttribute("aria-relevant", "additions");
+    messages.setAttribute("aria-label", "Conversation");
+  }
+
+  /**
+   * The two buttons that carry a visitor through the flow without hunting for the chat:
+   * "Ask the shops" under the list, and "See your Best basket" once the answer is in.
+   */
+  static flowButtons() {
+    document.querySelector("#list-ask")?.addEventListener("click", AssistantMount.askShops);
+    const bar = document.querySelector("#agent-app .ns-inputbar");
+    if (!bar) return;
+    new MutationObserver(() => { if (bar.dataset.turnActive === "false") AssistantMount.offerBoard(); }).observe(bar, { attributes: true, attributeFilter: ["data-turn-active"] });
+  }
+
+  /** Send the page's own request for quotes, as if typed, and take the visitor to the approval card. */
+  static askShops() {
+    const note = document.querySelector("#list-ask-note");
+    const say = (text) => { if (note) { note.textContent = text; note.hidden = !text; } };
+    const input = document.querySelector("#ns-input");
+    const send = document.querySelector("#ns-send");
+    if (!BasketPage.page.getState().list.items.length) {
+      say("Add your list first, or press \"Try the example list\".");
+      document.querySelector("#list-text")?.focus();
+      return;
+    }
+    if (!input || !send || input.disabled || send.disabled) {
+      say("The assistant is still starting. Try again in a moment.");
+      return;
+    }
+    say("");
+    // The approval card appears in the chat: go there, and keep the keyboard there too.
+    document.querySelector("#agent-app")?.scrollIntoView({ block: "center" });
+    input.focus({ preventScroll: true });
+    // A run is already on: its card is waiting in the chat, and nothing is sent twice.
+    if (document.querySelector("#agent-app .ns-inputbar")?.dataset.turnActive === "true") return;
+    input.value = AssistantMount.ASK;
+    send.click();
+  }
+
+  /** The page version the "See your Best basket" button was last offered for. */
+  static offeredVersion = -1;
+
+  /** The answer is in and there is a basket: one button in the chat goes to it. */
+  static offerBoard() {
+    const msgs = document.querySelector("#ns-msgs");
+    const board = document.querySelector("#board");
+    const winner = document.querySelector("#board-winner");
+    if (!msgs || !board || !winner || winner.hidden) return;
+    // Offered once for each new basket, not again after every later question.
+    if (AssistantMount.offeredVersion === BasketPage.page.version && msgs.querySelector(".ns-see-board")) return;
+    AssistantMount.offeredVersion = BasketPage.page.version;
+    msgs.querySelector(".ns-see-board")?.remove();
+    // A control of the page, not something the assistant said, so it does not carry the chat's message class.
+    const note = document.createElement("div");
+    note.className = "ns-see-board";
+    const go = document.createElement("button");
+    go.type = "button";
+    go.className = "btn btn-primary";
+    go.textContent = "See your Best basket";
+    go.addEventListener("click", () => {
+      board.scrollIntoView({ block: "start" });
+      const heading = board.querySelector("h2");
+      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    });
+    note.append(go);
+    msgs.append(note);
+    msgs.scrollTop = msgs.scrollHeight;
+    // A visitor still at the chat sees the button without scrolling; one who has moved on is left alone.
+    const box = msgs.getBoundingClientRect();
+    if (box.bottom > 0 && box.top < innerHeight) go.scrollIntoView({ block: "nearest" });
   }
 
   /**
@@ -321,6 +417,12 @@ export class AssistantMount {
     }
     card.setAttribute("role", "group");
     card.setAttribute("aria-label", title.textContent.replace(/^\W+/u, ""));
+    // What will be sent is read out with the question, before the buttons.
+    const request = card.querySelector(".ns-consent-req");
+    if (request) {
+      request.id = request.id || `consent-request-${cards.length}`;
+      card.setAttribute("aria-describedby", request.id);
+    }
     // The sheet wears the shop's colour and initial in place of the runtime's link emoji.
     const shop = PARTNERS.find((candidate) => candidate.name === title.querySelector("b")?.textContent);
     if (shop && !card.dataset.shopId) {

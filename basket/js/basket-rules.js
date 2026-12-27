@@ -63,17 +63,18 @@ export class BasketRules {
    * no model sees the list. Unknown pieces come back for the visitor to fix.
    *
    * :param text: Such as "2kg onion, 1L milk, toor dal 1kg, 6 eggs, bread".
-   * :return: {items: [{item, name, base, unit, qtyText, text}], unknown: [{text, reason}]}
+   * :return: {items: [{item, name, base, unit, qtyText, text}], unknown: [{text, reason}], dropped: lines past the first MAX_ITEMS}
    */
   static parseList(text) {
-    const pieces = String(text || "")
+    const all = String(text || "")
       .replace(/\r/g, "")
       .replace(/\bhundred\s+and\b/gi, "hundred")
       .replace(/\band\s+(?:a\s+)?half\b/gi, "+half")
       .split(/\n|,|;|\band\b|&|•|\||।|॥/)
       .map((piece) => piece.trim())
-      .filter(Boolean)
-      .slice(0, BasketRules.MAX_ITEMS);
+      .filter(Boolean);
+    // Only the first MAX_ITEMS lines are read. The rest are counted, so the page can say so.
+    const pieces = all.slice(0, BasketRules.MAX_ITEMS);
     const items = [];
     const unknown = [];
     for (const piece of pieces) {
@@ -99,7 +100,7 @@ export class BasketRules {
         }
       }
     }
-    return { items, unknown };
+    return { items, unknown, dropped: all.length - pieces.length };
   }
 
   /** One piece of a list: quantity, unit and item. */
@@ -221,6 +222,27 @@ export class BasketRules {
       return { ok: false, reason: "Choose what matters most.", field: "priority" };
     }
     return { ok: true, settings: { pin, needBy, priority: settings.priority } };
+  }
+
+  /**
+   * Whether a shop delivers to a PIN's area, from its public config. With no PIN, or a shop
+   * that lists no areas, nothing is known, so the answer is yes.
+   */
+  static delivers(shopId, pin) {
+    const shop = BasketRules.shop(shopId);
+    const area = String(pin || "").trim().slice(0, 3);
+    if (!shop || area.length < 3 || !Array.isArray(shop.deliveryPins) || !shop.deliveryPins.length) return true;
+    return shop.deliveryPins.includes(area);
+  }
+
+  /** The PIN areas the listed shops deliver to, such as ["560"]. */
+  static areas() {
+    return [...new Set(PARTNERS.flatMap((shop) => (Array.isArray(shop.deliveryPins) ? shop.deliveryPins : [])))].sort();
+  }
+
+  /** Whether a need-by time ("HH:MM") is already behind the neighbourhood clock. */
+  static hasPassed(needBy) {
+    return Boolean(needBy) && minutes(needBy) <= minutes(DemoClock.time());
   }
 
   // ---------- routing and requests ----------
@@ -416,13 +438,42 @@ export class BasketRules {
   /**
    * Compare a recorded quote with what the shop's own tool says for the same items, and
    * replace it with the shop's values. Status "verified" (same totals), "corrected" (a
-   * number differed; the relayed values are kept for the receipt) or "unverified" (the
-   * shop could not be asked; the relayed quote stays, flagged).
+   * number differed; the relayed values are kept for the receipt), "unverified" (the
+   * shop could not be asked; the relayed quote stays, flagged) or "doubtful" (the shop's
+   * own answer does not make sense; see doubts()).
    */
+  /** A single line of a household list above this is not believed: ₹10,000. */
+  static MAX_LINE_PAISE = 1000000;
+
+  /**
+   * What does not make sense in a shop's own answer: a line at ₹0, a line above
+   * MAX_LINE_PAISE, or an items total that is not the sum of its lines.
+   *
+   * :param quote: A quote in the page's form, from checkQuote().
+   * :return: Short phrases, one per doubt; empty when the answer makes sense.
+   */
+  static doubts(quote) {
+    const doubts = [];
+    for (const line of quote.lines) {
+      if (line.lineTotalPaise <= 0 || line.lineTotalPaise > BasketRules.MAX_LINE_PAISE) doubts.push(`${line.name.toLowerCase()} at ${rupees(line.lineTotalPaise)}`);
+    }
+    const sum = quote.lines.reduce((total, line) => total + line.lineTotalPaise, 0);
+    if (quote.lines.length && sum !== quote.itemsTotalPaise) doubts.push(`an items total of ${rupees(quote.itemsTotalPaise)} where its lines add up to ${rupees(sum)}`);
+    return doubts;
+  }
+
   static verify(quote, own, reason) {
     if (!own || !own.ok) {
       return { ...quote, verification: { status: "unverified", note: `Not re-checked with ${quote.shopName}: ${reason || (own && own.reason) || "its price tool could not be reached"}. Check its page before you order.`, relayed: null } };
     }
+    // The shop's own tool is believed only when its answer makes sense. One that does not is kept out of every total.
+    const doubts = BasketRules.doubts(own.quote);
+    if (doubts.length) {
+      return { ...own.quote, verification: { status: "doubtful", note: `${quote.shopName}'s own price tool gave ${doubts.join("; ")}. That does not look right, so its prices are not used. Check its page.`, relayed: null } };
+    }
+    // A slot that has already ended on the neighbourhood clock is not on offer.
+    const clock = minutes(DemoClock.time());
+    own = { ...own, quote: { ...own.quote, slots: (own.quote.slots || []).filter((slot) => slot.day !== "today" || minutes(slot.end) > clock) } };
     const diffs = [];
     const relayed = {};
     for (const line of own.quote.lines) {
@@ -492,6 +543,8 @@ export class BasketRules {
       avoidedPaise: avoided,
       totalPaise: items + topUp + fee + packing, total: rupees(items + topUp + fee + packing),
       slot: slot ? slot.label : null, slotStart: slot ? slot.start : null, slotEnd: slot ? slot.end : null, slotDay: slot ? slot.day : null,
+      // When no slot ends by the need-by time: the first slot the shop does offer.
+      earliest: !slot && (quote.slots || []).length ? quote.slots[0].label : null,
       meetsNeedBy: needBy ? Boolean(slot) : true,
       cartLink: `${quote.pageLink}#cart=${picks.map((pick) => `${pick.item}:${BasketRules.qtyText(pick.base, ITEM_BY_CODE[pick.item].baseUnit)}`).join(",")}`,
     };

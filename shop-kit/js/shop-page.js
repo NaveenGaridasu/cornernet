@@ -519,7 +519,13 @@ export class ShopPage {
       label.append(input, el("span", "slot-label", slot.label), el("span", "slot-day", slot.day));
       children.push(label);
     }
+    // The list is drawn again on every change. A visitor who picked a slot with the keyboard stays on it.
+    const held = document.activeElement && document.activeElement.name === "slot" ? document.activeElement.value : null;
     box.replaceChildren(...children);
+    if (held !== null) {
+      const again = children.map((label) => label.children[0]).find((input) => input && input.value === held);
+      if (again && again.focus) again.focus({ preventScroll: true });
+    }
   }
 
   /** The delivery promise under the header and the "Today at" card in the hero, from the slots on offer now. */
@@ -729,6 +735,10 @@ export class ShopPage {
       const field = { name: "order-name", phone: "order-phone", address: "order-address", pin: "order-pin" }[result.field];
       if (field) {
         byId(field).focus();
+      } else if (/slot/i.test(String(result.field || ""))) {
+        // "Choose a delivery slot": go to the slots, not back to a field that is already right.
+        const first = byId("slot-list").querySelector ? byId("slot-list").querySelector("input[name=slot]") : null;
+        if (first) first.focus();
       }
       return;
     }

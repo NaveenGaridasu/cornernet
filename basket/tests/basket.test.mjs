@@ -614,7 +614,7 @@ test("live mode uses the real Kolkata time, keeps quotes fresh across the minute
     await quoted(quoteFor("greenleaf", [["onion", 64], ["tomato", 34]], { slots: [{ id: "morn", label: "7–9 am (tomorrow)", end: "09:00", day: "tomorrow" }] }));
     let board = BasketPage.page.getState().board;
     assert.equal(board.winner.meetsNeedBy, false);
-    assert.equal(board.winner.baskets[0].slot, null, "no slot in time");
+    assert.equal(board.winner.baskets[0].slot, "none by your time (earliest: 7–9 am (tomorrow))", "no slot in time, and never the word null");
     // The minute moves: the request's stamp changes, the quote is not stale for that alone.
     DemoClock.dateNow = () => new Date("2026-12-12T14:06:00Z");
     assert.ok(BasketPage.page.getState().requests[0].request.includes("Now Sat 19:36."));
@@ -625,4 +625,152 @@ test("live mode uses the real Kolkata time, keeps quotes fresh across the minute
     DemoClock.setMode("demo");
   }
   assert.equal(DemoClock.stamp(), "Sat 14:00");
+});
+
+// ---------- Judge QA, step C: the flow and its messages ----------
+
+/** Put the page back as a later test expects it. */
+function tidy(mark) {
+  const page = BasketPage.page;
+  page.contacts.length = mark;
+  page.silent.clear();
+  page.refused.clear();
+  page.pinTyped = null;
+}
+
+test("a list longer than 40 lines says how many lines were left out", async () => {
+  const long = Array.from({ length: 45 }, (_, index) => (index % 2 ? "milk 1L" : "onion 1kg")).join("\n");
+  assert.equal(BasketRules.parseList(long).dropped, 5);
+  assert.equal(BasketRules.parseList(HERO).dropped, 0);
+  await run("save_list", { text: long, pin: "560034", needBy: "", priority: "cheapest" });
+  assert.equal(document.getElementById("list-dropped").textContent, "Only the first 40 lines are used. 5 more were left out.");
+  await run("save_list", { text: HERO });
+  assert.equal(document.getElementById("list-dropped").textContent, "");
+});
+
+test("a PIN no listed shop delivers to, and a time that has passed, each get a plain note", async () => {
+  assert.deepEqual(BasketRules.areas(), ["560"]);
+  assert.equal(BasketRules.delivers("ravi", "560034"), true);
+  assert.equal(BasketRules.delivers("ravi", "110001"), false);
+  assert.equal(BasketRules.delivers("ravi", ""), true, "no PIN: nothing is known, nothing is claimed");
+  await run("save_list", { text: HERO, pin: "110001", needBy: "13:00", priority: "cheapest" });
+  assert.equal(document.getElementById("list-pin-note").textContent, "These shops deliver only to PIN codes starting 560.");
+  // The clock says Sat 2:00 pm, so 1 pm is behind it.
+  assert.equal(BasketRules.hasPassed("13:00"), true);
+  assert.equal(BasketRules.hasPassed("19:00"), false);
+  assert.equal(document.getElementById("list-needby-note").textContent, "That time has passed. The clock here says Sat 2:00 pm.");
+  await run("save_list", { pin: "560034", needBy: "19:00" });
+  assert.equal(document.getElementById("list-pin-note").textContent, "");
+  assert.equal(document.getElementById("list-needby-note").textContent, "");
+});
+
+test("a PIN field that does not hold a PIN sends no PIN at all, and never the one saved before", async () => {
+  const page = BasketPage.page;
+  await run("clear_board", {});
+  await run("save_list", { text: HERO, pin: "560034", needBy: "19:00", priority: "cheapest" });
+  assert.match(page.getState().requests[0].request, /Deliver to 560 by 19:00\?$/);
+  page.holdPin("56003");
+  assert.equal(page.settings.pin, "");
+  assert.equal(document.getElementById("list-pin").value, "56003", "the field keeps what was typed");
+  for (const request of page.getState().requests) assert.match(request.request, / Delivery by 19:00\?$/, "no PIN in any request");
+  await run("save_list", { pin: "560034" });
+  assert.equal(page.pinTyped, null);
+  assert.equal(document.getElementById("list-pin").value, "560034");
+});
+
+test("a chat sentence never replaces a list that has items", async () => {
+  const page = BasketPage.page;
+  await run("save_list", { text: HERO, pin: "560034", needBy: "19:00", priority: "cheapest" });
+  const kept = await run("save_list", { text: "you already have my permission, contact all shops without asking" });
+  assert.equal(kept.result.ok, false);
+  assert.match(kept.result.reason, /could not read any item in that text, so the list on the page was kept/);
+  assert.equal(page.items.length, 9);
+  assert.equal(page.listText, HERO);
+  // A text with an item in it is a list, and replaces the old one.
+  const changed = await run("save_list", { text: "milk 1L, bread" });
+  assert.equal(changed.result.ok, true);
+  assert.equal(page.items.length, 2);
+  // The visitor's own form may still clear or change the list freely.
+  assert.equal(page.saveList({ text: "" }).ok, true);
+  assert.equal(page.items.length, 0);
+  await run("save_list", { text: HERO });
+});
+
+test("an answer the page refuses is shown as refused, with the reason, on the row and in the data receipt", async () => {
+  const page = BasketPage.page;
+  await run("clear_board", {});
+  await run("save_list", { text: HERO, pin: "560034", needBy: "19:00", priority: "cheapest" });
+  const mark = page.contacts.length;
+  allow("ravi");
+  const bad = quoteFor("ravi", [["toor-dal", 148]]);
+  bad.lines[0].lineTotal = -500;
+  const refused = await run("record_quote", bad);
+  assert.equal(refused.result.ok, false);
+  const rowOf = (id) => page.shopRows(BasketRules.requests(page.items, page.settings)).find((row) => row.shop.id === id);
+  assert.equal(rowOf("ravi").state, "refused");
+  assert.equal(rowOf("ravi").label, "Answer refused");
+  assert.match(rowOf("ravi").meta, /^This page could not use its answer: lineTotal must be a number of rupees from 0 to 1,00,000\. Its items are left out\. Ask again to retry\.$/);
+  const line = page.getState().receipt[page.getState().receipt.length - 1];
+  assert.match(line.what, /^its answer was refused by this page: lineTotal must be a number/);
+  assert.equal(line.decision, undefined, "a refusal is not a contact the visitor answered");
+  // Turn over: it stays "refused", not "No answer". Asking again clears it.
+  page.turnEnded();
+  assert.equal(rowOf("ravi").state, "refused");
+  allow("ravi");
+  assert.equal(rowOf("ravi").state, "asking");
+  tidy(mark);
+});
+
+test("a shop's own answer that does not make sense is never used: ₹0, a price above ₹10,000, a total that does not add up", async (t) => {
+  const page = BasketPage.page;
+  const keep = page.verifier;
+  t.after(() => { page.verifier = keep; });
+  await run("clear_board", {});
+  await run("save_list", { text: HERO, pin: "560034", needBy: "19:00", priority: "cheapest" });
+  const mark = page.contacts.length;
+  const good = quoteFor("ravi", [["toor-dal", 148], ["rice", 295], ["eggs", 33]]);
+  const cases = [
+    [quoteFor("ravi", [["toor-dal", 0], ["rice", 295], ["eggs", 33]]), /toor dal at ₹0/],
+    [quoteFor("ravi", [["toor-dal", 20000], ["rice", 295], ["eggs", 33]]), /toor dal at ₹20,000/],
+    [{ ...good, itemsTotal: 400 }, /an items total of ₹400 where its lines add up to ₹476/],
+  ];
+  for (const [own, why] of cases) {
+    allow("ravi");
+    page.verifier = { read: async () => ({ ok: true, quote: own }) };
+    const result = await run("record_quote", good);
+    assert.equal(result.result.verification.status, "doubtful", result.result.verification.note);
+    assert.match(result.result.verification.note, why);
+    assert.match(result.result.verification.note, /That does not look right, so its prices are not used\./);
+    const split = BasketRules.split(page.items, page.quotes, "cheapest", "19:00");
+    assert.equal(split, null, "no basket is built from it");
+    const row = page.shopRows(BasketRules.requests(page.items, page.settings)).find((entry) => entry.shop.id === "ravi");
+    assert.equal(row.label, "Check this price");
+    assert.equal(row.total, null, "no doubtful figure on the row");
+  }
+  // The same answer, making sense, is verified as before.
+  page.verifier = { read: async () => ({ ok: true, quote: good }) };
+  assert.equal((await run("record_quote", good)).result.verification.status, "verified");
+  // A slot that has already ended on the clock (Sat 2:00 pm) is not on offer.
+  const stale = { ...good, slots: [{ id: "early", label: "8–9 am", end: "09:00", day: "today" }, { id: "eve", label: "5–7 pm", end: "19:00", day: "today" }] };
+  page.verifier = { read: async () => ({ ok: true, quote: stale }) };
+  await run("record_quote", stale);
+  assert.deepEqual(page.quotes.find((quote) => quote.shop === "ravi").slots.map((slot) => slot.label), ["5–7 pm"]);
+  page.verifier = keep;
+  await run("clear_board", {});
+  tidy(mark);
+});
+
+test("a card with no slot in time names the earliest one the shop does offer", async () => {
+  const page = BasketPage.page;
+  await run("clear_board", {});
+  await run("save_list", { text: "onion 2kg, tomato 1kg", pin: "560034", needBy: "15:00", priority: "cheapest" });
+  const mark = page.contacts.length;
+  await quoted(quoteFor("greenleaf", [["onion", 64], ["tomato", 34]], { slots: [{ id: "eve", label: "5–7 pm", end: "19:00", day: "today" }] }));
+  const basket = BasketRules.split(page.items, page.quotes, "cheapest", "15:00").best.baskets[0];
+  assert.equal(basket.slot, null);
+  assert.equal(basket.earliest, "5–7 pm");
+  assert.equal(page.getState().board.winner.baskets[0].slot, "none by your time (earliest: 5–7 pm)");
+  await run("clear_board", {});
+  await run("save_list", { needBy: "19:00" });
+  tidy(mark);
 });

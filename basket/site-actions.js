@@ -40,11 +40,14 @@ export class SiteActions {
           priority: { type: "string", enum: Object.keys(BasketRules.PRIORITY), description: "cheapest, fastest or fewest (shops)." },
         },
       },
-      execute: (args) => BasketPage.page.saveList(args),
+      execute: (args) => BasketPage.page.saveListFromAssistant(args),
     };
   }
 
   static recordQuoteAction() {
+    // The rupee amounts carry no range here on purpose: BasketRules.checkQuote() holds the range (0 to 1,00,000)
+    // and refuses with a reason, which the page shows on the shop's row and in the data receipt. A range in this
+    // schema would refuse the call before the page saw it, and the row could only say "No answer".
     return {
       name: "record_quote",
       description: "Call it once per shop that answered, in the same reply, copying the JSON of the QUOTE line at the end of that shop's answer exactly (no rounding, no items added). The page refuses an item the shop does not sell, re-checks the quote with the shop's own price tool, works out the best split and returns the board.",
@@ -64,7 +67,7 @@ export class SiteActions {
                 product: { type: "string", maxLength: 20 },
                 count: { type: "integer", minimum: 1, maximum: 100 },
                 pack: { type: "string", maxLength: 20 },
-                lineTotal: { type: "number", minimum: 0, maximum: 100000, description: "Rupees." },
+                lineTotal: { type: "number", description: "Rupees." },
               },
             },
           },
@@ -79,13 +82,13 @@ export class SiteActions {
               },
             },
           },
-          itemsTotal: { type: "number", minimum: 0, maximum: 100000, description: "Rupees." },
+          itemsTotal: { type: "number", description: "Rupees." },
           deliveryFee: { type: "number", minimum: 0, maximum: 10000, description: "Rupees." },
-          freeDeliveryOver: { type: "number", minimum: 0, maximum: 100000, description: "Rupees; 0 means no threshold." },
-          minimumOrder: { type: "number", minimum: 0, maximum: 100000, description: "Rupees; 0 means no minimum." },
-          shortfall: { type: "number", minimum: 0, maximum: 100000, description: "Rupees." },
+          freeDeliveryOver: { type: "number", description: "Rupees; 0 means no threshold." },
+          minimumOrder: { type: "number", description: "Rupees; 0 means no minimum." },
+          shortfall: { type: "number", description: "Rupees." },
           packing: { type: "number", minimum: 0, maximum: 10000, description: "Rupees." },
-          total: { type: "number", minimum: 0, maximum: 100000, description: "Rupees." },
+          total: { type: "number", description: "Rupees." },
           slots: { type: "array", maxItems: 12, items: { type: "object", additionalProperties: false, required: ["id", "label", "end"], properties: { id: { type: "string", maxLength: 20 }, label: { type: "string", maxLength: 40 }, end: { type: "string", maxLength: 5 }, day: { type: "string", enum: ["today", "tomorrow"] } } } },
         },
       },

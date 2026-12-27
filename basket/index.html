@@ -264,21 +264,29 @@
               <p id="list-error" class="form-error" role="alert" hidden></p>
               <div id="list-parsed" class="list-parsed" aria-live="polite"></div>
               <div id="list-unknown" class="list-unknown" role="alert" hidden></div>
+              <p id="list-dropped" class="hint field-note" role="status" hidden></p>
               <div class="settings-row">
                 <div class="field">
                   <label for="list-pin">PIN code</label>
                   <input id="list-pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="560034">
                   <span class="hint">Shops get the first 3 digits only.</span>
+                  <span class="hint field-note" id="list-pin-note" role="status" hidden></span>
                 </div>
                 <div class="field">
                   <label for="list-needby">Need it by</label>
                   <input id="list-needby" type="time">
                   <span class="hint">Later deliveries are marked.</span>
+                  <span class="hint field-note" id="list-needby-note" role="status" hidden></span>
                 </div>
                 <div class="field">
                   <span class="field-label" id="priority-label">What matters most</span>
                   <div id="list-priority" class="seg" role="radiogroup" aria-labelledby="priority-label"></div>
                 </div>
+              </div>
+              <div class="list-ask">
+                <button id="list-ask" class="btn btn-primary" type="button">Ask the shops</button>
+                <span class="hint">Nothing is sent to a shop until you say OK.</span>
+                <p id="list-ask-note" class="form-error" role="alert" hidden></p>
               </div>
             </form>
           </div>

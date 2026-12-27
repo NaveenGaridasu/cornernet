@@ -1351,3 +1351,44 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 
 /* The label on the data receipt when the scripted test model ran the agents (no key connected). */
 .receipt-model { margin: var(--s-3) 0 0; }
+
+/* ---------- The flow (judge QA, step C): one button under the list, plain notes under the fields ---------- */
+.list-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
+.list-ask .form-error { flex-basis: 100%; margin: 0; }
+.list-ask .hint { font-size: var(--fs-14); color: var(--muted); }
+.field-note { color: var(--danger); font-weight: 600; }
+.ask-row.is-refused, .ask-row.is-doubtful { border-style: solid; background: transparent; }
+#agent-app .ns-see-board { align-self: flex-start; }
+
+/* ---------- Large text on a phone (judge QA, step C): nothing sticks out sideways, no label is cut ----------
+   Sizes are in rem, so they give way as the text grows; at the usual text size the layout is as before. */
+@media (max-width: 899px) {
+  .hero-list figcaption { flex-wrap: wrap; gap: 0 12px; }
+  .hero-list ol { columns: 2 7rem; }
+  .hero-list li { min-width: 0; overflow-wrap: anywhere; }
+  .hero-shops { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); }
+  .hero-shops > li { min-width: 0; }
+  .hero-shop-name, .hero-shop-what { overflow-wrap: anywhere; }
+}
+@media (max-width: 760px) {
+  .topbar .clock { flex-wrap: wrap; white-space: normal; max-width: 100%; min-width: 0; }
+  .clock-toggle, .seg span, .basket .btn { white-space: normal; text-align: center; }
+}
+@media (max-width: 700px) {
+  .phone-bar:not([hidden]) { container-type: inline-size; }
+  .phone-bar-go { white-space: normal; }
+  @container (max-width: 16em) { .phone-bar-step .phone-bar-name { display: none; } }
+}
+/* The two receipts: a card measures itself in its own text size, and stacks a row's label and amount when it is under 14 letters wide. */
+.split-grid > .rcpt { container-type: inline-size; min-width: 0; }
+@container (max-width: 14em) {
+  .rcpt-rows li, .rcpt-total { flex-wrap: wrap; }
+  .rcpt-rows li > :last-child, .rcpt-total > :last-child { margin-left: auto; }
+  .rcpt-rows li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 760px) {
+  .seg { flex-wrap: wrap; }
+  .winner .winner-head { grid-template-columns: minmax(0, 1fr); }
+  .winner .badge-save { white-space: normal; }
+}
+@media (max-width: 700px) { .phone-bar-n { width: 1.7em; height: 1.7em; min-width: 24px; min-height: 24px; } }

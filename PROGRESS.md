@@ -1118,6 +1118,36 @@ The two live checks left over from the deploy are done: `motion-check` against t
 
 Still open: a real phone and real Safari.
 
+## Judge QA, step C: the flow (Dec 27, branch fix/judge-flow, not merged, not deployed)
+
+Owner said "Start step C" on Dec 27.
+
+| Defect | Now |
+| --- | --- |
+| PER-3: no button asks the shops | "Ask the shops" under the list, and on the phone's bottom bar. It sends the words a visitor can type ("get quotes for my list") and goes to the first approval card. Typing "ask the shops" works too. |
+| PER-2: the Best basket fills in off screen | "See your Best basket" button in the chat when the answer is in |
+| PER-4: Safari counts 1, 2, 3 | Counts 2, 3, 4 in all three browsers |
+| PER-7, PER-8: 200% text on a phone | CornerNet is 390 px wide through a whole run (546 before); Ravi's confirmation stacks label over value |
+| PER-9, PER-10: screen readers | Each approval card points at the text that will be sent; the conversation is a named, polite log |
+| PER-11: slots and the keyboard | The keyboard stays on the slot picked; "Choose a delivery slot." moves it to the slots |
+| INJ-3: refused data read "No answer" | "Answer refused" with the reason, on the row and in the data receipt. When the shop's own assistant reports that its price tool failed, the row still says "No answer", reworded: "No answer this page could use came back". |
+| INJ-4: the shop's own tool believed at any price | A line at ₹0 or over ₹10,000, or a total that is not the sum of its lines: "Check this price", left out of the basket. A slot that has ended is dropped. |
+| INJ-5: a chat sentence wiped the list | A text with no readable item never replaces a list that has items |
+| ERR-3: PIN outside the area | A note under the field; the board and the chat say "Prices only", not "Best split" |
+| ERR-4: an invalid PIN sent the old one | No PIN is sent until it is put right; the field is marked invalid |
+| ERR-5: a time that has passed | A note under the field; a card with no slot in time names the earliest one; "null" is never printed |
+| ERR-6: a 60-line list | Says how many lines were left out; an item never asked about reads "Not asked (list too long)" |
+| ERR-7: "HTTP 405" in the first moments | The chat box is off until the assistant is ready |
+| ERR-8: Back and reload | Half done: a list the browser puts back in the box is read again. A reload still clears the board without a word; keeping it would mean storing the list, which touches the privacy panel's wording, so that is the owner's call. |
+
+NUM-3 (the written answer did not add up) was already fixed in step A.
+
+New: `tools/flow-check.mjs` (36 checks) and 7 unit tests.
+
+Checks on the local build: `npm test` 171 pass; `flow-check`, the no-key flow in Chromium, Firefox and WebKit; `site-check --conformance` 55 of 55; `axe-check` 26 scans; `consent-check`, `replay-check`, `type-check`, `voice-check`, `check-shops`, `motion-check`, `craft-check`, `scroll-check --judge` (CornerNet), `perf-check`, `app-motion-check`, `story-check`; one shop declined, one shop offline, and the Python model. `numbers-check`: 538 figures, the same 3 wording mismatches. Hostile runs (38): ₹0 and ₹99,999 answers now give ₹326 without that shop (₹423 and ₹1,00,608 before).
+
+Not done: a real phone, a real screen reader, real Safari. The approved "Try it in 60 seconds" card and the README still say to type the request: true, but no longer the shortest way. The walkthrough clip and gallery pictures do not show the new button.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

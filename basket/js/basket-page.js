@@ -109,6 +109,12 @@ export class BasketPage {
     this.stamped = new Set();
     this.receiptWatch = [];
     this.opened = new Set();
+    // A shop whose answer this page refused to record, and why (cleared when it is asked again).
+    this.refused = new Map();
+    // What sits in the PIN field while it is not a PIN. No PIN is sent to any shop until it is put right.
+    this.pinTyped = null;
+    // Lines of the list past the first MAX_ITEMS, which are not read.
+    this.dropped = 0;
   }
 
   // ---------- reads ----------
@@ -137,7 +143,7 @@ export class BasketPage {
       })),
       staleQuotes: stale.map((quote) => quote.shopName),
       note: stale.length ? BasketRules.STALE_NOTE : null,
-      board: split ? { ...BasketPage.describeSplit(split), withoutShops: this.absentShops(split, true).map((gone) => ({ shop: gone.shop.name, reason: gone.state === "unverified" ? "its prices could not be re-checked, so they are not used" : gone.label === "Stopped by this page" ? "the request was stopped by the page" : gone.state === "declined" ? "declined by the shopper" : gone.state === "silent" ? "did not answer" : "no quote recorded yet", leftOut: gone.lost })) } : null,
+      board: split ? { ...BasketPage.describeSplit(split), ...(this.outOfArea(split) ? { notDelivered: this.outOfArea(split) } : {}), withoutShops: this.absentShops(split, true).map((gone) => ({ shop: gone.shop.name, reason: gone.state === "unverified" ? "its prices could not be re-checked, so they are not used" : gone.label === "Stopped by this page" ? "the request was stopped by the page" : gone.state === "declined" ? "declined by the shopper" : gone.state === "refused" ? "its answer could not be used by the page" : gone.state === "doubtful" ? "its own price tool gave a price that does not look right, so its prices are not used" : gone.state === "silent" ? "did not answer" : "no quote recorded yet", leftOut: gone.lost })) } : null,
       receipt: this.contacts.map((entry) => ({ ...entry })),
       clock: { ...DemoClock.now(), stamp: DemoClock.stamp() },
       version: this.version,
@@ -145,13 +151,20 @@ export class BasketPage {
   }
 
   /** The split as plain data for the agent: winner, why, baskets, the other options. */
+  /** One plain line when no shop in the basket delivers to the visitor's PIN area, else "". The board and the assistant say the same words. */
+  outOfArea(split) {
+    const area = String(this.settings.pin || "").slice(0, 3);
+    if (!area || !split.best.baskets.every((sub) => !BasketRules.delivers(sub.shop, area))) return "";
+    return `None of these shops delivers to PIN codes starting ${area}. They deliver to ${BasketRules.areas().join(", ")}. The prices are theirs, but an order to this PIN will be refused.`;
+  }
+
   static describeSplit(split) {
     const basket = (candidate) => ({
       total: rupees(candidate.totalPaise), shops: candidate.shops, meetsNeedBy: candidate.meetsNeedBy,
       substitutions: candidate.substitutions,
       baskets: candidate.baskets.map((sub) => ({
         shop: sub.shopName, items: sub.lines.map((line) => `${line.name} ${line.qtyLabel}${line.substituted ? ` (for ${line.wantedName.toLowerCase()})` : ""} ${line.cost}`),
-        itemsTotal: sub.items, topUp: sub.topUp, delivery: sub.fee, packing: sub.packing, total: sub.total, slot: sub.slot, cartLink: sub.cartLink,
+        itemsTotal: sub.items, topUp: sub.topUp, delivery: sub.fee, packing: sub.packing, total: sub.total, slot: sub.slot || (sub.earliest ? `none by your time (earliest: ${sub.earliest})` : "none on offer"), cartLink: sub.cartLink,
       })),
     });
     return {
@@ -184,7 +197,9 @@ export class BasketPage {
       this.listText = String(changes.text);
       this.items = parsed.items;
       this.unknown = parsed.unknown;
+      this.dropped = parsed.dropped || 0;
     }
+    if (changes.pin !== undefined) this.pinTyped = null;
     this.settings = check.settings;
     this.version += 1;
     this.render();
@@ -192,10 +207,45 @@ export class BasketPage {
     return { ok: true, items: state.list.items, unknown: state.list.unknown, unsold: state.unsold, requests: state.requests, version: this.version };
   }
 
+  /**
+   * The PIN field holds something that is not a PIN. The PIN saved before is dropped, so no
+   * shop is sent a PIN the visitor has since changed; the field keeps what was typed.
+   */
+  holdPin(typed) {
+    this.pinTyped = String(typed);
+    if (this.settings.pin) {
+      this.settings = { ...this.settings, pin: "" };
+      this.version += 1;
+    }
+    this.render();
+  }
+
+  /**
+   * Replace the list from the assistant's save_list. A text in which the page can read no
+   * item never wipes a list that has items: a chat sentence is not a shopping list.
+   */
+  saveListFromAssistant(changes) {
+    if (changes && changes.text !== undefined && this.items.length && String(changes.text).trim() && !BasketRules.parseList(changes.text).items.length) {
+      return { ok: false, reason: "The page could not read any item in that text, so the list on the page was kept as it is.", field: "text" };
+    }
+    return this.saveList(changes);
+  }
+
+  /** A shop's answer could not be recorded: its row and the data receipt say so, with the reason. */
+  noteRefused(input, reason) {
+    const shop = BasketRules.shop(input && input.shop);
+    if (!shop || !this.wasAllowed(shop.id)) return;
+    const why = String(reason || "it was not in the form this page accepts").replace(/\.+$/, "").slice(0, 160);
+    this.refused.set(shop.id, why);
+    this.logContact({ shop: shop.name, host: new URL(shop.origin).host, what: `its answer was refused by this page: ${why}`, request: "" });
+    this.renderBoard();
+  }
+
   /** Record a shop's quote, then re-check it with the shop's own price tool. */
   async recordQuote(input) {
     const check = BasketRules.checkQuote(input);
     if (!check.ok) {
+      this.noteRefused(input, check.reason);
       return check;
     }
     if (!this.wasAllowed(check.quote.shop)) {
@@ -204,6 +254,7 @@ export class BasketPage {
     const requests = BasketRules.requests(this.items, this.settings);
     const request = requests.find((entry) => entry.shop === check.quote.shop);
     let quote = { ...check.quote, forRequest: request ? request.request : null };
+    this.refused.delete(quote.shop);
     this.replaceQuote(quote);
     quote = BasketRules.verify(quote, ...(await this.checkWithShop(quote)));
     quote.forRequest = request ? request.request : null;
@@ -303,7 +354,7 @@ export class BasketPage {
     // A consent answer changes that shop's row on the board ("Asking…" or "Declined") at once.
     if (entry.decision) {
       const again = PARTNERS.find((shop) => shop.name === entry.shop || entry.host === new URL(shop.origin).host);
-      if (again) this.silent.delete(again.id);
+      if (again) { this.silent.delete(again.id); this.refused.delete(again.id); }
       this.renderBoard();
     }
   }
@@ -338,8 +389,18 @@ export class BasketPage {
 
   renderForm() {
     byId("list-text").value = this.listText;
-    byId("list-pin").value = this.settings.pin;
+    const pin = byId("list-pin");
+    pin.value = this.pinTyped ?? this.settings.pin;
+    if (this.pinTyped === null) pin.removeAttribute("aria-invalid"); else pin.setAttribute("aria-invalid", "true");
     byId("list-needby").value = this.settings.needBy;
+    // Two plain notes under the fields: a PIN no listed shop delivers to, and a time that has already passed.
+    const note = (id, text) => { const box = byId(id); if (box) { box.textContent = text; box.hidden = !text; } };
+    const off = this.settings.pin && !PARTNERS.some((shop) => BasketRules.delivers(shop.id, this.settings.pin));
+    note("list-pin-note", off ? `These shops deliver only to PIN codes starting ${BasketRules.areas().join(", ")}.` : "");
+    note("list-needby-note", BasketRules.hasPassed(this.settings.needBy) ? `That time has passed. The clock here says ${DemoClock.label()}.` : "");
+    // The button's own note ("Add your list first") has done its work once there is a list.
+    if (this.items.length) note("list-ask-note", "");
+    note("list-dropped", this.dropped ? `Only the first ${BasketRules.MAX_ITEMS} lines are used. ${this.dropped} more ${this.dropped === 1 ? "was" : "were"} left out.` : "");
     for (const label of byId("list-priority").children) {
       const input = label.children[0];
       if (input) input.checked = input.value === this.settings.priority;
@@ -531,7 +592,7 @@ export class BasketPage {
   absentShops(split, pending = false) {
     const requests = BasketRules.route(this.items).shops;
     const uncovered = split ? split.uncovered : [];
-    return this.shopRows(BasketRules.requests(this.items, this.settings)).filter((row) => row.state === "silent" || row.state === "declined" || row.state === "unverified" || (pending && row.state === "asking")).map((row) => {
+    return this.shopRows(BasketRules.requests(this.items, this.settings)).filter((row) => row.state === "silent" || row.state === "refused" || row.state === "declined" || row.state === "unverified" || row.state === "doubtful" || (pending && row.state === "asking")).map((row) => {
       const mine = requests.find((entry) => entry.shop.id === row.shop.id);
       return { ...row, lost: (mine ? mine.items : []).map((item) => item.name).filter((name) => uncovered.includes(name)) };
     });
@@ -553,14 +614,16 @@ export class BasketPage {
         const status = quote.verification.status;
         const checked = status === "verified" || status === "corrected";
         rows.push({ shop, state: status === "verified" ? "answered" : status, stale, total: checked || status === "pending" ? rupees(quote.totalPaise) : null,
-          label: stale ? "Quoted for a different list" : status === "verified" ? "Answered · verified" : status === "corrected" ? "Answered · corrected" : "Answered · not re-checked",
-          meta: stale ? "Ask again for the new list." : checked || status === "pending" ? quote.verification.note : `${quote.verification.note.replace(/ Check its page before you order\.$/, "")} Its prices are left out of the Best basket. Ask again to retry.` });
+          label: stale ? "Quoted for a different list" : status === "verified" ? "Answered · verified" : status === "corrected" ? "Answered · corrected" : status === "doubtful" ? "Check this price" : "Answered · not re-checked",
+          meta: stale ? "Ask again for the new list." : checked || status === "pending" ? quote.verification.note : status === "doubtful" ? `${quote.verification.note} Ask again to retry.` : `${quote.verification.note.replace(/ Check its page before you order\.$/, "")} Its prices are left out of the Best basket. Ask again to retry.` });
+      } else if (this.refused.has(shop.id)) {
+        rows.push({ shop, state: "refused", label: "Answer refused", meta: `This page could not use its answer: ${this.refused.get(shop.id)}. Its items are left out. Ask again to retry.` });
       } else if (last && last.decision === "stopped") {
         rows.push({ shop, state: "declined", label: "Stopped by this page", meta: "Nothing was sent to this shop: the request was not the one this page prepared. Ask again to retry." });
       } else if (last && last.decision === "declined") {
         rows.push({ shop, state: "declined", label: "Declined", meta: "Nothing was sent to this shop. The basket is built from the other shops." });
       } else if (last && last.decision === "allowed" && this.silent.has(shop.id)) {
-        rows.push({ shop, state: "silent", label: "No answer", meta: "It did not answer this time, so its items are left out. Ask again to retry." });
+        rows.push({ shop, state: "silent", label: "No answer", meta: "No answer this page could use came back from it this time, so its items are left out. Ask again to retry." });
       } else if (last && last.decision === "allowed") {
         rows.push({ shop, state: "asking", label: "Asking…", meta: `${mine.items.length} item${mine.items.length === 1 ? "" : "s"} sent, waiting for its answer` });
       } else {
@@ -594,7 +657,7 @@ export class BasketPage {
     text.append(el("span", "ask-name", row.shop.name), el("br"), el("span", "ask-meta", row.meta));
     const state = el("span", "ask-state");
     if (row.state === "answered" || row.state === "corrected" || row.state === "unverified") state.append(art(ICON_CHECK, "ask-icon"));
-    else if (row.state === "declined" || row.state === "silent") state.append(art(SHUTTER, "ask-icon"));
+    else if (row.state === "declined" || row.state === "silent" || row.state === "refused" || row.state === "doubtful") state.append(art(SHUTTER, "ask-icon"));
     else if (row.state === "asking") state.append(el("span", "ask-dot"));
     else if (row.state === "waiting") state.append(art(ICON_CLOCK, "ask-icon"));
     state.append(el("span", null, row.label));
@@ -711,7 +774,9 @@ export class BasketPage {
     const head = el("div", "winner-head");
     const title = el("div");
     const total = el("p", "winner-total price-hero", rupees(best.totalPaise));
-    title.append(el("p", "winner-badge", best.shops > 1 ? `Best split · ${best.shops} shops${best.meetsNeedBy && this.settings.needBy ? ` · all by ${clock12(this.settings.needBy)}` : ""}` : "Best buy · one shop"), total);
+    const area = String(this.settings.pin || "").slice(0, 3);
+    const outOfArea = this.outOfArea(split);
+    title.append(el("p", "winner-badge", outOfArea ? `Prices only · no delivery to ${area}` : best.shops > 1 ? `Best split · ${best.shops} shops${best.meetsNeedBy && this.settings.needBy ? ` · all by ${clock12(this.settings.needBy)}` : ""}` : "Best buy · one shop"), total);
     const badges = el("div", "winner-badges");
     if (c.single && c.savingPaise > 0 && best.shops > 1) {
       const save = el("span", "badge-save", `${c.saving} less on the same ${c.like.items} item${c.like.items === 1 ? "" : "s"}`);
@@ -733,8 +798,13 @@ export class BasketPage {
     // A shop that did not answer, or that you declined: say plainly that this basket is built without it.
     const absent = this.absentShops(split);
     const lost = absent.flatMap((gone) => gone.lost);
-    const nowhere = split.uncovered.filter((name) => !lost.includes(name));
-    for (const gone of absent) rows.push([gone.state === "silent" ? "No answer" : gone.state === "unverified" ? "Not re-checked" : gone.label === "Declined" ? "Declined" : "Stopped by this page", `${gone.shop.name}${gone.lost.length ? `: ${gone.lost.join(", ").toLowerCase()} left out` : ": nothing left out"}`]);
+    // An item that did not fit in any shop's one request was never asked about: that is not "not available".
+    const asks = BasketRules.route(this.items).shops.map(({ items: mine }) => BasketRules.shopRequest(mine, this.settings));
+    const askedNames = new Set(asks.flatMap((ask) => ask.sent.map((entry) => entry.name)));
+    const notAsked = [...new Set(asks.flatMap((ask) => ask.notSent.map((entry) => entry.name)))].filter((name) => !askedNames.has(name) && split.uncovered.includes(name) && !lost.includes(name));
+    const nowhere = split.uncovered.filter((name) => !lost.includes(name) && !notAsked.includes(name));
+    if (notAsked.length) rows.push(["Not asked (list too long)", notAsked.join(", ")]);
+    for (const gone of absent) rows.push([gone.state === "silent" ? "No answer" : gone.state === "refused" ? "Answer refused" : gone.state === "doubtful" ? "Price in doubt" : gone.state === "unverified" ? "Not re-checked" : gone.label === "Declined" ? "Declined" : "Stopped by this page", `${gone.shop.name}${gone.lost.length ? `: ${gone.lost.join(", ").toLowerCase()} left out` : ": nothing left out"}`]);
     if (nowhere.length) rows.push(["Not available anywhere", nowhere.join(", ")]);
     for (const [label, value] of rows) facts.append(el("dt", null, label), el("dd", null, value));
     const without = absent.map((gone) => {
@@ -742,6 +812,10 @@ export class BasketPage {
       const left = names ? ` ${names[0].toUpperCase()}${names.slice(1)} ${gone.lost.length === 1 ? "is" : "are"} left out.` : "";
       const note = gone.state === "silent"
         ? `${gone.shop.name} did not answer. This is the best basket without it.${left} Ask again to retry.`
+        : gone.state === "refused"
+          ? `${gone.shop.name} sent an answer this page could not use. This is the best basket without it.${left} Ask again to retry.`
+        : gone.state === "doubtful"
+          ? `${gone.shop.name}'s own price tool gave a price that does not look right, so its prices are not used. This is the best basket without it.${left} Ask again to retry.`
         : gone.state === "unverified"
           ? `${gone.shop.name}'s prices could not be re-checked with its own price tool, so they are not used. This is the best basket without it.${left} Ask again to retry.`
           : gone.label === "Declined"
@@ -753,7 +827,9 @@ export class BasketPage {
     });
     winner.replaceChildren(head, why, ...without, this.renderTimeline(best), facts);
     if (stale) winner.append(el("p", "offer-warn", "The list or settings changed since these quotes. Ask the assistant to quote again."));
-    if (!best.meetsNeedBy && this.settings.needBy) winner.append(el("p", "offer-warn", `No slot meets your ${clock12(this.settings.needBy)} time at every shop. The split below shows the slots on offer.`));
+    if (outOfArea) winner.append(el("p", "offer-warn", outOfArea));
+    else if (!best.meetsNeedBy && this.settings.needBy && BasketRules.hasPassed(this.settings.needBy)) winner.append(el("p", "offer-warn", `Your ${clock12(this.settings.needBy)} has already passed: the clock here says ${DemoClock.label()}. Each shop's card shows the earliest slot it can do.`));
+    else if (!best.meetsNeedBy && this.settings.needBy) winner.append(el("p", "offer-warn", `No slot meets your ${clock12(this.settings.needBy)} time at every shop. The split below shows the slots on offer.`));
     baskets.replaceChildren(...best.baskets.map((sub) => {
       const card = el("article", "basket");
       hot(card, `shop:${sub.shop}`, [`shop:${sub.shop}`]);
@@ -784,7 +860,9 @@ export class BasketPage {
       fees.push(["Delivery", sub.fee]);
       if (sub.packing) fees.push(["Packing", sub.packing]);
       if (sub.topUp) fees.push(["In the shop's cart now", sub.cartNow], [`Still to add there (minimum order ${sub.minimumOrder})`, sub.topUp]);
-      fees.push(["Slot", sub.slot ? `${sub.slot}${sub.slotDay === "tomorrow" ? " (tomorrow)" : ""}` : "No slot in time"]);
+      const noSlot = !BasketRules.delivers(sub.shop, this.settings.pin) ? `Does not deliver to ${String(this.settings.pin).slice(0, 3)}xxx`
+        : sub.earliest && this.settings.needBy ? `None by ${clock12(this.settings.needBy)} · earliest ${sub.earliest}` : "No slot in time";
+      fees.push(["Slot", sub.slot ? `${sub.slot}${sub.slotDay === "tomorrow" ? " (tomorrow)" : ""}` : noSlot]);
       fees.push([sub.topUp ? "Total after you add them" : "Total", sub.total]);
       for (const [label, value] of fees) {
         const free = label === "Delivery" && value === "Free";
@@ -1012,6 +1090,12 @@ export class BasketPage {
     const error = byId("list-error");
     error.hidden = result.ok;
     error.textContent = result.ok ? "" : result.reason;
+    // The list text is saved on its own, so a PIN that is not a PIN never holds the list back.
+    if (!result.ok && result.field === "pin") {
+      const typed = byId("list-pin").value;
+      BasketPage.page.saveList({ text: byId("list-text").value, needBy: byId("list-needby").value });
+      BasketPage.page.holdPin(typed);
+    }
   }
 
   static onPriorityTab(event) {
@@ -1109,6 +1193,12 @@ export class BasketPage {
       byId(id).addEventListener("change", BasketPage.onListChange);
       byId(id).addEventListener("input", BasketPage.onListInput);
     }
+    // A reload or Back can put the visitor's text back in the box after the page has drawn itself: read it again,
+    // so the box and the chips under it never disagree.
+    if (typeof window !== "undefined") window.addEventListener("pageshow", () => {
+      const box = byId("list-text");
+      if (box && box.value.trim() && box.value !== BasketPage.page.listText) BasketPage.onListChange();
+    });
     byId("list-form").addEventListener("submit", (event) => {
       event.preventDefault();
       BasketPage.onListChange();

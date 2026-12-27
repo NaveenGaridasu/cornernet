@@ -128,7 +128,7 @@ const drawings = () => ["#hero-scene", "#story-scene", "#uses-scene", "#cta-scen
   await page.evaluate(() => document.activeElement?.blur());
   await page.waitForTimeout(300);
   const next = await bar();
-  check(next.go === "Ask CornerNet", "phone: with a list, the bar's next step is the assistant", JSON.stringify(next));
+  check(next.go === "Ask the shops", "phone: with a list, the bar's next step asks the shops", JSON.stringify(next));
   await context.close();
 }
 

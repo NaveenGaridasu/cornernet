@@ -41,7 +41,7 @@
     static ONLY = "I'm CornerNet's scripted test model, not an AI, so I can do one thing: work through a shopping list. Press \"Try the example list\" or paste your own list, then type \"get quotes for my list\". For any other question, add your AI key in AI model settings below.";
 
     /** A message that starts like this asks about the list on the page; it is not a list itself. */
-    static ASK_STARTS = ["get quotes", "find", "compare", "which"];
+    static ASK_STARTS = ["get quotes", "ask the shop", "ask shops", "ask them", "find", "compare", "which"];
 
     /** Words that ask for quotes on the list the page already has. */
     static ASKS = /\b(quotes?|split|compare|cheapest|prices?)\b/i;
@@ -215,7 +215,12 @@
       if (kind === "list" && !res.website_save_list && String(state.list.text || "").trim() !== user.trim()) {
         return [null, [ScriptedModel.call("website_save_list", { text: user })]];
       }
-      if (res.website_save_list) state.requests = ScriptedModel.firstJson(last("website_save_list")).requests;
+      if (res.website_save_list) {
+        const saved = ScriptedModel.firstJson(last("website_save_list")) || {};
+        // The page kept its list: the message was not one it could read as a shopping list.
+        if (saved.ok === false) return [signed(`${saved.reason || "The page could not read that as a shopping list."} To ask the shops about the list on the page, type "get quotes for my list".`), []];
+        state.requests = saved.requests;
+      }
       const requests = Array.isArray(state.requests) ? state.requests : [];
       const byTool = {};
       for (const request of requests) byTool[String(request.tool).replace(/\/+$/, "").split("/").pop()] = request;
@@ -257,7 +262,9 @@
           + good.map((rec) => `${rec.recorded.shopName}: ${(rec.recorded.unavailable || []).join("; ") || "nothing missing"}.`).join(" ");
         return [null, [ScriptedModel.call("substitution_helper", { request: request.slice(0, 1500) })]];
       }
-      const lines = [`**Best split: ${board.winner.total} from ${board.winner.shops} shop(s).** ${board.why}`];
+      const lines = [board.notDelivered
+        ? `**Prices only: ${board.winner.total} from ${board.winner.shops} shop(s).** ${board.notDelivered}`
+        : `**Best split: ${board.winner.total} from ${board.winner.shops} shop(s).** ${board.why}`];
       for (const basket of board.winner.baskets || []) {
         // Every part of the total is named, so the line adds up: items, delivery, packing, and any top-up to the shop's minimum.
         const extras = `${basket.packing ? `; packing ${basket.packing}` : ""}${basket.topUp ? `; still to add at the shop ${basket.topUp} to reach its minimum order` : ""}`;

@@ -189,8 +189,8 @@ textarea:focus, input:focus, select:focus { border-color: var(--primary); outlin
 
 /* ---------- Step tracker ---------- */
 .tracker { display: flex; gap: 0; list-style: none; margin: 0; padding: 0; counter-reset: step; }
-.tracker li { flex: 1; display: flex; align-items: center; gap: 8px; font-size: var(--fs-14); font-weight: 600; color: var(--muted); position: relative; }
-.tracker li::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--n3); background: var(--card); color: var(--muted); font-size: var(--fs-12); flex: none; }
+.tracker li { counter-increment: step; flex: 1; display: flex; align-items: center; gap: 8px; font-size: var(--fs-14); font-weight: 600; color: var(--muted); position: relative; }
+.tracker li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--n3); background: var(--card); color: var(--muted); font-size: var(--fs-12); flex: none; }
 .tracker li::after { content: ""; flex: 1; height: 1.5px; background: var(--n2); margin: 0 10px; }
 .tracker li:last-child::after { display: none; }
 .tracker li.is-done { color: var(--ink); }

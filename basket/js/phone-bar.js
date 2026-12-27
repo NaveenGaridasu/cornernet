@@ -6,8 +6,8 @@ const byId = (id) => document.getElementById(id);
 
 const NEXT = [
   { label: "Try the example list", go: () => byId("hero-example")?.click() },
-  { label: "Ask CornerNet", go: () => toChat() },
-  { label: "Ask CornerNet", go: () => toChat() },
+  { label: "Ask the shops", go: () => (byId("list-ask") ? byId("list-ask").click() : toChat()) },
+  { label: "Ask the shops", go: () => (byId("list-ask") ? byId("list-ask").click() : toChat()) },
   { label: "Best basket", go: () => toSection("board") },
 ];
 

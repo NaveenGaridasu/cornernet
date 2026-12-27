@@ -89,6 +89,13 @@
 @media (max-width: 640px) { .order-result h3 { padding-right: 0; padding-top: 34px; } .order-stamp { top: var(--s-3); right: var(--s-3); } }
 .order-result .receipt dd { white-space: normal; overflow-wrap: anywhere; }
 .order-result .receipt { grid-template-columns: auto 1fr; }
+/* Large text: when the confirmation is under 16 letters wide, each label sits above its value, so an address is never squeezed to a letter a line. */
+.order-result { container-type: inline-size; }
+@container (max-width: 16em) {
+  .order-result .receipt { grid-template-columns: minmax(0, 1fr); }
+  .order-result .receipt dt { border-bottom: 0; padding-bottom: 0; }
+  .order-result .receipt dd { text-align: left; padding-top: 2px; }
+}
 .order-stamp { position: absolute; top: var(--s-4); right: var(--s-4); display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--success); color: var(--success); border-radius: var(--radius-sm); padding: 4px 10px; font-weight: 800; font-size: var(--fs-12); letter-spacing: 0; transform: rotate(-4deg); }
 .order-stamp svg { width: 14px; height: 14px; }
 .order-code { color: var(--muted); font-size: var(--fs-14); margin: 0 0 var(--s-3); }

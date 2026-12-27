@@ -107,6 +107,8 @@ test("the substitution helper only restates what the shops reported", () => {
 test("messages are sorted into a list, a request for quotes, or neither", () => {
   const cases = {
     "get quotes for my list": "quotes",
+    "ask the shops": "quotes",
+    "Ask the shops about my list": "quotes",
     "Find the best split for my list, cheapest in all.": "quotes",
     "compare prices": "quotes",
     "what is the cheapest?": "quotes",

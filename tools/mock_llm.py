@@ -68,7 +68,7 @@ def basket(user, after, tools):
     if "website_get_basket_state" not in res:
         return None, [call("website_get_basket_state", {})]
     state = first_json(res["website_get_basket_state"][-1])
-    looks_like_list = "," in user and not user.lower().startswith(("get quotes", "find", "compare", "which"))
+    looks_like_list = "," in user and not user.lower().startswith(("get quotes", "ask the shop", "ask shops", "ask them", "find", "compare", "which"))
     if looks_like_list and "website_save_list" not in res and state["list"]["text"].strip() != user.strip():
         return None, [call("website_save_list", {"text": user})]
     if "website_save_list" in res:
@@ -104,7 +104,8 @@ def basket(user, after, tools):
         req = "Items: " + ", ".join(i["name"] for i in state["list"]["items"]) + ". Substitutions: " + "; ".join(board["winner"]["substitutions"] or ["none"]) + ". " + " ".join(
             f"{r['recorded']['shopName']}: {'; '.join(r['recorded']['unavailable']) or 'nothing missing'}." for r in recs if r.get("ok"))
         return None, [call("substitution_helper", {"request": req[:1500]})]
-    lines = [f"**Best split: {board['winner']['total']} from {board['winner']['shops']} shop(s).** {board['why']}"]
+    head = f"{board['winner']['total']} from {board['winner']['shops']} shop(s).**"
+    lines = [f"**Prices only: {head} {board['notDelivered']}" if board.get("notDelivered") else f"**Best split: {head} {board['why']}"]
     for b in board["winner"]["baskets"]:
         # Every part of the total is named, so the line adds up: items, delivery, packing and any top-up.
         extras = (f"; packing {b['packing']}" if b.get("packing") else "") + (f"; still to add at the shop {b['topUp']} to reach its minimum order" if b.get("topUp") else "")
