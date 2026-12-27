@@ -77,7 +77,8 @@
       "get_basket_state",
       "save_list",
       "record_quote",
-      "clear_board"
+      "clear_board",
+      "answer_question"
     ]
   }
 }

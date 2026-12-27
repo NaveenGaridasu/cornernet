@@ -4,6 +4,7 @@
 import { BasketPage } from "./js/basket-page.js";
 import { BasketRules } from "./js/basket-rules.js";
 import { ITEMS } from "./js/item-vocabulary.js";
+import { Answers } from "./js/answers.js";
 
 const ITEM_CODES = ITEMS.map((item) => item.code);
 
@@ -13,6 +14,7 @@ export class SiteActions {
     actions.register(SiteActions.saveListAction());
     actions.register(SiteActions.recordQuoteAction());
     actions.register(SiteActions.clearAction());
+    actions.register(Answers.action());
   }
 
   static readStateAction() {

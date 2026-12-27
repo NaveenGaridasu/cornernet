@@ -9,6 +9,7 @@ import { BasketRules } from "./js/basket-rules.js";
 import { QuoteVerifier } from "./js/quote-verifier.js";
 import { PARTNERS } from "./js/partners.js";
 import { openSheet, closeSheet, sendSeal } from "./js/consent-sheet.js";
+import { inlineAnswer } from "./js/inline-answer.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -27,7 +28,7 @@ export class AssistantMount {
    * The first chat message when no key is connected and the scripted test model answers
    * (scripted-model.js). It must say plainly that no AI is answering.
    */
-  static SCRIPTED_GREETING = "Hi! No AI key is connected, so CornerNet's scripted test model is answering: a script, not an AI. It can do one thing: work through a shopping list. Press \"Try the example list\" or paste your own list, then type \"get quotes for my list\". It asks each shop with your OK, and the page works out the cheapest split. To use a real AI model, add your key in AI model settings below.";
+  static SCRIPTED_GREETING = "Hi! No AI key is connected, so CornerNet's scripted test model is answering: a script, not an AI. It can do two things: work through a shopping list, and answer questions about CornerNet. Press \"Try the example list\" or paste your own list, then type \"get quotes for my list\". It asks each shop with your OK, and the page works out the cheapest split. Or ask a question, such as \"What does each shop see about me?\" To use a real AI model, add your key in AI model settings below.";
 
   /** What the "Ask the shops" button under the list sends: the same words a visitor can type. */
   static ASK = "get quotes for my list";
@@ -335,9 +336,12 @@ export class AssistantMount {
     const card = [...document.querySelectorAll("#ns-msgs .ns-consent")].pop();
     if (card) {
       AssistantMount.oneAnswerPerCard(card);
+      // Under the two buttons, closed until asked for. It goes when the card is answered.
+      card.append(inlineAnswer("say-no", { key: `say-no-${Date.now()}` }));
       openSheet(card);
     }
     const decision = await answer;
+    card?.querySelector(".why")?.remove();
     AssistantMount.settle();
     closeSheet();
     // The data receipt records every shop contact and the visitor's answer.

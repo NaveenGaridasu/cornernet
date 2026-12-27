@@ -175,6 +175,23 @@ for (const file of ["scripted-model.js", "scripted-model-sw.js"]) {
   }
 }
 
+// 3c. CornerNet's answers: the page, the file other sites read, and the shared read are all there and agree.
+try {
+  const ours = JSON.parse(await readFile(path.join(ROOT, "basket/questions.json"), "utf8")).questions;
+  const { data, response } = await json(`${caller}/questions.json`, { Origin: origins.ravi });
+  const same = data.questions?.length === ours.length && data.questions.every((row) => ours.find((entry) => entry.id === row.id)?.a === row.answer);
+  // The local test server sends that header only for the files the runtime itself reads.
+  note(same && (response.headers.get("access-control-allow-origin") === "*" || ENV !== "prod"), "cornernet", "questions.json holds the answers in this repo and is readable from another origin", `${data.questions?.length} answers`);
+  const page = await get(`${caller}/questions`);
+  const html = await page.text();
+  note(page.status === 200 && ours.every((entry) => html.includes(`id="${entry.id}"`)) && html.includes('"@type":"FAQPage"'), "cornernet", "the questions page has every question at its own address", `HTTP ${page.status}`);
+  const { data: manifest } = await json(`${caller}/agent-manifest.json`);
+  const { data: bridge } = await json(`${caller}/bridge/agent-manifest.json`);
+  note(manifest.actions?.agentTools?.includes("answer_question") && bridge.actions?.module === "./bridge-actions.js", "cornernet", "answer_question is in the manifest and shared through the bridge");
+} catch (error) {
+  note(false, "cornernet", "the published answers can be read", error.message);
+}
+
 // 4. The challenge's partner check, for each shop, from CornerNet's origin.
 if (existsSync(CHECK_PARTNER)) {
   for (const id of ["ravi", "greenleaf", "dailybake"]) {

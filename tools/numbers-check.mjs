@@ -468,6 +468,9 @@ check(CN, "receipt caption: delivery", caption("delivery"), [SHOPS.greenleaf.dat
 check(CN, "receipt caption: same", caption("same"), [R.same.total, R.saving, R.usual.total], caption("same"));
 rows.push({ site: CN, where: "the ₹66 is made of the veg saving plus Green Leaf's delivery", shown: `${rs(raviVeg - glVeg)} + ${rs(SHOPS.greenleaf.data.delivery.fee)}`, expected: rs(R.saving), ok: raviVeg - glVeg + SHOPS.greenleaf.data.delivery.fee === R.saving, note: "arithmetic on the recomputed values" });
 const cnHtml = await (await context.request.get(`${originOf("cornernet")}/`)).text();
+// The Hard question on a lying shop names the page's own limits for a price it will not use (BasketRules.doubts).
+const rulesJs = await (await context.request.get(`${originOf("cornernet")}/js/basket-rules.js`)).text();
+allow(0, Number(/MAX_LINE_PAISE = (\d+)/.exec(rulesJs)[1]));
 sweep(CN, "static page (text, labels, drawings)", await pageText(cn), cnAllowed);
 sweep(CN, "raw HTML (head and body)", cnHtml.replace(/<script[\s\S]*?<\/script>/g, ""), cnAllowed);
 for (const file of ["js/story.js", "js/scenes.js", "js/hero-story.js"]) {
@@ -580,6 +583,8 @@ answerWant.push(R.best.avoided, R.singles[0].total, mint);
 check(CN, "run: the assistant's written answer, every figure in order", run.answer, answerWant, "best total, saving, old way, same items, then each basket's lines, delivery, packing, any top-up and total, fees avoided, one shop only, substitute");
 allow(...answerWant, R.extra, ...R.singles.map((s) => s.total), ...R.best.baskets.flatMap((b) => [b.items, b.fee, b.packing].filter(Boolean)));
 sweep(CN, "page after the run (board, chat, receipt, labels)", await pageText(cn), cnAllowed);
+for (const shop of Object.values(SHOPS)) allow(...[shop.data.delivery.fee, shop.data.delivery.freeOver].filter(Boolean));
+sweep(CN, "questions page (every answer)", (await (await context.request.get(`${originOf("cornernet")}/questions/`)).text()).replace(/<script[\s\S]*?<\/script>/g, ""), cnAllowed);
 const links = run.baskets.map((b) => b.href);
 await cn.close();
 

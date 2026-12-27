@@ -100,6 +100,15 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     }
   }
 
+  // The questions page, both themes and both sizes.
+  for (const theme of ["light", "dark"]) {
+    for (const size of ["desktop", "phone"]) {
+      const { context, page } = await open(`${SITES.cornernet}/questions/`, size, theme);
+      await scan(page, `Questions page, ${theme}, ${size}`);
+      await context.close();
+    }
+  }
+
   // The shops: as they load, with a full cart, and after an order.
   for (const [id, name] of [["ravi", "Ravi Kirana"], ["greenleaf", "Green Leaf"], ["dailybake", "Daily Bake"]]) {
     for (const size of ["desktop", "phone"]) {

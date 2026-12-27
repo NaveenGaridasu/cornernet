@@ -1158,6 +1158,34 @@ On live: the judges' script passes on all four sites (28 PASS, no WARN or FAIL);
 
 **Fixed, merged and live Dec 27** (owner: "Deploy the fix"; CornerNet only, one file, `site.js`). The next card's buttons stay off until the page has been awake for 600 ms after an answer; time in a stall does not count. "Ask the shops" starts the same wait. On live, with the page stalled on purpose: one shop allowed in Chromium, Firefox and WebKit. `consent-check` 24 of 24 in all three, `flow-check` and the no-key flow in all three, the judges' script, `site-check --conformance` 55 of 55, `axe-check` and `replay-check` pass. Pushed Dec 27 (710dc42); the GitHub site check on it passed, 55 of 55.
 
+## Judge QA, step D: the answers (Dec 27; built on feature/judge-answers, not merged, deployed or pushed)
+
+One file, `basket/questions.json` (51 questions, 8 groups, each with a proof), feeds everything below. The build writes the pages from it, so the words cannot drift apart.
+
+| Part | What a visitor gets |
+|---|---|
+| Under the hood (JDG-1) | A band right after the promises: list, CornerNet's two agents, your OK, the shops' three agents, with links to all 8 agent files, "Watch a test run" and "View the code". About 1,018 px down on a desktop; the agents were on screen 10 of 11 before. |
+| Hard questions | The 8 the brief names, closed, near the end of the home page |
+| `/questions` | All 51, with search, a link to each one, a proof on each, a neutral "Not yet" or "In part" label, and FAQPage data. Complete with scripts off. |
+| Small answers | "Why only this?", "How is this worked out?", "What happens if I say no?", "Who hears my voice?", "What's different with a real AI key?" |
+| `answer_question` | A read action: the assistant uses it for questions about CornerNet, and any other site's agent can call it through the bridge. It is the only thing CornerNet shares. |
+| For shopkeepers (PER-6) | A block on each shop site: what the page does, no commission, how prices change, how to join |
+| Links that landed wrong (PER-5) | A link to `#publish` or `#shopkeepers` keeps its place while the page is still growing; the visitor's first move ends that |
+
+New checks: `tools/questions-check.mjs`, `basket/tests/answers.test.mjs` (7), three more in `site-check`, four more scans in `axe-check`, the questions page in `numbers-check`.
+
+Checks on the local build: `npm test` 178 pass; `questions-check` in Chromium, Firefox and WebKit; the no-key flow, `flow-check` and `consent-check` in all three; one shop declined; the Python model; `site-check` with the judges' script (28 PASS on each site once on HTTPS); `axe-check` 30 scans; `replay`, `type`, `voice`, `craft`, `check-shops`, `motion` (light and dark), `app-motion`, `shop-motion`, `scroll --judge` and `perf` checks; `judge-injection`; 200% text on a phone (390 px wide). `numbers-check`: 538 figures, the same 3 wording mismatches.
+
+**Slowdown found and fixed before merging:** with the new band just under the hero, the story's longest task on a slowed phone went over the 16 ms gate (16.4 to 23.6 ms in 4 of 4 runs; live passed 3 of 3). The band is now kept apart from it (`contain: layout paint`): 9 to 11 ms in 6 of 6.
+
+**Wording the owner has not seen before:** the assistant's no-key greeting and its fixed reply (they said the script can do "one thing"; it can now do two), the same line in the README, and all the new copy.
+
+**TODO-VERIFY (owner only; the site says "not yet" or leaves the claim general meanwhile):** the source for the delivery-apps line; the ONDC line; the hosting plan behind "free to host"; how CornerNet could earn money; who else is building this; how long joining takes with a real shop.
+
+Deploy first and push second: the GitHub check runs the pushed script against the live sites and now expects `/questions`.
+
+Not done: a real phone, a real screen reader, real Safari, a real AI model calling `answer_question`.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

@@ -303,16 +303,25 @@ if (baskets[0]?.link) {
   await shopPage.close();
 }
 if (NO_KEY) {
-  // Anything that is not a list gets the script's one fixed reply, and no shop is contacted for it.
+  // A question about CornerNet gets its published answer with a proof link; anything else gets the script's one
+  // fixed reply. No shop is contacted for either.
   const contactsBefore = await page.$$eval("#receipt-list li", (nodes) => nodes.length);
   const shopRequests = Object.keys(SHOPS).map(sentTo).join(",");
   await page.fill("#ns-input", "What will the shops see about me if I ask you?");
   await page.press("#ns-input", "Enter");
+  await page.waitForFunction(() => /published answer/.test([...document.querySelectorAll("#ns-msgs .ns-msg.bot")].pop()?.textContent || ""), null, { timeout: 20000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector(".ns-inputbar")?.dataset.turnActive === "false", null, { timeout: 20000 }).catch(() => {});
+  const said = page.locator("#ns-msgs .ns-msg.bot").last();
+  const words = (await said.textContent()).trim();
+  check(/Only the items on your list that it sells/.test(words) && /no AI wrote this answer/.test(words), `a question about CornerNet gets its published answer, and says no AI wrote it (${words.slice(0, 60)}…)`);
+  check((await said.locator('a[href$="#privacy-panel-title"]').count()) === 1, "and the answer has a proof link");
+  await page.fill("#ns-input", "Tell me a joke");
+  await page.press("#ns-input", "Enter");
   await page.waitForFunction(() => /scripted test model, not an AI/.test([...document.querySelectorAll("#ns-msgs .ns-msg.bot")].pop()?.textContent || ""), null, { timeout: 20000 }).catch(() => {});
   await page.waitForFunction(() => document.querySelector(".ns-inputbar")?.dataset.turnActive === "false", null, { timeout: 20000 }).catch(() => {});
   const reply = (await page.locator("#ns-msgs .ns-msg.bot").last().textContent()).trim();
-  check(reply.startsWith("I'm CornerNet's scripted test model, not an AI, so I can do one thing: work through a shopping list."), `a question gets the script's fixed reply (${reply.slice(0, 60)}…)`);
-  check(await page.$$eval("#receipt-list li", (nodes) => nodes.length) === contactsBefore && Object.keys(SHOPS).map(sentTo).join(",") === shopRequests, "that question contacted no shop");
+  check(reply.startsWith("I'm CornerNet's scripted test model, not an AI, so I can do two things: work through a shopping list, and answer questions about CornerNet."), `anything else gets the script's fixed reply (${reply.slice(0, 60)}…)`);
+  check(await page.$$eval("#receipt-list li", (nodes) => nodes.length) === contactsBefore && Object.keys(SHOPS).map(sentTo).join(",") === shopRequests, "neither contacted a shop");
 }
 await browser.close();
 if (axeNotes.length) { console.log("\naxe, not failing the check:"); for (const note of [...new Set(axeNotes)]) console.log(`     ${note.slice(0, 420)}`); }
