@@ -136,7 +136,7 @@ await cover.evaluate(([sceneUrl, logoSvg, site]) => {
     <div style="position:absolute;left:80px;top:60px;display:flex;align-items:center;gap:14px;font:600 30px/1 var(--font-heading);letter-spacing:-.02em"><span style="width:44px;height:44px;display:block;--primary:var(--action);--accent:var(--on-action)">${logoSvg.replace("<svg ", '<svg width="44" height="44" ')}</span>CornerNet</div>
     <div style="position:absolute;right:80px;top:74px;${eyebrow}">Four open agentic websites · one basket</div>
     <h1 style="position:absolute;left:76px;top:150px;margin:0;font:600 104px/1 var(--font-heading);letter-spacing:-.035em;color:var(--ink)">Every corner shop,<br>one private basket</h1>
-    <p style="position:absolute;left:80px;top:392px;margin:0;font:600 34px/1.2 var(--font-heading);letter-spacing:-.02em;color:var(--primary)">No shop sees your full list</p>
+    <p style="position:absolute;left:80px;top:392px;margin:0;font:600 34px/1.2 var(--font-heading);letter-spacing:-.02em;color:var(--primary)">Each shop sees only the items it sells</p>
     <p style="position:absolute;left:80px;top:452px;width:620px;margin:0;font:400 23px/1.4 var(--font-body);color:var(--muted)">One shopping list. Each corner shop's own agent quotes it, with your OK. You get the cheapest split, every fee counted.</p>
     <div style="position:absolute;left:80px;top:640px;display:flex;gap:48px">${stat("Example list", "9 items")}${stat("You pay", "₹748")}${stat("Delivery", "all by 7 pm")}</div>
     <div style="position:absolute;left:80px;top:722px">${save.replace("margin-left:10px;", "")}</div>

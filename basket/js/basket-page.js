@@ -413,7 +413,7 @@ export class BasketPage {
     const unknown = byId("list-unknown");
     if (!this.items.length && !this.unknown.length) {
       const empty = el("div", "empty");
-      empty.append(art(EMPTY_BAG, "empty-art"), el("b", null, "Paste or speak your list. No shop sees it until you say OK."), el("span", "small", "Items appear here as chips, each with the shops that sell it."));
+      empty.append(art(EMPTY_BAG, "empty-art"), el("b", null, "Paste or speak your list."), el("span", "small", "Items appear here as chips, each with the shops that sell it."));
       parsed.replaceChildren(empty);
       unknown.replaceChildren();
       unknown.hidden = true;

@@ -3,7 +3,7 @@
 // question), Under the hood, the Hard questions, the small answers beside each feature, a question typed in the chat,
 // another site's page asking through the bridge, the shops' "For shopkeepers" part, and that every proof opens.
 // Usage: node tools/questions-check.mjs [--env local|prod] [--browser chromium|firefox|webkit] [--online]
-//   --online also opens each proof in the public repository (needs the files to be pushed).
+//   --online also looks for each proof in the public repository (needs the files to be pushed).
 import * as engines from "playwright";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -68,10 +68,12 @@ const parts = [
     for (const url of files) if ((await context.request.get(url)).status() !== 200) bad.push(url);
     check(files.length === 8 && bad.length === 0, `Under the hood: all ${files.length} agent files open ${bad.join(", ")}`);
     if (process.argv.includes("--online")) {
-      const urls = [...new Set(questions.filter((entry) => entry.proof.href.startsWith("repo:")).map((entry) => `https://github.com/NaveenGaridasu/cornernet/blob/main/${entry.proof.href.slice(5).split("#")[0]}`))];
-      const answers = await Promise.all(urls.map(async (url) => [url, (await context.request.get(url)).status()]));
-      const gone = answers.filter(([, status]) => status !== 200);
-      check(gone.length === 0, `every repository proof opens on GitHub (${gone.map(String).join("; ") || `${urls.length} files, all 200`})`);
+      // One request for the whole file list: GitHub turns away a page-by-page check.
+      const { tree } = await (await context.request.get("https://api.github.com/repos/NaveenGaridasu/cornernet/git/trees/main?recursive=1")).json();
+      const there = new Set((tree || []).map((entry) => entry.path));
+      const files = questions.filter((entry) => entry.proof.href.startsWith("repo:")).map((entry) => entry.proof.href.slice(5).split("#")[0]).filter(Boolean);
+      const gone = files.filter((file) => !there.has(file));
+      check(there.size > 0 && gone.length === 0, `every repository proof is on GitHub (${gone.join("; ") || `${files.length} proofs`})`);
     }
     await context.close();
   },
@@ -83,6 +85,12 @@ const parts = [
     check(hood < 1300, `Under the hood starts within a screen and a half (${hood} px down)`);
     await page.click("#hood-watch");
     check(await page.evaluate(() => document.querySelector("#run-first").open), "its \"Watch a test run\" opens the run");
+    const text = await page.locator("main").innerText();
+    const counts = Object.fromEntries(["₹802", "₹736", "₹748"].map((n) => [n, text.split(n).length - 1]));
+    check(counts["₹802"] === 1 && counts["₹736"] === 1 && counts["₹748"] === 2, `the example's totals show only in the hero and the receipts (${JSON.stringify(counts)})`);
+    check(!/No shop sees|Any corner shop/.test(await page.locator("body").innerText()), "the two claims that were too strong are gone");
+    const vague = await page.locator("a").evaluateAll((links) => links.map((link) => link.textContent.trim().toLowerCase()).filter((text) => /^(more|more info|learn more|here|click here|this|start)$/.test(text)));
+    check(vague.length === 0, `every link's words say where it goes (${vague.join(", ") || "none vague"})`);
     check((await page.locator("#questions .qa-fold").count()) === 8 && (await page.locator("#questions .qa-fold[open]").count()) === 0, "eight Hard questions, all closed");
     await ready(page);
     check((await page.locator(".why:not(.why-voice)[open]").count()) === 0 && await page.locator(".ai-card ~ .why, .assistant-intro .why-key").first().isVisible(), "the no-key label has \"What's different with a real AI key?\", closed");
@@ -93,7 +101,7 @@ const parts = [
     await first.locator("summary").focus();
     await page.keyboard.press("Enter");
     const why = (await first.locator("p").innerText()).trim();
-    check(/^Ravi Kirana Stores sells 5 of the 9 items on your list, so it is asked only about those 5\. More$/.test(why), `"Why only this?" opens from the keyboard (${why})`);
+    check(/^Ravi Kirana Stores sells 5 of the 9 items on your list, so it is asked only about those 5\. Full answer$/.test(why), `"Why only this?" opens from the keyboard (${why})`);
     // A question in the chat: the published answer, its proof, and no shop.
     const before = sent.filter((origin) => origin !== new URL(HOME).origin).length;
     await page.fill("#ns-input", "what does each shop see about me?");

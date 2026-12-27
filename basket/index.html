@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CornerNet · Every corner shop, one private basket</title>
-  <meta name="description" content="CornerNet takes one shopping list, asks each Lakeview Layout shop's own agent for a quote, with your OK, and works out the cheapest split with delivery fees, slots and substitutions. No shop sees your full list, and CornerNet keeps nothing.">
+  <meta name="description" content="CornerNet takes one shopping list, asks each Lakeview Layout shop's own agent for a quote, with your OK, and works out the cheapest split with delivery fees, slots and substitutions. Each shop sees only the items it sells, and CornerNet keeps nothing.">
   <meta name="color-scheme" content="light dark">
   <script src="theme.js"></script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -40,7 +40,7 @@
       <div class="wrap hero-copy reveal">
         <p class="micro">Open agentic web · Lakeview Layout</p>
         <h1 id="hero-heading">Every shop on your lane.<br>No app in between.</h1>
-        <p class="lead">Write one shopping list. Your nearby shops send their prices. You get the cheapest mix, with no delivery app in the middle.</p>
+        <p class="lead">Write one shopping list. Say OK, and nearby shops send their prices. You get the cheapest mix, with no delivery app in the middle.</p>
         <p class="hero-actions">
           <button class="btn btn-accent" type="button" id="hero-example">Try the example list</button>
           <button class="link-arrow hero-watch" type="button" id="hero-watch">Watch a test run</button>
@@ -76,7 +76,7 @@
 
     <div class="claims-band">
       <ul class="claims wrap reveal" aria-label="What CornerNet promises">
-        <li>No commission</li><li>No hidden fees</li><li>Three shops, one list</li><li>You say OK first</li><li>No shop sees your full list</li>
+        <li>No commission</li><li>No hidden fees</li><li>Three shops, one list</li><li>Each shop sees only the items it sells</li>
       </ul>
     </div>
 
@@ -86,8 +86,8 @@
       <div class="wrap">
         <div class="split-head reveal">
           <p class="micro">The difference</p>
-          <h2 id="split-heading">Same 8 items.<br>One kirana first: ₹802.<br>With CornerNet: ₹736.</h2>
-          <p class="lead">Same 8 items: ₹802 vs ₹736, ₹66 less. CornerNet also found mint for the missing coriander, so you pay ₹748 for all nine.</p>
+          <h2 id="split-heading">Two ways to buy<br>the same 8 items</h2>
+          <p class="lead">From one kirana first, onions and potatoes cost more, and two shops charge for delivery. CornerNet splits the list, and finds mint for the missing coriander.</p>
         </div>
         <div class="split-grid">
           <article class="rcpt rcpt-old reveal" aria-label="Buying from one kirana first, then filling the gaps">
@@ -115,8 +115,7 @@
               <li data-link="coriander" tabindex="0"><span>plus · Green Leaf's mint for the missing coriander</span><b>₹12</b></li>
             </ul>
             <p class="rcpt-total"><span>You pay · 9 items</span><b>₹748</b></p>
-            <p class="rcpt-ok" data-link="ok" tabindex="0">Asked only after your OK · 3 shops</p>
-            <p class="rcpt-note">3 shops, all by 7 pm. The same 8 items for ₹66 less, plus mint. One ₹20 fee, shown up front.</p>
+            <p class="rcpt-note">3 shops, all by 7 pm. One ₹20 fee, shown up front.</p>
             <span class="rcpt-stamp">₹66 less · same 8 items</span>
           </article>
         </div>
@@ -145,7 +144,7 @@
       <div class="wrap">
         <div class="how-head reveal">
           <p class="micro">How it works</p>
-          <h2 id="how-heading">Five steps. You say OK before any shop is asked.</h2>
+          <h2 id="how-heading">Five steps from list to basket</h2>
         </div>
         <!-- Five scenes, each a small piece of the product; they play once, in turn, when the row is on screen. -->
         <ol class="how-scenes" id="story-scene" data-scene aria-label="How it works, step by step">
@@ -177,16 +176,16 @@
           </li>
           <li class="how-card reveal" style="--i: 6">
             <div class="how-art" aria-hidden="true">
-              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 0"><i class="mini-av" data-shop="01">R</i><span>2–4 pm</span><b class="sc-part sc-pop" style="--d: 900ms; --i: 0">₹476</b></p>
-              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 2"><i class="mini-av" data-shop="02">G</i><span>5–7 pm</span><b class="sc-part sc-pop" style="--d: 900ms; --i: 2">₹140</b></p>
-              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 4"><i class="mini-av" data-shop="03">D</i><span>2:30–3 pm</span><b class="sc-part sc-pop" style="--d: 900ms; --i: 4">₹132</b></p>
+              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 0"><i class="mini-av" data-shop="01">R</i><span class="sc-part sc-pop" style="--d: 900ms; --i: 0">Price · 2–4 pm</span></p>
+              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 2"><i class="mini-av" data-shop="02">G</i><span class="sc-part sc-pop" style="--d: 900ms; --i: 2">Price · 5–7 pm</span></p>
+              <p class="mini-row mini-quote sc-part" style="--d: 800ms; --i: 4"><i class="mini-av" data-shop="03">D</i><span class="sc-part sc-pop" style="--d: 900ms; --i: 4">Price · 2:30–3 pm</span></p>
             </div>
             <h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p>
           </li>
           <li class="how-card reveal" style="--i: 8">
             <div class="how-art how-art-best" aria-hidden="true">
-              <p class="mini-k sc-part" style="--d: 1000ms; --i: 0">You pay</p>
-              <p class="mini-total sc-part sc-pop" style="--d: 1000ms; --i: 1">₹748</p>
+              <p class="mini-k sc-part" style="--d: 1000ms; --i: 0">Best basket</p>
+              <p class="mini-total sc-part sc-pop" style="--d: 1000ms; --i: 1">3 shops</p>
               <p class="mini-bar"><i class="sc-part sc-grow" data-shop="01" style="flex: 476; --d: 1100ms; --i: 2"></i><i class="sc-part sc-grow" data-shop="02" style="flex: 140; --d: 1100ms; --i: 3"></i><i class="sc-part sc-grow" data-shop="03" style="flex: 132; --d: 1100ms; --i: 4"></i></p>
             </div>
             <h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p>
@@ -203,7 +202,7 @@
         <ul class="use-list">
           <li class="reveal"><h3>Families</h3><p>One list instead of three.</p></li>
           <li class="reveal"><h3>Shopkeepers</h3><p>No commission. Free to host.</p></li>
-          <li class="reveal"><h3>Private shoppers</h3><p>No shop sees your full list. Only the AI provider you choose does, and CornerNet keeps nothing.</p></li>
+          <li class="reveal"><h3>Private shoppers</h3><p>Each shop sees only the items it sells. Only the AI provider you choose gets the full list, and CornerNet keeps nothing.</p></li>
           <li class="reveal"><h3>Builders</h3><p>An open example of site agents working together.</p></li>
         </ul>
       </div>
@@ -299,7 +298,6 @@
               <button id="privacy-toggle" class="btn btn-quiet btn-sm privacy-toggle" type="button" aria-expanded="false" aria-controls="privacy-body"><span id="privacy-count">0 shops</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             </div>
             <div id="privacy-body" class="privacy-body">
-            <p class="muted small privacy-lead">Nothing is sent to a shop until you say OK.</p>
             <div id="share-shops" class="share-shops"></div>
             <details class="privacy-more">
               <summary>Details</summary>
@@ -351,7 +349,7 @@
           <div>
             <p class="micro">The agents</p>
             <h2 id="assistant-heading">Ask CornerNet</h2>
-            <p class="section-lead">Type "get quotes for my list". It asks each shop after your OK.</p>
+            <p class="section-lead">Press "Ask the shops" under your list, or type "get quotes for my list" here.</p>
             <p id="assistant-status" role="status">Connecting the assistant…</p>
             {{WHY_REAL_KEY}}
           </div>
@@ -441,7 +439,7 @@
       </div>
       <div class="footer-cell">
         <p class="footer-title">Publish your shop</p>
-        <p>Any corner shop can join. Add your prices; the kit builds the page.</p>
+        <p>Today, someone who builds websites sets up a shop with our free kit. Joining from a phone is not built yet.</p>
         <p><a href="https://github.com/NaveenGaridasu/cornernet#publish-your-shop">The shop kit</a> · <a href="https://github.com/NaveenGaridasu/cornernet">Source</a></p>
       </div>
       <div class="footer-cell">

@@ -226,7 +226,7 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
 
 - Chrome window at about 1440×900, zoom 100%, bookmarks bar hidden, no other tabs showing.
 - On https://cornernet.pages.dev: light theme (the default; if the page opens dark, press the
-  round button in the header once), header says "Demo time: Sat 2:00 pm".
+  round button in the header once), header says "Demo set to Saturday 2 pm".
 - Connect your key first (⚙ AI model settings), then reload. Do not show the key on screen.
 - Do one full practice run. Free models are slow: record the run once, then cut the waits. Cuts
   are fine; a sped-up clock or a faked answer is not.
@@ -238,7 +238,7 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
 | --- | --- | --- |
 | 0:00 | CornerNet hero | "Your AI agent shouldn't only know the giant apps. I'm Naveen, a product designer, and this is CornerNet: every corner shop on the agentic web, with no app in between." |
 | 0:12 | The three shop sites, one after another | "These are three fictional neighbourhood shops. Each is its own open agentic website, built from one JSON file: a storefront, an assistant, and a public agent that other sites can call." |
-| 0:26 | CornerNet, press "Try the example list"; point at "Who sees what" | "On CornerNet I write one list. The page reads it, no AI yet, and shows exactly what each shop will be asked: only the items it sells, my PIN area and the time. No shop sees my full list or my address." |
+| 0:26 | CornerNet, press "Try the example list"; point at "Who sees what" | "On CornerNet I write one list. The page reads it, no AI yet, and shows exactly what each shop will be asked: only the items it sells, my PIN area and the time. No shop gets my address." |
 | 0:44 | Type "get quotes for my list"; the first consent card | "Before anything is sent to a shop, it asks me. This shop, at this address, with this exact request. I allow it." |
 | 0:56 | Allow the other two; the agents panel; quotes landing on the board | "Each shop's own agent answers in my browser, on my key. The page re-checks every quote against the shop's own price tool." |
 | 1:10 | The winner card, then the three baskets | "The page does the maths, not the AI. Seven hundred and forty-eight rupees across all three shops. On the same eight items that's sixty-six less than buying from one kirana first, and everything arrives by seven. No shop has coriander, so it found mint." |

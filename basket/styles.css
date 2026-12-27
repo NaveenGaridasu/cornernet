@@ -84,7 +84,6 @@
 .list-unknown .chips { gap: 6px; }
 .privacy { background: var(--card); border: 1px solid var(--n2); border-radius: var(--radius-xl); padding: var(--s-6); position: sticky; top: 84px; }
 .privacy h3 { margin-bottom: var(--s-2); }
-.privacy-lead { margin-bottom: var(--s-4); }
 .share-shops { display: grid; gap: var(--s-3); margin-bottom: var(--s-5); }
 .share-shop { border: 1px solid var(--n2); border-radius: var(--radius-lg); padding: var(--s-3) var(--s-4); background: var(--paper); }
 .share-shop-head { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
@@ -1007,10 +1006,6 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 
 
 /* ---------- Receipt note: the consent line sits under "You pay" ---------- */
-.rcpt-ok { margin: 6px 0 0; font-size: var(--fs-14); color: var(--muted); text-align: right; cursor: default; border-radius: 6px; outline-offset: 2px; }
-.rcpt-ok:focus-visible { outline: 2px solid var(--primary); }
-.rcpt-ok.is-linked { background: var(--primary-tint); color: var(--ink); box-shadow: -8px 0 0 var(--primary-tint), 8px 0 0 var(--primary-tint); }
-.split-grid.has-link .rcpt-ok:not(.is-linked) { color: var(--muted); }
 
 /* ---------- Played-once motion (only under .has-reveal, so never with scripts off or reduced motion) ---------- */
 @keyframes m-rise { from { opacity: 0; transform: translateY(0.6em); } }
@@ -1105,17 +1100,31 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
 .hero-best .hero-best-when { margin-top: 12px; font-size: var(--fs-14); color: var(--muted); }
 
 /* The shop fronts take their light from the tokens: morning in the light theme, lamps lit in the evening one. */
-.front .f-sky { fill: color-mix(in srgb, var(--accent) 34%, var(--card)); }
-.front .f-wall { fill: color-mix(in srgb, var(--accent) 14%, var(--card)); }
-.front .f-wall2 { fill: color-mix(in srgb, var(--ink) 9%, var(--card)); }
-.front .f-sign, .front .f-stripe, .front .f-shelf { fill: var(--card); }
-.front .f-win { fill: color-mix(in srgb, var(--accent) 20%, var(--card)); }
-.front .f-step { fill: var(--ink); opacity: 0.8; }
-[data-theme="dark"] .front .f-sky { fill: color-mix(in srgb, var(--paper) 70%, black); }
-[data-theme="dark"] .front .f-wall { fill: color-mix(in srgb, var(--ink) 12%, var(--paper)); }
-[data-theme="dark"] .front .f-wall2 { fill: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
-[data-theme="dark"] .front .f-win { fill: color-mix(in srgb, var(--accent) 70%, var(--paper)); }
-[data-theme="dark"] .front .f-sign, [data-theme="dark"] .front .f-stripe, [data-theme="dark"] .front .f-shelf { fill: var(--ink); }
+.flat .f-sky { fill: color-mix(in srgb, var(--accent) 34%, var(--card)); }
+.flat .f-wall { fill: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.flat .f-wall2 { fill: color-mix(in srgb, var(--ink) 9%, var(--card)); }
+.flat .f-sign, .flat .f-stripe, .flat .f-shelf { fill: var(--card); }
+.flat .f-win { fill: color-mix(in srgb, var(--accent) 20%, var(--card)); }
+.flat .f-step { fill: var(--ink); opacity: 0.8; }
+.flat .f-home { fill: color-mix(in srgb, var(--ink) 5%, var(--c-card, var(--card))); }
+.flat .f-pane { fill: color-mix(in srgb, var(--ink) 18%, var(--card)); }
+.flat .f-lit, .flat .f-sun { fill: color-mix(in srgb, var(--accent) 80%, var(--card)); }
+.flat .f-road { fill: color-mix(in srgb, var(--ink) 16%, var(--card)); }
+.flat .f-dash { stroke: var(--card); fill: none; }
+.flat .f-ink-line { stroke: var(--ink); }
+.flat .f-tagtext, .flat .f-sheet, .flat .f-eye { fill: var(--paper); }
+.flat .f-tagline { stroke: var(--paper); }
+.flat .f-bar { stroke: color-mix(in srgb, var(--ink) 26%, var(--card)); }
+[data-theme="dark"] .flat .f-sheet { fill: color-mix(in srgb, var(--ink) 90%, var(--paper)); }
+[data-theme="dark"] .flat .f-bar { stroke: color-mix(in srgb, var(--ink) 55%, var(--paper)); }
+[data-theme="dark"] .flat .f-road { fill: color-mix(in srgb, var(--ink) 26%, var(--paper)); }
+[data-theme="dark"] .flat .f-home { fill: color-mix(in srgb, var(--ink) 17%, var(--paper)); }
+[data-theme="dark"] .flat .f-pane { fill: color-mix(in srgb, var(--ink) 34%, var(--paper)); }
+[data-theme="dark"] .flat .f-sky { fill: color-mix(in srgb, var(--paper) 70%, black); }
+[data-theme="dark"] .flat .f-wall { fill: color-mix(in srgb, var(--ink) 12%, var(--paper)); }
+[data-theme="dark"] .flat .f-wall2 { fill: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
+[data-theme="dark"] .flat .f-win { fill: color-mix(in srgb, var(--accent) 70%, var(--paper)); }
+[data-theme="dark"] .flat .f-sign, [data-theme="dark"] .flat .f-stripe, [data-theme="dark"] .flat .f-shelf { fill: var(--ink); }
 [data-theme="dark"] .hero-best { box-shadow: var(--shadow-3), 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 60px color-mix(in srgb, var(--accent) 18%, transparent); }
 
 /* Under 900 px the picture stacks: the list, the three shops in a row, the best basket. */
@@ -1486,3 +1495,12 @@ html[data-model="scripted"] .why-key { display: block; }
   .hood-arrow svg { transform: rotate(90deg); margin: 10px 0; }
   .hood-facts { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
 }
+
+/* "Who it is for" (judge QA, step E): on the page's own grid, with one section's worth of space and not three. */
+.uses.grid-2 { padding: clamp(56px, 9vh, 96px) max(22px, calc(50% - 600px)); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.uses.grid-2 > *, .uses.grid-2 > :first-child { padding: 0; }
+.uses-scene .scene { max-width: 560px; }
+.use-list { margin-top: var(--s-6); }
+.use-list li, .use-list li:hover { padding: var(--s-4) 0; box-shadow: none; }
+.hero .hero-copy .lead { max-width: 58ch; text-wrap: balance; }
+.how-art-best .mini-total { font-size: 42px; }

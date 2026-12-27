@@ -204,6 +204,10 @@ test("the privacy panel shows each shop's request, what each shop gets, what no 
   assert.ok(sharing.shared.includes("PIN area 560xxx"));
   assert.ok(sharing.keptFromShops.some((line) => line.includes("560034")));
   assert.ok(sharing.keptFromShops.some((line) => line.includes("9 items")));
+  // A shop that sells everything on the list does see all of it, so the page must not say otherwise.
+  const milkOnly = BasketRules.sharing(BasketPage.page.items.filter((entry) => entry.item === "milk"), BasketPage.page.settings);
+  assert.equal(milkOnly.shops.length > 0, true);
+  assert.ok(!milkOnly.keptFromShops.some((line) => /full list/.test(line)));
   // The page does not claim the list "stays on the page": the visitor's own AI provider reads it, and the panel says so.
   assert.match(sharing.aiProvider, /That AI provider receives what the assistant reads: your list, your PIN code and the shops' quotes\./);
   assert.match(document.getElementById("share-provider").textContent, /CornerNet itself has no server and keeps nothing\./);
@@ -557,7 +561,7 @@ test("the neighbourhood clock: demo time is Sat 2:00 pm in Asia/Kolkata for ever
   assert.equal(DemoClock.mode, "demo");
   assert.equal(DemoClock.stamp(), "Sat 14:00");
   assert.equal(DemoClock.label(), "Sat 2:00 pm");
-  assert.equal(DemoClock.title(), "Demo time: Sat 2:00 pm · Lakeview Layout");
+  assert.equal(DemoClock.title(), "Demo set to Saturday 2 pm · Lakeview Layout");
   assert.deepEqual(DemoClock.kolkata(new Date("2026-12-12T08:30:00Z")), { day: "Sat", time: "14:00" });
   assert.deepEqual(DemoClock.kolkata(new Date("2026-12-12T19:00:00Z")), { day: "Sun", time: "00:30" });
   // A child process per viewer time zone computes the hero split from the built sites, with no explicit "now".
@@ -604,7 +608,7 @@ test("live mode uses the real Kolkata time, keeps quotes fresh across the minute
     DemoClock.dateNow = () => new Date("2026-12-12T14:05:00Z"); // 19:35 IST, after the 7 pm need-by
     DemoClock.setMode("live");
     assert.equal(DemoClock.stamp(), "Sat 19:35");
-    assert.equal(DemoClock.title(), "Live time: Sat 7:35 pm · Lakeview Layout");
+    assert.equal(DemoClock.title(), "Real time: Sat 7:35 pm · Lakeview Layout");
     await run("clear_board", {});
     await run("save_list", { text: "onion 2kg, tomato 1kg", pin: "560", needBy: "19:00", priority: "cheapest" });
     const state = BasketPage.page.getState();
