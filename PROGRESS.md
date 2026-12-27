@@ -1154,7 +1154,9 @@ On the owner's "Merge and deploy". Shops first, then CornerNet; live matches the
 
 On live: the judges' script passes on all four sites (28 PASS, no WARN or FAIL); `site-check --conformance` 55 of 55; `flow-check` 36 and the no-key flow in Chromium, Firefox and WebKit; `axe-check` 26 scans; `replay-check`; `motion-check`; `scroll-check --judge` on all four; `numbers-check` with the same 3 wording mismatches; PageSpeed mobile 100/100/100/100 on CornerNet and Ravi's (Green Leaf, Daily Bake and desktop not rerun).
 
-**Fault found on live, there since step A:** two presses on Allow 300 ms apart can approve two shops when the page stalls for about a second in between. `consent-check` passed in Chromium, failed in WebKit on a busy Mac; a test that stalls the page on purpose gives two shops in WebKit and Firefox every time tried. Fixed on branch `fix/consent-guard`, not merged, not deployed. The step A and B consent results were true on a quiet page only.
+**Fault found on live, there since step A:** two presses on Allow 300 ms apart can approve two shops when the page stalls for about a second in between. `consent-check` passed in Chromium, failed in WebKit on a busy Mac; a test that stalls the page on purpose gives two shops in WebKit and Firefox every time tried. The step A and B consent results were true on a quiet page only.
+
+**Fixed, merged and live Dec 27** (owner: "Deploy the fix"; CornerNet only, one file, `site.js`). The next card's buttons stay off until the page has been awake for 600 ms after an answer; time in a stall does not count. "Ask the shops" starts the same wait. On live, with the page stalled on purpose: one shop allowed in Chromium, Firefox and WebKit. `consent-check` 24 of 24 in all three, `flow-check` and the no-key flow in all three, the judges' script, `site-check --conformance` 55 of 55, `axe-check` and `replay-check` pass. Not pushed.
 
 ## Next
 
