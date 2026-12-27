@@ -1014,7 +1014,7 @@ stop before any building. All of it is in `qa/judge/`; pictures stay local (`qa/
 - **Not run:** the key visitor, real Telugu speech, a real screen reader, a real phone.
 - **Stopped here** for the owner's OK. No fix applied, nothing deployed, nothing pushed.
 
-## Judge QA, step A: the six P0 fixes (Dec 27; merged into main and live on all four sites Dec 27; not pushed)
+## Judge QA, step A: the six P0 fixes (Dec 27; merged into main, live on all four sites and pushed Dec 27)
 
 Owner said "Yes, start step A" on Dec 27. Only step A of `qa/judge/PLAN.md` is approved. The look of the pages is unchanged; the example run still ends at ₹748 with three cards.
 
@@ -1062,6 +1062,7 @@ Not done in step A when it was built: not checked with a real AI key (owner's st
   - `numbers-check --env prod`: 538 figures, 3 do not match (the three wording items; 12 before).
   - PageSpeed for CornerNet: 100 / 100 / 100 / 100 on mobile and desktop (mobile FCP and LCP 1.1 s, TBT 0, CLS 0). Not rerun for the shops: one small script file changed on each.
 - The hourly GitHub check runs the pushed copy of `tools/site-check.mjs`, which this change did not touch, so it keeps its 55 checks against the new live sites.
+- Pushed on the owner's "Yes, push" (Dec 27): `origin/main` went from e994401 to b221262 (five commits: three notes, the Phase 0 to 3 reports, step A). Only `main` is on GitHub. The site check run started by hand on GitHub right after (run 52065270382, on b221262) is green.
 - Still not checked: a real AI key, a real phone, real Safari. The hostile runs (`judge-injection.mjs`) run on the local build only.
 
 ## Next
