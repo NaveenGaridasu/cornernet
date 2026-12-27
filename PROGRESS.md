@@ -1158,7 +1158,7 @@ On live: the judges' script passes on all four sites (28 PASS, no WARN or FAIL);
 
 **Fixed, merged and live Dec 27** (owner: "Deploy the fix"; CornerNet only, one file, `site.js`). The next card's buttons stay off until the page has been awake for 600 ms after an answer; time in a stall does not count. "Ask the shops" starts the same wait. On live, with the page stalled on purpose: one shop allowed in Chromium, Firefox and WebKit. `consent-check` 24 of 24 in all three, `flow-check` and the no-key flow in all three, the judges' script, `site-check --conformance` 55 of 55, `axe-check` and `replay-check` pass. Pushed Dec 27 (710dc42); the GitHub site check on it passed, 55 of 55.
 
-## Judge QA, step D: the answers (Dec 27; built on feature/judge-answers, not merged, deployed or pushed)
+## Judge QA, step D: the answers (Dec 27; merged into main, live on all four sites and pushed Dec 27)
 
 One file, `basket/questions.json` (51 questions, 8 groups, each with a proof), feeds everything below. The build writes the pages from it, so the words cannot drift apart.
 
@@ -1185,6 +1185,14 @@ Checks on the local build: `npm test` 178 pass; `questions-check` in Chromium, F
 Deploy first and push second: the GitHub check runs the pushed script against the live sites and now expects `/questions`.
 
 Not done: a real phone, a real screen reader, real Safari, a real AI model calling `answer_question`.
+
+### Step D deployed (Dec 27)
+
+On the owner's "Merge and deploy when the checks pass". Shops first, then CornerNet; live matches the build file for file.
+
+On live: the judges' script passes on all four sites (no WARN or FAIL); `site-check --conformance` 58 of 58; `questions-check`, the no-key flow, `flow-check` and `consent-check` in Chromium, Firefox and WebKit; `axe-check` 30 scans; `replay`, `motion` and `story` checks (longest task 11 ms on a slowed phone); `scroll-check --judge` on all four; `numbers-check` with the same 3 wording mismatches; PageSpeed mobile 100/100/100/100 on CornerNet and Ravi's, 98/100/100/100 on `/questions`.
+
+The first PageSpeed run, seconds after the deploy, gave Best Practices 96 and SEO 91: one new file had not reached that server yet. The second gave 100s. It also flagged small links reading only "More"; they become "Full answer" with step E.
 
 ## Next
 
