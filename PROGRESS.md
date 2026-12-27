@@ -1065,7 +1065,7 @@ Not done in step A when it was built: not checked with a real AI key (owner's st
 - Pushed on the owner's "Yes, push" (Dec 27): `origin/main` went from e994401 to b221262 (five commits: three notes, the Phase 0 to 3 reports, step A). Only `main` is on GitHub. The site check run started by hand on GitHub right after (run 52065270382, on b221262) is green.
 - Still not checked: a real AI key, a real phone, real Safari. The hostile runs (`judge-injection.mjs`) run on the local build only.
 
-## Judge QA, step B: no blank blocks (Dec 27, branch fix/judge-blank-blocks, not merged, not deployed)
+## Judge QA, step B: no blank blocks (Dec 27; merged into main and live on all four sites Dec 27, not pushed)
 
 Owner said "Start step B" on Dec 27. The plan's line: "Every block is drawn in its final state by default. Fades of 200 ms or less that never hide anything. Target: zero blank frames in the fast-scroll test. Motion is removed, none added."
 
@@ -1097,6 +1097,16 @@ Checks on the local build (Dec 27):
 - `story-check`: passes on a quiet run (longest task 9.2 ms desktop, 13.0 ms phone at 4x slowed CPU; no late frames in any run). It failed on other runs today, and so did the same check against the live site, while an emulator from another session was busy on this Mac. The check now starts the first telling itself on a phone, so every size is measured on a second telling as before.
 
 Not checked: a real phone, real Safari. Labels: on a phone the button reads "Play again" although the story has not played yet; the label is the approved one and I did not change it.
+
+### Step B deployed (Dec 27, on the owner's "Merge and deploy")
+
+Merged into main (6835a23, fast-forward). Deployed the three shops first (two shared motion files each), then CornerNet (six files). "Success!" on all four; `package-sites` says live matches the build.
+
+Live checks after the deploy: the judges' Stage 1 script passes on all four sites (no WARN, no FAIL, exit 0); `site-check --env prod --conformance` 55 of 55; `scroll-check --env prod --judge` 72 stops, nothing blank (the desktop landing story counted apart, one price-tag swing still playing); no-key flow passes in Chromium, Firefox and WebKit; `axe-check --env prod` 26 scans clean; `replay-check` passes; `consent-check` passes in Chromium, Firefox and WebKit; `numbers-check --env prod` 538 figures, 3 mismatches (the same three wording ones as before).
+
+`consent-check` failed once on live while this Mac was at 1% idle: its "300 ms" pause stretched past the page's 600 ms guard, so it tested two separate presses. It passed on a quiet rerun. The check now measures the real gap and repeats a stretched try.
+
+Not done: `motion-check` against the live site did not finish inside 10 minutes and was stopped (it passes on the local build, which is the same code); PageSpeed not rerun; a real phone and real Safari not checked. Not pushed.
 
 ## Next
 

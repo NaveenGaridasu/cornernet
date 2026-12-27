@@ -50,16 +50,31 @@ const turnOver = (page) => page.waitForFunction(() => document.querySelector(".n
 const allowedLines = (page) => page.evaluate(() => [...document.querySelectorAll("#receipt-list li")].filter((line) => /asked its assistant/.test(line.textContent) && /Sent ·/.test(line.textContent)).length);
 const openCards = (page) => page.locator('.ns-consent:has(button[data-d="allow"])').count();
 
+const GUARD_MS = 600; // DOUBLE_CLICK_MS in basket/site.js
+
 // 1. A double-click on "Allow" never answers the next card.
 for (const gap of [120, 300, 500]) {
-  const run = await start();
-  const { page } = run;
-  await page.waitForTimeout(900); // the card has settled, as it has for a person reading it
-  const box = await page.locator(".ns-consent").first().locator('button[data-d="allow"]').boundingBox();
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  await page.mouse.click(x, y);
-  await page.waitForTimeout(gap);
-  await page.mouse.click(x, y);
+  // The page takes two presses inside GUARD_MS as one double-click. On a busy machine the pause between this
+  // test's two presses can stretch past that, and then it has tested two separate presses, not a double-click.
+  // So the real gap is measured, and a stretched try is thrown away and made again.
+  let run; let page; let real = 0;
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    run = await start();
+    page = run.page;
+    await page.waitForTimeout(900); // the card has settled, as it has for a person reading it
+    const box = await page.locator(".ns-consent").first().locator('button[data-d="allow"]').boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.click(x, y);
+    const first = Date.now();
+    await page.waitForTimeout(gap);
+    await page.mouse.click(x, y);
+    real = Date.now() - first; // at most this long between the two presses
+    if (real < GUARD_MS) break;
+    console.log(`note double-click ${gap} ms apart: the two presses landed ${real} ms apart on this try (busy machine), trying again`);
+    await run.context.close();
+    run = null;
+  }
+  if (!run) { check(false, `double-click ${gap} ms apart: could not be timed, the presses landed ${real} ms apart four times; run this again on a quiet machine`); continue; }
   await page.waitForTimeout(2500);
   const lines = await allowedLines(page);
   check(lines === 1, `double-click ${gap} ms apart: one shop allowed, not two (${lines} "Sent" line${lines === 1 ? "" : "s"})`);
