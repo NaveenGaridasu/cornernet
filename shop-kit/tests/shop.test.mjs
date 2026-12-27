@@ -88,6 +88,31 @@ test("the bridge shares only reads, with every site, and never a cart or an orde
   assert.equal(fromBridge.quote.total, fromPage.quote.total);
 });
 
+test("a read shared with another site uses the PIN area only, even when a full PIN code is sent", () => {
+  const shared = [];
+  bridge.registerActions({ register: (definition) => shared.push(definition) });
+  const area = String(PIN_OK).slice(0, 3);
+  const full = `${area}034`;
+  const seen = [];
+  const quoteItems = ShopRules.quoteItems;
+  const checkDelivery = ShopRules.checkDelivery;
+  ShopRules.quoteItems = (input) => { seen.push(input.pin); return quoteItems.call(ShopRules, input); };
+  ShopRules.checkDelivery = (pin, ...rest) => { seen.push(pin); return checkDelivery.call(ShopRules, pin, ...rest); };
+  try {
+    const args = { items: [{ item: firstItem, qty: 1 }], needBy: "19:00" };
+    const withFull = shared.find((d) => d.name === "quote_items").execute({ ...args, pin: full });
+    const withArea = shared.find((d) => d.name === "quote_items").execute({ ...args, pin: area });
+    assert.deepEqual(withFull.quote, withArea.quote);
+    const delivery = shared.find((d) => d.name === "check_delivery").execute({ pin: full });
+    assert.equal(delivery.area, `${area}xxx`);
+  } finally {
+    ShopRules.quoteItems = quoteItems;
+    ShopRules.checkDelivery = checkDelivery;
+  }
+  assert.ok(seen.length >= 3);
+  assert.ok(seen.every((pin) => pin === area), `the shop's rules saw only the area: ${seen.join(", ")}`);
+});
+
 test("every product maps to a vocabulary item in a category the shop lists, with a unit price", () => {
   const codes = new Set();
   for (const p of SHOP.products) {

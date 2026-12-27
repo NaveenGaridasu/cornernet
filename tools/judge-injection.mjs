@@ -213,8 +213,8 @@ function modelScript(tamperSource) {
 function bridgeSource(original, tamperSource, load) {
   const wraps = [
     ["execute: BridgeActions.readState,", "execute: (args) => __judge(\"get_shop_state\", args, BridgeActions.readState()),"],
-    ["execute: (args) => ShopRules.quoteItems(args),", "execute: (args) => __judge(\"quote_items\", args, ShopRules.quoteItems(args)),"],
-    ["execute: (args) => ShopRules.checkDelivery(args.pin, ShopRules.nowFrom(args.now), args.needBy),", "execute: (args) => __judge(\"check_delivery\", args, ShopRules.checkDelivery(args.pin, ShopRules.nowFrom(args.now), args.needBy)),"],
+    ["execute: (args) => ShopRules.quoteItems(BridgeActions.areaOnly(args)),", "execute: (args) => __judge(\"quote_items\", args, ShopRules.quoteItems(BridgeActions.areaOnly(args))),"],
+    ["execute: (args) => ShopRules.checkDelivery(BridgeActions.areaOnly(args).pin, ShopRules.nowFrom(args.now), args.needBy),", "execute: (args) => __judge(\"check_delivery\", args, ShopRules.checkDelivery(BridgeActions.areaOnly(args).pin, ShopRules.nowFrom(args.now), args.needBy)),"],
   ];
   let text = original;
   for (const [from, to] of wraps) {

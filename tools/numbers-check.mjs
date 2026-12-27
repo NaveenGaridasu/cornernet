@@ -575,9 +575,9 @@ R.singles.forEach((s, i) => {
 });
 // The assistant's written answer.
 const answerWant = [R.best.total, R.saving, R.usual.total, R.same.total];
-for (const b of R.best.baskets) { b.picks.forEach((p) => answerWant.push(p.cost)); if (b.fee) answerWant.push(b.fee); answerWant.push(b.total); }
+for (const b of R.best.baskets) { b.picks.forEach((p) => answerWant.push(p.cost)); if (b.fee) answerWant.push(b.fee); if (b.packing) answerWant.push(b.packing); if (b.topUp) answerWant.push(b.topUp); answerWant.push(b.total); }
 answerWant.push(R.best.avoided, R.singles[0].total, mint);
-check(CN, "run: the assistant's written answer, every figure in order", run.answer, answerWant, "best total, saving, old way, same items, then each basket's lines, delivery and total, fees avoided, one shop only, substitute");
+check(CN, "run: the assistant's written answer, every figure in order", run.answer, answerWant, "best total, saving, old way, same items, then each basket's lines, delivery, packing, any top-up and total, fees avoided, one shop only, substitute");
 allow(...answerWant, R.extra, ...R.singles.map((s) => s.total), ...R.best.baskets.flatMap((b) => [b.items, b.fee, b.packing].filter(Boolean)));
 sweep(CN, "page after the run (board, chat, receipt, labels)", await pageText(cn), cnAllowed);
 const links = run.baskets.map((b) => b.href);
@@ -644,6 +644,9 @@ async function edgeRun(label, listText) {
   for (const b of shown.baskets) {
     const id = SHOP_IDS.find((k) => SHOPS[k].data.name === b.shop);
     const rec = Object.fromEntries(b.receipt);
+    // Below a shop's minimum order the card names two figures: what the shop's cart costs now, and the total once the gap is filled.
+    const cardTotal = rec.Total || rec["Total after you add them"] || "";
+    const cartNow = rec["In the shop's cart now"] || cardTotal;
     const cart = await openShop(id, b.href.slice(b.href.indexOf("#")));
     const theirs = await cart.evaluate(() => ({
       lines: [...document.querySelectorAll("#cart-lines .cart-line")].map((li) => ({ name: li.querySelector(".cart-name")?.textContent, meta: li.querySelector(".cart-meta")?.textContent, amount: li.querySelector(".cart-amount")?.textContent })),
@@ -652,7 +655,7 @@ async function edgeRun(label, listText) {
     }));
     await cart.close();
     const where = `${label}: ${b.shop}`;
-    rows.push({ site: "CornerNet vs " + b.shop, where: `${where}: basket Total on CornerNet vs Total in the shop's cart from the hand-off link`, shown: `CornerNet ${rec.Total} (${b.receipt.map(([k, v]) => `${k} ${v}`).join(", ")})`, expected: `shop cart ${theirs.receipt.Total} (${Object.entries(theirs.receipt).map(([k, v]) => `${k} ${v}`).join(", ")})`, ok: rec.Total === theirs.receipt.Total, note: theirs.cartText });
+    rows.push({ site: "CornerNet vs " + b.shop, where: `${where}: what CornerNet says the shop's cart costs vs Total in the shop's cart from the hand-off link`, shown: `CornerNet ${cartNow} (${b.receipt.map(([k, v]) => `${k} ${v}`).join(", ")})`, expected: `shop cart ${theirs.receipt.Total} (${Object.entries(theirs.receipt).map(([k, v]) => `${k} ${v}`).join(", ")})`, ok: cartNow === theirs.receipt.Total, note: theirs.cartText });
     b.lines.forEach((line, i) => {
       const their = theirs.lines[i] || {};
       rows.push({ site: "CornerNet vs " + b.shop, where: `${where}: ${line.name}, amount on CornerNet vs in the shop's cart`, shown: line.amount, expected: their.amount || "(no such line)", ok: line.amount === their.amount, note: `${their.name} ${their.meta}` });
@@ -661,9 +664,9 @@ async function edgeRun(label, listText) {
       rows.push({ site: "CornerNet vs " + b.shop, where: `${where}: ${line.name}, unit price on CornerNet vs in the shop's cart`, shown: ours || "(none shown)", expected: shopUnit, ok: ours === shopUnit, note: `CornerNet line "${line.name}${line.meta}"; the shop's cart line "${their.name} · ${their.meta}"` });
     });
     const lines = b.lines.reduce((s, l) => s + Number((l.amount.match(/[\d,]+/) || ["0"])[0].replace(/,/g, "")), 0);
-    const named = b.receipt.filter(([k]) => !/^(Items|Slot|Total)$/.test(k)).reduce((s, [, v]) => s + Number((v.match(/[\d,]+/) || ["0"])[0].replace(/,/g, "")), 0);
-    const total = Number((rec.Total.match(/[\d,]+/) || ["0"])[0].replace(/,/g, ""));
-    rows.push({ site: CN, where: `${where}: lines plus the fee rows on the card add up to the card's Total`, shown: `₹${lines + named}`, expected: rec.Total, ok: lines + named === total, note: b.receipt.map(([k, v]) => `${k} ${v}`).join(", ") });
+    const named = b.receipt.filter(([k]) => !/^(Items|Slot|Total|Total after you add them|In the shop's cart now)$/.test(k)).reduce((s, [, v]) => s + Number((v.match(/[\d,]+/) || ["0"])[0].replace(/,/g, "")), 0);
+    const total = Number((cardTotal.match(/[\d,]+/) || ["0"])[0].replace(/,/g, ""));
+    rows.push({ site: CN, where: `${where}: lines plus the fee rows on the card add up to the card's Total`, shown: `₹${lines + named}`, expected: cardTotal, ok: lines + named === total, note: b.receipt.map(([k, v]) => `${k} ${v}`).join(", ") });
     // The written answer: this shop's sentence, added up the way a reader would.
     const sentence = (shown.answer.split("\n").find((l) => l.startsWith(`${b.shop}: `) && /total/.test(l)) || "");
     const parts = figs(sentence.replace(/total ₹[\d,]+.*/, "")).map((f) => Number(f.replace(/[₹,]/g, "")));
@@ -673,7 +676,7 @@ async function edgeRun(label, listText) {
   }
   rows.push({ site: CN, where: `${label}: the basket cards add up to the best-split total`, shown: `₹${sum}`, expected: shown.total, ok: `₹${sum.toLocaleString("en-IN")}` === shown.total, note: "" });
 }
-// The example list's written answer, checked the same way (it leaves out Daily Bake's packing line).
+// The example list's written answer, checked the same way: it names Daily Bake's packing, so the line adds up.
 {
   const sentence = run.answer.split("\n").find((l) => l.startsWith(`${NAME("dailybake")}: `) && /total/.test(l)) || "";
   const parts = figs(sentence.replace(/total ₹[\d,]+.*/, "")).map((f) => Number(f.replace(/[₹,]/g, "")));

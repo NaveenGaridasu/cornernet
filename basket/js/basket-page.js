@@ -137,7 +137,7 @@ export class BasketPage {
       })),
       staleQuotes: stale.map((quote) => quote.shopName),
       note: stale.length ? BasketRules.STALE_NOTE : null,
-      board: split ? { ...BasketPage.describeSplit(split), withoutShops: this.absentShops(split, true).map((gone) => ({ shop: gone.shop.name, reason: gone.state === "declined" ? "declined by the shopper" : gone.state === "silent" ? "did not answer" : "no quote recorded yet", leftOut: gone.lost })) } : null,
+      board: split ? { ...BasketPage.describeSplit(split), withoutShops: this.absentShops(split, true).map((gone) => ({ shop: gone.shop.name, reason: gone.state === "unverified" ? "its prices could not be re-checked, so they are not used" : gone.label === "Stopped by this page" ? "the request was stopped by the page" : gone.state === "declined" ? "declined by the shopper" : gone.state === "silent" ? "did not answer" : "no quote recorded yet", leftOut: gone.lost })) } : null,
       receipt: this.contacts.map((entry) => ({ ...entry })),
       clock: { ...DemoClock.now(), stamp: DemoClock.stamp() },
       version: this.version,
@@ -198,6 +198,9 @@ export class BasketPage {
     if (!check.ok) {
       return check;
     }
+    if (!this.wasAllowed(check.quote.shop)) {
+      return { ok: false, reason: `${check.quote.shopName} has not been asked in this session, so it has no quote to record. Ask its assistant first; the visitor must allow it on the card.`, field: "shop" };
+    }
     const requests = BasketRules.requests(this.items, this.settings);
     const request = requests.find((entry) => entry.shop === check.quote.shop);
     let quote = { ...check.quote, forRequest: request ? request.request : null };
@@ -207,6 +210,12 @@ export class BasketPage {
     this.replaceQuote(quote);
     const state = this.getState();
     return { ok: true, recorded: state.quotes.find((entry) => entry.shop === quote.shop), verification: quote.verification, board: state.board, version: this.version };
+  }
+
+  /** Whether the visitor allowed a contact with this shop in this session (the data receipt has it). */
+  wasAllowed(shopId) {
+    const shop = BasketRules.shop(shopId);
+    return Boolean(shop) && this.contacts.some((entry) => entry.decision === "allowed" && (entry.shop === shop.name || entry.host === new URL(shop.origin).host));
   }
 
   replaceQuote(quote) {
@@ -265,6 +274,26 @@ export class BasketPage {
     this.scriptedModel = Boolean(on);
     this.renderSharing();
     this.renderReceipt();
+  }
+
+  /**
+   * Whether two amounts in words are the same amount: "5 kg" and "5 kg", "6 eggs" and "6 eggs".
+   * Returns null when either cannot be read, so the caller says nothing rather than guess.
+   */
+  static sameAmount(a, b) {
+    const read = (text) => {
+      const match = /^([\d.]+)\s*([a-zA-Z]+)$/.exec(String(text).trim());
+      if (!match) return null;
+      const unit = match[2].toLowerCase();
+      const n = Number(match[1]);
+      if (!Number.isFinite(n)) return null;
+      if (unit === "g" || unit === "ml") return `${n / 1000}${unit === "g" ? "kg" : "l"}`;
+      if (unit === "kg" || unit === "l") return `${n}${unit}`;
+      return `${n}piece`;
+    };
+    const one = read(a);
+    const two = read(b);
+    return one === null || two === null ? null : one === two;
   }
 
   /** Add a line to the data receipt: who was contacted, with what. */
@@ -502,7 +531,7 @@ export class BasketPage {
   absentShops(split, pending = false) {
     const requests = BasketRules.route(this.items).shops;
     const uncovered = split ? split.uncovered : [];
-    return this.shopRows(BasketRules.requests(this.items, this.settings)).filter((row) => row.state === "silent" || row.state === "declined" || (pending && row.state === "asking")).map((row) => {
+    return this.shopRows(BasketRules.requests(this.items, this.settings)).filter((row) => row.state === "silent" || row.state === "declined" || row.state === "unverified" || (pending && row.state === "asking")).map((row) => {
       const mine = requests.find((entry) => entry.shop.id === row.shop.id);
       return { ...row, lost: (mine ? mine.items : []).map((item) => item.name).filter((name) => uncovered.includes(name)) };
     });
@@ -522,9 +551,12 @@ export class BasketPage {
       } else if (quote) {
         const stale = BasketRules.isStale(quote, requests);
         const status = quote.verification.status;
-        rows.push({ shop, state: status === "verified" ? "answered" : status, stale, total: rupees(quote.totalPaise),
+        const checked = status === "verified" || status === "corrected";
+        rows.push({ shop, state: status === "verified" ? "answered" : status, stale, total: checked || status === "pending" ? rupees(quote.totalPaise) : null,
           label: stale ? "Quoted for a different list" : status === "verified" ? "Answered · verified" : status === "corrected" ? "Answered · corrected" : "Answered · not re-checked",
-          meta: stale ? "Ask again for the new list." : quote.verification.note });
+          meta: stale ? "Ask again for the new list." : checked || status === "pending" ? quote.verification.note : `${quote.verification.note.replace(/ Check its page before you order\.$/, "")} Its prices are left out of the Best basket. Ask again to retry.` });
+      } else if (last && last.decision === "stopped") {
+        rows.push({ shop, state: "declined", label: "Stopped by this page", meta: "Nothing was sent to this shop: the request was not the one this page prepared. Ask again to retry." });
       } else if (last && last.decision === "declined") {
         rows.push({ shop, state: "declined", label: "Declined", meta: "Nothing was sent to this shop. The basket is built from the other shops." });
       } else if (last && last.decision === "allowed" && this.silent.has(shop.id)) {
@@ -702,7 +734,7 @@ export class BasketPage {
     const absent = this.absentShops(split);
     const lost = absent.flatMap((gone) => gone.lost);
     const nowhere = split.uncovered.filter((name) => !lost.includes(name));
-    for (const gone of absent) rows.push([gone.state === "silent" ? "No answer" : "Declined", `${gone.shop.name}${gone.lost.length ? `: ${gone.lost.join(", ").toLowerCase()} left out` : ": nothing left out"}`]);
+    for (const gone of absent) rows.push([gone.state === "silent" ? "No answer" : gone.state === "unverified" ? "Not re-checked" : gone.label === "Declined" ? "Declined" : "Stopped by this page", `${gone.shop.name}${gone.lost.length ? `: ${gone.lost.join(", ").toLowerCase()} left out` : ": nothing left out"}`]);
     if (nowhere.length) rows.push(["Not available anywhere", nowhere.join(", ")]);
     for (const [label, value] of rows) facts.append(el("dt", null, label), el("dd", null, value));
     const without = absent.map((gone) => {
@@ -710,7 +742,11 @@ export class BasketPage {
       const left = names ? ` ${names[0].toUpperCase()}${names.slice(1)} ${gone.lost.length === 1 ? "is" : "are"} left out.` : "";
       const note = gone.state === "silent"
         ? `${gone.shop.name} did not answer. This is the best basket without it.${left} Ask again to retry.`
-        : `You declined ${gone.shop.name}. This is the best basket without it.${left}`;
+        : gone.state === "unverified"
+          ? `${gone.shop.name}'s prices could not be re-checked with its own price tool, so they are not used. This is the best basket without it.${left} Ask again to retry.`
+          : gone.label === "Declined"
+            ? `You declined ${gone.shop.name}. This is the best basket without it.${left}`
+            : `This page stopped a request to ${gone.shop.name}. This is the best basket without it.${left} Ask again to retry.`;
       const line = el("p", "offer-warn winner-without", note);
       line.dataset.shop = gone.shop.id;
       return line;
@@ -730,26 +766,30 @@ export class BasketPage {
       for (const line of sub.lines) {
         const row = el("li", line.substituted ? "line is-sub" : "line");
         const info = ITEM_BY_CODE[line.item];
-        const unit = info && line.base ? `${rupees(Math.round(line.costPaise / line.base))}${UNIT_LABEL[info.baseUnit] ? UNIT_LABEL[info.baseUnit].replace("₹", "") : ""}` : "";
+        // The unit price is the shop's own, for the pack it sells. Without one (a substitute), it is worked out from the amount asked for.
+        const unit = line.unitPrice || (info && line.base ? `${rupees(Math.round(line.costPaise / line.base))}${UNIT_LABEL[info.baseUnit] ? UNIT_LABEL[info.baseUnit].replace("₹", "") : ""}` : "");
+        // A pack that holds more than was asked for is named, so the amount and the unit price agree.
+        const more = line.covers && line.pack && BasketPage.sameAmount(line.covers, line.qtyLabel) === false ? ` · sold as ${line.count > 1 ? `${line.count} × ` : ""}${line.pack}` : "";
         const name = el("span");
-        name.append(el("span", "line-name", `${line.name} ${line.qtyLabel}`), el("span", "line-meta", `${line.substituted ? ` · for ${line.wantedName.toLowerCase()}` : ""}${unit ? ` · ${unit}` : ""}`));
+        name.append(el("span", "line-name", `${line.name} ${line.qtyLabel}`), el("span", "line-meta", `${line.substituted ? ` · for ${line.wantedName.toLowerCase()}` : ""}${more}${unit ? ` · ${unit}` : ""}`));
         row.append(name, el("span", "line-amount", line.cost));
         // Point at a line (or tab to it) to see why it sits with this shop: the other shops' price for it.
-        const why = BasketRules.whyHere(line, sub.shop, this.quotes.filter((quote) => quote.verification.status !== "pending"), this.settings.priority);
+        const why = BasketRules.whyHere(line, sub.shop, BasketRules.usable(this.quotes), this.settings.priority);
         row.append(el("span", `line-why is-${why.kind}`, why.text));
         row.setAttribute("tabindex", "0");
         lines.append(row);
       }
       const receipt = el("dl", "receipt");
       const fees = [["Items", sub.items]];
-      if (sub.topUp) fees.push(["Top-up to minimum order", sub.topUp]);
       fees.push(["Delivery", sub.fee]);
       if (sub.packing) fees.push(["Packing", sub.packing]);
+      if (sub.topUp) fees.push(["In the shop's cart now", sub.cartNow], [`Still to add there (minimum order ${sub.minimumOrder})`, sub.topUp]);
       fees.push(["Slot", sub.slot ? `${sub.slot}${sub.slotDay === "tomorrow" ? " (tomorrow)" : ""}` : "No slot in time"]);
-      fees.push(["Total", sub.total]);
+      fees.push([sub.topUp ? "Total after you add them" : "Total", sub.total]);
       for (const [label, value] of fees) {
         const free = label === "Delivery" && value === "Free";
-        receipt.append(el("dt", label === "Total" ? "receipt-total" : null, label), el("dd", label === "Total" ? "receipt-total" : free ? "is-free" : null, value));
+        const isTotal = label.startsWith("Total");
+        receipt.append(el("dt", isTotal ? "receipt-total" : null, label), el("dd", isTotal ? "receipt-total" : free ? "is-free" : null, value));
       }
       const link = el("a", "btn btn-primary", `Order at ${sub.shopName}`);
       link.href = sub.cartLink;
@@ -758,7 +798,9 @@ export class BasketPage {
       link.dataset.shop = sub.shop;
       link.addEventListener("click", BasketPage.onOpenShop);
       card.append(lines, receipt, link);
-      const note = el("p", "handoff-note", "Opens the shop's page with these items in its cart. You type your address there, never here.");
+      const note = el("p", "handoff-note", sub.topUp
+        ? `Opens the shop's page with these items in its cart (${sub.cartNow}). ${sub.shopName} delivers from ${sub.minimumOrder}, so add ${sub.topUp} more of anything there before you order. You type your address there, never here.`
+        : "Opens the shop's page with these items in its cart. You type your address there, never here.");
       if (this.opened.has(sub.shop)) note.prepend(el("span", "pill pill-success opened", "Opened"));
       card.append(note);
       return card;
@@ -885,6 +927,7 @@ export class BasketPage {
       const what = el("span", "contact-what");
       what.append(el("b", null, entry.shop || entry.host), el("span", null, ` · ${entry.what}`));
       if (entry.decision === "declined") what.append(el("span", "pill pill-neutral", "Declined"));
+      else if (entry.decision === "stopped") what.append(el("span", "pill pill-neutral", "Stopped · nothing sent"));
       else if (entry.decision) {
         const sent = String(entry.request || "").replace(/^Quote:\s*/i, "").split(/\.\s*Now\b/i)[0];
         const count = sent ? sent.split(",").filter((part) => part.trim()).length : 0;

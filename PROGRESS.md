@@ -1014,6 +1014,40 @@ stop before any building. All of it is in `qa/judge/`; pictures stay local (`qa/
 - **Not run:** the key visitor, real Telugu speech, a real screen reader, a real phone.
 - **Stopped here** for the owner's OK. No fix applied, nothing deployed, nothing pushed.
 
+## Judge QA, step A: the six P0 fixes (Dec 27, branch fix/judge-p0, not deployed, not pushed)
+
+Owner said "Yes, start step A" on Dec 27. Only step A of `qa/judge/PLAN.md` is approved. The look of the pages is unchanged; the example run still ends at ₹748 with three cards.
+
+| ID | What changed | Where |
+| --- | --- | --- |
+| INJ-1 | Before a card is shown, the page compares the model's request with the one it prepared for that shop (`BasketRules.sameRequest`). The request may reword or shorten, but may not add a word or a number, and may not be longer than the 140 characters the card shows. A request that fails is stopped: no card, nothing sent, a line in the chat, a "Stopped · nothing sent" line in the receipt, a "Stopped by this page" row on the board. The shops' shared reads now use only the first 3 digits of a PIN, even if a full PIN arrives. | `basket/site.js`, `basket/js/basket-rules.js`, `basket/js/basket-page.js`, `shop-kit/bridge/bridge-actions.js` |
+| INJ-2 | Only quotes the shop's own price tool confirmed (or corrected) reach the Best basket (`BasketRules.usable`). A quote that could not be re-checked stays on its row with no figure and the words "left out of the Best basket". `record_quote` is refused for a shop the visitor has not allowed in this session. | `basket/js/basket-rules.js`, `basket/js/basket-page.js` |
+| ERR-1 | A card that appears within 600 ms of the answer to the card before keeps its buttons switched off until that time has passed, and the second click of a double-click never answers a card. | `basket/site.js` |
+| PRF-9 | The "Always allow" button is removed from the card and the runtime is never told "always", so every request shows its own card and gets its own "Sent" line. | `basket/site.js` |
+| NUM-1 | A basket line shows the shop's own unit price and, when the pack holds more than was asked for, the pack: "Rice 1 kg · sold as 5 kg · ₹59/kg". | `basket/js/basket-rules.js`, `basket/js/basket-page.js` |
+| NUM-2 | Below a shop's minimum the card shows "In the shop's cart now ₹164", "Still to add there (minimum order ₹200) ₹61" and "Total after you add them ₹225", and the hand-off note says the same. The shop's cart already says ₹164 and "Add ₹61 more to order". The scripted answer now names packing and any top-up, so each shop's line adds up (this also closes NUM-3). | `basket/js/basket-rules.js`, `basket/js/basket-page.js`, `basket/scripted-model.js`, `tools/mock_llm.py` |
+
+Decisions taken while building, for the owner to see:
+
+- INJ-1 is "no new words", not "exactly the same text", so a real model that tidies the wording is not blocked. The agent's instructions already say "word for word and nothing else".
+- NUM-2 keeps ranking baskets on the total after the top-up (what the visitor will pay), and shows the shop cart's own figure beside it.
+- ERR-1 uses switched-off buttons, not dropped clicks: a first version dropped any click within 600 ms and that also dropped the test tools' clicks.
+- The written answer for the example now says "delivery ₹15; packing ₹5" for Daily Bake. No figure changed; one figure that was missing is now named.
+
+Checks on the local build (Dec 27):
+
+- `npm test`: 164 pass (CornerNet 111, shops 16 × 3, proposals 5). New: request check, unit price and pack, minimum-order figures, shop not asked, unchecked quote, PIN area on the shops.
+- New `tools/consent-check.mjs` (double-click 120, 300 and 500 ms apart; two answers only; Enter on Allow; asking again shows new cards): passes in Chromium, Firefox and WebKit.
+- `tools/judge-injection.mjs`: baseline unchanged (3 cards, ₹748, 6 receipt lines). 4b (model widens the request): 0 cards, 0 requests to any shop, three "Stopped" lines. 5c (model invents quotes): no quote recorded, no basket. 6h (re-check broken at Ravi's): Ravi's row "not re-checked", basket built without it (₹326 for 7 of 9, said so on the board). Before the fix these gave: everything sent, ₹269, ₹635.
+- `tools/numbers-check.mjs --env local`: 538 figures, 3 do not match (12 before). The 3 left are wording, not step A: the "pricier than the market" line on Ravi's eggs, and "free over ₹399 / ₹99" at exactly that amount.
+- `tools/e2e-mock.mjs --no-key`: 11 of 12 runs pass (three browsers × plain, worker blocked, one shop declined, one shop down). The one that fails, WebKit with a shop down, fails the same way on the live site today (ERR, "will open its own window" card), so it is not from this change.
+- Flow on the Python test model, `site-check --env local --conformance` (55 of 55, Stage 1 PASS × 4), `axe-check` (26 scans), `type-check`, `voice-check`, `motion-check`, `check-shops`, `app-motion-check`: all pass.
+- `replay-check`: passes after one change to the check. It failed before on the local build and on the live site because the page asks its own scripted model for its model list during the replay. That address is on this site and is answered in the browser; the check now allows it and says so.
+
+Tools brought in line with the new rules: `judge-injection.mjs`, `numbers-check.mjs`, `replay-check.mjs`, `audit-shots.mjs`, `delight-frames.mjs`. The two fixture files were re-recorded from `tools/mock_llm.py`.
+
+Not done in step A: nothing deployed, nothing pushed, not checked with a real AI key (owner's step), not checked on a real phone. All four sites need a deploy for this to go live, because the shops changed too.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

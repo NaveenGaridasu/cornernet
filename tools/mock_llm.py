@@ -94,6 +94,10 @@ def basket(user, after, tools):
     recs = [first_json(r) for r in res["website_record_quote"]]
     board = next((r["board"] for r in reversed(recs) if r.get("ok") and r.get("board")), None)
     if board is None:
+        # Quotes that were recorded but could not be re-checked are never used, so there may be no basket to show.
+        unchecked = [r["verification"]["note"] for r in recs if r.get("ok") and r.get("recorded") and (r.get("verification") or {}).get("note")]
+        if unchecked:
+            return "There is no basket yet: the shops' prices could not be re-checked, so none of them is used. " + " ".join(unchecked) + " Ask again to retry.", []
         return "The quotes could not be recorded: " + "; ".join(str(r.get("reason")) for r in recs), []
     needs_helper = board["winner"]["substitutions"] or board["uncovered"] or any(r.get("recorded", {}).get("unavailable") for r in recs if r.get("ok"))
     if needs_helper and "substitution_helper" in tools and "substitution_helper" not in res:
@@ -102,7 +106,9 @@ def basket(user, after, tools):
         return None, [call("substitution_helper", {"request": req[:1500]})]
     lines = [f"**Best split: {board['winner']['total']} from {board['winner']['shops']} shop(s).** {board['why']}"]
     for b in board["winner"]["baskets"]:
-        lines.append(f"- {b['shop']}: {', '.join(b['items'])}; delivery {b['delivery']}; slot {b['slot']}; total {b['total']}. Order: {b['cartLink']}")
+        # Every part of the total is named, so the line adds up: items, delivery, packing and any top-up.
+        extras = (f"; packing {b['packing']}" if b.get("packing") else "") + (f"; still to add at the shop {b['topUp']} to reach its minimum order" if b.get("topUp") else "")
+        lines.append(f"- {b['shop']}: {', '.join(b['items'])}; delivery {b['delivery']}{extras}; slot {b['slot']}; total {b['total']}. Order: {b['cartLink']}")
     lines.append(f"Fees you avoided: {board['feesAvoided']}.")
     for gone in board.get("withoutShops", []):
         left = f" Left out: {', '.join(gone['leftOut']).lower()}." if gone["leftOut"] else ""

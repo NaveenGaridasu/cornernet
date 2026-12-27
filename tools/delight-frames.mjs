@@ -69,7 +69,17 @@ await page.evaluate(() => window.scrollTo(0, document.querySelector("#board").of
 await page.waitForTimeout(200);
 const reveal = page.evaluate(async (qs) => {
   const { BasketPage } = await import("/js/basket-page.js");
-  for (const q of qs) await BasketPage.page.recordQuote(q);
+  const { PARTNERS } = await import("/js/partners.js");
+  // The page takes a quote only from a shop the visitor allowed, and uses it only once the shop's own
+  // price tool confirms it. These frames stand in for both: an "allowed" line, then a tool that agrees.
+  const real = BasketPage.page.verifier;
+  for (const q of qs) {
+    const shop = PARTNERS.find((partner) => partner.id === q.shop);
+    BasketPage.page.logContact({ shop: shop.name, host: new URL(shop.origin).host, what: "asked its assistant", decision: "allowed" });
+    BasketPage.page.verifier = { read: async () => ({ ok: true, quote: q }) };
+    await BasketPage.page.recordQuote(q);
+  }
+  BasketPage.page.verifier = real;
 }, quotes());
 await page.waitForTimeout(60);
 await capture(page, "board-reveal", { clip: { x: 0, y: 0, width: 1280, height: 860 }, frames: 16, every: 110 });

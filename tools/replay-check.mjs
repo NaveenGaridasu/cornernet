@@ -179,7 +179,9 @@ try {
     const outside = sent.filter((url) => new URL(url).origin !== new URL(BASKET).origin);
     const inside = sent.filter((url) => new URL(url).origin === new URL(BASKET).origin).map((url) => new URL(url).pathname);
     check(outside.length === 0, `${name}: zero requests left the page during the replay (${outside.slice(0, 3).join(", ") || "none"})`);
-    check(inside.every((p) => p === "/replays/test-run.json"), `${name}: the only request was the recording itself (${[...new Set(inside)].join(", ")})`);
+    // The page may also ask its own scripted model which models it has. That address is on this site and is
+    // answered inside the browser (service worker or page), so it carries nothing out.
+    check(inside.every((p) => p === "/replays/test-run.json" || p === "/scripted-model/v1/models"), `${name}: the only requests were the recording itself and the page's own scripted-model list (${[...new Set(inside)].join(", ")})`);
     // Leaving puts the page back.
     await play.locator(".replay-bar button", { hasText: "End replay" }).click();
     await play.waitForSelector(".replay-bar", { state: "detached" });

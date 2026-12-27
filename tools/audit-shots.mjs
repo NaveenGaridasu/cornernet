@@ -67,11 +67,19 @@ for (const width of [1440, 390]) {
   await shot("cornernet-list-filled", "#list");
   await page.evaluate(async (qs) => {
     const { BasketPage } = await import("/js/basket-page.js");
-    for (const q of qs) await BasketPage.page.recordQuote(q);
+    const { PARTNERS } = await import("/js/partners.js");
     const sharing = (BasketPage.page.getState().sharing || {}).shops || [];
     const text = (id) => (sharing.find((s) => s.shop === id) || {}).request || "Quote: toor-dal 1kg, rice 5kg. Now Sat 14:00. Deliver to 560 by 19:00?";
-    BasketPage.page.logContact({ shop: "Ravi Kirana Stores", host: "127.0.0.1:8081", what: "asked its assistant", request: text("ravi"), decision: "allowed" });
-    BasketPage.page.logContact({ shop: "Green Leaf Vegetables", host: "localhost:8082", what: "asked its assistant", request: text("greenleaf"), decision: "allowed" });
+    // The page takes a quote only from a shop the visitor allowed, and uses it only once the shop's own
+    // price tool confirms it. These pictures stand in for both: an "allowed" line, then a tool that agrees.
+    const real = BasketPage.page.verifier;
+    for (const q of qs) {
+      const shop = PARTNERS.find((partner) => partner.id === q.shop);
+      BasketPage.page.logContact({ shop: shop.name, host: new URL(shop.origin).host, what: "asked its assistant", request: text(q.shop), decision: "allowed" });
+      BasketPage.page.verifier = { read: async () => ({ ok: true, quote: q }) };
+      await BasketPage.page.recordQuote(q);
+    }
+    BasketPage.page.verifier = real;
     BasketPage.page.logContact({ shop: "Daily Bake & Dairy", host: "127.0.0.1:8083", what: "card declined, nothing sent", request: "", decision: "declined" });
   }, quotes());
   await settle();

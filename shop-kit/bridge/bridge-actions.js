@@ -23,14 +23,22 @@ class BridgeActions {
       name: "quote_items",
       description: "Price a list of items by shared item code: best pack per quantity, unit prices, stock, substitutes for anything out today, delivery fee, free-delivery gap, minimum-order shortfall, packing, total and slots for a PIN. Returns a quote object ready to copy into a QUOTE line. Use it for every price you report.",
       inputSchema: ActionSchemas.quoteItems(),
-      execute: (args) => ShopRules.quoteItems(args),
+      execute: (args) => ShopRules.quoteItems(BridgeActions.areaOnly(args)),
     }));
     actions.register(BridgeActions.shared({
       name: "check_delivery",
       description: "Check whether this shop delivers to a PIN code or its first 3 digits, and list the slots on offer. Changes nothing.",
       inputSchema: ActionSchemas.delivery(),
-      execute: (args) => ShopRules.checkDelivery(args.pin, ShopRules.nowFrom(args.now), args.needBy),
+      execute: (args) => ShopRules.checkDelivery(BridgeActions.areaOnly(args).pin, ShopRules.nowFrom(args.now), args.needBy),
     }));
+  }
+
+  /**
+   * A read shared with another site works on the PIN area alone. If a caller sends a full
+   * PIN code, only its first 3 digits are used: the rest never reaches the shop's rules.
+   */
+  static areaOnly(args) {
+    return args && typeof args.pin === "string" && args.pin.length > 3 ? { ...args, pin: args.pin.slice(0, 3) } : args;
   }
 
   static shared(definition) {

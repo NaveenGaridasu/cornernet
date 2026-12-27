@@ -5,6 +5,7 @@
 // so DIALOGS is empty. The page gets the runtime's action registry, so it can re-check
 // quotes with the shops' shared reads after the visitor allowed them.
 import { BasketPage } from "./js/basket-page.js";
+import { BasketRules } from "./js/basket-rules.js";
 import { QuoteVerifier } from "./js/quote-verifier.js";
 import { PARTNERS } from "./js/partners.js";
 import { openSheet, closeSheet, sendSeal } from "./js/consent-sheet.js";
@@ -221,20 +222,90 @@ export class AssistantMount {
    *   allows the call when this returns nothing.
    */
   static async consent(info) {
+    // The page decides what a shop may be sent, not the model. A request that says more
+    // than the one this page prepared for that shop is stopped here: no card, no contact.
+    const stopped = AssistantMount.requestProblem(info);
+    if (stopped) {
+      BasketPage.page.logContact({ shop: info.peerLabel, host: info.peerOrigin, what: `request stopped by this page: ${stopped}`, request: String(info.requestText || "").slice(0, 300), decision: "stopped" });
+      AssistantMount.sayStopped(info.peerLabel, stopped);
+      return "decline";
+    }
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet
     // hides the status line while it waits, so name the card and focus its title.
     const answer = AssistantMount.defaultConsent(info);
     AssistantMount.focusConsentCard();
     const card = [...document.querySelectorAll("#ns-msgs .ns-consent")].pop();
-    if (card) openSheet(card);
+    if (card) {
+      AssistantMount.oneAnswerPerCard(card);
+      openSheet(card);
+    }
     const decision = await answer;
+    AssistantMount.lastConsentClick = performance.now();
     closeSheet();
     // The data receipt records every shop contact and the visitor's answer.
     BasketPage.page.logContact({ shop: info.peerLabel, host: info.peerOrigin, what: "asked its assistant", request: info.requestText, decision: decision === "decline" ? "declined" : "allowed" });
     if (decision !== "decline") sendSeal(card, [...document.querySelectorAll("#receipt-list .seal")].pop(), card?.dataset.shopId ? `var(--shop-${card.dataset.shopId})` : "");
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
-    return decision;
+    // Every request to a shop gets its own card and its own receipt line, so an "always"
+    // answer is never handed to the runtime, which would stop asking for that shop.
+    return decision === "decline" ? "decline" : "allow";
+  }
+
+  /** When the last consent card was answered, on the page's clock. */
+  static lastConsentClick = -Infinity;
+
+  /** A second click this soon after an answer belongs to the card before, not to this one. */
+  static DOUBLE_CLICK_MS = 600;
+
+  /**
+   * Why a request to a partner must not go out, or null when it may be shown on a card.
+   *
+   * :param info: The runtime's consent details: peerOrigin (a host) and requestText.
+   */
+  static requestProblem(info) {
+    const shop = PARTNERS.find((candidate) => new URL(candidate.origin).host === info.peerOrigin);
+    if (!shop) return "this page does not ask that site";
+    const mine = BasketPage.page.getState().requests.find((entry) => entry.shop === shop.id);
+    const check = BasketRules.sameRequest(mine ? mine.request : null, info.requestText);
+    return check.ok ? null : check.reason;
+  }
+
+  /** Tell the visitor, in the chat, that a request was stopped and why. */
+  static sayStopped(label, reason) {
+    const msgs = document.querySelector("#ns-msgs");
+    if (!msgs) return;
+    const note = document.createElement("div");
+    note.className = "ns-msg bot ns-stopped";
+    note.setAttribute("role", "status");
+    note.textContent = `CornerNet stopped a request to ${label}: ${reason}. Nothing was sent. Ask again to retry.`;
+    msgs.append(note);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  /**
+   * One card, one deliberate answer. The runtime's card offers "Always allow"; here every
+   * request shows its own card, so that button is taken away. A card that appears within
+   * DOUBLE_CLICK_MS of the answer to the card before keeps its buttons switched off until
+   * that time has passed: the second click of a double-click on the card before lands on
+   * a button that does nothing, so a shop is never allowed by a click meant for another.
+   */
+  static oneAnswerPerCard(card) {
+    card.querySelector('button[data-d="always"]')?.remove();
+    card.addEventListener("click", AssistantMount.dropStrayClick, true);
+    const wait = AssistantMount.DOUBLE_CLICK_MS - (performance.now() - AssistantMount.lastConsentClick);
+    if (wait <= 0) return;
+    const buttons = [...card.querySelectorAll("button[data-d]")];
+    for (const button of buttons) button.disabled = true;
+    setTimeout(() => { for (const button of buttons) button.disabled = false; }, wait);
+  }
+
+  /** The second click of a double-click never answers a card, whichever card it lands on. */
+  static dropStrayClick(event) {
+    if (event.detail > 1 && event.target.closest?.("button[data-d]")) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
   }
 
   /**

@@ -242,6 +242,11 @@
       let board = null;
       for (const rec of recs) if (rec && rec.ok && rec.board) board = rec.board;
       if (!board) {
+        // Quotes that were recorded but could not be re-checked are never used, so there may be no basket to show.
+        const unchecked = good.filter((rec) => rec.verification && rec.verification.note).map((rec) => rec.verification.note);
+        if (unchecked.length) {
+          return [signed(`There is no basket yet: the shops' prices could not be re-checked, so none of them is used. ${unchecked.join(" ")} Ask again to retry.`), []];
+        }
         return [signed(`The quotes could not be recorded: ${recs.map((rec) => String(rec && rec.reason ? rec.reason : "no reason given")).join("; ")}`), []];
       }
       const substitutions = board.winner.substitutions || [];
@@ -254,7 +259,9 @@
       }
       const lines = [`**Best split: ${board.winner.total} from ${board.winner.shops} shop(s).** ${board.why}`];
       for (const basket of board.winner.baskets || []) {
-        lines.push(`- ${basket.shop}: ${basket.items.join(", ")}; delivery ${basket.delivery}; slot ${basket.slot}; total ${basket.total}. Order: ${basket.cartLink}`);
+        // Every part of the total is named, so the line adds up: items, delivery, packing, and any top-up to the shop's minimum.
+        const extras = `${basket.packing ? `; packing ${basket.packing}` : ""}${basket.topUp ? `; still to add at the shop ${basket.topUp} to reach its minimum order` : ""}`;
+        lines.push(`- ${basket.shop}: ${basket.items.join(", ")}; delivery ${basket.delivery}${extras}; slot ${basket.slot}; total ${basket.total}. Order: ${basket.cartLink}`);
       }
       lines.push(`Fees you avoided: ${board.feesAvoided}.`);
       for (const gone of board.withoutShops || []) {

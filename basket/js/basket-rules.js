@@ -38,6 +38,8 @@ export class BasketRules {
     fewest: "fewest shops, all fees included",
   };
   static MAX_REQUEST = 140;
+  /** Plain words an agent may add around a shop request. None of them carries data. */
+  static REQUEST_FILLER = ["please", "hi", "hello", "can", "could", "you", "give", "me", "a", "an", "the", "for", "of", "and", "price", "prices", "items", "item", "these", "this", "thanks", "thank", "is", "it", "pin", "area", "time", "need", "needed", "delivery"];
   static MAX_ITEMS = 40;
   static SHOP_IDS = PARTNERS.map((shop) => shop.id);
   static UNIT_WORDS = {
@@ -264,6 +266,36 @@ export class BasketRules {
     return { text: `Quote?${tail}`, sent: [], notSent: items };
   }
 
+  /**
+   * Whether the text an agent wants to send a shop says no more than the request this
+   * page prepared for that shop. The words may be reordered or dropped, and a few plain
+   * filler words are allowed, but nothing new may be added: no other item, no longer PIN,
+   * no address. The text must also fit the approval card whole.
+   *
+   * :param expected: The page's own request text for the shop, from shopRequest().
+   * :param actual: The text the agent's tool call carries.
+   * :return: {ok: true} or {ok: false, reason}.
+   */
+  static sameRequest(expected, actual) {
+    const text = String(actual ?? "").trim();
+    if (!expected) return { ok: false, reason: "this page has no request for that shop now" };
+    if (!text) return { ok: false, reason: "the request was empty" };
+    if (text.length > BasketRules.MAX_REQUEST) return { ok: false, reason: `the request was longer than the ${BasketRules.MAX_REQUEST} characters the approval card can show` };
+    const words = (value) => String(value).toLowerCase().replace(/(\d)(?=[a-z])|([a-z])(?=\d)/g, "$1$2 ").split(/[^a-z0-9]+/).filter(Boolean);
+    // Each word of the page's request may be used as often as the page used it, so digits
+    // cannot be repeated to spell out something else. Filler words are free.
+    const left = new Map();
+    for (const word of words(expected)) left.set(word, (left.get(word) || 0) + 1);
+    const added = [];
+    for (const word of words(text)) {
+      if (BasketRules.REQUEST_FILLER.includes(word)) continue;
+      if (left.get(word) > 0) left.set(word, left.get(word) - 1);
+      else added.push(word);
+    }
+    if (added.length) return { ok: false, reason: `the request held words this page did not prepare ("${added.slice(0, 3).join('", "')}"${added.length > 3 ? " and more" : ""})` };
+    return { ok: true };
+  }
+
   /** Every shop's request for this list and settings, for the state and the privacy panel. */
   static requests(items, settings) {
     const routed = BasketRules.route(items);
@@ -324,6 +356,10 @@ export class BasketRules {
           product: String(line.product || "").trim() || null,
           count: Number.isInteger(line.count) && line.count > 0 ? line.count : 1,
           pack: String(line.pack || "").trim() || null,
+          // From the shop's own price tool only: the price per kg, litre or piece of the pack
+          // sold, and how much those packs hold. Plain short text, never markup.
+          unitPrice: BasketRules.shortText(line.unitPrice),
+          covers: BasketRules.shortText(line.covers),
           lineTotalPaise: money(line.lineTotal, "lineTotal"),
         });
       }
@@ -360,9 +396,21 @@ export class BasketRules {
     }
   }
 
+  /** A short label from a shop, as plain text: at most 24 characters, no angle brackets. */
+  static shortText(value) {
+    const text = String(value ?? "").replace(/[<>]/g, "").trim();
+    return text && text.length <= 24 ? text : null;
+  }
+
   /** The shop's own quote_items result, in the page's form, for verify(). */
   static fromShopQuote(shopId, own) {
-    return BasketRules.checkQuote({ shop: shopId, ...own.quote });
+    // The tool's full lines carry the unit price of the pack sold and how much the packs hold.
+    const full = Array.isArray(own.lines) ? own.lines : [];
+    const lines = (own.quote.lines || []).map((line) => {
+      const detail = full.find((entry) => entry && entry.item === line.item && entry.product === line.product) || {};
+      return { ...line, unitPrice: detail.unitPrice, covers: detail.covers };
+    });
+    return BasketRules.checkQuote({ shop: shopId, ...own.quote, lines });
   }
 
   /**
@@ -404,6 +452,15 @@ export class BasketRules {
 
   // ---------- the split ----------
 
+  /**
+   * The quotes a basket may be built from: only those the shop's own price tool confirmed
+   * ("verified") or put right ("corrected"). A quote still being re-checked, or one that
+   * could not be re-checked, never reaches a total.
+   */
+  static usable(quotes) {
+    return quotes.filter((quote) => quote.verification.status === "verified" || quote.verification.status === "corrected");
+  }
+
   /** Earliest slot in a quote that ends by needBy today (or the first slot when no time). */
   static slotFor(quote, needBy) {
     const slots = quote.slots || [];
@@ -419,13 +476,17 @@ export class BasketRules {
     const baseFee = shop.delivery.fee;
     const fee = quote.freeOverPaise && items + topUp >= quote.freeOverPaise ? 0 : baseFee;
     const avoided = baseFee && fee === 0 ? baseFee : 0;
+    const feeNow = quote.freeOverPaise && items >= quote.freeOverPaise ? 0 : baseFee;
     const packing = quote.packingPaise || 0;
     const slot = BasketRules.slotFor(quote, needBy);
     return {
       shop: quote.shop, shopName: quote.shopName, pageLink: quote.pageLink,
-      lines: picks.map((pick) => ({ item: pick.item, name: pick.name, wanted: pick.wanted, wantedName: pick.wantedName, base: pick.base, qtyLabel: pick.qtyLabel, pack: pick.pack, count: pick.count, costPaise: pick.costPaise, cost: rupees(pick.costPaise), substituted: pick.item !== pick.wanted })),
+      lines: picks.map((pick) => ({ item: pick.item, name: pick.name, wanted: pick.wanted, wantedName: pick.wantedName, base: pick.base, qtyLabel: pick.qtyLabel, pack: pick.pack, count: pick.count, unitPrice: pick.unitPrice || null, covers: pick.covers || null, costPaise: pick.costPaise, cost: rupees(pick.costPaise), substituted: pick.item !== pick.wanted })),
       itemsPaise: items, items: rupees(items),
       topUpPaise: topUp, topUp: topUp ? rupees(topUp) : null,
+      // What the shop's cart shows when it opens: the items, the fee on them and packing, no top-up.
+      cartNowPaise: topUp ? items + feeNow + packing : null, cartNow: topUp ? rupees(items + feeNow + packing) : null,
+      minimumOrder: topUp ? rupees(quote.minimumOrderPaise) : null,
       feePaise: fee, fee: fee ? rupees(fee) : "Free",
       packingPaise: packing, packing: packing ? rupees(packing) : null,
       avoidedPaise: avoided,
@@ -443,7 +504,7 @@ export class BasketRules {
     for (const quote of quotes) {
       const line = quote.lines.find((candidate) => candidate.item === entry.item);
       if (line) {
-        direct.push({ shop: quote.shop, item: entry.item, name: entry.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, entry.item), pack: line.pack, count: line.count, costPaise: line.lineTotalPaise });
+        direct.push({ shop: quote.shop, item: entry.item, name: entry.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, entry.item), pack: line.pack, count: line.count, unitPrice: line.unitPrice || null, covers: line.covers || null, costPaise: line.lineTotalPaise });
         continue;
       }
       const out = quote.unavailable.find((candidate) => candidate.item === entry.item);
@@ -530,7 +591,7 @@ export class BasketRules {
    *   or null when nothing can be bought yet.
    */
   static split(items, quotes, priority, needBy) {
-    const usable = quotes.filter((quote) => quote.verification.status !== "pending");
+    const usable = BasketRules.usable(quotes);
     const covered = [];
     const uncovered = [];
     for (const entry of items) {
@@ -593,7 +654,7 @@ export class BasketRules {
       const missing = [];
       for (const entry of items) {
         const line = quote.lines.find((candidate) => candidate.item === entry.item);
-        if (line) picks.push({ shop: quote.shop, item: entry.item, name: entry.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, entry.item), pack: line.pack, count: line.count, costPaise: line.lineTotalPaise });
+        if (line) picks.push({ shop: quote.shop, item: entry.item, name: entry.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, entry.item), pack: line.pack, count: line.count, unitPrice: line.unitPrice || null, covers: line.covers || null, costPaise: line.lineTotalPaise });
         else missing.push(entry.name);
       }
       if (!picks.length) continue;
@@ -629,7 +690,7 @@ export class BasketRules {
       if (!top) break;
       for (const entry of top.mine) {
         const line = lineFor(top.quote, entry);
-        picks.push({ shop: top.quote.shop, item: entry.item, name: entry.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, entry.item), pack: line.pack, count: line.count, costPaise: line.lineTotalPaise });
+        picks.push({ shop: top.quote.shop, item: entry.item, name: entry.name, wanted: entry.item, wantedName: entry.name, base: entry.base, qtyLabel: BasketRules.qtyLabel(entry.base, entry.item), pack: line.pack, count: line.count, unitPrice: line.unitPrice || null, covers: line.covers || null, costPaise: line.lineTotalPaise });
       }
       order.push(top.quote.shopName);
       left = left.filter((entry) => !top.mine.includes(entry));
@@ -656,7 +717,7 @@ export class BasketRules {
       const viaUsual = Boolean(usual && usual.shops > 1);
       // Like for like: the split's price for the real items only (its substitutes taken out, fees
       // worked out again without them), against the other way's price for those same items.
-      const real = best.baskets.flatMap((basket) => basket.lines.filter((line) => !line.substituted).map((line) => ({ shop: basket.shop, item: line.item, name: line.name, wanted: line.wanted, wantedName: line.wantedName, base: line.base, qtyLabel: line.qtyLabel, pack: line.pack, count: line.count, costPaise: line.costPaise })));
+      const real = best.baskets.flatMap((basket) => basket.lines.filter((line) => !line.substituted).map((line) => ({ shop: basket.shop, item: line.item, name: line.name, wanted: line.wanted, wantedName: line.wantedName, base: line.base, qtyLabel: line.qtyLabel, pack: line.pack, count: line.count, unitPrice: line.unitPrice || null, covers: line.covers || null, costPaise: line.costPaise })));
       const sameItemsPaise = usable && real.length && subsPaise ? BasketRules.candidate(real, usable, needBy).totalPaise : best.totalPaise - subsPaise;
       const otherPaise = viaUsual ? usual.totalPaise : single.totalPaise;
       const saving = otherPaise - sameItemsPaise;
