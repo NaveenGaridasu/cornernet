@@ -57,7 +57,7 @@ export class QuestionsHtml {
   /** One small answer, closed until asked for: a plain fold-out, so the keyboard and screen readers get it for free. */
   inline(id, extra = "") {
     const entry = this.data.inline[id];
-    return `<details class="why ${extra}"><summary>${esc(entry.label)}</summary><p>${esc(entry.text)} <a href="questions/#${entry.question}">More</a></p></details>`;
+    return `<details class="why ${extra}"><summary>${esc(entry.label)}</summary><p>${esc(entry.text)} <a href="questions/#${entry.question}">Full answer</a></p></details>`;
   }
 
   /** The Hard questions on the home page: closed, in order of the "hard" number. */

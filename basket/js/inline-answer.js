@@ -23,7 +23,7 @@ export function inlineAnswer(id, { values = {}, key = id, body = [] } = {}) {
   text.append(`${entry.text.replace(/\{(\w+)\}/g, (_, name) => values[name])} `);
   const more = document.createElement("a");
   more.href = `questions/#${entry.question}`;
-  more.textContent = "More";
+  more.textContent = "Full answer";
   text.append(more);
   fold.append(label, text, ...body);
   return fold;
