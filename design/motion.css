@@ -1,7 +1,6 @@
 /* CornerNet motion (rules: design/MOTION.md). Every site loads this after tokens.css.
-   Rules: transform and opacity only; the page as written is the final state, so nothing here hides anything
-   until a script has marked it as waiting; a moment plays once, when 30-40% of it is on screen, and never
-   follows the scroll; under reduced motion everything is a fade of 150 ms or less. The one loop allowed is the
+   Rules: transform and opacity only; the page as written is the final state, and no block of a page is ever
+   hidden to wait for the visitor; a moment plays once and never follows the scroll; under reduced motion everything is a fade of 150 ms or less. The one loop allowed is the
    listening waveform (voice). Durations, easings and the stagger are tokens (tokens.css). */
 :root {
   /* A spring with stiffness 260 and damping 26 (mass 1), sampled over its 500 ms settle: a 1.4% overshoot. */
@@ -15,15 +14,6 @@
 @keyframes cn-slide { from { opacity: 0; transform: translateX(-10px); } }
 @keyframes cn-print { from { opacity: 0; transform: translateY(6px); } }
 @keyframes cn-grow-x { from { transform: scaleX(0); } }
-
-/* A scene (data-scene): its parts (.sc-part, each with --i) wait unseen only while the script holds the scene as
-   .is-waiting, then play once as .is-playing; the script drops both classes when the last part lands. */
-.is-waiting .sc-part, .is-waiting.sc-part { opacity: 0; }
-.is-playing .sc-part { animation: cn-rise var(--dur-base) var(--ease-enter) backwards; animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--stagger)); }
-.is-playing .sc-part.sc-slide { animation-name: cn-slide; }
-.is-playing .sc-part.sc-pop { animation-name: cn-pop; animation-duration: var(--dur-spring); animation-timing-function: var(--ease-spring); }
-.is-playing .sc-part.sc-grow { animation-name: cn-grow-x; transform-origin: left center; animation-duration: var(--dur-smooth); }
-.is-playing.sc-part { animation: cn-rise var(--dur-smooth) var(--ease-enter) backwards; animation-delay: var(--d, 0ms); }
 
 /* Paper prints a line at a time: two beats (80 ms) apart, so it reads as printing and not as a wave. Each line has
    its place in --i; --print is when the paper starts. */
@@ -59,8 +49,6 @@
 .has-depth { transition: translate var(--dur-base) var(--ease-enter); }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-waiting .sc-part, .is-waiting.sc-part { opacity: 1; }
-  .is-playing .sc-part, .is-playing.sc-part, .is-playing .sc-part.sc-pop, .is-playing .sc-part.sc-grow { animation: cn-fade 150ms linear backwards; animation-delay: 0ms; }
   :root :is(.btn, .chip-button, .nav-cta, .hero-again, .clock-toggle, .theme-toggle, .tab, .pack, .hero-shop):is(:hover, :active), #agent-app button:active { translate: none !important; scale: none !important; }
   :focus-visible { animation: none; }
 }
@@ -84,8 +72,6 @@
 .motion-toggle:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 [data-motion="reduce"] { scroll-behavior: auto; }
 [data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
-[data-motion="reduce"] .is-waiting .sc-part, [data-motion="reduce"] .is-waiting.sc-part { opacity: 1; }
-[data-motion="reduce"].has-reveal .reveal { opacity: 1; translate: none; }
 [data-motion="reduce"] .is-held, [data-motion="reduce"] .is-held > .basket { opacity: 1; }
 [data-motion="reduce"] .hero-again { display: none; }
 :root[data-motion="reduce"] :is(.btn, .chip-button, .nav-cta, .clock-toggle, .theme-toggle, .tab, .pack, .hero-shop):is(:hover, :active), [data-motion="reduce"] #agent-app button:active { translate: none !important; scale: none !important; }

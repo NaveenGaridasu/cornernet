@@ -65,8 +65,9 @@ async function touch() {
 
 async function reveals() {
   const { context, page } = await open(`${BASKET}/`);
-  const waiting = await page.$$eval(".reveal:not(.is-in)", (nodes) => [...new Set(nodes.map((n) => getComputedStyle(n).translate))].join());
-  check(waiting === "0px 8px", "reveals: every section waits 8 px lower", waiting);
+  // No section waits: one that has not been reached yet is drawn in place, fully shown (since Dec 27).
+  const waiting = await page.$$eval(".reveal:not(.is-in)", (nodes) => [...new Set(nodes.map((n) => `${getComputedStyle(n).translate} ${getComputedStyle(n).opacity}`))].join());
+  check(waiting === "none 1", "reveals: a section not yet reached is drawn in place and fully shown", waiting);
   await context.close();
 }
 

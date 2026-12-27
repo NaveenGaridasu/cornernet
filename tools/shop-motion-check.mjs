@@ -49,10 +49,13 @@ async function receipts() {
   const { context, page } = await open(`${BASKET}/`);
   await page.waitForTimeout(400);
   await jump(page, ".split-grid", 120);
-  await page.waitForFunction(() => window.__log.css.some((c) => c.startsWith("cn-pop|rcpt-stamp")), null, { timeout: 5000 });
+  // The two receipts are complete the moment they are on screen. They used to print a line at a time and stamp
+  // last, which left lines blank for up to 1.5 s after a fast scroll (step B of the judge QA plan, Dec 27).
+  const dimNow = await page.$$eval(".split-grid, .split-grid *", (nodes) => nodes.filter((n) => n.offsetParent && Number(getComputedStyle(n).opacity) < 0.4).length);
+  await page.waitForTimeout(300);
   await still(page);
-  const lines = await page.evaluate(() => window.__log.css.filter((c) => c.startsWith("cn-print|")).length);
-  check(lines === 12 + 2 + 1 + 2, "receipts: every line prints once, and the stamp comes last", `${lines} lines`);
+  const late = await page.evaluate(() => window.__log.css.filter((c) => c.startsWith("cn-print|") || c.startsWith("cn-pop|rcpt-stamp")).length);
+  check(dimNow === 0 && late === 0 && (await hidden(page, ".split-grid")) === 0, "receipts: both are complete the moment they are on screen; no line prints in late", `${dimNow} see-through on arrival, ${late} late arrivals`);
   const rects = () => page.$$eval(".split-grid :is(li, b, li > span)", (n) => n.map((x) => { const r = x.getBoundingClientRect(); return `${r.x.toFixed(1)},${r.y.toFixed(1)},${r.width.toFixed(1)}`; }).join("|"));
   const before = await rects();
   await page.hover('.rcpt-old li[data-link="veg"]');

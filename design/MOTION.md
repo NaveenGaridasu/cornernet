@@ -3,8 +3,11 @@
 For anyone adding or changing movement on CornerNet or the shops. The tokens are in `tokens.css` (written by
 `make-tokens.mjs`), the shared CSS in `motion.css`, the helpers in `motion.js`. Every site gets all three.
 
-1. **The page as written is the final state.** Animations run towards it and hold nothing at the end. With scripts off,
-   before scrolling, for a screen reader and with motion reduced, the page is complete and right.
+1. **The page as written is the final state, and nothing waits unseen.** Animations run towards it and hold nothing at
+   the end. With scripts off, before scrolling, after a fast scroll, for a screen reader and with motion reduced, the
+   page is complete and right. No block of a page is hidden until the visitor reaches it, and no part of a block comes
+   in after a delay (since Dec 27: `tools/scroll-check.mjs` scrolls fast and fails on any block that is on screen but
+   see-through). The hero's story is the one told moment: it plays at the top, and scrolling on ends it at once.
 2. **Motion explains.** An item goes to its shop, a shop answers, a total arrives. If it explains nothing, leave it still.
 3. **Once per event, never in a loop.** Only the voice waveform runs on. Nothing follows the scroll position.
 4. **Transform and opacity.** `clip-path` and blur sparingly. No layout shift: space is there before anything arrives.
@@ -28,14 +31,15 @@ Distances: small parts 4-12 px, cards 12-24 px; only a flight goes further.
 
 Small things (in `motion.css`, so every site has them): a button lifts 1 px on a shadow under a mouse (120 ms) and presses to
 0.98 (100 ms), with `translate` and `scale`, never `transform`, so it cannot fight an animation; nothing lifts on touch. A focus
-ring eases in from 4 px further out (150 ms); the ring itself stays each part's own. A section rises 8 px as it arrives. The
+ring eases in from 4 px further out (150 ms); the ring itself stays each part's own. A section that comes up from under the screen takes one soft
+8 px step into place in 200 ms, never fully see-through, and only while it is still a sliver at the bottom edge. The
 theme changes in one 300 ms cross-fade, and parts do not run their own colour transitions during it. Do not give a colour
 transition to anything that can sit inside a closed `<details>`: it keeps the old theme's colour until it is opened.
 
 | Helper | Does |
 | --- | --- |
 | `Motion.motionOK()` / `reduced()` | may it move? |
-| `Motion.onceVisible(node, play)` | plays once, at 35% on screen (the brief's `reveal`); `Motion.scene(node)` for a scene of parts |
+| `Motion.onceVisible(node, play)` | plays once, at 35% on screen (the brief's `reveal`). `Motion.scene` was removed on Dec 27: its parts waited unseen |
 | `Motion.flip(ghost, layer, from, to)` | a shared-element flight on a bent path |
 | `Motion.send(inner, from, to)` | the same across sections of the page; lands at once on a press or key |
 | `Motion.whenSeen(node, moves, done)` | holds animations at their first frame until the node is on screen |
@@ -47,7 +51,7 @@ transition to anything that can sit inside a closed `<details>`: it keeps the ol
 | `Motion.countTo(node, "₹748")` | the accessible number roll |
 | `Motion.staggerAt(i)` | the delay of the i-th item |
 
-Check with `tools/motion-check.mjs` (rules, reduced motion, nothing half-way) and `tools/story-check.mjs` (the hero story
+Check with `tools/scroll-check.mjs` (nothing blank after a fast scroll) and `tools/motion-check.mjs` (rules, reduced motion, nothing half-way) and `tools/story-check.mjs` (the hero story
 stopped at set moments, and its frame times) and `tools/app-motion-check.mjs` (flights, consent sheet, asking rows, reveal),
 and `tools/shop-motion-check.mjs` (receipts, hand-off, the shops' cart and order) and `tools/craft-check.mjs` (buttons, focus
 rings, card pictures, the theme, the clock); voice is in `tools/voice-check.mjs`. Record with `tools/motion-review.mjs`.

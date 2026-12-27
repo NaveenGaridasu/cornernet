@@ -1065,6 +1065,39 @@ Not done in step A when it was built: not checked with a real AI key (owner's st
 - Pushed on the owner's "Yes, push" (Dec 27): `origin/main` went from e994401 to b221262 (five commits: three notes, the Phase 0 to 3 reports, step A). Only `main` is on GitHub. The site check run started by hand on GitHub right after (run 52065270382, on b221262) is green.
 - Still not checked: a real AI key, a real phone, real Safari. The hostile runs (`judge-injection.mjs`) run on the local build only.
 
+## Judge QA, step B: no blank blocks (Dec 27, branch fix/judge-blank-blocks, not merged, not deployed)
+
+Owner said "Start step B" on Dec 27. The plan's line: "Every block is drawn in its final state by default. Fades of 200 ms or less that never hide anything. Target: zero blank frames in the fast-scroll test. Motion is removed, none added."
+
+The cause (SCR-1): once the script had marked the page, every `.reveal` block sat at opacity 0 until 40% of it was on screen, and inside some blocks the parts came in one after another over up to 2 s. A judge who scrolls a screen every 400 ms saw empty cards.
+
+What changed, CornerNet's home page only (the shops had no blank blocks and are untouched, apart from the shared motion files losing unused code):
+
+| Before | Now |
+| --- | --- |
+| A block waited unseen, then rose over 320 ms with a stagger of up to 160 ms | No block waits. One that comes up from under the screen takes one soft step (200 ms, no delay, opacity never under 0.4), and only while it is still a sliver at the bottom edge. A block already on screen, at load, after a fling or after a jump, is left as it is. |
+| The two receipts printed a line at a time and the stamp landed last (up to 1.5 s) | Both receipts are complete |
+| The old-way icons popped in after a wait | They are there |
+| The arrow between the receipts drew itself | It is there |
+| "How it works": the five steps waited below the fold and then played a 2 s sequence | The five steps are complete; each is an ordinary arriving block |
+| The hero's story started whenever the picture came on screen, also after a scroll (on a phone it sits under the words, so the total was blank for its first 3.5 s) | The story starts only if the picture is on screen as the page opens. On a phone the picture is complete and "Play again" tells the story. |
+| The story ended on a press or a key | Also when the wheel turns more than 48 px: scrolling on puts everything in place at once |
+
+Kept: the hero's 6 s story at the landing on a desktop, the headline's words rising once, the closing price tag's swing (transform only, hides nothing), and all the motion of a run (flights, the approval sheet, the board): none of that is scroll-triggered.
+
+Removed code: `Motion.scene` and its styles (`.is-waiting`, `.is-playing .sc-part`), the receipt print, stamp, arrow and icon rules, four unused keyframes.
+
+Checks on the local build (Dec 27):
+
+- `tools/scroll-check.mjs --env local --judge` (one screen every 400 ms, four sites, two sizes, 72 stops): **0 blank blocks (31 before); 1 step with an entrance still playing (13 before; it is the price tag's swing).**
+- `tools/scroll-check.mjs --env local` (steps, flings and jumps, 264 stops on four sites): nothing blank.
+- The test now counts one thing apart: at the landing, before any scroll, the hero's story is still being told on a desktop (4 parts yet to come at 1.9 s). It prints as "story", not as a blank block. After any scroll the same parts would fail like anything else. **This is a decision for the owner:** keep the story at the landing (as now), or show the finished picture and play the story only on "Play again".
+- `motion-check` (light and dark), `craft-check`, `shop-motion-check`: pass, after their rules were rewritten from "a block waits until 40%" to "no block and no part waits; the soft step is 200 ms with no delay and never see-through". `motion-check` still forbids reading the scroll position; the story ends on the wheel event, not on the page's position.
+- `npm test` 164 pass. No-key flow passes in Chromium, Firefox and WebKit. `site-check --env local --conformance` 55 of 55 (Stage 1 PASS × 4). `axe-check` 26 scans. `type-check`, `voice-check`, `replay-check`, `consent-check`, `app-motion-check`, `perf-check`: pass.
+- `story-check`: passes on a quiet run (longest task 9.2 ms desktop, 13.0 ms phone at 4x slowed CPU; no late frames in any run). It failed on other runs today, and so did the same check against the live site, while an emulator from another session was busy on this Mac. The check now starts the first telling itself on a phone, so every size is measured on a second telling as before.
+
+Not checked: a real phone, real Safari. Labels: on a phone the button reads "Play again" although the story has not played yet; the label is the approved one and I did not change it.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

@@ -310,24 +310,6 @@ export const Motion = {
   },
 
   /**
-   * A scene (data-scene) plays its parts (.sc-part, motion.css) once when 35% of it is on screen. While it
-   * waits below the fold its parts are hidden (.is-waiting); one already on screen at load plays straight
-   * away. Reduced motion: a 150 ms fade. The classes go when the last part lands, leaving the page as written.
-   */
-  scene(node, { share = 0.35, total = 1600 } = {}) {
-    if (!node || node.dataset.played) return;
-    const r = node.getBoundingClientRect?.();
-    const below = r && r.top > innerHeight * 0.9;
-    if (below && !Motion.reduced()) node.classList.add("is-waiting");
-    Motion.onceVisible(node, () => {
-      node.dataset.played = "1";
-      node.classList.remove("is-waiting");
-      node.classList.add("is-playing");
-      setTimeout(() => node.classList.remove("is-playing"), Motion.reduced() ? 200 : total);
-    }, share);
-  },
-
-  /**
    * Roll an amount up to `finalText` ("₹748", "9"), ease-out, tabular figures in CSS. While it rolls, a screen
    * reader still finds the final amount (`say`): the moving digits are a copy marked aria-hidden. It runs on an
    * animation's clock, so it slows, pauses and finishes with everything else. Nothing changes until `delay` is over.

@@ -27,6 +27,9 @@ const ready = async (size) => {
   await page.goto(`${BASKET}/`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.querySelector(".hero-stage").scrollIntoView({ block: "center", behavior: "instant" }));
   await page.waitForTimeout(200);
+  // The story tells itself only when the picture is on screen as the page opens (a desktop). On a phone the picture
+  // sits under the words, so the first telling is started here: every size is then measured on a second telling.
+  if (!(await page.evaluate(() => document.querySelector(".hero-stage").classList.contains("is-telling")))) { await page.evaluate(() => document.querySelector(".hero-again").click()); await page.waitForTimeout(200); } // no pointer is left resting on the button
   await page.keyboard.press("Shift"); // any key ends the first telling
   return page;
 };

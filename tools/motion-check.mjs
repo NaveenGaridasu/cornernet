@@ -29,6 +29,7 @@ const THEME = arg("--theme", "light");
 const POSITIONS = 10;
 const SETTLE_MS = 700; // every reveal must be over in 600 ms
 const LIMIT_MS = 600; // a reveal, or one part of a sequence
+const ARRIVAL_MS = 200; // the soft step of a block that comes up from under the screen
 const SEQUENCE_MS = 2000; // a whole played-once sequence, delays included
 const ARRIVE_MS = 2100; // wait this long for a sequence to finish
 const STORY_MS = 6000; // the hero story, the one longer moment (the motion brief: 6 s at most)
@@ -162,20 +163,36 @@ const state = () => {
   check(top.running.length === 0 && top.mid.length === 0 && top.late.length === 0, "before scrolling: everything on the first screen has arrived", [...top.running, ...top.mid, ...top.late].slice(0, 4).join(" | "));
 }
 
-// ---- 5. Each reveal is short, and waits for 40% of the block.
+// ---- 5. No block waits unseen. One coming up from under the screen takes a soft step of 200 ms or less, with no delay.
 {
   const worst = await page.evaluate(() => {
     const ms = (value) => Math.max(...value.split(",").map((part) => (part.trim().endsWith("ms") ? parseFloat(part) : parseFloat(part) * 1000)));
-    let max = 0; let who = "";
+    let max = 0; let delay = 0; let who = ""; let lowest = 1;
     for (const node of document.querySelectorAll(".reveal")) {
-      node.classList.add("is-in");
+      node.classList.add("is-coming");
       const s = getComputedStyle(node);
-      const total = ms(s.transitionDuration) + ms(s.transitionDelay);
+      const total = ms(s.animationDuration) + ms(s.animationDelay);
+      delay = Math.max(delay, ms(s.animationDelay));
       if (total > max) { max = total; who = node.className; }
+      // Its very first frame: dimmed, never see-through.
+      for (const a of node.getAnimations()) { a.pause(); a.currentTime = 0; }
+      lowest = Math.min(lowest, Number(getComputedStyle(node).opacity));
+      for (const a of node.getAnimations()) a.cancel();
+      node.classList.remove("is-coming");
     }
-    return { max, who };
+    return { max, delay, who, lowest };
   });
-  check(worst.max > 0 && worst.max <= LIMIT_MS, `the longest reveal, with its delay, is ${worst.max} ms (limit ${LIMIT_MS})`, worst.who);
+  check(worst.max > 0 && worst.max <= ARRIVAL_MS && worst.delay === 0, `the soft arrival is ${worst.max} ms with no delay (limit ${ARRIVAL_MS})`, JSON.stringify(worst));
+  check(worst.lowest >= 0.4, `at its first frame an arriving block is dimmed, never see-through (opacity ${worst.lowest})`);
+}
+{
+  // Motion on, straight after load: every block of the page, on screen or far below, is already fully drawn.
+  const fresh = await open();
+  await fresh.page.waitForTimeout(STORY_MS + 600); // the hero's own story is over
+  const hidden = await fresh.page.evaluate(notFinal);
+  const parts = await fresh.page.evaluate(() => [...document.querySelectorAll(".rcpt-rows li, .rcpt-total, .rcpt-note, .rcpt-stamp, .problem-art svg, .how-card, .how-card *, .split-arrow path")].filter((n) => Number(getComputedStyle(n).opacity) !== 1).length);
+  check(hidden.length === 0 && parts === 0, "motion on, before any scroll: no block and no part of a block waits unseen below the fold", `${hidden.slice(0, 3).join(" | ")} ${parts}`);
+  await fresh.context.close();
 }
 {
   const probe = await open();
@@ -193,16 +210,20 @@ const state = () => {
     const at = (fraction) => p.evaluate(({ y }) => window.scrollTo({ top: y, behavior: "instant" }), { y: Math.round(target.top - target.vh + target.height * fraction) });
     const read = () => p.evaluate(() => { const n = document.querySelector("[data-probe]"); return { in: n.classList.contains("is-in"), opacity: Number(getComputedStyle(n).opacity) }; });
     await p.waitForTimeout(ARRIVE_MS);
-    await at(0.2); await p.waitForTimeout(SETTLE_MS);
+    await at(0.2);
+    const first = await read();
+    check(first.opacity >= 0.4, "in the instant it comes on screen it is dimmed at most, never see-through", JSON.stringify(first));
+    await p.waitForTimeout(SETTLE_MS);
     const early = await read();
-    check(!early.in && early.opacity === 0, "a block 20% on screen is still waiting", JSON.stringify(early));
+    check(early.opacity === 1, "a block 20% on screen is fully drawn: it never waits", JSON.stringify(early));
     await at(0.5); await p.waitForTimeout(SETTLE_MS);
     const later = await read();
-    check(later.in && later.opacity === 1, "at 50% on screen it has arrived, inside 700 ms", JSON.stringify(later));
+    check(later.in && later.opacity === 1, "at 50% on screen it is still fully drawn", JSON.stringify(later));
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(300);
     await at(0.5); await p.waitForTimeout(100);
     const again = await read();
-    check(again.in && again.opacity === 1, "it plays once: scrolling away and back does not replay it", JSON.stringify(again));
+    const replays = await p.evaluate(() => document.querySelector("[data-probe]").getAnimations().length);
+    check(again.in && again.opacity === 1 && replays === 0, "it steps in once: scrolling away and back does not replay it", JSON.stringify({ ...again, replays }));
   }
   await probe.context.close();
 }
@@ -230,14 +251,16 @@ const state = () => {
   await p.mouse.click(8, 300); await p.waitForTimeout(100);
   const cut = await read();
   check(cut.running.length === 0 && cut.total === "₹748" && !(await p.evaluate(() => document.querySelector(".air"))), "a press anywhere jumps to the end", JSON.stringify(cut));
+  // The five How it works steps are drawn complete: they do not wait below the fold, and when the visitor arrives
+  // no part of them comes in late (they used to play a 2 s sequence that left steps 2, 4 and 5 blank after a fast scroll).
   const how = await p.evaluate(() => { const n = document.getElementById("story-scene"); return { top: n.getBoundingClientRect().top + scrollY, waiting: n.classList.contains("is-waiting") }; });
-  check(how.waiting, "below the fold, the How it works scenes wait for their turn");
+  const stepsHidden = () => [...document.querySelectorAll("#story-scene, #story-scene *")].filter((n) => Number(getComputedStyle(n).opacity) < 0.4).length;
+  check(!how.waiting && (await p.evaluate(stepsHidden)) === 0, "below the fold, the How it works steps are already drawn");
   await p.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(how.top - 200));
+  const onArrival = await p.evaluate(stepsHidden);
   await p.waitForTimeout(300);
-  const playing = await p.evaluate(() => document.getElementById("story-scene").classList.contains("is-playing"));
-  await p.waitForTimeout(ARRIVE_MS);
-  const done = await p.evaluate(() => ({ played: document.getElementById("story-scene").dataset.played, classes: document.getElementById("story-scene").className }));
-  check(playing && done.played === "1" && !/is-(waiting|playing)/.test(done.classes) && (await p.evaluate(scenesHidden)) === 0, "on screen, the scenes play once and end as written", JSON.stringify(done));
+  const settled = await p.evaluate(() => ({ classes: document.getElementById("story-scene").className, moving: document.getAnimations().filter((a) => a.effect?.target?.closest?.("#story-scene") && a.playState === "running").length, dim: [...document.querySelectorAll("#story-scene, #story-scene *")].filter((n) => Number(getComputedStyle(n).opacity) !== 1).length }));
+  check(onArrival === 0 && settled.moving === 0 && settled.dim === 0 && !/is-(waiting|playing)/.test(settled.classes), "on screen, the steps are complete at once and still 300 ms later", JSON.stringify({ onArrival, ...settled }));
   await p.evaluate(() => window.__storyOver = true);
   // Walk the whole page so every sequence plays, then read the timings of every animation that ran.
   const height = await p.evaluate(() => document.documentElement.scrollHeight);

@@ -2,12 +2,12 @@
 // and the hovers that explain the lane and the two receipts. No numbers are computed here, and
 // the list, board, assistant and receipt sections are untouched.
 //
-// Motion rule: the page is complete as written (the build puts the drawings in the HTML), so it is
-// right with scripts off, before any scrolling, for a screen reader and under reduced motion. With
-// scripts on, a block marked .reveal plays one short rise the first time 40% of it is on screen, and
-// its parts may follow in a short sequence (styles.css); each plays once and then stays. The hero's
-// words rise once on arrival, and its picture tells its story (hero-story.js). Nothing is tied to the scroll
-// position. The rules are in design/MOTION.md.
+// Motion rule: the page is complete as written (the build puts the drawings in the HTML), and no block
+// is ever hidden to wait for the visitor: it is right with scripts off, before any scrolling, after a
+// fast scroll, for a screen reader and under reduced motion. With scripts on, a block marked .reveal
+// that comes up from under the screen takes one soft 200 ms step into place (styles.css). The hero's
+// words rise once on arrival, and its picture tells its story (hero-story.js), which ends the moment
+// the page is scrolled. Nothing is tied to the scroll position. The rules are in design/MOTION.md.
 import { shopFront, stillLife, street, problemIcon, wordmark } from "./scenes.js";
 import { startHeroStory } from "./hero-story.js";
 import { startPhoneBar } from "./phone-bar.js";
@@ -36,25 +36,36 @@ function mountScenes() {
 }
 
 /**
- * The reveal. A .reveal block waits (hidden) only once this script has marked the page, and
- * rises into place the first time 40% of it is on screen (for a block taller than the screen: once
- * it fills 40% of the screen). Each plays once. Reduced motion, or a browser without
- * IntersectionObserver, skips the waiting state altogether.
+ * Arriving. No block ever waits unseen: the page is drawn complete and stays that way. A .reveal block
+ * that comes up from under the screen takes one soft step into place (200 ms, styles.css), and only if
+ * it is still just a sliver at the bottom edge when the browser tells us. A block that is already on
+ * screen (at load, after a fling, after a jump to a section, or coming down from above) is left exactly
+ * as it is, so nothing blinks. Each block is looked at once.
  */
-function revealOnScroll() {
+function arriveOnScroll() {
   const root = document.documentElement;
-  const targets = [...document.querySelectorAll(".reveal, [data-play]")]; // [data-play]: never hidden, only told when to play
   if (!("IntersectionObserver" in window) || Motion.reduced()) return;
-  const seen = (entry) => entry.isIntersecting && (entry.intersectionRatio >= 0.4 || entry.intersectionRect.height >= innerHeight * 0.4);
+  root.classList.add("has-reveal"); // the hero's words rise once, and the closing price tag swings (styles.css)
+  let atLoad = true;
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      if (!seen(entry)) continue;
-      entry.target.classList.add("is-in");
-      io.unobserve(entry.target);
+      if (!entry.isIntersecting) continue;
+      const block = entry.target;
+      io.unobserve(block);
+      block.classList.add("is-in");
+      const box = entry.boundingClientRect;
+      const showing = entry.intersectionRect.height;
+      const justComing = box.top > 0 && showing <= Math.min(96, box.height * 0.25);
+      if (atLoad || !justComing || Motion.reduced()) continue;
+      block.classList.add("is-coming");
+      block.addEventListener("animationend", (event) => { if (event.target === block) block.classList.remove("is-coming"); });
     }
-  }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] });
-  root.classList.add("has-reveal");
-  for (const t of targets) io.observe(t);
+    atLoad = false;
+  }, { threshold: 0 });
+  for (const block of document.querySelectorAll(".reveal")) io.observe(block);
+  // [data-play]: a picture with one small move of its own (the closing bag's price tag swings). It is never
+  // hidden; it is only told when it is well on screen.
+  for (const picture of document.querySelectorAll("[data-play]")) Motion.onceVisible(picture, () => picture.classList.add("is-in"), 0.4);
 }
 
 /**
@@ -179,9 +190,8 @@ function start() {
   mountScenes();
   wordRise();
   countUp();
-  revealOnScroll();
+  arriveOnScroll();
   startHeroStory();
-  for (const scene of document.querySelectorAll("[data-scene]")) Motion.scene(scene, { total: 2000 });
   heroShops();
   receiptLinks();
   themeToggle();

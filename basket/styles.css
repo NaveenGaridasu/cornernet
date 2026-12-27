@@ -931,15 +931,15 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 #board { padding-top: var(--s-12); }
 
 
-/* ---------- Motion: played once, and one pinned story ----------
-   The page is complete as written. Only when the script has marked the page (.has-reveal; it does not under
-   reduced motion) does a .reveal block wait, and it rises once, the first time 40% of it is on screen:
-   320 ms plus a stagger of at most 160 ms. Inside a block, small parts may follow in a short sequence
-   (each part 600 ms or less, the whole sequence over inside 2 s); every one uses fill-mode "backwards", so
-   when it ends the part is simply in its normal style. Nothing is tied to the scroll position. */
-.has-reveal .reveal { opacity: 0; translate: 0 8px; }
-.has-reveal .reveal.is-in { opacity: 1; translate: none; transition: opacity 320ms var(--ease-enter) var(--d, 0ms), translate 320ms var(--ease-enter) var(--d, 0ms); }
-@media (prefers-reduced-motion: reduce) { .has-reveal .reveal, .has-reveal .reveal.is-in { opacity: 1; translate: none; transition: none; } }
+/* ---------- Motion: nothing waits unseen ----------
+   The page is complete as written and stays that way: no block is ever hidden to wait for the visitor. A .reveal
+   block that comes up from under the screen takes one soft step into place (200 ms, no delay, never fully
+   see-through), and only while it is still just a sliver at the bottom edge. A block that is already on screen,
+   at load or after a fast scroll, is left exactly as it is. Nothing is tied to the scroll position. */
+@keyframes cn-arrive { from { opacity: 0.4; translate: 0 8px; } }
+.reveal.is-coming { animation: cn-arrive 200ms var(--ease-enter); }
+@media (prefers-reduced-motion: reduce) { .reveal.is-coming { animation: none; } }
+[data-motion="reduce"] .reveal.is-coming { animation: none; }
 
 /* ---------- The hero, standing still: the sentence, what to do, then the lane at full width ---------- */
 .hero { padding: 0; }
@@ -1014,25 +1014,14 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 
 /* ---------- Played-once motion (only under .has-reveal, so never with scripts off or reduced motion) ---------- */
 @keyframes m-rise { from { opacity: 0; transform: translateY(0.6em); } }
-@keyframes m-pop { from { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.12); } }
-@keyframes m-thump { from { opacity: 0; transform: scale(1.35) rotate(-4deg); } 65% { opacity: 1; transform: scale(0.97) rotate(0.6deg); } }
-@keyframes m-slide { from { opacity: 0; transform: translateX(-14px); } }
-@keyframes m-draw { from { stroke-dashoffset: 1; } }
 @keyframes m-swing { from { transform: rotate(-9deg); } 45% { transform: rotate(5deg); } 75% { transform: rotate(-2deg); } }
 .has-reveal .m-word { display: inline-block; }
 .has-reveal .m-word > span { display: inline-block; animation: m-rise 520ms var(--ease) backwards; animation-delay: calc(80ms + var(--w, 0) * 55ms); }
 
 
-/* The two receipts print a line at a time once they arrive: the old way first, then CornerNet's, whose stamp lands last. */
-.rcpt-rows li:nth-child(2) { --i: 1; } .rcpt-rows li:nth-child(3) { --i: 2; } .rcpt-rows li:nth-child(4) { --i: 3; }
-.rcpt-rows li:nth-child(5) { --i: 4; } .rcpt-rows li:nth-child(6) { --i: 5; } .rcpt-total { --i: 6; } .rcpt-ok, .rcpt-note { --i: 7; }
-.has-reveal .rcpt.is-in :is(.rcpt-rows li, .rcpt-total, .rcpt-ok, .rcpt-note) { animation: cn-print var(--dur-quick) var(--ease-enter) backwards; animation-delay: calc(160ms + var(--print, 0ms) + var(--i, 0) * var(--print-step)); }
-.has-reveal .rcpt.is-in .rcpt-stamp { animation: cn-pop var(--dur-spring) var(--ease-spring) calc(960ms + var(--print, 0ms)) backwards; }
-@media (min-width: 1000px) { .rcpt-new { --print: 480ms; } }
-.has-reveal .split-arrow.is-in path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: m-draw 600ms var(--ease) 200ms backwards; }
-
-/* The old-way icons pop, the closing bag's price tag swings once, the five steps arrive in turn. */
-.has-reveal .problem-grid li.is-in .problem-art svg { animation: m-pop 460ms var(--ease) calc(var(--d, 0ms) + 160ms) backwards; }
+/* The receipts, the arrow between them, the old-way icons and the five steps are simply there: they used to print,
+   draw and pop in after a wait, which left them blank for a moment after a fast scroll. One small thing still
+   moves, and it hides nothing: the closing bag's price tag swings once. */
 .has-reveal .cta-scene.is-in .sl-tag { transform-box: fill-box; transform-origin: 50% 0; animation: m-swing 600ms var(--ease) 300ms backwards; }
 
 /* The promises band sits still, centred (the v2 brief: nothing loops but the voice waveform). */

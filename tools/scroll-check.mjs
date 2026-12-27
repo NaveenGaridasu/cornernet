@@ -14,6 +14,9 @@
 // failure) the screen is saved to shots/scroll/, or to --out.
 // --judge does not wait for the page to settle: it scrolls one screen, waits 400 ms, takes the picture and
 // looks. It also counts anything on screen whose entrance is still playing at that moment (half-drawn).
+// One thing is counted apart: at the landing, before any scroll, the hero's story may still be telling itself
+// (the picture wears .is-telling). Its parts that are yet to come are listed as "story", not as blank blocks.
+// After any scroll the story is over, so the same parts would fail like everything else.
 import { chromium } from "playwright";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -35,7 +38,7 @@ const SIZES = [["desktop", { width: 1440, height: 900 }, false], ["phone", { wid
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch();
-let failures = 0, stops = 0, shot = 0, halfDrawn = 0;
+let failures = 0, stops = 0, shot = 0, halfDrawn = 0, telling = 0;
 const dims = new Map();
 const worst = new Map(); // selector -> { px, where }
 
@@ -55,7 +58,7 @@ const blanks = (page, minPx) => page.evaluate((min) => {
     const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
     const wide = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
     if (seen < min || wide < min || !el.textContent.trim() && !el.querySelector("img, svg")) continue;
-    found.push({ el: name(el), opacity: Number(style.opacity).toFixed(2), px: Math.round(seen), of: Math.round(r.height), share: Math.round((seen / innerHeight) * 100) });
+    found.push({ story: Boolean(el.closest(".hero-stage.is-telling")), el: name(el), opacity: Number(style.opacity).toFixed(2), px: Math.round(seen), of: Math.round(r.height), share: Math.round((seen / innerHeight) * 100) });
   }
   return found;
 }, minPx);
@@ -66,12 +69,17 @@ for (const [id, origin] of SITES) {
     const page = await context.newPage();
     page.on("pageerror", (e) => { console.log(`FAIL ${id} ${size}: page error ${e.message}`); failures += 1; });
     const label = `${id} ${size}`;
-    const stop = async (how, wait = SETTLE, always = false) => {
+    const stop = async (how, wait = SETTLE, always = false, landing = false) => {
       await page.waitForTimeout(wait);
       stops += 1;
       const y = await page.evaluate(() => Math.round(scrollY));
       const all = await blanks(page, MIN_PX);
-      const found = all.filter((f) => Number(f.opacity) < 0.5);
+      // The landing, before any scroll: the hero's story may still be telling itself (under 6 s, and it ends the
+      // moment the page is scrolled). Its parts that are still to come are counted on their own, not as blank blocks.
+      // Anywhere else, and for anything outside the story, see-through is a failure.
+      const told = landing && y === 0 ? all.filter((f) => f.story && Number(f.opacity) < 0.5) : [];
+      if (told.length) { telling += 1; console.log(`story ${label}, at the landing: the hero's story is still being told, ${told.length} part(s) yet to come (${[...new Set(told.map((f) => f.el))].join(", ")})`); }
+      const found = all.filter((f) => Number(f.opacity) < 0.5 && !told.includes(f));
       for (const f of all.filter((f) => Number(f.opacity) >= 0.5)) dims.set(`${id} ${f.el}`, f.opacity);
       if (JUDGE) {
         const playing = await page.evaluate((min) => document.getAnimations().filter((a) => {
@@ -80,7 +88,8 @@ for (const [id, origin] of SITES) {
           const r = el.getBoundingClientRect();
           return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= min && r.width >= min;
         }).length, MIN_PX);
-        if (playing) { halfDrawn += 1; console.log(`note ${label}, ${how}, at ${y}px: ${playing} entrance(s) still playing on screen 400 ms after the scroll`); }
+        if (playing && told.length) console.log(`story ${label}, at the landing: ${playing} of the story's moves are in progress`);
+        else if (playing) { halfDrawn += 1; console.log(`note ${label}, ${how}, at ${y}px: ${playing} entrance(s) still playing on screen 400 ms after the scroll`); }
       }
       if (found.length || SHOTS || always) {
         shot += 1;
@@ -105,7 +114,7 @@ for (const [id, origin] of SITES) {
     if (JUDGE) {
       // A judge's scroll: one screen every 400 ms, a picture of every step.
       await open();
-      await stop("judge scroll", 400, true);
+      await stop("judge scroll", 400, true, true);
       for (let y = 0, max = await height(); y < max; y += viewport.height) { await wheel(viewport.height); await stop("judge scroll", 400, true); }
       console.log(`     ${label}: checked`);
       await context.close();
@@ -143,5 +152,5 @@ if (worst.size) {
   for (const [key, w] of [...worst].sort((a, b) => b[1].px - a[1].px)) console.log(`  ${key}: ${w.px}px (${w.share}% of the window), ${w.how} at ${w.y}px`);
 }
 if (dims.size) console.log(`\nDim on purpose or mid-fade (not failing): ${[...dims].map(([k, v]) => `${k} (${v})`).join("; ")}`);
-console.log(`\n${stops} stops on ${SITES.length} site(s), 2 sizes${JUDGE ? ", one screen every 400 ms" : ""}. ${failures ? `${failures} blank block(s) seen: screenshots in ${path.relative(ROOT, OUT)}/` : "nothing stayed blank on screen"}${JUDGE ? `; ${halfDrawn} step(s) with an entrance still playing` : ""}`);
+console.log(`\n${stops} stops on ${SITES.length} site(s), 2 sizes${JUDGE ? ", one screen every 400 ms" : ""}. ${failures ? `${failures} blank block(s) seen: screenshots in ${path.relative(ROOT, OUT)}/` : "nothing stayed blank on screen"}${JUDGE ? `; ${halfDrawn} step(s) with an entrance still playing; the hero's story still telling at ${telling} landing(s)` : ""}`);
 process.exit(failures ? 1 : 0);

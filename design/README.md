@@ -54,6 +54,9 @@ built site; each page's own `styles.css` holds layout only.
   and the lane builds itself, the numbers count up, receipts print a line at a time). The promises band runs slowly
   sideways and stops under the pointer. The one thing tied to the scroll position is "How it works" on a large
   screen: it pins, and scrolling steps it from 1 to 5, each step adding one part of the ledger (`how-story.js`).
+  **Out of date since Dec 27:** no block waits unseen any more. A block that comes up from under the screen takes
+  one soft 200 ms step; the receipts, the old-way icons and the five steps are simply there; nothing pins. The
+  rules in force are in `MOTION.md`.
   Reduced motion, phones and short windows get the steps and the finished ledger as written.
   `tools/motion-check.mjs` proves all of it, including 10 scroll positions with nothing caught mid-animation. No line crosses text anywhere: a costlier
   option is greyed, never struck.

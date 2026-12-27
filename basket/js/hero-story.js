@@ -1,8 +1,8 @@
-// The hero's story, under 6 seconds, played once when the picture is first on screen and again on "Play again":
+// The hero's story, under 6 seconds, played once if the picture is on screen as the page opens, and on "Play again":
 // the example list writes itself; each item lifts off and flies to the one shop that is asked about it; each shop's
 // price comes up; the three prices fly into the total, which rolls up to ₹748 as they land.
 // The cards never leave, so the picture reads at every frame, and the page as written is the final state (scripts
-// off, motion reduced, or the story over). Any press on the page, or any key, jumps to the end.
+// off, motion reduced, or the story over). Any press on the page, any key, or scrolling on, jumps to the end.
 import { Motion } from "./motion.js";
 
 const E = Motion.ease;
@@ -10,6 +10,7 @@ const E = Motion.ease;
 const T = { write: 160, items: 1050, shopEvery: 520, flight: 640, prices: 3000, priceEvery: 240, priceFlight: 580, save: 4560 };
 const LAND = 0.78; // how far through a flight it reads as landed
 const CLEAR = 160; // what will arrive steps out first, rather than blinking out
+const SCROLL_AWAY = 48; // px of wheel travel that ends the story
 
 export function startHeroStory() {
   const stage = document.querySelector(".hero-stage");
@@ -28,6 +29,7 @@ export function startHeroStory() {
   let running = [];
   let stops = [];
   let layer = null;
+  let turned = 0; // how far the wheel has turned since the story began
 
   const finish = () => {
     for (const stop of stops) stop();
@@ -64,6 +66,7 @@ export function startHeroStory() {
   const play = () => {
     finish();
     if (Motion.reduced()) return;
+    turned = 0;
     stage.classList.add("is-telling");
     layer = document.createElement("div");
     layer.className = "air";
@@ -138,12 +141,26 @@ export function startHeroStory() {
     again.addEventListener("click", play);
     stage.append(again);
   }
-  // Interruptible: a press anywhere, any key, or the switch to reduced motion jumps to the end.
+  // Interruptible: a press anywhere, any key, a scroll, or the switch to reduced motion jumps to the end.
   const cut = () => { if (stage.classList.contains("is-telling")) finish(); };
   document.addEventListener("pointerdown", cut);
   document.addEventListener("keydown", cut);
   document.addEventListener("motionchange", cut);
+  // A visitor who scrolls on is not watching the story: everything is in place at once, so no part of the
+  // picture is still on its way when it is half off the screen. The wheel (or trackpad) says so; a touch or
+  // a key already ends it above. A few pixels of drift do not count, and the page's position is never read.
+  addEventListener("wheel", (event) => { turned += Math.abs(event.deltaY); if (turned > SCROLL_AWAY) cut(); }, { passive: true });
 
   stage.dataset.story = "ready";
-  Motion.onceVisible(stage, play, 0.35);
+  // The story tells itself only if the picture is on screen as the page opens. A picture the visitor reaches by
+  // scrolling (on a phone it sits under the words) is already complete and stays so: a story that began then would
+  // leave the total blank for its first seconds. "Play again" tells it there.
+  if (typeof IntersectionObserver !== "function") return;
+  const io = new IntersectionObserver((entries) => {
+    io.disconnect();
+    const first = entries[0];
+    const onScreen = first.isIntersecting && (first.intersectionRatio >= 0.35 || first.intersectionRect.height >= innerHeight * 0.35);
+    if (onScreen) play();
+  }, { threshold: [0, 0.35] });
+  io.observe(stage);
 }
