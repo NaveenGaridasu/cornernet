@@ -1118,7 +1118,7 @@ The two live checks left over from the deploy are done: `motion-check` against t
 
 Still open: a real phone and real Safari.
 
-## Judge QA, step C: the flow (Dec 27, branch fix/judge-flow, not merged, not deployed)
+## Judge QA, step C: the flow (Dec 27; merged into main and live on all four sites Dec 27, not pushed)
 
 Owner said "Start step C" on Dec 27.
 
@@ -1147,6 +1147,14 @@ New: `tools/flow-check.mjs` (36 checks) and 7 unit tests.
 Checks on the local build: `npm test` 171 pass; `flow-check`, the no-key flow in Chromium, Firefox and WebKit; `site-check --conformance` 55 of 55; `axe-check` 26 scans; `consent-check`, `replay-check`, `type-check`, `voice-check`, `check-shops`, `motion-check`, `craft-check`, `scroll-check --judge` (CornerNet), `perf-check`, `app-motion-check`, `story-check`; one shop declined, one shop offline, and the Python model. `numbers-check`: 538 figures, the same 3 wording mismatches. Hostile runs (38): ₹0 and ₹99,999 answers now give ₹326 without that shop (₹423 and ₹1,00,608 before).
 
 Not done: a real phone, a real screen reader, real Safari. The approved "Try it in 60 seconds" card and the README still say to type the request: true, but no longer the shortest way. The walkthrough clip and gallery pictures do not show the new button.
+
+### Step C deployed (Dec 27)
+
+On the owner's "Merge and deploy". Shops first, then CornerNet; live matches the build file for file.
+
+On live: the judges' script passes on all four sites (28 PASS, no WARN or FAIL); `site-check --conformance` 55 of 55; `flow-check` 36 and the no-key flow in Chromium, Firefox and WebKit; `axe-check` 26 scans; `replay-check`; `motion-check`; `scroll-check --judge` on all four; `numbers-check` with the same 3 wording mismatches; PageSpeed mobile 100/100/100/100 on CornerNet and Ravi's (Green Leaf, Daily Bake and desktop not rerun).
+
+**Fault found on live, there since step A:** two presses on Allow 300 ms apart can approve two shops when the page stalls for about a second in between. `consent-check` passed in Chromium, failed in WebKit on a busy Mac; a test that stalls the page on purpose gives two shops in WebKit and Firefox every time tried. Fixed on branch `fix/consent-guard`, not merged, not deployed. The step A and B consent results were true on a quiet page only.
 
 ## Next
 
