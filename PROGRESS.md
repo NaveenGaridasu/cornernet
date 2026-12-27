@@ -1065,7 +1065,7 @@ Not done in step A when it was built: not checked with a real AI key (owner's st
 - Pushed on the owner's "Yes, push" (Dec 27): `origin/main` went from e994401 to b221262 (five commits: three notes, the Phase 0 to 3 reports, step A). Only `main` is on GitHub. The site check run started by hand on GitHub right after (run 52065270382, on b221262) is green.
 - Still not checked: a real AI key, a real phone, real Safari. The hostile runs (`judge-injection.mjs`) run on the local build only.
 
-## Judge QA, step B: no blank blocks (Dec 27; merged into main and live on all four sites Dec 27, not pushed)
+## Judge QA, step B: no blank blocks (Dec 27; merged into main, live on all four sites and pushed Dec 27)
 
 Owner said "Start step B" on Dec 27. The plan's line: "Every block is drawn in its final state by default. Fades of 200 ms or less that never hide anything. Target: zero blank frames in the fast-scroll test. Motion is removed, none added."
 
@@ -1107,6 +1107,14 @@ Live checks after the deploy: the judges' Stage 1 script passes on all four site
 `consent-check` failed once on live while this Mac was at 1% idle: its "300 ms" pause stretched past the page's 600 ms guard, so it tested two separate presses. It passed on a quiet rerun. The check now measures the real gap and repeats a stretched try.
 
 Not done: `motion-check` against the live site did not finish inside 10 minutes and was stopped (it passes on the local build, which is the same code); PageSpeed not rerun; a real phone and real Safari not checked. Not pushed.
+
+### Step B pushed (Dec 27, on the owner's "Yes, push")
+
+`b221262..9e5964f` on `main`; only `main` is on GitHub. The site check ran there on 9e5964f (run 52081883319): all 55 checks passed.
+
+The two live checks left over from the deploy are done: `motion-check` against the live site passes (52 checks; the earlier run that hung was on a busy Mac), and PageSpeed for CornerNet is 100 / 100 / 100 / 100 on mobile (FCP 1.1 s, LCP 1.1 s, TBT 0 ms, CLS 0) and on desktop (FCP 0.3 s, LCP 0.3 s, TBT 0 ms, CLS 0). The shops' PageSpeed was not rerun.
+
+Still open: the hero story at the desktop landing (keep, or only on "Play again"); a real phone and real Safari.
 
 ## Next
 
