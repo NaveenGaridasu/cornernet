@@ -1014,7 +1014,7 @@ stop before any building. All of it is in `qa/judge/`; pictures stay local (`qa/
 - **Not run:** the key visitor, real Telugu speech, a real screen reader, a real phone.
 - **Stopped here** for the owner's OK. No fix applied, nothing deployed, nothing pushed.
 
-## Judge QA, step A: the six P0 fixes (Dec 27, branch fix/judge-p0, not deployed, not pushed)
+## Judge QA, step A: the six P0 fixes (Dec 27; merged into main and live on all four sites Dec 27; not pushed)
 
 Owner said "Yes, start step A" on Dec 27. Only step A of `qa/judge/PLAN.md` is approved. The look of the pages is unchanged; the example run still ends at ₹748 with three cards.
 
@@ -1046,7 +1046,23 @@ Checks on the local build (Dec 27):
 
 Tools brought in line with the new rules: `judge-injection.mjs`, `numbers-check.mjs`, `replay-check.mjs`, `audit-shots.mjs`, `delight-frames.mjs`. The two fixture files were re-recorded from `tools/mock_llm.py`.
 
-Not done in step A: nothing deployed, nothing pushed, not checked with a real AI key (owner's step), not checked on a real phone. All four sites need a deploy for this to go live, because the shops changed too.
+Not done in step A when it was built: not checked with a real AI key (owner's step), not checked on a real phone.
+
+### Deployed (Dec 27, on the owner's "Merge and deploy")
+
+- `fix/judge-p0` merged into `main` (fast-forward, 80988f8). Not pushed: `origin/main` is still e994401; `main` is five local commits ahead of it, counting this note.
+- `tools/package-sites.mjs`: one file differed on each shop (`bridge/bridge-actions.js`) and four on CornerNet (`js/basket-page.js`, `js/basket-rules.js`, `scripted-model.js`, `site.js`). Uploaded in the Cloudflare dashboard, shops first, then CornerNet: "Success!" four times. A second package run says "live already matches this build" for all four.
+- Live checks after the deploy:
+  - Judges' Stage 1 script: PASS on all four, 26 PASS lines each, no WARN, no FAIL, exit 0.
+  - `site-check --env prod --conformance`: 55 of 55.
+  - `axe-check --env prod`: 26 scans clean.
+  - `consent-check` on the live site: passes in Chromium, Firefox and WebKit.
+  - No-key flow on the live site: Chromium and Firefox, each plain, with the service worker blocked, and with Green Leaf declined: all pass.
+  - `replay-check` on the live site: passes.
+  - `numbers-check --env prod`: 538 figures, 3 do not match (the three wording items; 12 before).
+  - PageSpeed for CornerNet: 100 / 100 / 100 / 100 on mobile and desktop (mobile FCP and LCP 1.1 s, TBT 0, CLS 0). Not rerun for the shops: one small script file changed on each.
+- The hourly GitHub check runs the pushed copy of `tools/site-check.mjs`, which this change did not touch, so it keeps its 55 checks against the new live sites.
+- Still not checked: a real AI key, a real phone, real Safari. The hostile runs (`judge-injection.mjs`) run on the local build only.
 
 ## Next
 
