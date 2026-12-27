@@ -309,9 +309,9 @@
     {
       "id": "demo-clock", "group": "honesty", "status": "yes",
       "q": "Why does the clock say Saturday 2 pm?",
-      "a": "The demo is set to Saturday 2 pm so the example always gives the same delivery times and the same ₹748. Press \"Use live time\" in the header to use the real time.",
+      "a": "The demo is set to Saturday 2 pm so the example always gives the same delivery times and the same ₹748. Press \"Use real time\" in the header to use the real time.",
       "proof": { "label": "The clock's code", "href": "repo:shop-kit/js/demo-clock.js" },
-      "keywords": ["time", "wrong time", "live time", "saturday", "clock"]
+      "keywords": ["time", "wrong time", "live time", "real time", "saturday", "clock"]
     },
     {
       "id": "apps-claim", "group": "honesty", "status": "part",

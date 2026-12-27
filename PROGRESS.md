@@ -1194,6 +1194,25 @@ On live: the judges' script passes on all four sites (no WARN or FAIL); `site-ch
 
 The first PageSpeed run, seconds after the deploy, gave Best Practices 96 and SEO 91: one new file had not reached that server yet. The second gave 100s. It also flagged small links reading only "More"; they become "Full answer" with step E.
 
+Pushed Dec 27 on the owner's "Yes, push when the live checks pass". The GitHub check passed 58 of 58.
+
+## Judge QA, step E: the Dec 24 review's other points (Dec 27 to 28; built on feature/judge-polish, not merged, deployed or pushed)
+
+| Point | Before | Now |
+|---|---|---|
+| Repeated numbers | ₹802, ₹736 and ₹748 in the hero, a heading, a lead line, both receipts, How it works and a drawn price tag | In the hero and the receipts only |
+| Repeated "say OK" | Claims strip, How it works twice, the receipt, the list, the privacy panel, the empty list, the assistant | The hero line, How it works step 3, the approval card, "Under the hood" (the brief's own diagram) and once beside "Ask the shops" |
+| Empty space | "Who it is for" was 1,167 px tall on a desktop | 713 px, on the page's own grid |
+| Demo clock | "Demo time: Sat 2:00 pm · Use live time" | "Demo set to Saturday 2 pm · Use real time", on all four sites |
+| Two drawing styles | Line drawings for the street, the bag and four icons; filled shop fronts in the hero | One flat style, the shop fronts' own, in both themes |
+| PRF-1 | "No shop sees your full list" (not true when one shop sells everything) | "Each shop sees only the items it sells". The privacy panel also drops "Your full list" from "No shop gets" when one shop sells the whole list. |
+| PRF-2 | "Any corner shop can join. Add your prices; the kit builds the page." | "Today, someone who builds websites sets up a shop with our free kit. Joining from a phone is not built yet." |
+| Links reading "More" | Small answers | "Full answer" |
+
+Checks on the local build: `npm test` 178 pass; `site-check` with the judges' script 58 of 58; `questions-check`, the no-key flow, `flow-check` and `consent-check` in Chromium, Firefox and WebKit; one shop declined; `axe-check` 30 scans; `type`, `craft`, `voice`, `replay`, `check-shops`, `motion` (light and dark), `story` (longest task 14 ms), `app-motion`, `shop-motion`, `perf` and `scroll --judge` (CornerNet) checks; 38 hostile runs; 200% text on a phone. `numbers-check`: 538 figures, the same 3 wording mismatches. The home page is about 540 px shorter on a desktop.
+
+The walkthrough clip, gallery pictures and cover still show the old words and drawings; they are due to be retaken before the video.
+
 ## Next
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.

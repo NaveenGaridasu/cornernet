@@ -1,7 +1,7 @@
 # CornerNet: the open agentic web for neighbourhood shops
 
 **Your AI agent shouldn't only know the giant apps.** CornerNet lets every corner shop join the
-agentic web, and lets your agent shop them all, with no shop seeing your full list.
+agentic web, and lets your agent shop them all, with each shop seeing only the items it sells.
 
 CornerNet is an entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 It is four interconnected open agentic websites, built to the

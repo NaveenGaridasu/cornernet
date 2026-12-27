@@ -86,9 +86,9 @@ export class DemoClock {
     return `${String(h).padStart(2, "0")}:${match[2]}`;
   }
 
-  /** The header line: "Demo time: Sat 2:00 pm · Lakeview Layout". */
+  /** The header line: "Demo set to Saturday 2 pm · Lakeview Layout". */
   static title() {
-    return `${DemoClock.mode === "live" ? "Live time" : "Demo time"}: ${DemoClock.label()} · ${PLACE}`;
+    return `${DemoClock.parts().text} · ${PLACE}`;
   }
 
   /**
@@ -100,9 +100,9 @@ export class DemoClock {
     const live = mode === "live";
     const when = live ? DemoClock.kolkata(DemoClock.dateNow()) : DemoClock.DEMO;
     return {
-      text: `${live ? "Live time" : "Demo time"}: ${DemoClock.label(when)}`,
+      text: live ? `Real time: ${DemoClock.label(when)}` : "Demo set to Saturday 2 pm",
       place: ` · ${PLACE}`,
-      button: live ? "Use demo time" : "Use live time",
+      button: live ? "Use demo time" : "Use real time",
       title: live ? "Back to the fixed demo clock, Saturday 2:00 pm in Lakeview Layout." : "Switch to the real time in Lakeview Layout (Asia/Kolkata).",
     };
   }

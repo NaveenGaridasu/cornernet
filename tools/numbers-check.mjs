@@ -441,8 +441,8 @@ same(CN, "hero ticket, data-count (the number the count-up ends on)", st.heroCou
 check(CN, "hero ticket, saving line", st.heroSave[0], [R.saving], st.heroSave[0]);
 same(CN, "hero ticket, saving line wording", st.heroSave[0], `${rs(R.saving)} less for the same ${R.same.baskets.reduce((s, b) => s + b.picks.length, 0)} items`);
 same(CN, "hero ticket, coloured bar proportions", st.heroBar.join(" : "), order.map((id) => B[id].total / 100).join(" : "));
-check(CN, "The difference, heading", st.heading[0], [R.usual.total, R.same.total], st.heading[0]);
-check(CN, "The difference, lead line", st.lead[0], [R.usual.total, R.same.total, R.saving, R.best.total], st.lead[0]);
+check(CN, "The difference, heading", st.heading[0], [], st.heading[0]);
+check(CN, "The difference, lead line", st.lead[0], [], st.lead[0]);
 const oldWant = [[staples, "Ravi's: dal, rice, eggs"], [raviVeg, "Ravi's: onion, potato"], [dairy, "Daily Bake: milk, bread"], [glTomato, "Green Leaf: tomato"], [null, "coriander"], [usualFees, "delivery and packing, two shops"]];
 oldWant.forEach(([value, label], i) => (value === null ? same(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], "corianderno shop has it", "no figure on this row; the two cells read 'coriander' and 'no shop has it'") : check(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], [value], st.oldRows[i])));
 check(CN, "old-way receipt, total", st.oldTotal[0], [R.usual.total], st.oldTotal[0]);
@@ -450,10 +450,10 @@ rows.push({ site: CN, where: "old-way receipt, rows add up to its total", shown:
 const newWant = [[staples, "01 Ravi's"], [S.greenleaf.items, "02 Green Leaf: onion, tomato, potato"], [dairy, "03 Daily Bake"], [sameFees, "delivery and packing, Daily Bake only"], [R.same.total, "The same 8 items"], [mint, "plus mint"]];
 newWant.forEach(([value, label], i) => check(CN, `CornerNet receipt, row ${i + 1} (${label})`, st.newRows[i], [value], st.newRows[i]));
 check(CN, "CornerNet receipt, You pay", st.newTotal[0], [R.best.total], st.newTotal[0]);
-check(CN, "CornerNet receipt, note", st.newNote[0], [R.saving, sameFees], st.newNote[0]);
+check(CN, "CornerNet receipt, note", st.newNote[0], [sameFees], st.newNote[0]);
 check(CN, "CornerNet receipt, stamp", st.stamp[0], [R.saving], st.stamp[0]);
-order.forEach((id, i) => same(CN, `How it works, quote row ${i + 1} (${SHORT[id]})`, st.mini[i], `${SHORT[id][0]}${B[id].slot.label.replace(/ pm–/, "–")}${rs(B[id].total)}`.replace(/^(.)/, "$1"), "slot and this shop's part of the best split"));
-check(CN, "How it works, You pay", st.miniTotal[0], [R.best.total]);
+order.forEach((id, i) => same(CN, `How it works, quote row ${i + 1} (${SHORT[id]})`, st.mini[i], `${SHORT[id][0]}Price · ${B[id].slot.label.replace(/ pm–/, "–")}`, "this shop's slot"));
+same(CN, "How it works, Best basket", st.miniTotal[0], `${order.length} shops`);
 same(CN, "How it works, coloured bar proportions", st.miniBar.join(" : "), order.map((id) => B[id].total / 100).join(" : "));
 
 // The captions that show when you point at a receipt row live in js/story.js.

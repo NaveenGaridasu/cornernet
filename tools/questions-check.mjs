@@ -85,6 +85,10 @@ const parts = [
     check(hood < 1300, `Under the hood starts within a screen and a half (${hood} px down)`);
     await page.click("#hood-watch");
     check(await page.evaluate(() => document.querySelector("#run-first").open), "its \"Watch a test run\" opens the run");
+    const text = await page.locator("main").innerText();
+    const counts = Object.fromEntries(["₹802", "₹736", "₹748"].map((n) => [n, text.split(n).length - 1]));
+    check(counts["₹802"] === 1 && counts["₹736"] === 1 && counts["₹748"] === 2, `the example's totals show only in the hero and the receipts (${JSON.stringify(counts)})`);
+    check(!/No shop sees|Any corner shop/.test(await page.locator("body").innerText()), "the two claims that were too strong are gone");
     const vague = await page.locator("a").evaluateAll((links) => links.map((link) => link.textContent.trim().toLowerCase()).filter((text) => /^(more|more info|learn more|here|click here|this|start)$/.test(text)));
     check(vague.length === 0, `every link's words say where it goes (${vague.join(", ") || "none vague"})`);
     check((await page.locator("#questions .qa-fold").count()) === 8 && (await page.locator("#questions .qa-fold[open]").count()) === 0, "eight Hard questions, all closed");

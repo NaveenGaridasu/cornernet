@@ -342,7 +342,9 @@ export class BasketRules {
     if (settings.pin) shared.push(`PIN area ${settings.pin.slice(0, 3)}xxx`);
     if (settings.needBy) shared.push(`Need-by time ${clockLabel(minutes(settings.needBy))}`);
     shared.push(`Neighbourhood time (${DemoClock.label()}${DemoClock.mode === "live" ? ", live" : ", demo clock"})`);
-    const kept = [`Your full list (${items.length} item${items.length === 1 ? "" : "s"})`];
+    // True only while no single shop sells everything on the list.
+    const everything = requests.some((shop) => shop.items.length === items.length);
+    const kept = everything ? [] : [`Your full list (${items.length} item${items.length === 1 ? "" : "s"})`];
     if (settings.pin.length === 6) kept.push(`Your full PIN code (${settings.pin})`);
     kept.push("What matters most to you", "Which other shops you asked, and their quotes", "Your name, phone and address (never asked here; typed on the shop's own page)");
     // The assistant runs on the visitor's own AI key, so that provider does receive what the assistant reads.

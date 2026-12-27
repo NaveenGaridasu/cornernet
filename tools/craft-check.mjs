@@ -134,8 +134,8 @@ async function clock(name, url) {
   const live = await read();
   await page.keyboard.press("Enter"); await page.waitForTimeout(500);
   const demo = await read();
-  check(/^Live time: /.test(live.text) && live.button === "Use demo time" && live.ticks === "clock-text,clock::before", `${name}: switching to live time ticks once`, JSON.stringify(live));
-  check(demo.text === "Demo time: Sat 2:00 pm" && live.focus === "clock-toggle" && demo.focus === "clock-toggle", `${name}: and back, with the keyboard still on the button`, JSON.stringify(demo));
+  check(/^Real time: /.test(live.text) && live.button === "Use demo time" && live.ticks === "clock-text,clock::before", `${name}: switching to live time ticks once`, JSON.stringify(live));
+  check(demo.text === "Demo set to Saturday 2 pm" && live.focus === "clock-toggle" && demo.focus === "clock-toggle", `${name}: and back, with the keyboard still on the button`, JSON.stringify(demo));
   await context.close();
 }
 
@@ -152,7 +152,7 @@ async function reduced(name, options, prepare = async () => {}) {
   const down = await feel(page, "#hero-example");
   await page.mouse.move(2, 400); await page.mouse.up();
   const got = await page.evaluate(() => ({ moves: window.__log.waapi.length, fades: window.__log.fades, theme: document.documentElement.dataset.theme, clock: document.querySelector(".clock-text b").textContent.slice(0, 9) }));
-  check(got.moves === 0 && got.fades === 0 && got.theme === "dark" && got.clock === "Live time" && still(over) && still(down), `${name}: theme, clock and buttons work and nothing moves`, JSON.stringify({ ...got, over, down }));
+  check(got.moves === 0 && got.fades === 0 && got.theme === "dark" && got.clock === "Real time" && still(over) && still(down), `${name}: theme, clock and buttons work and nothing moves`, JSON.stringify({ ...got, over, down }));
   await context.close();
 }
 

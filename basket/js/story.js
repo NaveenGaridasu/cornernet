@@ -99,7 +99,6 @@ function receiptLinks() {
     coriander: "No shop has coriander today. CornerNet found Green Leaf's mint for ₹12, on top of the same 8 items.",
     delivery: "With all the vegetables in one basket, Green Leaf delivers free. That saves ₹20. Daily Bake's ₹20 is the same either way.",
     same: "The same 8 items cost ₹736 here: ₹66 less than ₹802. Every fee is counted on both sides.",
-    ok: "You said OK three times. Each shop got only its own items and your PIN area.",
   };
   const rows = [...grid.querySelectorAll("[data-link]")];
   const light = (keys) => {
