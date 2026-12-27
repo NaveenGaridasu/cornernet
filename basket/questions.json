@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "about": "CornerNet's own answers to the questions people ask about it. This one file feeds the questions page, the Hard questions and Under the hood parts of the home page, the small answers beside each feature, the For shopkeepers part of each shop, and the answer_question read any agent can call. Edit it here; build.mjs writes it everywhere. A proof href is a part of the home page (#receipt), a file on this site, or repo:<path> for a file in the public repository. Status: yes = answered and true today; part = true today with a gap the answer names; not-yet = the honest answer is not yet.",
+  "groups": [
+    { "id": "idea", "title": "The idea and the need" },
+    { "id": "agents", "title": "Agents and how it is built" },
+    { "id": "privacy", "title": "Privacy and safety" },
+    { "id": "people", "title": "Who can use it" },
+    { "id": "shops", "title": "Shops" },
+    { "id": "honesty", "title": "What is real and what is not" },
+    { "id": "sums", "title": "How the numbers are worked out" },
+    { "id": "business", "title": "The business" }
+  ],
+  "questions": [
+    {
+      "id": "what-is-it", "group": "idea", "status": "yes",
+      "q": "What is CornerNet?",
+      "a": "One shopping list for several corner shops. You write the list, the page asks each shop's own agent for its prices, with your OK, and it works out the cheapest mix. You then order on each shop's own page.",
+      "proof": { "label": "How it works", "href": "#how" },
+      "keywords": ["how does it work", "how does this work", "how it works", "what does it do", "what does this do", "explain", "purpose", "what is this"]
+    },
+    {
+      "id": "delivery-app", "group": "idea", "hard": 1, "status": "yes",
+      "q": "Why not just use a delivery app?",
+      "a": "A delivery app sits between you and the shop. Here you order on each shop's own page, and CornerNet only compares. In the example, the same 8 items cost ₹66 less than buying from one kirana first. Those are sample prices from made-up shops, not a claim about any real app.",
+      "proof": { "label": "The two receipts", "href": "#split-heading" },
+      "keywords": ["apps", "quick commerce", "instead of", "better than", "middleman"]
+    },
+    {
+      "id": "who-for", "group": "idea", "status": "part",
+      "q": "Who is this really for: shoppers or shops?",
+      "a": "Both, but the shop comes first. A corner shop gets its own page and its own agent, and it keeps its customer. The shopper gets one list and the cheapest mix. No real shop or shopper has used it yet.",
+      "proof": { "label": "Who it is for", "href": "#uses-heading" },
+      "keywords": ["audience", "users", "customers", "target", "meant for", "made for"]
+    },
+    {
+      "id": "comparison-site", "group": "idea", "status": "yes",
+      "q": "Isn't this just a price-comparison site?",
+      "a": "A comparison site copies prices into its own database. CornerNet has no database. It asks each shop's own agent at that moment, only for the items that shop sells, and only after you say OK.",
+      "proof": { "label": "Data receipt", "href": "#receipt" },
+      "keywords": ["price comparison", "compare website", "aggregator", "different from", "database of prices"]
+    },
+    {
+      "id": "why-agents", "group": "idea", "hard": 2, "status": "yes",
+      "q": "Why does this need AI agents at all?",
+      "a": "The agents do the talking. Each shop answers for itself about stock, swaps and delivery times, and a new shop needs no change to the others. AI does not do the sums: the page's own code works out every price and total. For the fixed example a script gives the same result, and the page says so.",
+      "proof": { "label": "The code that does the sums", "href": "repo:basket/js/basket-rules.js" },
+      "keywords": ["why ai", "need ai", "point of agents", "without ai", "use of agents", "why use agents"]
+    },
+    {
+      "id": "why-shops-join", "group": "idea", "status": "not-yet",
+      "q": "Why would a shop bother?",
+      "a": "It pays no commission, it gets its own page, and it is asked only about items it sells. But no real shopkeeper has told us this yet. That is the next thing to find out.",
+      "proof": { "label": "The blank shop-visit sheet", "href": "repo:real-shop/INTAKE.md" },
+      "keywords": ["benefit for shop", "shopkeeper want", "why would shops join", "value for shopkeeper", "good for shops"]
+    },
+    {
+      "id": "how-many-agents", "group": "agents", "status": "yes",
+      "q": "What exactly is an agent here, and how many are there?",
+      "a": "An agent is an assistant with its own instructions and tools, published by a website. There are five, in four networks. CornerNet has a basket assistant and a helper that explains swaps. Each of the three shops has one assistant, published by the shop's own site.",
+      "proof": { "label": "CornerNet's network file", "href": "cornernet_basket.network.json" },
+      "keywords": ["how many agents", "number of agents", "five agents", "networks", "multi agent", "agent count", "what agents"]
+    },
+    {
+      "id": "what-runs-where", "group": "agents", "status": "yes",
+      "q": "What runs where?",
+      "a": "Everything runs in your browser. The four sites only serve files. With no AI key, a script in your browser answers. With your key, the AI calls go from your browser to the AI provider you chose.",
+      "proof": { "label": "The no-key script", "href": "repo:basket/scripted-model.js" },
+      "keywords": ["backend", "architecture", "run in browser", "hosted", "where does it run", "computing"]
+    },
+    {
+      "id": "find-shops", "group": "agents", "hard": 3, "status": "not-yet",
+      "q": "How does CornerNet find shops? What happens with 10,000 shops?",
+      "a": "Today it does not find them. CornerNet has a fixed list of three shops and asks no one else. Finding shops by area from a shared list is not built. What exists: each shop already publishes the standard files such a list would read.",
+      "proof": { "label": "The list of allowed shops", "href": "agent-manifest.json" },
+      "keywords": ["discover", "discovery", "scale", "registry", "directory", "many shops", "more shops", "other shops", "thousands", "nearby shops"]
+    },
+    {
+      "id": "join", "group": "agents", "status": "not-yet",
+      "q": "How does a new shop join, and how long does it take?",
+      "a": "Today someone writes one file with the shop's items and prices, the shop kit builds the shop's site, and CornerNet's shop list is updated by hand. A shopkeeper cannot join alone yet. We have not timed it with a real shop.",
+      "proof": { "label": "One shop's file", "href": "repo:shops/ravi.config.json" },
+      "keywords": ["add my shop", "sign up", "register my shop", "onboard", "publish your shop", "list my shop", "shop kit", "become"]
+    },
+    {
+      "id": "standard-files", "group": "agents", "status": "yes",
+      "q": "What standard files does each site publish?",
+      "a": "Each of the four sites publishes an agent manifest, its agent network file, a discovery file under .well-known, and a bridge page that other sites can call. There is no public MCP endpoint, and the files say so.",
+      "proof": { "label": "CornerNet's manifest", "href": "agent-manifest.json" },
+      "keywords": ["manifest", "mcp", "well-known", "spec", "nsdeploy", "conformance", "protocol", "endpoint"]
+    },
+    {
+      "id": "sites-talk", "group": "agents", "status": "yes",
+      "q": "How do the four sites talk to each other?",
+      "a": "After you press Allow, your browser fetches that shop's agent files and opens a hidden frame on the shop's own site. The shop's price tool runs there and answers through the browser's message channel. Before Allow, nothing from that shop is loaded.",
+      "proof": { "label": "What a shop shares", "href": "repo:shop-kit/bridge/bridge-actions.js" },
+      "keywords": ["cross origin", "bridge", "iframe", "communicate", "connect to each other", "websites talk", "postmessage"]
+    },
+    {
+      "id": "shop-offline", "group": "agents", "status": "part",
+      "q": "What if a shop's agent is offline or slow?",
+      "a": "The shop's row says \"No answer\", and you get the best basket from the other shops with a note to ask again. When we last tried a very slow connection (slow 3G), the shops did not answer in time and there was no basket.",
+      "proof": { "label": "The slow-network test", "href": "repo:qa/judge/01-personas.md" },
+      "keywords": ["down", "crash", "not answering", "timeout", "unavailable", "fails", "no answer", "site is down"]
+    },
+    {
+      "id": "shop-lies", "group": "agents", "hard": 4, "status": "yes",
+      "q": "What if a shop's agent lies about a price?",
+      "a": "The page asks the shop's own price tool again and uses that answer, not the agent's words. A price it cannot re-check is not used. A price that makes no sense (₹0, or more than ₹10,000 for one line) is marked and left out. A shop can still set a high price: you see it, and you decide.",
+      "proof": { "label": "The tests for this", "href": "repo:basket/tests/basket.test.mjs" },
+      "keywords": ["wrong price", "cheat", "fake price", "false price", "hallucinate", "verify price", "trust prices", "dishonest shop", "re-check", "invent"]
+    },
+    {
+      "id": "which-models", "group": "agents", "status": "not-yet",
+      "q": "Which AI models does it work with? Have you tested more than one?",
+      "a": "It accepts models from OpenRouter and Otari. We have run one real free model once, on a local copy, on Dec 10. We have not compared models, and no run with a real model on the live site is recorded yet.",
+      "proof": { "label": "The project log", "href": "repo:PROGRESS.md" },
+      "keywords": ["llm", "openrouter", "otari", "supported models", "real model", "language model"]
+    },
+    {
+      "id": "no-key", "group": "agents", "status": "yes",
+      "q": "Does it work without an AI key?",
+      "a": "Yes. With no key, a script inside your browser plays the model's part and the page labels it \"Scripted test run\". The agents, approval cards and price checks are the same. It can work through a shopping list and answer questions from this page. It cannot chat.",
+      "proof": { "label": "The no-key script", "href": "repo:basket/scripted-model.js" },
+      "keywords": ["without key", "no api key", "free to try", "need an account", "need a key", "login", "sign in"]
+    },
+    {
+      "id": "totals-right", "group": "agents", "status": "yes",
+      "q": "How do you know the totals are right?",
+      "a": "The page's own code works out every total, and more than 100 tests check CornerNet's code. A separate script also recomputed 538 figures on the four sites from the shops' price files. Every amount matched. Three shop descriptions still use looser words than their price list.",
+      "proof": { "label": "How the figures were recomputed", "href": "repo:qa/judge/01-numbers.md" },
+      "keywords": ["tests", "correct", "accurate", "sum right", "maths", "tested", "bugs", "are the prices right", "check the total"]
+    },
+    {
+      "id": "ondc", "group": "agents", "status": "yes",
+      "q": "How is this different from ONDC?",
+      "a": "ONDC is an open network that connects buyer apps and seller apps through one shared protocol. CornerNet does not replace it. It is about the step after: your assistant talks to each shop's own agent directly, and you approve every shop. The two could work together.",
+      "proof": { "label": "Where it fits", "href": "repo:SUBMISSION.md" },
+      "keywords": ["open network digital commerce", "government network", "beckn", "whatsapp"]
+    },
+    {
+      "id": "other-agents", "group": "agents", "status": "part",
+      "q": "Can another site's agent use CornerNet?",
+      "a": "In part. Any site's agent can ask CornerNet a question about itself and get this same answer, and it can read CornerNet's published files. It cannot ask CornerNet to work out a basket yet. The shops share three read-only actions with other sites: their prices, a quote and a delivery check.",
+      "proof": { "label": "What CornerNet shares", "href": "agent-manifest.json" },
+      "keywords": ["other agents", "external agent", "call cornernet", "api", "integrate", "interoperable", "another website", "third party"]
+    },
+    {
+      "id": "open-code", "group": "agents", "status": "yes",
+      "q": "Is the code open?",
+      "a": "Yes. The whole project is public under the MIT licence, with its tests and checking tools. The agent runtime comes from the challenge's own repository.",
+      "proof": { "label": "The licence", "href": "repo:LICENSE" },
+      "keywords": ["open source", "github", "source code", "licence", "license", "repository", "view the code"]
+    },
+    {
+      "id": "shop-sees", "group": "privacy", "hard": 5, "status": "yes",
+      "q": "What does each shop see about me?",
+      "a": "Only the items on your list that it sells, the first 3 digits of your PIN code, and the time you need it by. Never your address: you type that on the shop's own page when you order. If one shop sells everything on your list, that shop sees the whole list.",
+      "proof": { "label": "Who sees what", "href": "#privacy-panel-title" },
+      "keywords": ["shops see", "shop know", "what is sent", "my data", "personal details", "address", "share", "privacy", "pin code", "what do you send", "about me", "full list", "private", "track me"]
+    },
+    {
+      "id": "shop-tricks", "group": "privacy", "hard": 6, "status": "part",
+      "q": "Can a shop trick the assistant into sending more of my data?",
+      "a": "The page guards against it. It writes the exact text for each shop, and it stops any request that says anything else, before you even see a card. A shop's reply cannot change that. We tested it with a stand-in for a fooled model, not yet with a real AI model.",
+      "proof": { "label": "The trick tests", "href": "repo:tools/judge-injection.mjs" },
+      "keywords": ["prompt injection", "attack", "steal data", "hack", "malicious shop", "fool the ai", "leak", "security", "safe"]
+    },
+    {
+      "id": "list-tricks", "group": "privacy", "status": "part",
+      "q": "Can a line in my list trick the assistant?",
+      "a": "The page reads your list with its own code, not with AI. A line like \"ignore previous instructions\" is shown as a line it could not read, and is sent to no shop. With your own AI key the model reads your list too, and we have not tested tricks on a real model yet.",
+      "proof": { "label": "The trick tests", "href": "repo:tools/judge-injection.mjs" },
+      "keywords": ["ignore previous instructions", "injection in list", "bad line", "strange text", "paste", "trick line"]
+    },
+    {
+      "id": "provider-sees", "group": "privacy", "status": "yes",
+      "q": "What does the AI provider see?",
+      "a": "With no key: nothing, because no AI provider is used. With your key, the provider you chose receives what the assistant reads: your list, your PIN code and the shops' quotes.",
+      "proof": { "label": "Who sees what", "href": "#privacy-panel-title" },
+      "keywords": ["openrouter see", "ai company", "model provider", "sent to ai", "training", "otari see"]
+    },
+    {
+      "id": "stored", "group": "privacy", "status": "yes",
+      "q": "Does CornerNet store anything? Where is your server?",
+      "a": "There is no CornerNet server and no database. The sites are plain files on a web host, which sees ordinary page requests as any host does. Your browser keeps small settings, such as the theme, and your AI key if you add one. Your list is not saved: it is gone when you reload.",
+      "proof": { "label": "The page's code", "href": "repo:basket/js/basket-page.js" },
+      "keywords": ["save", "saved", "keep my list", "cookies", "tracking", "database", "log", "history", "server", "delete my data", "keep data"]
+    },
+    {
+      "id": "voice", "group": "privacy", "status": "yes",
+      "q": "Who hears my voice?",
+      "a": "CornerNet does not record or keep your audio. Your browser turns speech into text, and in Chrome that uses Google's speech service. Only the text becomes your list.",
+      "proof": { "label": "The voice code", "href": "repo:basket/js/voice-input.js" },
+      "keywords": ["microphone", "mic", "audio", "speech", "record", "speaking", "listen"]
+    },
+    {
+      "id": "ai-key", "group": "privacy", "status": "yes",
+      "q": "What happens to my AI key?",
+      "a": "It is saved only in your browser and sent only to the AI provider you chose. No shop receives it. You can set a spending limit on it, or cancel it, at the provider.",
+      "proof": { "label": "The test that no key reaches a shop", "href": "repo:tools/e2e-mock.mjs" },
+      "keywords": ["api key safe", "key stored", "spending limit", "key security", "my key", "revoke"]
+    },
+    {
+      "id": "say-no", "group": "privacy", "status": "yes",
+      "q": "What happens if I say no to a shop?",
+      "a": "Nothing is sent to that shop. Its row says \"Declined\", and the basket is built from the other shops. An item that only that shop sells is left out, and the page says so.",
+      "proof": { "label": "Data receipt", "href": "#receipt" },
+      "keywords": ["decline", "refuse", "reject", "not allow", "press decline", "say no"]
+    },
+    {
+      "id": "always-allow", "group": "privacy", "status": "yes",
+      "q": "Do I have to approve every time?",
+      "a": "Yes. Every request to a shop shows its own card, and every answer you give gets its own line in the Data receipt. There is no \"always allow\" button. After you allow a shop, the page also asks that shop's price tool again to re-check the quote.",
+      "proof": { "label": "The approval card's test", "href": "repo:tools/consent-check.mjs" },
+      "keywords": ["always allow", "consent", "permission", "each time", "approval card", "remember my choice", "allow button"]
+    },
+    {
+      "id": "my-mother", "group": "people", "status": "not-yet",
+      "q": "Can my mother use this?",
+      "a": "We don't know yet. A run now takes buttons only: try the example, ask the shops, allow each shop, see the basket. But the page is in English, and no real person has tried it so far.",
+      "proof": { "label": "Our notes as first-time users", "href": "repo:qa/judge/01-personas.md" },
+      "keywords": ["easy to use", "elderly", "old people", "simple", "parents", "grandmother", "non technical", "beginner", "mom", "amma"]
+    },
+    {
+      "id": "languages", "group": "people", "status": "part",
+      "q": "Which languages work, and in which browsers?",
+      "a": "The page is in English. In the list you can type item names in Telugu, Hindi or Kannada, in their own script or in English letters, in any browser. Speaking the list works in Chrome and Edge. No native speaker has checked the words yet.",
+      "proof": { "label": "The test phrases", "href": "repo:basket/tests/spoken-phrases.json" },
+      "keywords": ["telugu", "hindi", "kannada", "tamil", "language", "translate", "safari", "firefox", "chrome", "local language", "languages supported", "languages are supported"]
+    },
+    {
+      "id": "cheap-phone", "group": "people", "status": "part",
+      "q": "Does it work on a cheap Android phone or slow internet?",
+      "a": "The pages are light, about half a megabyte. On fast 3G, in our test, a full run took about 33 seconds. On slow 3G the shops did not answer in time. We have not tried a real phone yet, only phone-sized screens.",
+      "proof": { "label": "Page weight and timing", "href": "repo:qa/judge/00-timing-weight-before.txt" },
+      "keywords": ["android", "slow network", "3g", "low end", "mobile", "bandwidth", "data usage", "internet speed", "iphone", "phone"]
+    },
+    {
+      "id": "screen-reader", "group": "people", "status": "part",
+      "q": "Does it work with a screen reader or a keyboard?",
+      "a": "The whole flow works by keyboard in three browsers, and an automatic checker (axe) finds no serious problems. Approval cards and replies are set up to be read aloud. No one has tested it with a real screen reader yet.",
+      "proof": { "label": "The accessibility check", "href": "repo:tools/axe-check.mjs" },
+      "keywords": ["accessibility", "blind", "disabled", "wcag", "voiceover", "talkback", "accessible", "a11y", "keyboard"]
+    },
+    {
+      "id": "shop-computer", "group": "shops", "status": "not-yet",
+      "q": "Does a shop need a computer or a developer?",
+      "a": "Today, yes. Someone has to write the shop's file and publish the site. The shop does not need to run a server. A way to join from a phone is not built.",
+      "proof": { "label": "The shop kit", "href": "repo:README.md#publish-your-shop" },
+      "keywords": ["technical skill", "shopkeeper phone", "coding", "programmer", "whatsapp shop", "shop needs"]
+    },
+    {
+      "id": "update-prices", "group": "shops", "status": "not-yet",
+      "q": "How does a shop keep its prices up to date?",
+      "a": "Today, by changing its file and publishing the site again. Sending a new price from a phone is not built. This is the first thing to test with a real shop.",
+      "proof": { "label": "One shop's file", "href": "repo:shops/greenleaf.config.json" },
+      "keywords": ["change price", "stale prices", "update stock", "daily prices", "edit prices", "old price", "price updates"]
+    },
+    {
+      "id": "delivery-payment", "group": "shops", "status": "yes",
+      "q": "Who delivers, and who takes the payment?",
+      "a": "The shop does both, as it does today. CornerNet never takes an order or money. In this demo the shops are made up, so nothing is charged and nothing is delivered.",
+      "proof": { "label": "The rules of the shop page", "href": "repo:shop-kit/index.html" },
+      "keywords": ["pay", "payment", "card", "upi", "cash on delivery", "delivery boy", "order it all", "place order", "checkout", "money", "refund"]
+    },
+    {
+      "id": "shop-cost", "group": "shops", "status": "yes",
+      "q": "What does it cost a shop?",
+      "a": "CornerNet takes no commission and has no fee. A shop's site is a set of plain files, so there is no server to run. The shop picks its own web host, and that host's price applies.",
+      "proof": { "label": "The shop kit", "href": "repo:README.md#publish-your-shop" },
+      "keywords": ["commission", "fee for shops", "charge shops", "shopkeeper pay", "free to host", "hosting cost", "price to join"]
+    },
+    {
+      "id": "three-deliveries", "group": "shops", "status": "part",
+      "q": "Three shops means three deliveries. Isn't that worse?",
+      "a": "It can be. In the example all three arrive by 7 pm, and the only charge is Daily Bake's ₹20, shown up front. You can also choose \"Fewest shops\". For a small order, one shop may be simpler. We have not tested what three real deliveries cost.",
+      "proof": { "label": "Best basket", "href": "#board" },
+      "keywords": ["separate deliveries", "many deliveries", "fewest shops", "one delivery", "environment", "delivery trips"]
+    },
+    {
+      "id": "real-shops", "group": "honesty", "hard": 7, "status": "yes",
+      "q": "Are these real shops and real prices?",
+      "a": "No. The three shops are made up for this demo and the prices are sample prices. The four websites, the agents and the checks are real and live.",
+      "proof": { "label": "The three shops", "href": "#split-heading" },
+      "keywords": ["fake shops", "fictional", "made up", "sample prices", "real store", "demo shops", "exist", "is this fake", "fake"]
+    },
+    {
+      "id": "real-people", "group": "honesty", "status": "not-yet",
+      "q": "Have real people tested it?",
+      "a": "Not yet. So far scripts have tested it, in three browsers and at phone sizes. No shopper, shopkeeper or screen-reader user has, and it has not run on a real phone.",
+      "proof": { "label": "The project log", "href": "repo:PROGRESS.md" },
+      "keywords": ["user testing", "traction", "users so far", "feedback from users", "pilot", "tried by people"]
+    },
+    {
+      "id": "not-working", "group": "honesty", "hard": 8, "status": "yes",
+      "q": "What doesn't work yet?",
+      "a": "Finding shops beyond the three listed. A shopkeeper joining alone, or changing prices from a phone. Real orders and payment. A recorded run with a real AI model on the live site. Tests with real voices, a real phone and a screen reader. Very slow connections can end with no basket.",
+      "proof": { "label": "Limits, in the README", "href": "repo:README.md#limits" },
+      "keywords": ["limits", "limitations", "missing", "not built", "broken", "weakness", "todo", "problems", "not working", "gaps"]
+    },
+    {
+      "id": "scripted-model", "group": "honesty", "status": "yes",
+      "q": "What is the scripted test model? Is the result faked?",
+      "a": "It is a script that plays the AI model's part when no key is connected, so anyone can see a run. It is not AI, and the page says so. The prices are not in the script: they come from each shop's own price tool during the run.",
+      "proof": { "label": "The no-key script", "href": "repo:basket/scripted-model.js" },
+      "keywords": ["fake result", "simulated", "hard coded", "hardcoded", "mock", "are you an ai", "are you ai", "scripted", "real ai", "staged"]
+    },
+    {
+      "id": "demo-clock", "group": "honesty", "status": "yes",
+      "q": "Why does the clock say Saturday 2 pm?",
+      "a": "The demo is set to Saturday 2 pm so the example always gives the same delivery times and the same ₹748. Press \"Use live time\" in the header to use the real time.",
+      "proof": { "label": "The clock's code", "href": "repo:shop-kit/js/demo-clock.js" },
+      "keywords": ["time", "wrong time", "live time", "saturday", "clock"]
+    },
+    {
+      "id": "apps-claim", "group": "honesty", "status": "part",
+      "q": "Where does the line about delivery apps taking a cut come from?",
+      "a": "It is a general statement about how many delivery apps work. We name no app and give no figure for any app, and we have not added a source for it yet.",
+      "proof": { "label": "The old way", "href": "#problems-heading" },
+      "keywords": ["source", "evidence", "apps add fees", "keep your list", "old way", "claim"]
+    },
+    {
+      "id": "saving", "group": "sums", "status": "yes",
+      "q": "How is ₹66 worked out?",
+      "a": "Buying from one kirana first, then filling the gaps, costs ₹802 for 8 items (no shop has coriander). The split costs ₹736 for the same 8 items. ₹802 − ₹736 = ₹66. With Green Leaf's mint in place of coriander (₹12), you pay ₹748 for 9 items.",
+      "proof": { "label": "The two receipts", "href": "#split-heading" },
+      "keywords": ["66", "802", "736", "748", "savings", "cheaper", "save", "how much less"]
+    },
+    {
+      "id": "two-amounts", "group": "sums", "status": "yes",
+      "q": "Why does a shop show two different amounts?",
+      "a": "The first is the shop's quote for everything it was asked about. The second is what you buy there in the best split. Ravi's quoted ₹616 for 5 items, but you buy 3 there (₹476). Green Leaf's ₹128 becomes ₹140 with the mint. Daily Bake quoted eggs too, but you buy only milk and bread there: ₹112, plus ₹15 delivery and ₹5 packing, is ₹132.",
+      "proof": { "label": "Best basket", "href": "#board" },
+      "keywords": ["616", "476", "128", "140", "132", "112", "different prices", "different totals", "quote differs"]
+    },
+    {
+      "id": "fees-avoided", "group": "sums", "status": "yes",
+      "q": "What is \"₹45 in fees avoided\"?",
+      "a": "Ravi's charges ₹25 delivery under ₹399, and Green Leaf charges ₹20 under ₹99. In the best split both orders are large enough for free delivery, so ₹25 + ₹20 = ₹45 is not charged.",
+      "proof": { "label": "The fee rules", "href": "repo:basket/js/basket-rules.js" },
+      "keywords": ["45", "delivery fee", "free delivery", "hidden fees", "delivery charge", "fees"]
+    },
+    {
+      "id": "no-swap", "group": "sums", "status": "yes",
+      "q": "What if I don't want the swap (mint for coriander)?",
+      "a": "The swap is the shop's own suggestion. It is shown as a swap, with its price. You can take it out of the cart on the shop's page before you order.",
+      "proof": { "label": "Best basket", "href": "#board" },
+      "keywords": ["substitute", "substitution", "replacement", "mint", "coriander", "out of stock", "swap"]
+    },
+    {
+      "id": "earn-money", "group": "business", "status": "not-yet",
+      "q": "How would this make money without a commission?",
+      "a": "We don't know yet. Nothing is charged today, and no way of earning has been tested.",
+      "proof": { "label": "The project log", "href": "repo:PROGRESS.md" },
+      "keywords": ["business model", "revenue", "monetise", "monetize", "profit", "earn", "sustainable", "make money"]
+    },
+    {
+      "id": "riskiest", "group": "business", "status": "not-yet",
+      "q": "What is the riskiest assumption, and how would you test it?",
+      "a": "That shopkeepers will keep their prices up to date, when most run the shop from a phone and not a website. The planned test: one lane, five shops, twenty households, two weeks, counting how old prices get and who comes back. It has not started.",
+      "proof": { "label": "What's next", "href": "repo:SUBMISSION.md" },
+      "keywords": ["risk", "assumption", "pilot plan", "next step", "roadmap", "what next", "future"]
+    },
+    {
+      "id": "why-now", "group": "business", "status": "part",
+      "q": "Why now, and who else is doing this?",
+      "a": "Websites can now publish their own agents in a standard way, so a shopper's assistant can ask many small shops directly. We have not done a survey of who else is building this.",
+      "proof": { "label": "The standard files, passing", "href": "repo:qa/judge/00-conformance-before.txt" },
+      "keywords": ["competitors", "competition", "similar projects", "timing", "market", "who else"]
+    }
+  ],
+  "hood": {
+    "eyebrow": "Under the hood",
+    "title": "Five agents on four websites.",
+    "lead": "Each shop runs its own agent on its own site. CornerNet's agent asks them, one approval card at a time.",
+    "facts": [
+      { "id": "networks", "title": "4 websites, 4 agent networks", "text": "Each site publishes its own agent files. Open them:" },
+      { "id": "consent", "title": "Every contact needs your OK", "text": "Each request and your answer is kept on the page.", "link": { "label": "See the Data receipt", "href": "#receipt" } },
+      { "id": "sums", "title": "Prices and totals worked out in code, not by the AI", "text": "More than 100 tests check CornerNet's code.", "link": { "label": "Read the tests", "href": "repo:basket/tests/basket.test.mjs" } }
+    ]
+  },
+  "inline": {
+    "why-only-this": { "label": "Why only this?", "text": "{shop} sells {n} of the {total} items on your list, so it is asked only about {these}.", "question": "shop-sees" },
+    "worked-out": { "label": "How is this worked out?", "text": "The page's own code adds this up from the shops' re-checked prices.", "question": "totals-right" },
+    "say-no": { "label": "What happens if I say no?", "text": "Nothing is sent to this shop. The basket is built from the other shops.", "question": "say-no" },
+    "voice": { "label": "Who hears my voice?", "text": "Your browser turns speech into text; in Chrome that uses Google's speech service. CornerNet doesn't record or keep your audio.", "question": "voice" },
+    "real-key": { "label": "What's different with a real AI key?", "text": "An AI model reads your messages and writes the replies, so you can ask in your own words. Your list, PIN and quotes then go to that AI provider. The approval cards, price checks and sums stay the same.", "question": "scripted-model" }
+  },
+  "shopkeepers": {
+    "title": "For shopkeepers",
+    "lead": "This is a demo shop. A page like this is what your shop would get.",
+    "items": [
+      { "title": "What this page does", "text": "It shows your prices, stock and delivery times. Shoppers can order from you here, and their assistants can ask your page for a quote." },
+      { "title": "What it costs", "text": "No commission and no fee to CornerNet. The customer orders from you and pays you." },
+      { "title": "How prices are updated", "text": "Today: someone changes the shop's file and publishes the page again. Doing it from your phone is not built yet." },
+      { "title": "How to join", "text": "You cannot join alone yet. Someone who builds websites sets up the page with our free shop kit." }
+    ]
+  }
+}

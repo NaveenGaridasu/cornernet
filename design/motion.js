@@ -45,6 +45,23 @@ export const Motion = {
     }
   },
 
+  /**
+   * A link to one part of the page (#publish, #shopkeepers) must still show that part once the scripts above it have
+   * drawn: the shop's products and the assistant arrive late and push it down. While the page grows in the first
+   * seconds the part is kept in view; the visitor's first move ends that, and a reload keeps its own place.
+   */
+  holdLanding() {
+    const id = location.hash.slice(1);
+    const target = /^[\w-]+$/.test(id) ? document.getElementById(id) : null;
+    if (!target || typeof ResizeObserver !== "function" || performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
+    const moves = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const watch = new ResizeObserver(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
+    const stop = () => { watch.disconnect(); clearTimeout(timer); for (const move of moves) removeEventListener(move, stop, true); };
+    const timer = setTimeout(stop, 5000);
+    for (const move of moves) addEventListener(move, stop, { capture: true, passive: true });
+    watch.observe(document.body);
+  },
+
   /** `node.animate` on the house spring (stiffness 260, damping 26). Returns the animation, or null when still. */
   spring(node, frames, { duration = Motion.dur.spring, delay = 0 } = {}) {
     if (!node || Motion.reduced() || typeof node.animate !== "function") return null;
@@ -354,4 +371,4 @@ export const Motion = {
 };
 
 // In a browser only: the tests' page stand-in has no matchMedia and no footer to search.
-if (typeof matchMedia === "function") Motion.mountToggle();
+if (typeof matchMedia === "function") { Motion.mountToggle(); Motion.holdLanding(); }

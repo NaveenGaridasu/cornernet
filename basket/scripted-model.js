@@ -1,6 +1,7 @@
 // CornerNet's scripted test model: a script that stands in for an AI model when a visitor has no key.
 //
-// It is NOT an AI. It follows fixed steps and can do one thing: work through a shopping list. It reads
+// It is NOT an AI. It follows fixed steps and can do two things: work through a shopping list, and pass on
+// CornerNet's published answer to a question about CornerNet (the answer_question read). It reads
 // chat requests in the OpenAI format (messages and tools in, one answer or tool calls out), so the
 // agent network runs on it exactly as it runs on a real model: the same agents, the same tools, the
 // same approval cards. It never invents a number: every figure it repeats comes from a tool result.
@@ -8,7 +9,7 @@
 // It plays three roles, picked from the tools in each request:
 // - the CornerNet basket agent (has shop tools): read the page -> save the list if the message is one
 //   -> ask every shop the page routes items to -> record each quote -> ask the substitution helper
-//   -> summarise from the board the page worked out;
+//   -> summarise from the board the page worked out. A question goes to answer_question first;
 // - a shop's assistant, run in this browser after the visitor allowed that shop (has website_quote_items):
 //   read the "Quote: ..." request -> call the shop's own price tool -> answer with a QUOTE line;
 // - the substitution helper: restate what the shops reported missing, word for word.
@@ -37,8 +38,11 @@
     /** Closes every answer the basket agent gives, so a copied or pictured answer still says what wrote it. */
     static NOTE = "Scripted test run: no AI wrote this answer. Every figure comes from the shops' own price tools.";
 
-    /** The one reply to anything that is not a shopping list or a request for quotes. */
-    static ONLY = "I'm CornerNet's scripted test model, not an AI, so I can do one thing: work through a shopping list. Press \"Try the example list\" or paste your own list, then type \"get quotes for my list\". For any other question, add your AI key in AI model settings below.";
+    /** Closes a published answer it passes on. */
+    static ANSWER_NOTE = "Scripted test run: no AI wrote this answer. It is CornerNet's own published answer.";
+
+    /** The one reply to anything that is not a shopping list, a request for quotes or a question CornerNet has answered. */
+    static ONLY = "I'm CornerNet's scripted test model, not an AI, so I can do two things: work through a shopping list, and answer questions about CornerNet. Press \"Try the example list\" or paste your own list, then type \"get quotes for my list\". For any other question, add your AI key in AI model settings below.";
 
     /** A message that starts like this asks about the list on the page; it is not a list itself. */
     static ASK_STARTS = ["get quotes", "ask the shop", "ask shops", "ask them", "find", "compare", "which"];
@@ -195,6 +199,20 @@
     }
 
     /**
+     * True when a message may be a question about CornerNet itself, so the published answers are looked at first.
+     * A question about the visitor's own list is not one.
+     *
+     * :param user: The visitor's message.
+     * :param kind: What intent() made of it.
+     */
+    static mayAskAboutUs(user, kind) {
+      const text = String(user).trim();
+      if (kind === "other") return true;
+      const question = ScriptedModel.TALK.test(text) || text.endsWith("?") || /^which\b/i.test(text);
+      return kind === "quotes" && question && !/\bmy (shopping )?(list|basket|items)\b/i.test(text);
+    }
+
+    /**
      * The basket agent's next step.
      *
      * :param user: The visitor's message.
@@ -204,9 +222,17 @@
      */
     static basket(user, after, tools) {
       const kind = ScriptedModel.intent(user);
-      if (kind === "other") return [ScriptedModel.ONLY, []];
       const signed = (text) => `${text}\n\n${ScriptedModel.NOTE}`;
       const res = ScriptedModel.toolResults(after);
+      if (tools.includes("website_answer_question") && ScriptedModel.mayAskAboutUs(user, kind)) {
+        const got = res.website_answer_question;
+        if (!got) return [null, [ScriptedModel.call("website_answer_question", { question: String(user).trim().slice(0, 300) })]];
+        const said = ScriptedModel.firstJson(got[got.length - 1]);
+        if (said && said.answered) {
+          return [`**${said.question}**\n\n${said.answer}\n\nProof: [${said.proof.label}](${said.proof.url}) · [This answer on its page](${said.page})\n\n${ScriptedModel.ANSWER_NOTE}`, []];
+        }
+      }
+      if (kind === "other") return [ScriptedModel.ONLY, []];
       const shops = ScriptedModel.shopTools(tools);
       const last = (name) => res[name][res[name].length - 1];
       if (!res.website_get_basket_state) return [null, [ScriptedModel.call("website_get_basket_state", {})]];
@@ -385,7 +411,7 @@
       if (rest === "" && verb === "GET") {
         return json(200, {
           name: "CornerNet scripted test model",
-          what: "A script, not an AI. It stands in for an AI model when a visitor has no key, and can only work through a shopping list. It runs inside the visitor's browser; this address reaches no server.",
+          what: "A script, not an AI. It stands in for an AI model when a visitor has no key, and can only work through a shopping list or pass on CornerNet's published answers. It runs inside the visitor's browser; this address reaches no server.",
           source: "/scripted-model.js",
           chat: `${ScriptedModel.BASE}/chat/completions`,
         });

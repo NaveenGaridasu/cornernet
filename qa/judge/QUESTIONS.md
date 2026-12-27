@@ -4,6 +4,9 @@ Dec 26, 2026. Phase 3 of the judge QA. 50 questions a judge, a user, a shopkeepe
 Every answer is what is true **today**, on the live sites, before any fix. Nothing here has been put on the
 site yet.
 
+**Dec 27:** the live wording now comes from `basket/questions.json` (step D), rewritten to what is true after
+steps A to C. This file stays as the Dec 26 record.
+
 **How to read each entry**
 
 - **Asks:** who is likely to ask it.

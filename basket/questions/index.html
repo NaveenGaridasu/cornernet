@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-site="cornernet" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questions about CornerNet · answers with proof</title>
+  <meta name="description" content="{{QA_COUNT}} questions about CornerNet with short answers and a proof link on each: what a shop sees, how prices are checked, what is real, and what does not work yet.">
+  <meta name="color-scheme" content="light dark">
+  <script src="../theme.js"></script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/Jost.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../motion.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">{{QA_JSONLD}}</script>
+  <script type="module" src="../js/questions-page.js"></script>
+</head>
+<body class="qa-page">
+  <a class="skip" href="#answers">Skip to the answers</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--primary)"/><path d="M7 14h18l-2 10H9Z" fill="var(--accent)"/><path d="M11 14l3-6M21 14l-3-6" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17v4M16 17v4M20 17v4" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round"/></svg><span class="logo-text">CornerNet<small>Lakeview Layout</small></span></a>
+      <nav aria-label="Main" class="mono-nav">
+        <a href="../#how">How it works</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to the dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg></button>
+        <a href="../#list" class="nav-cta">Try the example list</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap qa-wrap">
+      <div class="qa-head">
+        <p class="micro">Questions</p>
+        <h1>Ask us anything hard</h1>
+        <p class="lead">Short answers, each with a proof you can open. Where the honest answer is "not yet", it says so.</p>
+        <form class="qa-search" id="qa-search-form" role="search" hidden>
+          <label for="qa-search">Search the questions</label>
+          <input id="qa-search" type="search" autocomplete="off" placeholder="price, voice, join…">
+          <p class="qa-count" id="qa-count" role="status"></p>
+        </form>
+        <nav aria-label="Groups of questions"><ul class="qa-groups">{{QA_GROUPS}}</ul></nav>
+      </div>
+      <div id="answers">
+        {{QA_PAGE}}
+      </div>
+      <p class="qa-foot">Your own assistant can ask these too. CornerNet shares one read, <code>answer_question</code>, with any site's agent. The same answers are in <a href="../questions.json">questions.json</a>. In the chat on the <a href="../#assistant">home page</a>, just type your question.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p class="footer-demo"><a href="../">CornerNet</a> · Built for the Open Agentic Web Challenge. Ravi Kirana Stores, Green Leaf Vegetables and Daily Bake &amp; Dairy are fictional shops with sample prices.</p>
+      <p><button type="button" class="motion-toggle" data-motion-toggle aria-pressed="false" hidden>Reduce motion</button></p>
+    </div>
+  </footer>
+</body>
+</html>

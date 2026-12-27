@@ -6,14 +6,16 @@
 //
 // The fixtures hold every model request of two runs with the Python model's answer to each
 // (tools/scripted-model-fixtures.mjs records them). The JavaScript model must give the same answer,
-// with four differences, each on purpose:
+// with five differences, each on purpose:
 //   1. its final answer ends with a line saying a script wrote it (ScriptedModel.NOTE);
 //   2. its substitution helper restates what the shops reported, where the Python one has a fixed
 //      sentence about coriander that is only right for the example list;
 //   3. it reads a shop's wrapped answer as JSON, so a dash in a slot label stays a dash (the Python
 //      one leaves it as the six characters \u2013);
 //   4. anything that is not a list or a request for quotes gets one fixed reply and no tool call,
-//      where the Python one would go on and quote the list on the page.
+//      where the Python one would go on and quote the list on the page;
+//   5. a question about CornerNet itself is looked up with answer_question and gets the published answer
+//      (tested in answers.test.mjs); the Python one has no such step.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";

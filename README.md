@@ -28,7 +28,8 @@ The live site is **https://cornernet.pages.dev**. It needs no AI key:
 
 With no key, CornerNet's scripted test model stands in for the AI model: a script, not an AI
 (`basket/scripted-model.js`). It runs the same agent network, with the same approval cards and the
-same price re-checks, and it can do one thing: work through a shopping list. The page says a script
+same price re-checks. It can do two things: work through a shopping list, and pass on CornerNet's
+published answer to a question about CornerNet. The page says a script
 is answering on the status line, in the chat, on the best basket and on the data receipt. It runs
 inside your browser (a service worker answers the address the manifest names,
 `/scripted-model/v1`), so nothing goes to any AI provider.

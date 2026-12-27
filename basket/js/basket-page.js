@@ -9,6 +9,7 @@ import { VoiceInput } from "./voice-input.js";
 import { ITEM_BY_CODE, UNIT_LABEL } from "./item-vocabulary.js";
 import { DemoClock } from "./demo-clock.js";
 import { Motion } from "./motion.js";
+import { inlineAnswer } from "./inline-answer.js";
 import { illustrationFor, EMPTY_BAG, SHUTTER } from "./illustrations.js";
 
 const ICON_CHECK = `<svg class="ask-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
@@ -496,6 +497,7 @@ export class BasketPage {
         if (entry.notSent.length) {
           block.append(el("p", "share-warn", `Too long for one request: ${entry.notSent.join(", ")} not sent. Shorten the list or ask again.`));
         }
+        if (count) block.append(inlineAnswer("why-only-this", { key: `why-${entry.shop || entry.name}`, values: { shop: entry.name, n: count, total: this.items.length, these: count === 1 ? "that one" : `those ${count}` } }));
         return block;
       }));
     }
@@ -505,6 +507,22 @@ export class BasketPage {
     byId("keep-list").replaceChildren(...sharing.keptFromShops.map((line) => el("li", null, line)));
     const provider = byId("share-provider");
     if (provider) provider.textContent = this.scriptedModel ? BasketPage.SCRIPTED_PROVIDER : sharing.aiProvider;
+  }
+
+  /**
+   * The total as steps a visitor can add up: each shop's items, delivery, packing and top-up, then the shops
+   * together. Every amount is the one the split itself used (BasketRules.subBasket).
+   */
+  static sumSteps(best) {
+    const steps = el("ul", "why-sum");
+    for (const sub of best.baskets) {
+      const parts = [`items ${sub.items}`, sub.feePaise ? `delivery ${sub.fee}` : "delivery free"];
+      if (sub.packingPaise) parts.push(`packing ${sub.packing}`);
+      if (sub.topUpPaise) parts.push(`still to add ${sub.topUp}`);
+      steps.append(el("li", null, `${sub.shopName}: ${parts.join(" + ")} = ${sub.total}`));
+    }
+    if (best.baskets.length > 1) steps.append(el("li", "why-sum-all", `${best.baskets.map((sub) => sub.total).join(" + ")} = ${rupees(best.totalPaise)}`));
+    return steps;
   }
 
   /** A shop's item count. While items are on their way it shows those that have landed; a screen reader gets the count. */
@@ -783,7 +801,8 @@ export class BasketPage {
       badges.append(save);
     }
     // A run on the scripted test model says so on the answer itself (a replayed run carries its own label).
-    if (this.scriptedModel && document.documentElement.dataset.replay !== "on") badges.append(el("span", "pill pill-neutral pill-scripted", BasketPage.SCRIPTED_LABEL));
+    const scriptedRun = this.scriptedModel && document.documentElement.dataset.replay !== "on";
+    if (scriptedRun) badges.append(el("span", "pill pill-neutral pill-scripted", BasketPage.SCRIPTED_LABEL));
     if (c.feesAvoidedPaise) badges.append(el("span", "pill pill-success", `${c.feesAvoided} in fees avoided`));
     if (best.substitutions.length) badges.append(el("span", "pill pill-info", best.substitutions.join("; ")));
     if (!best.meetsNeedBy && this.settings.needBy) badges.append(el("span", "pill pill-danger", `Misses your ${clock12(this.settings.needBy)}`));
@@ -825,7 +844,9 @@ export class BasketPage {
       line.dataset.shop = gone.shop.id;
       return line;
     });
-    winner.replaceChildren(head, why, ...without, this.renderTimeline(best), facts);
+    const folds = [inlineAnswer("worked-out", { body: [BasketPage.sumSteps(best)] })];
+    if (scriptedRun) folds.push(inlineAnswer("real-key"));
+    winner.replaceChildren(head, why, ...without, this.renderTimeline(best), facts, ...folds);
     if (stale) winner.append(el("p", "offer-warn", "The list or settings changed since these quotes. Ask the assistant to quote again."));
     if (outOfArea) winner.append(el("p", "offer-warn", outOfArea));
     else if (!best.meetsNeedBy && this.settings.needBy && BasketRules.hasPassed(this.settings.needBy)) winner.append(el("p", "offer-warn", `Your ${clock12(this.settings.needBy)} has already passed: the clock here says ${DemoClock.label()}. Each shop's card shows the earliest slot it can do.`));
@@ -1204,7 +1225,7 @@ export class BasketPage {
       BasketPage.onListChange();
     });
     // "See a run" in the hero: the published recording when there is one, else the short test clip.
-    byId("hero-watch")?.addEventListener("click", () => {
+    const watch = () => {
       const offer = byId("replay-offer");
       const real = offer && !offer.hidden ? byId("replay-start") : null;
       const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1218,7 +1239,8 @@ export class BasketPage {
       clip.open = true;
       clip.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
       clip.querySelector("summary")?.focus({ preventScroll: true });
-    });
+    };
+    for (const button of [byId("hero-watch"), byId("hood-watch")]) button?.addEventListener("click", watch);
     for (const id of ["list-example", "hero-example", "nav-example"]) {
       byId(id)?.addEventListener("click", (event) => { event.preventDefault?.(); BasketPage.onExample(); });
     }
