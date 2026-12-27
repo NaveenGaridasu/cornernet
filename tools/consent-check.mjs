@@ -24,7 +24,7 @@ const check = (ok, text) => { console.log(`${ok ? "ok  " : "FAIL"} ${text}`); if
 const browser = await ENGINE.launch();
 
 /** A fresh visitor on the example list, with the first card waiting. */
-async function start() {
+async function start({ ask: asks = true } = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const sent = [];
   context.on("request", (request) => { try { sent.push(new URL(request.url()).origin); } catch { /* not a URL */ } });
@@ -36,8 +36,10 @@ async function start() {
   await page.click("#list-example");
   await page.fill("#list-pin", "560034");
   await page.dispatchEvent("#list-pin", "change");
-  await ask(page);
-  await page.locator(".ns-consent").first().waitFor({ timeout: 30000 });
+  if (asks) {
+    await ask(page);
+    await page.locator(".ns-consent").first().waitFor({ timeout: 30000 });
+  }
   return { context, page, sent, origins, sentTo: (index) => sent.filter((origin) => origin === origins[index]).length };
 }
 
@@ -87,6 +89,49 @@ for (const gap of [120, 300, 500]) {
   await turnOver(page);
   const total = (await page.textContent("#board-winner .winner-total")).trim();
   check(total === "₹748", `double-click ${gap} ms apart: the run still ends at ₹748 (${total})`);
+  await run.context.close();
+}
+
+// 1b. The same with a stalled page: the second press lands while the page is busy for a second, and is handled late.
+{
+  const run = await start();
+  const { page } = run;
+  await page.waitForTimeout(900);
+  await page.evaluate(() => {
+    new MutationObserver((_, me) => {
+      if (document.querySelectorAll(".ns-consent").length < 2) return;
+      me.disconnect();
+      setTimeout(() => { const from = performance.now(); while (performance.now() - from < 1000); }, 0);
+    }).observe(document.querySelector("#ns-msgs"), { childList: true, subtree: true });
+  });
+  const box = await page.locator(".ns-consent").first().locator('button[data-d="allow"]').boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(300);
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(2500);
+  const lines = await allowedLines(page);
+  check(lines === 1 && run.sentTo(1) === 0, `double-click on a page stalled for a second: one shop allowed, not two (${lines} "Sent", ${run.sentTo(1)} requests to the second shop)`);
+  await run.context.close();
+}
+
+// 1c. A double-click on "Ask the shops" does not answer the first card.
+{
+  const run = await start({ ask: false });
+  const { page } = run;
+  const held = await page.evaluate(() => new Promise((done) => {
+    const from = performance.now();
+    new MutationObserver((_, me) => {
+      const allow = document.querySelector('.ns-consent button[data-d="allow"]');
+      if (!allow) return;
+      me.disconnect();
+      setTimeout(() => done({ after: Math.round(performance.now() - from), held: allow.disabled }), 0);
+    }).observe(document.querySelector("#ns-msgs"), { childList: true, subtree: true });
+    document.querySelector("#list-ask").click();
+  }));
+  check(held.held || held.after >= GUARD_MS, `"Ask the shops": a first card that comes up at once does not take a click yet (${JSON.stringify(held)})`);
+  await page.locator(".ns-consent").first().locator('button[data-d="allow"]').click({ timeout: 10000 });
+  check((await allowedLines(page)) === 1, "and then takes one as usual");
   await run.context.close();
 }
 

@@ -220,6 +220,8 @@ export class AssistantMount {
     // A run is already on: its card is waiting in the chat, and nothing is sent twice.
     if (document.querySelector("#agent-app .ns-inputbar")?.dataset.turnActive === "true") return;
     input.value = AssistantMount.ASK;
+    // The page has just moved under the pointer: a double-click on this button must not answer the first card.
+    AssistantMount.settle();
     send.click();
   }
 
@@ -336,7 +338,7 @@ export class AssistantMount {
       openSheet(card);
     }
     const decision = await answer;
-    AssistantMount.lastConsentClick = performance.now();
+    AssistantMount.settle();
     closeSheet();
     // The data receipt records every shop contact and the visitor's answer.
     BasketPage.page.logContact({ shop: info.peerLabel, host: info.peerOrigin, what: "asked its assistant", request: info.requestText, decision: decision === "decline" ? "declined" : "allowed" });
@@ -348,11 +350,33 @@ export class AssistantMount {
     return decision === "decline" ? "decline" : "allow";
   }
 
-  /** When the last consent card was answered, on the page's clock. */
-  static lastConsentClick = -Infinity;
-
   /** A second click this soon after an answer belongs to the card before, not to this one. */
   static DOUBLE_CLICK_MS = 600;
+
+  /** How much of DOUBLE_CLICK_MS is still to run, and the buttons waiting for it. */
+  static settleLeft = 0;
+  static settleTimer = null;
+  static heldButtons = [];
+
+  /**
+   * Start the wait again: called on every answer. Only time the page was awake for counts, at most
+   * 100 ms a tick. When a busy phone stalls the page, clicks made in the stall are handled late, and
+   * a plain timer would already have switched the next card's buttons on for them.
+   */
+  static settle() {
+    AssistantMount.settleLeft = AssistantMount.DOUBLE_CLICK_MS;
+    if (AssistantMount.settleTimer) return;
+    let last = performance.now();
+    AssistantMount.settleTimer = setInterval(() => {
+      const now = performance.now();
+      AssistantMount.settleLeft -= Math.min(now - last, 100);
+      last = now;
+      if (AssistantMount.settleLeft > 0) return;
+      clearInterval(AssistantMount.settleTimer);
+      AssistantMount.settleTimer = null;
+      for (const button of AssistantMount.heldButtons.splice(0)) button.disabled = false;
+    }, 50);
+  }
 
   /**
    * Why a request to a partner must not go out, or null when it may be shown on a card.
@@ -389,11 +413,11 @@ export class AssistantMount {
   static oneAnswerPerCard(card) {
     card.querySelector('button[data-d="always"]')?.remove();
     card.addEventListener("click", AssistantMount.dropStrayClick, true);
-    const wait = AssistantMount.DOUBLE_CLICK_MS - (performance.now() - AssistantMount.lastConsentClick);
-    if (wait <= 0) return;
-    const buttons = [...card.querySelectorAll("button[data-d]")];
-    for (const button of buttons) button.disabled = true;
-    setTimeout(() => { for (const button of buttons) button.disabled = false; }, wait);
+    if (AssistantMount.settleLeft <= 0) return;
+    for (const button of card.querySelectorAll("button[data-d]")) {
+      button.disabled = true;
+      AssistantMount.heldButtons.push(button);
+    }
   }
 
   /** The second click of a double-click never answers a card, whichever card it lands on. */
