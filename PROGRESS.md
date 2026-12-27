@@ -1091,7 +1091,7 @@ Checks on the local build (Dec 27):
 
 - `tools/scroll-check.mjs --env local --judge` (one screen every 400 ms, four sites, two sizes, 72 stops): **0 blank blocks (31 before); 1 step with an entrance still playing (13 before; it is the price tag's swing).**
 - `tools/scroll-check.mjs --env local` (steps, flings and jumps, 264 stops on four sites): nothing blank.
-- The test now counts one thing apart: at the landing, before any scroll, the hero's story is still being told on a desktop (4 parts yet to come at 1.9 s). It prints as "story", not as a blank block. After any scroll the same parts would fail like anything else. **This is a decision for the owner:** keep the story at the landing (as now), or show the finished picture and play the story only on "Play again".
+- The test now counts one thing apart: at the landing, before any scroll, the hero's story is still being told on a desktop (4 parts yet to come at 1.9 s). It prints as "story", not as a blank block. After any scroll the same parts would fail like anything else. **This is a decision for the owner:** keep the story at the landing (as now), or show the finished picture and play the story only on "Play again". Decided Dec 27: keep it.
 - `motion-check` (light and dark), `craft-check`, `shop-motion-check`: pass, after their rules were rewritten from "a block waits until 40%" to "no block and no part waits; the soft step is 200 ms with no delay and never see-through". `motion-check` still forbids reading the scroll position; the story ends on the wheel event, not on the page's position.
 - `npm test` 164 pass. No-key flow passes in Chromium, Firefox and WebKit. `site-check --env local --conformance` 55 of 55 (Stage 1 PASS × 4). `axe-check` 26 scans. `type-check`, `voice-check`, `replay-check`, `consent-check`, `app-motion-check`, `perf-check`: pass.
 - `story-check`: passes on a quiet run (longest task 9.2 ms desktop, 13.0 ms phone at 4x slowed CPU; no late frames in any run). It failed on other runs today, and so did the same check against the live site, while an emulator from another session was busy on this Mac. The check now starts the first telling itself on a phone, so every size is measured on a second telling as before.
@@ -1114,7 +1114,9 @@ Not done: `motion-check` against the live site did not finish inside 10 minutes 
 
 The two live checks left over from the deploy are done: `motion-check` against the live site passes (52 checks; the earlier run that hung was on a busy Mac), and PageSpeed for CornerNet is 100 / 100 / 100 / 100 on mobile (FCP 1.1 s, LCP 1.1 s, TBT 0 ms, CLS 0) and on desktop (FCP 0.3 s, LCP 0.3 s, TBT 0 ms, CLS 0). The shops' PageSpeed was not rerun.
 
-Still open: the hero story at the desktop landing (keep, or only on "Play again"); a real phone and real Safari.
+**Owner's decision, Dec 27 ("Keep it"):** the hero's story keeps playing when the desktop page opens. The fast-scroll test goes on counting it apart at the landing; after any scroll its parts must be in place like everything else.
+
+Still open: a real phone and real Safari.
 
 ## Next
 
