@@ -1118,7 +1118,7 @@ The two live checks left over from the deploy are done: `motion-check` against t
 
 Still open: a real phone and real Safari.
 
-## Judge QA, step C: the flow (Dec 27; merged into main and live on all four sites Dec 27, not pushed)
+## Judge QA, step C: the flow (Dec 27; merged into main, live on all four sites and pushed Dec 27)
 
 Owner said "Start step C" on Dec 27.
 
@@ -1156,7 +1156,7 @@ On live: the judges' script passes on all four sites (28 PASS, no WARN or FAIL);
 
 **Fault found on live, there since step A:** two presses on Allow 300 ms apart can approve two shops when the page stalls for about a second in between. `consent-check` passed in Chromium, failed in WebKit on a busy Mac; a test that stalls the page on purpose gives two shops in WebKit and Firefox every time tried. The step A and B consent results were true on a quiet page only.
 
-**Fixed, merged and live Dec 27** (owner: "Deploy the fix"; CornerNet only, one file, `site.js`). The next card's buttons stay off until the page has been awake for 600 ms after an answer; time in a stall does not count. "Ask the shops" starts the same wait. On live, with the page stalled on purpose: one shop allowed in Chromium, Firefox and WebKit. `consent-check` 24 of 24 in all three, `flow-check` and the no-key flow in all three, the judges' script, `site-check --conformance` 55 of 55, `axe-check` and `replay-check` pass. Not pushed.
+**Fixed, merged and live Dec 27** (owner: "Deploy the fix"; CornerNet only, one file, `site.js`). The next card's buttons stay off until the page has been awake for 600 ms after an answer; time in a stall does not count. "Ask the shops" starts the same wait. On live, with the page stalled on purpose: one shop allowed in Chromium, Firefox and WebKit. `consent-check` 24 of 24 in all three, `flow-check` and the no-key flow in all three, the judges' script, `site-check --conformance` 55 of 55, `axe-check` and `replay-check` pass. Pushed Dec 27 (710dc42); the GitHub site check on it passed, 55 of 55.
 
 ## Next
 
