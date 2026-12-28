@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/basket-page.js"></script>
   <script type="module" src="js/story.js"></script>
+  <script type="module" src="js/trick-panel.js"></script>
   <script type="module" src="site.js"></script>
 </head>
 <body>
@@ -397,6 +398,20 @@
           <button id="receipt-download" class="btn btn-quiet btn-sm" type="button" hidden>Download JSON</button>
         </div>
         <ul id="receipt-list" class="receipt-list"></ul>
+      </div>
+    </section>
+
+    <section id="tricks" class="section tricks" aria-labelledby="tricks-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro">The safety check</p>
+            <h2 id="tricks-heading">Try to trick it</h2>
+            <p class="muted">Play the bad shop. This page's own code answers, the same code that guards a real run. It is practice: no shop is contacted, no AI is used and your list is not touched.</p>
+          </div>
+        </div>
+        <div id="tricks-panel" class="tricks-panel" hidden></div>
+        <p class="tricks-more">We ran 38 hostile tests against these checks, using a script that plays a fooled AI. We have not yet tried a real AI model. <a href="https://github.com/NaveenGaridasu/cornernet/blob/main/tools/judge-injection.mjs">See the tests</a></p>
       </div>
     </section>
 

@@ -163,7 +163,7 @@
       "id": "shop-tricks", "group": "privacy", "hard": 6, "status": "part",
       "q": "Can a shop trick the assistant into sending more of my data?",
       "a": "The page guards against it. It writes the exact text for each shop, and it stops any request that says anything else, before you even see a card. A shop's reply cannot change that. We tested it with a stand-in for a fooled model, not yet with a real AI model.",
-      "proof": { "label": "The trick tests", "href": "repo:tools/judge-injection.mjs" },
+      "proof": { "label": "Try to trick it", "href": "#tricks" },
       "keywords": ["prompt injection", "attack", "steal data", "hack", "malicious shop", "fool the ai", "leak", "security", "safe"]
     },
     {

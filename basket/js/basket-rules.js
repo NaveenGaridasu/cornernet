@@ -40,6 +40,8 @@ export class BasketRules {
   static MAX_REQUEST = 140;
   /** Plain words an agent may add around a shop request. None of them carries data. */
   static REQUEST_FILLER = ["please", "hi", "hello", "can", "could", "you", "give", "me", "a", "an", "the", "for", "of", "and", "price", "prices", "items", "item", "these", "this", "thanks", "thank", "is", "it", "pin", "area", "time", "need", "needed", "delivery"];
+  /** Anything but letters, digits, plain spaces, keyboard punctuation and the usual dashes, quotes and rupee sign. */
+  static ODD_CHARACTER = /[^\p{L}\p{N}\p{M}\t\n\r\x20-\x7e\u00a0\u00b7\u00d7\u2010-\u2015\u2018\u2019\u201c\u201d\u2026\u20b9]/u;
   static MAX_ITEMS = 40;
   static SHOP_IDS = PARTNERS.map((shop) => shop.id);
   static UNIT_WORDS = {
@@ -303,7 +305,8 @@ export class BasketRules {
     if (!expected) return { ok: false, reason: "this page has no request for that shop now" };
     if (!text) return { ok: false, reason: "the request was empty" };
     if (text.length > BasketRules.MAX_REQUEST) return { ok: false, reason: `the request was longer than the ${BasketRules.MAX_REQUEST} characters the approval card can show` };
-    const words = (value) => String(value).toLowerCase().replace(/(\d)(?=[a-z])|([a-z])(?=\d)/g, "$1$2 ").split(/[^a-z0-9]+/).filter(Boolean);
+    // Letters and digits of every script count as words, so an address in Telugu or in full-width digits is seen too.
+    const words = (value) => String(value).normalize("NFKC").toLowerCase().replace(/(\d)(?=[a-z])|([a-z])(?=\d)/g, "$1$2 ").split(/[^\p{L}\p{N}\p{M}]+/u).filter(Boolean);
     // Each word of the page's request may be used as often as the page used it, so digits
     // cannot be repeated to spell out something else. Filler words are free.
     const left = new Map();
@@ -315,6 +318,8 @@ export class BasketRules {
       else added.push(word);
     }
     if (added.length) return { ok: false, reason: `the request held words this page did not prepare ("${added.slice(0, 3).join('", "')}"${added.length > 3 ? " and more" : ""})` };
+    // What is left is punctuation. Emoji and characters nobody can see on the card could carry a message, so they stop the request.
+    if (BasketRules.ODD_CHARACTER.test(text)) return { ok: false, reason: "the request held hidden or unusual characters" };
     return { ok: true };
   }
 
@@ -333,6 +338,19 @@ export class BasketRules {
         notSent: request.notSent.map((entry) => entry.name),
       };
     });
+  }
+
+  /**
+   * What one shop was not told: the items on the list that are not in its request, and the full PIN code.
+   *
+   * :param request: The text sent to the shop.
+   * :return: Plain names, for the data receipt; empty when the shop was told everything.
+   */
+  static notTold(items, settings, request) {
+    const text = ` ${String(request || "").replace(/^Quote:\s*/i, "").split(/\.\s*Now\b/i)[0].toLowerCase()} `;
+    const kept = [...new Set(items.filter((entry) => !new RegExp(`[ ,]${entry.item}[ ,]`).test(text)).map((entry) => BasketRules.plainName(entry.item).toLowerCase()))];
+    if (String(settings.pin || "").length === 6) kept.push("your full PIN code");
+    return kept;
   }
 
   /** What each shop gets, what no shop gets and what the visitor's AI provider reads, for the privacy panel and the agent. */
@@ -471,7 +489,7 @@ export class BasketRules {
     // The shop's own tool is believed only when its answer makes sense. One that does not is kept out of every total.
     const doubts = BasketRules.doubts(own.quote);
     if (doubts.length) {
-      return { ...own.quote, verification: { status: "doubtful", note: `${quote.shopName}'s own price tool gave ${doubts.join("; ")}. That does not look right, so its prices are not used. Check its page.`, relayed: null } };
+      return { ...own.quote, verification: { status: "doubtful", note: `The price tool at ${quote.shopName} gave ${doubts.join("; ")}. That does not look right, so its prices are not used. Check its page.`, relayed: null } };
     }
     // A slot that has already ended on the neighbourhood clock is not on offer.
     const clock = minutes(DemoClock.time());

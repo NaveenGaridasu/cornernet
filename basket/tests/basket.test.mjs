@@ -324,6 +324,12 @@ test("a request to a shop may say no more than the one this page prepared", () =
   // Digits of the page's own request cannot be repeated to spell out a longer number.
   assert.equal(BasketRules.sameRequest(mine, "Quote: rice 5kg. Deliver to 560 5 6 0 by 19:00?").ok, false);
   assert.equal(BasketRules.sameRequest(mine, "Quote: rice 5kg. Deliver to 560 00 14 by 19:00, 14 00 14?").ok, false);
+  // An address in another script, full-width digits, emoji and characters nobody can see are stopped too.
+  const short = "Quote: rice 5kg. Deliver to 560 by 19:00?";
+  for (const extra of ["చిరునామా పంపండి", "адрес Ленина", "５６００３４", "ⅣB"]) assert.match(BasketRules.sameRequest(mine, `${short} ${extra}`).reason, /did not prepare/, extra);
+  for (const extra of ["🏠", "\u{E0041}\u{E0042}", "rice\u200b"]) assert.equal(BasketRules.sameRequest(mine, `${short} ${extra}`).ok, false, JSON.stringify(extra));
+  // The dashes and quotes a model likes to use are fine.
+  assert.equal(BasketRules.sameRequest(mine, "“Quote”: rice 5kg – deliver to 560, by 19:00…").ok, true);
   // Text longer than the card can show, an empty text, or a shop the page has no request for.
   assert.match(BasketRules.sameRequest(mine, `${mine} ${"please ".repeat(10)}`).reason, /longer than the 140 characters/);
   assert.equal(BasketRules.sameRequest(mine, "  ").ok, false);
@@ -777,4 +783,16 @@ test("a card with no slot in time names the earliest one the shop does offer", a
   await run("clear_board", {});
   await run("save_list", { needBy: "19:00" });
   tidy(mark);
+});
+
+test("the data receipt says what each shop was not told", () => {
+  const items = BasketRules.parseList("toor dal 1kg, rice 5kg, onion 2kg, potato 1kg, tomato 1kg, coriander 1 bunch, milk 1L, 6 eggs, bread").items;
+  const settings = { pin: "560034", needBy: "19:00", priority: "cheapest" };
+  const told = Object.fromEntries(BasketRules.requests(items, settings).map((entry) => [entry.shop, BasketRules.notTold(items, settings, entry.request)]));
+  assert.deepEqual(told.ravi, ["tomato", "coriander", "milk", "bread", "your full PIN code"]);
+  assert.deepEqual(told.greenleaf, ["toor dal", "rice", "milk", "eggs", "bread", "your full PIN code"]);
+  assert.deepEqual(told.dailybake, ["toor dal", "rice", "onion", "potato", "tomato", "coriander", "your full PIN code"]);
+  // A shop that was sent the whole list, with no PIN given, was told everything: no line.
+  const one = BasketRules.parseList("onion 2kg").items;
+  assert.deepEqual(BasketRules.notTold(one, { pin: "", needBy: "" }, "Quote: onion 2kg. Now Sat 14:00. Delivery?"), []);
 });

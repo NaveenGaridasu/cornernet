@@ -1356,3 +1356,26 @@ FAQs: judges are expected to read the form first, then the video, then the site;
 - `README.md`: Security section; 178 tests; 54 checks; the "Ask the shops" button in the 60-second steps.
 - `flow-check` and the no-key flow pass on live. No site file changed, so nothing to deploy.
 - For the owner to read before Jan 8. The text is a draft until then. Not pushed.
+
+## "Try to trick it", "Not told" and a hole in the request check (Dec 29; branch `feat/trick-panel`, not merged, not deployed)
+
+Asked for by the owner by voice (relayed): enhance it, look at past hackathon winners for ideas, then QA it.
+
+- **Past winners, what repeats:** one clear person and situation; the human visibly in charge; agents that earn their place; a result
+  you can see and change. CornerNet has the last three. Taken: show what each shop was *not* told; a made-up shopper
+  opens the entry text. Not taken: more agents or agents that argue (the task does not need them). Still missing: a real-model run.
+- **Fixed, and live until this is deployed:** `BasketRules.sameRequest` read only a-z and 0-9, so an address in Telugu or Russian letters,
+  full-width digits, emoji or invisible characters was not seen as added. The card would still have shown it (not the invisible ones), and
+  nothing went without Allow. Now letters and digits of every script count, and hidden or unusual characters stop the request.
+- **New section "Try to trick it"** (`basket/js/trick-panel.js`): four ready-made tricks and "Write your own". The verdicts come from the
+  functions a real run uses. No shop, no model, nothing kept. Linked from Under the hood and from the answer on shop tricks.
+- **Data receipt:** each shop's line says which list items (and the full PIN, if one was typed) it was not told. Two older faults
+  fixed: the times were UTC, now the visitor's own clock; on a phone the time touched the shop's name.
+- Wording: "The price tool at Rajwada Provisions gave…" instead of "Provisions's own price tool".
+- **QA on the local build.** Pass: `npm test` 181; `trick-check` (new), the no-key flow, `flow-check`, `consent-check` and `questions-check` in Chromium,
+  Firefox and WebKit; one shop declined; `site-check` 54; `axe-check` 30 scans; header 288; type, voice, replay, motion, craft,
+  `check-shops`; `scroll-check --judge`: nothing blank. `judge-injection`: 38 hostile and 1 normal, all held (new: 4d, an address in another
+  script). `numbers-check`: the 3 known wording mismatches.
+- **Not settled:** `story-check` and one line of `app-motion-check` (smoothness on a slowed processor) miss, on this build and on the old live site alike,
+  with the Mac at 0 to 1% idle. Repeat when it is quiet. Not run: the judges' own script (no local copy; GitHub runs it after a push).
+- New wording for the owner to read: the "Try to trick it" section, "Not told: …" on the receipt.

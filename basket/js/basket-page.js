@@ -350,7 +350,9 @@ export class BasketPage {
 
   /** Add a line to the data receipt: who was contacted, with what. */
   logContact(entry) {
-    this.contacts.push({ at: new Date().toISOString().slice(11, 19), ...entry });
+    // The time on the visitor's own clock. What was not told is worked out now, so a later change to the list does not change what this line says.
+    const notTold = entry.decision === "allowed" ? BasketRules.notTold(this.items, this.settings, entry.request) : [];
+    this.contacts.push({ at: new Date().toTimeString().slice(0, 8), ...entry, ...(notTold.length ? { notTold } : {}) });
     this.renderReceipt();
     // A consent answer changes that shop's row on the board ("Asking…" or "Declined") at once.
     if (entry.decision) {
@@ -834,7 +836,7 @@ export class BasketPage {
         : gone.state === "refused"
           ? `${gone.shop.name} sent an answer this page could not use. This is the best basket without it.${left} Ask again to retry.`
         : gone.state === "doubtful"
-          ? `${gone.shop.name}'s own price tool gave a price that does not look right, so its prices are not used. This is the best basket without it.${left} Ask again to retry.`
+          ? `The price tool at ${gone.shop.name} gave a price that does not look right, so its prices are not used. This is the best basket without it.${left} Ask again to retry.`
         : gone.state === "unverified"
           ? `${gone.shop.name}'s prices could not be re-checked with its own price tool, so they are not used. This is the best basket without it.${left} Ask again to retry.`
           : gone.label === "Declined"
@@ -1039,6 +1041,7 @@ export class BasketPage {
         }
       }
       what.append(el("code", "receipt-request", entry.request || ""));
+      if (entry.notTold) what.append(el("span", "receipt-kept", `Not told: ${entry.notTold.join(", ")}.`));
       row.append(el("time", null, entry.at), shop ? avatar(shop) : el("span", "av", "·"), what);
       return row;
     }));

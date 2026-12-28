@@ -16,7 +16,7 @@ you is in "Left for you" at the end.
 - [x] Cover image: `shots/gallery/cover-1600x900.png`
 - [x] Video script and shot list (below)
 - [x] No-key run on the live site: works in Chromium, Firefox and WebKit (Dec 28)
-- [x] 37 hostile runs on the local build: all held (Dec 28, `node tools/judge-injection.mjs`)
+- [x] 38 hostile runs on the local build: all held (Dec 28, `node tools/judge-injection.mjs`)
 - [ ] Registered on Devpost with the account that will submit (press "Join hackathon" if it still shows)
 - [ ] One real run on the live site with your own key
 - [ ] Gallery images 03, 04, 05 and 07 retaken from that run (stand-ins are in `shots/gallery/stand-ins/`)
@@ -52,7 +52,11 @@ Paste from here to the line before "Built with". Devpost reads Markdown.
 
 ## Inspiration
 
-The corner shop is losing to the app. If AI agents only ever talk to a few giant platforms, small
+Picture Asha, doing the week's shopping on her lane (she is made up, like the shops here). Dal is
+cheapest at the kirana, tomatoes at the vegetable stall, bread at the bakery. Asking all three takes
+an evening, so she opens one app, pays its fees, and the lane loses a customer.
+
+If AI agents only ever talk to a few giant platforms, small
 shops disappear from the next web too. The shopper loses as well: one app can see the whole list and
 the home address, and the real cost hides in delivery fees, minimum orders and packing charges.
 
@@ -92,7 +96,8 @@ delivery check, a demo checkout, its own assistant, and a public agent network o
    orders, packing and a slot that meets your time. You choose cheapest, fastest or fewest shops.
 6. "Order at Rajwada Provisions" opens that shop with its part of the basket already in the cart.
    You type your address there, never on CornerNet.
-7. A data receipt lists exactly what each shop was sent. You can download it.
+7. A data receipt lists exactly what each shop was sent, and which items on your list it was not
+   told about. You can download it.
 
 In the example, buying from one kirana first and then filling the gaps costs ₹802 for 8 of the 9
 items (no shop has coriander). CornerNet buys the same 8 items for ₹736, which is ₹66 less, with
@@ -117,11 +122,15 @@ the model says as a claim, and plain code on the page makes the decisions.
 - **Shop text is only text.** HTML or scripts hidden in a product name are never run.
 - **A closed list of partners.** CornerNet can call only the three shops it names.
 
-I tested this with 37 hostile runs in a real browser: instructions hidden in the list, the chat, the
+I tested this with 38 hostile runs in a real browser: instructions hidden in the list, the chat, the
 shop's answer and a product name; a stand-in for a model that obeys them; invented, negative and huge
 prices; and broken or 3 MB files. In every run, no shop was contacted before its card was allowed, no
-extra data was sent, no hidden script ran, and no bad price reached the best basket. The first round
-found real holes, and I fixed them. The tests are public: `node tools/judge-injection.mjs`.
+extra data was sent, no hidden script ran, and no bad price reached the best basket. The tests also
+found real holes. One example: an address written in Telugu letters slipped past a check that only
+read English letters. I fixed them and kept the tests: `node tools/judge-injection.mjs`.
+
+**Try it yourself:** "Try to trick it" on the CornerNet page lets you play the bad shop. Pick a trick or
+write your own, and the page's real checks answer.
 
 One limit: these runs use a scripted model, including one that plays a fooled model. I have not yet run
 them against a real AI model.
@@ -159,7 +168,7 @@ What I don't know yet:
   maths are deterministic functions shared by the page, the action bridge and the tests.
 - **The shop kit.** One JSON file (brand, products, fees, PIN areas, slots) and three small edits
   become a complete agentic shop site.
-- **Tested.** 178 automated tests run the real runtime and page code. The whole flow across all four
+- **Tested.** 181 automated tests run the real runtime and page code. The whole flow across all four
   sites is tested in Chromium, Firefox and WebKit, including a declined shop (it receives zero
   requests) and a model that misreads a price (the page corrects it). A check of the live sites,
   which includes the challenge's own conformance script, runs every hour on GitHub.
@@ -189,7 +198,7 @@ What I don't know yet:
 - A shop is never asked about an item it does not sell, and you can check that yourself.
 - A declined shop gets zero requests. This is a test, not a promise.
 - The winner card explains why it won, what fees you avoided and what buying from one shop first would cost.
-- 37 hostile runs, and not one got past the approval card or put a bad price in the basket.
+- 38 hostile runs, and not one got past the approval card or put a bad price in the basket.
 
 ## What I learned
 
@@ -222,7 +231,7 @@ html, css, javascript, json, agentic-web, neuro-san, node.js, playwright, cloudf
 - **Keyless end-to-end test rig** (`tools/mock_llm.py`, `tools/e2e-mock.mjs`): a scripted
   OpenAI-compatible model that drives the real runtime across origins in a real browser, so the
   consent flow can be tested without a key.
-- **Hostile-input tests** (`tools/judge-injection.mjs`): 37 cases (injected instructions, a fooled
+- **Hostile-input tests** (`tools/judge-injection.mjs`): 38 cases (injected instructions, a fooled
   model, bad prices, broken files) that other basket or quote agents can copy and adapt.
 
 ### Otari (only if your live run used it)

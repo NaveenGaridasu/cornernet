@@ -94,7 +94,7 @@ export class QuestionsHtml {
         <ul class="hood-facts">
           ${factRows}
         </ul>
-        <p class="hero-actions hood-actions"><button class="btn btn-accent" type="button" id="hood-watch">Watch a test run</button><a class="link-arrow" href="${REPO}">View the code</a><a class="link-arrow" href="#assistant">See the agents</a></p>
+        <p class="hero-actions hood-actions"><button class="btn btn-accent" type="button" id="hood-watch">Watch a test run</button><a class="link-arrow" href="${REPO}">View the code</a><a class="link-arrow" href="#assistant">See the agents</a><a class="link-arrow" href="#tricks">Try to trick it</a></p>
       </div>
     </section>`;
   }

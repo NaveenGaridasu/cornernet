@@ -125,12 +125,15 @@ Everything a shop or the model says is treated as a claim; plain code on the pag
   ₹0 or over ₹10,000, a total that does not add up, or a slot that has passed is left out.
 - Text from shops is shown as text; markup in it never runs. CornerNet can call only its three named partners.
 
-`node tools/judge-injection.mjs` runs 37 hostile cases and one normal run in a real browser: injected
+`node tools/judge-injection.mjs` runs 38 hostile cases and one normal run in a real browser: injected
 instructions in the list, the chat, a shop's answer and a product name, a stand-in for a model that obeys
-them, bad prices, and broken or 3 MB files. On 28 Dec 2026 no case contacted a shop before its card was
+them, bad prices, and broken or 3 MB files. On 29 Dec 2026 no case contacted a shop before its card was
 allowed, sent extra data, ran a script or put a bad price in the best basket. These runs use the scripted model;
 they have not been run against a real AI model yet. The first round's findings are in
 [`qa/judge/02c-injection.md`](qa/judge/02c-injection.md).
+
+On the home page, **Try to trick it** (`basket/js/trick-panel.js`) lets a visitor play the bad shop against the same
+functions. It contacts no shop and uses no model; `node tools/trick-check.mjs` checks that.
 
 <a id="publish-your-shop"></a>
 
@@ -172,7 +175,7 @@ and close the tab. Each site uses its own host name, so a saved key is never sha
 npm test      # contrast check, then node --test for ravi, greenleaf, dailybake, cornernet and proposals/
 ```
 
-There are 178 tests. They use the real runtime and the real page code with no LLM calls. They cover:
+There are 181 tests. They use the real runtime and the real page code with no LLM calls. They cover:
 network validity and partner tools, manifest/action match, bridge reads-only with no cart or order,
 the cheapest pack and unit prices, stock, substitutes and refusals, delivery PINs and slots, cart
 and slot changes, the order dialog, declined, confirmed and stale orders, list parsing in many
