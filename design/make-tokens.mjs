@@ -16,7 +16,7 @@ export const PALETTES = {
     action: "#2A2119", onAction: "#FFF8EC",
     fontBody: '"Jost", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif', fontHeading: '"Jost", "Inter", "Futura", "Century Gothic", system-ui, sans-serif',
     fontMono: '"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace', radius: 16 },
-  ravi: { name: "Ravi Kirana Stores", mood: "Turmeric & terracotta", ink: "#2A1810", primary: "#9C3D24", accent: "#E0A52C", paper: "#FBF5EC", muted: "#6B5446",
+  ravi: { name: "Rajwada Provisions", mood: "Turmeric & terracotta", ink: "#2A1810", primary: "#9C3D24", accent: "#E0A52C", paper: "#FBF5EC", muted: "#6B5446",
     fontBody: '"Inter", "Inter Variable", system-ui, sans-serif', fontHeading: '"Fraunces", "Iowan Old Style", "Palatino", Georgia, serif', radius: 8 },
   greenleaf: { name: "Green Leaf Vegetables", mood: "Morning garden", ink: "#13261A", primary: "#2C6236", accent: "#B5D35A", paper: "#F3F7EE", muted: "#4F6354",
     fontBody: '"Nunito", "Manrope", ui-rounded, "Inter", system-ui, sans-serif', fontHeading: '"Nunito", "Manrope", ui-rounded, "Inter", system-ui, sans-serif', radius: 16 },

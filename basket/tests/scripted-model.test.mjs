@@ -90,7 +90,7 @@ test("no figure is invented: every rupee amount in the final answer is in a tool
 });
 
 test("the substitution helper only restates what the shops reported", () => {
-  const request = "Items: Toor dal, Onion, Coriander. Substitutions: Mint for coriander. Ravi Kirana Stores: nothing missing. Green Leaf Vegetables: Coriander: out today, substitute Mint ₹12.50. Daily Bake & Dairy: nothing missing.";
+  const request = "Items: Toor dal, Onion, Coriander. Substitutions: Mint for coriander. Rajwada Provisions: nothing missing. Green Leaf Vegetables: Coriander: out today, substitute Mint ₹12.50. Daily Bake & Dairy: nothing missing.";
   const [note, toolCalls] = Model.helper(request);
   assert.deepEqual(toolCalls, []);
   assert.equal(note, "Green Leaf Vegetables: Coriander: out today, substitute Mint ₹12.50. In this basket: Mint for coriander.");

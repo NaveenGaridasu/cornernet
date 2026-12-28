@@ -330,14 +330,14 @@
     {
       "id": "two-amounts", "group": "sums", "status": "yes",
       "q": "Why does a shop show two different amounts?",
-      "a": "The first is the shop's quote for everything it was asked about. The second is what you buy there in the best split. Ravi's quoted ₹616 for 5 items, but you buy 3 there (₹476). Green Leaf's ₹128 becomes ₹140 with the mint. Daily Bake quoted eggs too, but you buy only milk and bread there: ₹112, plus ₹15 delivery and ₹5 packing, is ₹132.",
+      "a": "The first is the shop's quote for everything it was asked about. The second is what you buy there in the best split. Rajwada quoted ₹616 for 5 items, but you buy 3 there (₹476). Green Leaf's ₹128 becomes ₹140 with the mint. Daily Bake quoted eggs too, but you buy only milk and bread there: ₹112, plus ₹15 delivery and ₹5 packing, is ₹132.",
       "proof": { "label": "Best basket", "href": "#board" },
       "keywords": ["616", "476", "128", "140", "132", "112", "different prices", "different totals", "quote differs"]
     },
     {
       "id": "fees-avoided", "group": "sums", "status": "yes",
       "q": "What is \"₹45 in fees avoided\"?",
-      "a": "Ravi's charges ₹25 delivery under ₹399, and Green Leaf charges ₹20 under ₹99. In the best split both orders are large enough for free delivery, so ₹25 + ₹20 = ₹45 is not charged.",
+      "a": "Rajwada charges ₹25 delivery under ₹399, and Green Leaf charges ₹20 under ₹99. In the best split both orders are large enough for free delivery, so ₹25 + ₹20 = ₹45 is not charged.",
       "proof": { "label": "The fee rules", "href": "repo:basket/js/basket-rules.js" },
       "keywords": ["45", "delivery fee", "free delivery", "hidden fees", "delivery charge", "fees"]
     },

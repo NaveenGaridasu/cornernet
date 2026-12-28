@@ -101,7 +101,7 @@ const parts = [
     await first.locator("summary").focus();
     await page.keyboard.press("Enter");
     const why = (await first.locator("p").innerText()).trim();
-    check(/^Ravi Kirana Stores sells 5 of the 9 items on your list, so it is asked only about those 5\. Full answer$/.test(why), `"Why only this?" opens from the keyboard (${why})`);
+    check(/^Rajwada Provisions sells 5 of the 9 items on your list, so it is asked only about those 5\. Full answer$/.test(why), `"Why only this?" opens from the keyboard (${why})`);
     // A question in the chat: the published answer, its proof, and no shop.
     const before = sent.filter((origin) => origin !== new URL(HOME).origin).length;
     await page.fill("#ns-input", "what does each shop see about me?");

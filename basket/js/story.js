@@ -92,8 +92,8 @@ function receiptLinks() {
   const note = byId("split-note");
   if (!grid || !note) return;
   const NOTES = {
-    staples: "Dal, rice and eggs cost ₹476 at Ravi's either way.",
-    veg: "Onion and potato: ₹140 at Ravi's, ₹94 at Green Leaf. That saves ₹46.",
+    staples: "Dal, rice and eggs cost ₹476 at Rajwada either way.",
+    veg: "Onion and potato: ₹140 at Rajwada, ₹94 at Green Leaf. That saves ₹46.",
     tomato: "Only Green Leaf has tomato. ₹34 either way.",
     dairy: "Only Daily Bake has milk and bread. ₹112 either way.",
     coriander: "No shop has coriander today. CornerNet found Green Leaf's mint for ₹12, on top of the same 8 items.",

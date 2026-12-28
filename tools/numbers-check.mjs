@@ -34,7 +34,7 @@ const originOf = (id) => String(typeof origins[id] === "string" ? origins[id] : 
 
 const SHOP_IDS = ["ravi", "greenleaf", "dailybake"];
 const SHOPS = Object.fromEntries(SHOP_IDS.map((id) => [id, JSON.parse(readFileSync(path.join(root, "shops", `${id}.config.json`), "utf8"))]));
-const SHORT = { ravi: "Ravi's", greenleaf: "Green Leaf", dailybake: "Daily Bake" };
+const SHORT = { ravi: "Rajwada", greenleaf: "Green Leaf", dailybake: "Daily Bake" };
 
 /** "₹1,234" or "₹32.50" from paise. */
 const rs = (paise) => {
@@ -322,7 +322,7 @@ for (const id of SHOP_IDS) {
   for (const p of d.products.filter((q) => /₹/.test(q.notes || ""))) {
     const units = new Set(d.products.filter((q) => q.item === p.item).map((q) => unitPriceText(q).replace(/( each|\/kg|\/L)$/, "")));
     const stated = figs(p.notes);
-    const other = /more than (Ravi's|Green Leaf|Daily Bake)/.exec(p.notes);
+    const other = /more than (?:at )?(Rajwada|Green Leaf|Daily Bake)/.exec(p.notes);
     if (other) {
       // A note that compares with another shop: same item, same pack, at that shop.
       const otherId = Object.keys(SHORT).find((k) => SHORT[k] === other[1]);
@@ -393,9 +393,9 @@ for (const id of SHOP_IDS) {
     const text = have.map((id) => `${SHORT[id]} ${rs(Math.round(unit(id, item)))}${unitSuffix(ITEM_BY_CODE[item].baseUnit)}`).join(", ");
     const cheapest = have.reduce((a, b) => (unit(b, item) < unit(a, item) ? b : a));
     const cat = ITEM_BY_CODE[item].category;
-    // Ravi's: "Cheapest staples. Stocks onions, potatoes and eggs too, pricier than the market."
-    if (have.includes("ravi") && ["onion", "potato", "eggs"].includes(item)) rows.push({ site: "Ravi Kirana Stores", where: `shop description says ${item} is "pricier than the market" at Ravi's`, shown: text, expected: "Ravi's is the dearer one", ok: cheapest !== "ravi", note: SHOPS.ravi.data.character });
-    else if (have.includes("ravi")) rows.push({ site: "Ravi Kirana Stores", where: `"Cheapest staples": ${item} (${cat}) against the other shops`, shown: text, expected: "Ravi's is the cheapest", ok: cheapest === "ravi", note: SHOPS.ravi.brand.tagline });
+    // Rajwada: "Cheapest staples. Stocks onions, potatoes and eggs too, pricier than the market."
+    if (have.includes("ravi") && ["onion", "potato", "eggs"].includes(item)) rows.push({ site: "Rajwada Provisions", where: `shop description says ${item} is "pricier than the market" at Rajwada`, shown: text, expected: "Rajwada is the dearer one", ok: cheapest !== "ravi", note: SHOPS.ravi.data.character });
+    else if (have.includes("ravi")) rows.push({ site: "Rajwada Provisions", where: `"Cheapest staples": ${item} (${cat}) against the other shops`, shown: text, expected: "Rajwada is the cheapest", ok: cheapest === "ravi", note: SHOPS.ravi.brand.tagline });
     if (have.includes("dailybake")) rows.push({ site: "Daily Bake & Dairy", where: `"Slightly pricier": ${item} against the other shops`, shown: text, expected: "Daily Bake is the dearer one", ok: cheapest !== "dailybake", note: SHOPS.dailybake.data.character });
   }
   for (const id of SHOP_IDS) for (const p of SHOPS[id].data.products.filter((q) => /At MRP/.test(q.notes || ""))) rows.push({ site: SHOPS[id].data.name, where: `note "At MRP" on ${p.code} ${p.name}`, shown: `price ${rs(p.price)}, MRP ${rs(p.mrp)}`, expected: "price equals MRP", ok: p.price === p.mrp, note: "" });
@@ -443,11 +443,11 @@ same(CN, "hero ticket, saving line wording", st.heroSave[0], `${rs(R.saving)} le
 same(CN, "hero ticket, coloured bar proportions", st.heroBar.join(" : "), order.map((id) => B[id].total / 100).join(" : "));
 check(CN, "The difference, heading", st.heading[0], [], st.heading[0]);
 check(CN, "The difference, lead line", st.lead[0], [], st.lead[0]);
-const oldWant = [[staples, "Ravi's: dal, rice, eggs"], [raviVeg, "Ravi's: onion, potato"], [dairy, "Daily Bake: milk, bread"], [glTomato, "Green Leaf: tomato"], [null, "coriander"], [usualFees, "delivery and packing, two shops"]];
+const oldWant = [[staples, "Rajwada: dal, rice, eggs"], [raviVeg, "Rajwada: onion, potato"], [dairy, "Daily Bake: milk, bread"], [glTomato, "Green Leaf: tomato"], [null, "coriander"], [usualFees, "delivery and packing, two shops"]];
 oldWant.forEach(([value, label], i) => (value === null ? same(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], "corianderno shop has it", "no figure on this row; the two cells read 'coriander' and 'no shop has it'") : check(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], [value], st.oldRows[i])));
 check(CN, "old-way receipt, total", st.oldTotal[0], [R.usual.total], st.oldTotal[0]);
 rows.push({ site: CN, where: "old-way receipt, rows add up to its total", shown: rs(staples + raviVeg + dairy + glTomato + usualFees), expected: rs(R.usual.total), ok: staples + raviVeg + dairy + glTomato + usualFees === R.usual.total, note: "sum of the recomputed rows" });
-const newWant = [[staples, "01 Ravi's"], [S.greenleaf.items, "02 Green Leaf: onion, tomato, potato"], [dairy, "03 Daily Bake"], [sameFees, "delivery and packing, Daily Bake only"], [R.same.total, "The same 8 items"], [mint, "plus mint"]];
+const newWant = [[staples, "01 Rajwada"], [S.greenleaf.items, "02 Green Leaf: onion, tomato, potato"], [dairy, "03 Daily Bake"], [sameFees, "delivery and packing, Daily Bake only"], [R.same.total, "The same 8 items"], [mint, "plus mint"]];
 newWant.forEach(([value, label], i) => check(CN, `CornerNet receipt, row ${i + 1} (${label})`, st.newRows[i], [value], st.newRows[i]));
 check(CN, "CornerNet receipt, You pay", st.newTotal[0], [R.best.total], st.newTotal[0]);
 check(CN, "CornerNet receipt, note", st.newNote[0], [sameFees], st.newNote[0]);
@@ -687,7 +687,7 @@ async function edgeRun(label, listText) {
   const parts = figs(sentence.replace(/total ₹[\d,]+.*/, "")).map((f) => Number(f.replace(/[₹,]/g, "")));
   rows.push({ site: CN, where: "example list: the written answer's figures for Daily Bake add up to the total it states", shown: `${parts.map((x) => `₹${x}`).join(" + ")} = ₹${parts.reduce((s, x) => s + x, 0)}`, expected: rs(B.dailybake.total), ok: parts.reduce((s, x) => s + x, 0) * 100 === B.dailybake.total, note: sentence.replace(/ Order: .*/, "") });
 }
-await edgeRun("list below Ravi's minimum order (toor dal 1kg, milk 1L)", "toor dal 1kg, milk 1L");
+await edgeRun("list below Rajwada minimum order (toor dal 1kg, milk 1L)", "toor dal 1kg, milk 1L");
 await edgeRun("list that asks for less than a pack (rice 1kg, toor dal 250g, 2 eggs, milk 250ml)", "rice 1kg, toor dal 250g, 2 eggs, milk 250ml");
 
 await browser.close();

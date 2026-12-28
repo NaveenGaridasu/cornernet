@@ -132,7 +132,7 @@ for (const width of [1440, 390]) {
     await shot(`${id}-delivery-yes`, "#delivery");
     await shot(`${id}-assistant-nokey`, "#assistant");
     await shot(`${id}-footer`, "footer");
-    // A small cart (under Ravi's minimum), then the hand-off cart from CornerNet.
+    // A small cart (under Rajwada minimum), then the hand-off cart from CornerNet.
     await page.goto(`${shop.url}/${shop.small}`);
     await page.reload();
     await page.waitForSelector("#demo-clock[data-mounted] b");

@@ -12,7 +12,7 @@ down when a judge opens it can fail before anyone scores it.
 | Site | Address | Cloudflare Pages project | Build folder |
 | --- | --- | --- | --- |
 | CornerNet | https://cornernet.pages.dev | `cornernet` | `sites/cornernet` |
-| Ravi Kirana Stores | https://ravi-kirana.pages.dev | `ravi-kirana` | `sites/ravi` |
+| Rajwada Provisions | https://ravi-kirana.pages.dev | `ravi-kirana` | `sites/ravi` |
 | Green Leaf Vegetables | https://green-leaf-veg.pages.dev | `green-leaf-veg` | `sites/greenleaf` |
 | Daily Bake & Dairy | https://daily-bake-dairy.pages.dev | `daily-bake-dairy` | `sites/dailybake` |
 

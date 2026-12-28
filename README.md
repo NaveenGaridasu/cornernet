@@ -9,7 +9,7 @@ It is four interconnected open agentic websites, built to the
 
 | Site | What it is | Network |
 | --- | --- | --- |
-| **Ravi Kirana Stores** | A fictional family-run kirana: cheapest staples, a bit slow | `ravi_kirana` (1 agent, 6 site actions, 3 shared reads) |
+| **Rajwada Provisions** | A fictional family-run kirana: cheapest staples, a bit slow | `ravi_kirana` (1 agent, 6 site actions, 3 shared reads) |
 | **Green Leaf Vegetables** | A fictional produce shop: today's prices, morning-first | `green_leaf_veg` (same kit) |
 | **Daily Bake & Dairy** | A fictional bakery and dairy: fast, slightly pricier | `daily_bake_dairy` (same kit) |
 | **CornerNet** | A neutral basket agent that asks each shop's own agent and works out the best split | `cornernet_basket` (2 agents, 4 site actions, 3 partner networks) |
@@ -85,13 +85,13 @@ shop has to know.
 6. **The page, not the model, works out the split:** item totals, delivery fees with free-delivery
    thresholds, minimum-order top-ups, packing, and a slot that meets your time, for every
    assignment of items to shops. The winner card says why ("₹66 cheaper on the same 8 items than
-   buying from Ravi Kirana Stores first, then filling the gaps (₹802 vs ₹736). Everything arrives
+   buying from Rajwada Provisions first, then filling the gaps (₹802 vs ₹736). Everything arrives
    by 7 pm."), with "fees you avoided" and a "How we compare" line: same 8 items, ₹802 vs ₹736,
    ₹66 less; the ₹12 mint for the missing coriander is extra, so you pay ₹748. A shop that does not answer is shown as
    "No answer" and the best basket is built without it. In the example, all three shops
    win part of the list and no shop is asked about anything it does not sell. An internal **substitution helper** agent explains
    out-of-stock items and substitutes in plain words, from the quotes only.
-7. Ordering happens on each shop's own site: "Order at Ravi Kirana Stores" opens the shop with that
+7. Ordering happens on each shop's own site: "Order at Rajwada Provisions" opens the shop with that
    sub-basket in its cart (`#cart=toor-dal:1kg,rice:5kg,...`, no personal data). The shop's own
    assistant and checkout take it from there; `place_order` is irreversible and asks first.
 
@@ -207,7 +207,7 @@ the short played-once sequences, and `basket/js/hero-story.js` tells the hero st
 
 Each site must be on its own origin, so the consent cards and cross-origin bridge are real.
 The demo is live at https://cornernet.pages.dev (shops: `ravi-kirana`, `green-leaf-veg` and
-`daily-bake-dairy` on `pages.dev`), on Cloudflare Pages by direct upload: one zip of each
+`daily-bake-dairy` on `pages.dev`; Rajwada Provisions keeps its first address, `ravi-kirana`), on Cloudflare Pages by direct upload: one zip of each
 `sites/<name>` folder. `_headers` works there too. On Netlify the steps are:
 
 1. Set your four site URLs in `deploy.config.json` → `prod`.

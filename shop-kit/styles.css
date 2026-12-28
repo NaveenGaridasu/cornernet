@@ -130,7 +130,7 @@
 }
 @media (max-width: 420px) { .product-grid { grid-template-columns: 1fr; } }
 
-/* Minimum-order top-up (Ravi's): the gap and two or three items that fill it */
+/* Minimum-order top-up (Rajwada): the gap and two or three items that fill it */
 .topup { background: var(--warning-tint); border: 1px solid var(--warning-border); border-radius: var(--radius-lg); padding: var(--s-4); margin-top: var(--s-3); }
 .topup-title { margin: 0; font-weight: 750; color: var(--warning); font-size: var(--fs-16); }
 .topup-sub { margin: 2px 0 var(--s-3); color: var(--ink); font-size: var(--fs-14); }

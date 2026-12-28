@@ -110,7 +110,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   }
 
   // The shops: as they load, with a full cart, and after an order.
-  for (const [id, name] of [["ravi", "Ravi Kirana"], ["greenleaf", "Green Leaf"], ["dailybake", "Daily Bake"]]) {
+  for (const [id, name] of [["ravi", "Rajwada"], ["greenleaf", "Green Leaf"], ["dailybake", "Daily Bake"]]) {
     for (const size of ["desktop", "phone"]) {
       const { context, page } = await open(`${SITES[id]}/`, size, "light");
       const label = `${name}, ${size}`;
