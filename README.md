@@ -124,6 +124,12 @@ delivery fee, free-delivery threshold, minimum order, packing charge, PIN areas 
 shopkeeper could publish a catalog for agents this way, and any basket agent can call it.
 `shop-kit/js/item-vocabulary.js` is the shared item list that makes quotes comparable across shops.
 
+To add a shop: write its config in `shops/`, then make three small edits: its colours and typeface in
+`design/make-tokens.mjs`, its address in `deploy.config.json`, and its file name in the list at the end
+of `build.mjs`. Run `node design/make-tokens.mjs && node build.mjs`. That builds the shop's site and adds
+it to CornerNet's list; both sites then need publishing. `tools/shop-kit-clip/` does exactly this
+with a made-up fruit cart in a throwaway copy, and records it as a 20-second clip.
+
 ## Run it locally
 
 Needs Node.js 22+ and the challenge repo next to this folder:

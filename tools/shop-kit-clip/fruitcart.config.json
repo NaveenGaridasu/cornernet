@@ -1,0 +1,60 @@
+{
+  "id": "fruitcart",
+  "network": "lakeview_fruit_cart",
+  "agent": "fruitcart_assistant",
+  "orderPrefix": "FC",
+  "brand": {
+    "name": "Lakeview Fruit Cart",
+    "short": "Fruit Cart",
+    "tagline": "Ripe fruit from the cart by the park.",
+    "pitch": "Bananas, apples and papaya, picked for today or for the day after. Tell us which.",
+    "owner": "Farida's cart · by the park gate",
+    "about": "Farida picks the fruit at the market each morning and sells it by the park gate.",
+    "primary": "#274C77", "primaryDark": "#1C3757",
+    "accent": "#F4B25E", "accentInk": "#14202E",
+    "ink": "#14202E", "paper": "#F4F7FB", "muted": "#51606F", "surface": "#F4F7FB",
+    "logoMark": "basket"
+  },
+  "data": {
+    "id": "fruitcart",
+    "name": "Lakeview Fruit Cart",
+    "character": "Fresh fruit, small packs.",
+    "address": "Park Gate, Lakeview Layout",
+    "pinArea": "560",
+    "deliveryPins": ["560"],
+    "categories": ["fruit", "vegetables", "herbs"],
+    "delivery": {
+      "fee": 1000, "freeOver": 15000, "minimumOrder": 0, "packing": 0,
+      "slotNote": "Two rounds a day.",
+      "slots": [
+        { "id": "aft", "label": "3–5 pm", "start": "15:00", "end": "17:00" },
+        { "id": "eve", "label": "5–7 pm", "start": "17:00", "end": "19:00" }
+      ]
+    },
+    "products": [
+      { "code": "FC-01", "item": "banana", "name": "Yelakki bananas", "brand": "Loose",
+        "pack": 6, "unit": "piece", "price": 3000, "mrp": 3000, "stock": "in" },
+      { "code": "FC-02", "item": "banana", "name": "Yelakki bananas", "brand": "Loose",
+        "pack": 12, "unit": "piece", "price": 5400, "mrp": 5400, "stock": "in", "notes": "₹4.50 each" },
+      { "code": "FC-03", "item": "apple", "name": "Shimla apples", "brand": "Loose",
+        "pack": 500, "unit": "g", "price": 9000, "mrp": 9000, "stock": "in" },
+      { "code": "FC-04", "item": "apple", "name": "Shimla apples", "brand": "Loose",
+        "pack": 1, "unit": "kg", "price": 17000, "mrp": 17000, "stock": "in" },
+      { "code": "FC-05", "item": "papaya", "name": "Papaya, ripe", "brand": "Loose",
+        "pack": 1, "unit": "piece", "price": 4500, "mrp": 4500, "stock": "in" },
+      { "code": "FC-06", "item": "lemon", "name": "Lemons", "brand": "Loose",
+        "pack": 4, "unit": "piece", "price": 2000, "mrp": 2000, "stock": "in" },
+      { "code": "FC-07", "item": "cucumber", "name": "Cucumber", "brand": "Loose",
+        "pack": 500, "unit": "g", "price": 2000, "mrp": 2000, "stock": "in" },
+      { "code": "FC-08", "item": "mint", "name": "Mint", "brand": "Loose",
+        "pack": 1, "unit": "piece", "price": 1000, "mrp": 1000, "stock": "in", "notes": "One bunch" }
+    ],
+    "substitutions": { "apple": ["papaya", "banana"] },
+    "support": { "phone": "080-555-0177", "hours": "Every day, 8 am to 8 pm" },
+    "policies": [
+      "Delivery ₹10. Free over ₹150.",
+      "Demo shop: no payment is taken and nothing is delivered."
+    ],
+    "thanks": "Packed with care. — Farida"
+  }
+}

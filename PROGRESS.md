@@ -1292,4 +1292,10 @@ price or claim was ever added for one, and the answers page already says no real
 - `design/DEMO_PATH.md`, step 7, described a 4-step form and a "Download my shop" button that were never built. It now describes
   what exists: the footer link opens the shop kit's section in the README.
 - `RUNBOOK.md`: the example about a real shop's owner is gone.
-- Still open from the cut rule: a 20-second clip of setting up a shop with the kit. Not recorded; the owner decides.
+- The cut rule's replacement, a 20-second clip of setting up a shop with the kit, was recorded the same day on the owner's
+  "Record it": `node tools/shop-kit-clip/record.mjs` → `shots/shop-kit/shop-kit.mp4` (silent, 1920 x 1080, git-ignored).
+  It builds a made-up shop, Lakeview Fruit Cart, in a throwaway copy with one config, three small edits and one command (the
+  whole build took under a second), serves it on this computer only, shows its page, and has CornerNet's copy ask it for prices:
+  ₹245 for 6 bananas, a papaya and 1 kg of apples, checked with the shop's own price tool. Every frame says the shop is made
+  up; the CornerNet scene says a scripted test model answers. The shop is not in the build, the four sites or the submission.
+- So a new shop takes one file and three edits, not one file alone. The README now lists them.
