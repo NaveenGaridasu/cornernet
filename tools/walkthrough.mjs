@@ -110,6 +110,9 @@ const total = await page.textContent("#board-winner .winner-total");
 if (total.trim() !== "₹748") { console.log(`the split is ${total}, not the hand-checked ₹748: not recording`); process.exit(1); }
 if (NO_KEY && (await page.textContent("#board-winner .pill-scripted").catch(() => "")) !== "Scripted test run") { console.log("the Best basket does not carry the Scripted test run label: not recording"); process.exit(1); }
 
+// Take the pointer off the page: resting on one shop's basket turns the other two grey.
+await page.mouse.move(0, 0);
+
 // 4. The answered quotes, each re-checked.
 await bring(page, "#board", 64);
 await snap(page);
@@ -120,7 +123,7 @@ await snap(page);
 await bring(page, "#board-baskets", 140);
 await snap(page);
 
-// 7. Rajwada own site with the cart filled from the hand-off link.
+// 7. Rajwada's own site with the cart filled from the hand-off link.
 const link = await page.$eval("#board-baskets .basket a.btn", (a) => a.href);
 const shop = await context.newPage();
 await shop.goto(link);
