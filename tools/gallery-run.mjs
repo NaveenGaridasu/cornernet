@@ -49,7 +49,7 @@ await page.fill("#list-pin", "560034");
 await page.dispatchEvent("#list-pin", "change");
 await settle(1500);
 await page.fill("#ns-input", "get quotes for my list");
-await page.press("#ns-input", "Enter");
+await page.click("#ns-send"); // a click, not Enter: after a key press the card's title is drawn with the keyboard focus ring
 
 // The consent cards, one by one. The first is photographed while it waits for an answer.
 for (let i = 0; i < 3; i += 1) {

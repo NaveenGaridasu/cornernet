@@ -1247,7 +1247,7 @@ Firefox and WebKit; `consent`, `axe`, `type`, `craft`, `voice`, `replay`, `check
 runs; `numbers-check` with the same 3 wording mismatches. `story-check` missed its 16 ms gate once while the Mac was busy
 (16.2 and 17.0 ms), then passed three times out of three, level with the live site.
 
-Still showing the old name: the walkthrough clip (re-recorded later on Dec 28, below) and the gallery pictures.
+Still showing the old name: the walkthrough clip (re-recorded later on Dec 28, below) and the gallery pictures (retaken later still, last section).
 
 Merged and deployed Dec 28 on the owner's "Merge and deploy when the checks pass". On live: every file matches the build;
 `site-check` 54 of 54 (without the judges' script); `questions`, `consent`, `axe`, `replay`, `motion` and `scroll` checks; the
@@ -1299,3 +1299,16 @@ price or claim was ever added for one, and the answers page already says no real
   ₹245 for 6 bananas, a papaya and 1 kg of apples, checked with the shop's own price tool. Every frame says the shop is made
   up; the CornerNet scene says a scripted test model answers. The shop is not in the build, the four sites or the submission.
 - So a new shop takes one file and three edits, not one file alone. The README now lists them.
+
+## Gallery retaken with the new shop name (Dec 28)
+
+Owner: "Retake them". `node tools/gallery.mjs` and `node tools/gallery-run.mjs`, both against the live sites, no key: the cover,
+01, 02, 06, 08, 09 and their parts, and the six stand-ins from the no-key run (03, 04, 05 and 07 still wait for a run with a real
+key). Every picture looked at: "Rajwada" everywhere, one-line shop headers, the example's figures unchanged.
+
+- Three old faults in the photo tools fixed: the cover had a faint box behind the drawing and cut its shadows; the two phone
+  boards cropped the bottom of each screen; the consent card was drawn with a keyboard focus ring (the tool now clicks Send).
+- Found on the live shops, not fixed yet: "See today's prices" is white on a bright button (2.19:1 at Rajwada, 1.69:1 at Green
+  Leaf, 1.68:1 at Daily Bake; the need is 4.5:1). `.band a` in `design/components.css` overrides the button's own dark text, since
+  the first version. The contrast check tests the intended pair, and axe only lists it as "needs a person's eye" because the
+  button sits on a gradient. Picture 08 shows it, so retake 08 once it is fixed.

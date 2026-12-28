@@ -102,12 +102,12 @@ for (const id of ["ravi", "greenleaf", "dailybake"]) {
 }
 await phone.close();
 
-// ---- Boards: three phone screens side by side on the page colour ----
+// ---- Boards: three phone screens side by side on the page colour, each shown whole (390×844 at 399×864) ----
 const dataUrl = async (name) => `data:image/png;base64,${(await readFile(path.join(OUT, `${name}.png`))).toString("base64")}`;
 const board = async (name, parts, labels) => {
   const sheet = await open(1440, 960, 1.5);
   const imgs = await Promise.all(parts.map(dataUrl));
-  await sheet.setContent(`<body style="margin:0;background:${PALETTES.cornernet.paper};display:flex;gap:42px;justify-content:center;align-items:flex-start;padding:44px 0 0;font:600 17px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:${PALETTES.cornernet.muted}">${imgs.map((src, i) => `<figure style="margin:0"><figcaption style="margin:0 0 16px 4px">${labels[i]}</figcaption><img src="${src}" style="display:block;width:424px;height:864px;object-fit:cover;object-position:top;border-radius:28px;border:1px solid #343434"></figure>`).join("")}</body>`);
+  await sheet.setContent(`<body style="margin:0;background:${PALETTES.cornernet.paper};display:flex;gap:60px;justify-content:center;align-items:flex-start;padding:44px 0 0;font:600 17px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:${PALETTES.cornernet.muted}">${imgs.map((src, i) => `<figure style="margin:0"><figcaption style="margin:0 0 16px 4px">${labels[i]}</figcaption><img src="${src}" style="display:block;width:399px;height:864px;border-radius:28px;border:1px solid #343434"></figure>`).join("")}</body>`);
   await settle(sheet, 300);
   await save(sheet, name);
   await sheet.close();
@@ -120,13 +120,21 @@ const big = await open(1600, 900, 2);
 await big.goto(`${SITES.cornernet}/`);
 await ready(big);
 await settle(big);
-const scene = `data:image/png;base64,${(await big.locator("#hero-scene").screenshot()).toString("base64")}`;
+// Only the drawing, on nothing: a plain element picture brings the page's own background and paper grain along, which shows as a box on
+// the cover, and cuts the cards' shadows at its edge. PAD leaves room for the shadows.
+await big.addStyleTag({ content: `html, body, body *:not(#hero-scene, #hero-scene *) { background: transparent !important; }
+  body *:not(#hero-scene, #hero-scene *), body::before, body::after, html::after { visibility: hidden !important; } #hero-scene { visibility: visible !important; }` });
+const PAD = 48;
+const box = await big.locator("#hero-scene").boundingBox();
+const SCENE_SCALE = 800 / box.width; // the drawing is 800 wide on the cover
+const clip = { x: box.x - PAD, y: box.y - PAD, width: box.width + 2 * PAD, height: Math.min(box.height + 2 * PAD, 900 - box.y + PAD) };
+const scene = `data:image/png;base64,${(await big.screenshot({ clip, omitBackground: true })).toString("base64")}`;
 const logo = await big.locator("header .logo svg").evaluate((n) => n.outerHTML);
 await big.close();
 const cover = await open(1600, 900, 1);
 await cover.goto(`${SITES.cornernet}/`);
 await ready(cover);
-await cover.evaluate(([sceneUrl, logoSvg, site]) => {
+await cover.evaluate(([sceneUrl, logoSvg, site, place]) => {
   const eyebrow = "font:600 21px/1.2 var(--font-body);letter-spacing:-.01em;color:var(--muted)"; // sentence case, no mono
   const label = "font:400 17px/1.2 var(--font-body);color:var(--muted)";
   const stat = (k, v) => `<div><div style="${label}">${k}</div><div style="margin-top:8px;font:600 28px/1.1 var(--font-body);letter-spacing:-.02em;color:var(--ink)">${v}</div></div>`;
@@ -140,11 +148,11 @@ await cover.evaluate(([sceneUrl, logoSvg, site]) => {
     <p style="position:absolute;left:80px;top:452px;width:620px;margin:0;font:400 23px/1.4 var(--font-body);color:var(--muted)">One shopping list. Each corner shop's own agent quotes it, with your OK. You get the cheapest split, every fee counted.</p>
     <div style="position:absolute;left:80px;top:640px;display:flex;gap:48px">${stat("Example list", "9 items")}${stat("You pay", "₹748")}${stat("Delivery", "all by 7 pm")}</div>
     <div style="position:absolute;left:80px;top:722px">${save.replace("margin-left:10px;", "")}</div>
-    <img src="${sceneUrl}" style="position:absolute;right:56px;bottom:44px;width:800px;height:auto">
+    <img src="${sceneUrl}" style="position:absolute;${place};height:auto">
     <div style="position:absolute;left:80px;bottom:44px;${label}">${site}</div>
   </div>`;
   return document.fonts.ready;
-}, [scene, logo, host("cornernet")]);
+}, [scene, logo, host("cornernet"), `left:${744 - PAD * SCENE_SCALE}px;top:${615 - PAD * SCENE_SCALE}px;width:${clip.width * SCENE_SCALE}px`]);
 await settle(cover, 600);
 await save(cover, "cover-1600x900");
 await cover.close();
