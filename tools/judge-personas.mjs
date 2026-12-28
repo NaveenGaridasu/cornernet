@@ -15,7 +15,7 @@ const PERSONA = arg("--persona", "amma");
 const BROWSER = arg("--browser", "chromium");
 const BASKET = arg("--basket", "https://cornernet.pages.dev").replace(/\/$/, "");
 const SHOP = arg("--shop", "https://ravi-kirana.pages.dev").replace(/\/$/, "");
-const OUT = path.join(ROOT, "qa", "judge", "before", "personas");
+const OUT = path.resolve(ROOT, arg("--out", "qa/judge/before/personas"));
 await mkdir(OUT, { recursive: true });
 const log = (step, data) => console.log(JSON.stringify({ persona: PERSONA, browser: BROWSER, step, ...data }));
 const browser = await playwright[BROWSER].launch();

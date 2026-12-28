@@ -86,10 +86,10 @@ const notFinal = () => [...document.querySelectorAll(".reveal")].filter((node) =
   return Number(s.opacity) !== 1 || (s.translate !== "none" && s.translate !== "0px") || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)");
 }).map((node) => node.className || node.tagName);
 // Every part of a scene or of the hero story that is not fully shown in place.
-const HERO_PARTS = ".hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i, .hero-wires path)";
+const HERO_PARTS = ".hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i, .hero-cycle)";
 const heroHidden = (sel) => [...document.querySelectorAll(sel)].filter((n) => { const s = getComputedStyle(n); return Number(s.opacity) !== 1 || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)"); }).length;
-const scenesHidden = () => [...document.querySelectorAll(".sc-part, .hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i, .hero-wires path)")].filter((n) => { const s = getComputedStyle(n); return Number(s.opacity) !== 1 || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)"); }).length;
-const drawings = () => ["#hero-scene", "#story-scene", "#uses-scene", "#cta-scene", "#footer-wordmark", ".problem-art"].filter((sel) => ![...document.querySelectorAll(sel)].every((n) => n.querySelector("svg"))).join(", ");
+const scenesHidden = () => [...document.querySelectorAll(".lane-step, .stall, .tray-chip:not(.is-copy), .hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i, .hero-cycle)")].filter((n) => { const s = getComputedStyle(n); return Number(s.opacity) !== 1 || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)"); }).length;
+const drawings = () => ["#hero-scene", ".lane", "#story-scene", "#cta-scene", "#footer-wordmark", ".problem-art"].filter((sel) => ![...document.querySelectorAll(sel)].every((n) => n.querySelector("svg"))).join(", ");
 
 // ---- 2. Scripts off: the HTML alone is the finished page.
 {
@@ -190,7 +190,7 @@ const state = () => {
   const fresh = await open();
   await fresh.page.waitForTimeout(STORY_MS + 600); // the hero's own story is over
   const hidden = await fresh.page.evaluate(notFinal);
-  const parts = await fresh.page.evaluate(() => [...document.querySelectorAll(".rcpt-rows li, .rcpt-total, .rcpt-note, .rcpt-stamp, .problem-art svg, .how-card, .how-card *, .split-arrow path")].filter((n) => Number(getComputedStyle(n).opacity) !== 1).length);
+  const parts = await fresh.page.evaluate(() => [...document.querySelectorAll(".rcpt-rows li, .rcpt-total, .rcpt-note, .rcpt-stamp, .problem-art svg, .lane-step, .lane-step *, .split-arrow path")].filter((n) => Number(getComputedStyle(n).opacity) !== 1).length);
   check(hidden.length === 0 && parts === 0, "motion on, before any scroll: no block and no part of a block waits unseen below the fold", `${hidden.slice(0, 3).join(" | ")} ${parts}`);
   await fresh.context.close();
 }
@@ -251,16 +251,30 @@ const state = () => {
   await p.mouse.click(8, 300); await p.waitForTimeout(100);
   const cut = await read();
   check(cut.running.length === 0 && cut.total === "₹748" && !(await p.evaluate(() => document.querySelector(".air"))), "a press anywhere jumps to the end", JSON.stringify(cut));
-  // The five How it works steps are drawn complete: they do not wait below the fold, and when the visitor arrives
-  // no part of them comes in late (they used to play a 2 s sequence that left steps 2, 4 and 5 blank after a fast scroll).
-  const how = await p.evaluate(() => { const n = document.getElementById("story-scene"); return { top: n.getBoundingClientRect().top + scrollY, waiting: n.classList.contains("is-waiting") }; });
-  const stepsHidden = () => [...document.querySelectorAll("#story-scene, #story-scene *")].filter((n) => Number(getComputedStyle(n).opacity) < 0.4).length;
-  check(!how.waiting && (await p.evaluate(stepsHidden)) === 0, "below the fold, the How it works steps are already drawn");
-  await p.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(how.top - 200));
-  const onArrival = await p.evaluate(stepsHidden);
-  await p.waitForTimeout(300);
-  const settled = await p.evaluate(() => ({ classes: document.getElementById("story-scene").className, moving: document.getAnimations().filter((a) => a.effect?.target?.closest?.("#story-scene") && a.playState === "running").length, dim: [...document.querySelectorAll("#story-scene, #story-scene *")].filter((n) => Number(getComputedStyle(n).opacity) !== 1).length }));
-  check(onArrival === 0 && settled.moving === 0 && settled.dim === 0 && !/is-(waiting|playing)/.test(settled.classes), "on screen, the steps are complete at once and still 300 ms later", JSON.stringify({ onArrival, ...settled }));
+  // How it works: one picture, five steps. The words of all five are always there. The picture plays once when it is
+  // well on screen, waits at step 3 for the visitor's OK, and goes on after the third one.
+  const seen = () => p.evaluate(() => ({ step: document.querySelector(".steps-stage").dataset.step, on: document.querySelectorAll(".lane-step.is-on").length, words: [...document.querySelectorAll(".lane-step h3")].filter((n) => n.getBoundingClientRect().height > 0 && getComputedStyle(n).opacity === "1").length, play: document.querySelector(".steps-play").textContent, chips: [...document.querySelectorAll(".tray-chip")].filter((n) => getComputedStyle(n).opacity === "1").length }));
+  const before = await seen();
+  check(before.step === "1" && before.words === 5 && before.chips === 9 && before.play === "Play", "below the fold, the five steps are all there in words and the list holds its nine items", JSON.stringify(before));
+  await p.evaluate(() => document.querySelector(".steps-stage").scrollIntoView({ block: "center", behavior: "instant" }));
+  await p.waitForTimeout(400);
+  const started = await seen();
+  check(started.play === "Pause" && started.step === "1", "well on screen, the picture starts playing, with a Pause button", JSON.stringify(started));
+  await p.waitForFunction(() => document.querySelector(".steps-stage").dataset.step === "3", null, { timeout: 9000 });
+  await p.waitForTimeout(3600);
+  const waiting = await seen();
+  check(waiting.step === "3" && waiting.play === "Play" && waiting.chips === 12, "it waits at step 3: nothing goes on without the visitor's OK", JSON.stringify(waiting));
+  const shut = () => p.evaluate(() => [...document.querySelectorAll(".stall-front")].filter((n) => getComputedStyle(n, "::after").transform === "none").length);
+  check(await shut() === 3, "three shutters are down before the OK");
+  for (let i = 0; i < 3; i += 1) await p.locator(".stall-ok").nth(i).click();
+  await p.waitForFunction(() => document.querySelector(".steps-stage").dataset.step === "5", null, { timeout: 6000 });
+  await p.waitForTimeout(1200);
+  const over = await seen();
+  check(over.step === "5" && over.play === "Play again" && over.chips === 9 && await shut() === 0, "after three OKs it runs to the cheapest mix and stops, nine items in three shops", JSON.stringify(over));
+  await p.locator(".step-go").nth(1).click();
+  await p.waitForTimeout(3400);
+  const chosen = await seen();
+  check(chosen.step === "2" && chosen.on === 1, "a press on a step shows that step and stays there", JSON.stringify(chosen));
   await p.evaluate(() => window.__storyOver = true);
   // Walk the whole page so every sequence plays, then read the timings of every animation that ran.
   const height = await p.evaluate(() => document.documentElement.scrollHeight);
@@ -299,6 +313,7 @@ await mkdir(OUT, { recursive: true });
 const fresh = await open();
 const view = fresh.page;
 await view.waitForTimeout(STORY_MS);
+await view.locator(".step-go").first().evaluate((n) => n.click()); // a visitor who has picked a step: the five-step picture is still
 const max = await view.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 for (let i = 0; i < POSITIONS; i += 1) {
   const y = Math.round((max * i) / (POSITIONS - 1));

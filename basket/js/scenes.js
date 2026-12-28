@@ -1,5 +1,5 @@
 // Original drawings for the CornerNet home page, all in one style: flat filled shapes, morning light, no outlines.
-// The three made-up shops' fronts (hero), the lane they stand on ("Who it is for"), a bag of shopping (the closing
+// The three made-up shops and the lane they stand on (the hero and the five steps), a bag of shopping (the closing
 // call), the four "old way" icons and the footer wordmark. The page's own tones come from the f-* classes in
 // styles.css, so the evening theme changes them too; goods keep their own colours.
 // Every drawing is complete as drawn: nothing here waits on a script or on scrolling. The build writes them into
@@ -59,29 +59,71 @@ export function stillLife() {
   </svg>`;
 }
 
-/** "Who it is for": the three made-up shops side by side on their lane, homes above them, a cycle with the shopping. */
-export function street() {
-  const home = (x, y, w) => {
+/**
+ * A shop as it stands on the lane (the hero, and the five steps): no sky and no ground of its own, so it can stand on
+ * the page's. The board over the awning is left bare: the shop's name is real text, set on it by lane.css.
+ */
+export function laneShop(kind) {
+  const c = `var(--shop-${kind})`;
+  const dark = `color-mix(in srgb, ${c} 78%, black)`;
+  const w = 264 / 11;
+  const awning = Array.from({ length: 11 }, (_, i) => {
+    const top = 18 + i * w; const low = 6 + i * (288 / 11); const step = 288 / 11;
+    const paint = i % 2 ? 'class="f-stripe"' : `fill="${c}"`;
+    return `<path d="M${top.toFixed(1)} 84 h${w.toFixed(1)} L${(low + step).toFixed(1)} 122 a${(step / 2).toFixed(1)} 12 0 0 1 -${step.toFixed(1)} 0 Z" ${paint}/>`;
+  }).join("");
+  const sack = (x, fill, y = 0) => `<path d="M${x} ${212 - y} q-3 -34 8 -40 h20 q11 6 8 40 Z" fill="${fill}"/><path d="M${x + 7} ${173 - y} h22" stroke="${ROPE}" stroke-width="3" stroke-linecap="round"/><ellipse cx="${x + 18}" cy="${172 - y}" rx="12" ry="4" fill="#FFF3D6"/>`;
+  const jar = (x, fill) => `<rect x="${x}" y="142" width="16" height="20" rx="4" fill="${fill}"/><rect x="${x + 1}" y="138" width="14" height="5" rx="2" fill="${dark}"/>`;
+  const veg = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+  const crate = (x, y, width) => `<rect x="${x}" y="${y}" width="${width}" height="20" rx="3" fill="${WOOD}"/><path d="M${x} ${y + 10} h${width}" stroke="#9A6F40" stroke-width="2"/>`;
+  const loaf = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="15" ry="9" fill="#D69A55"/><path d="M${x - 8} ${y - 1} l5 -5 M${x - 1} ${y} l5 -5 M${x + 6} ${y + 1} l4 -4" stroke="#B87A3C" stroke-width="2" stroke-linecap="round"/>`;
+  const bottle = (x, y) => `<path d="M${x} ${y} v-20 l4 -7 v-6 h7 v6 l4 7 v20 Z" fill="#FFFFFF" stroke="${c}" stroke-width="1.5"/><rect x="${x + 3}" y="${y - 37}" width="9" height="5" rx="2" fill="${c}"/><rect x="${x}" y="${y - 15}" width="15" height="8" fill="${c}" opacity=".85"/>`;
+  const plank = (y) => `<rect x="30" y="${y}" width="160" height="4" fill="${WOOD}"/>`;
+  const goods = {
+    ravi: plank(162) + [["#E9C46A", 40], ["#D9573B", 62], ["#7DAE4E", 84], ["#E2B04A", 106], ["#B87A3C", 128], ["#E9C46A", 150]].map(([f, x]) => jar(x, f)).join("") + sack(38, "#D8B47A") + sack(90, "#E6CB98") + sack(142, "#CFA569"),
+    greenleaf: [["#E46B44", 42], ["#D9573B", 60], ["#E46B44", 78], ["#D9573B", 96]].map(([f, x], i) => veg(x, 162 - (i % 2) * 5, 10, f)).join("") + crate(32, 166, 74) + [["#B06B9C", 126], ["#9B5A8C", 144], ["#B06B9C", 162], ["#9B5A8C", 178]].map(([f, x], i) => veg(x, 162 - (i % 2) * 5, 10, f)).join("") + crate(116, 166, 72)
+      + [40, 56, 72, 90].map((x, i) => veg(x, 200 - (i % 2) * 4, 9, i % 2 ? "#DDB067" : "#CFA15A")).join("") + [122, 134, 147, 160, 174].map((x, i) => `<path d="M${x} 206 q-9 -14 0 -25 q9 11 0 25 Z" fill="${i % 2 ? "#7DAE4E" : "#5F9B3F"}"/>`).join("") + crate(32, 204, 74) + crate(116, 204, 72),
+    dailybake: plank(168) + plank(210) + loaf(50, 158) + loaf(82, 158) + loaf(114, 158) + loaf(50, 200) + loaf(82, 200) + bottle(108, 209) + bottle(130, 209) + bottle(152, 209) + `<rect x="138" y="146" width="40" height="21" rx="4" fill="#E9C46A"/><path d="M138 156 h40" stroke="#CFA569" stroke-width="2"/>`,
+  }[kind];
+  return `<svg class="lane-shop flat" viewBox="0 0 300 260" aria-hidden="true" focusable="false">
+    <rect x="12" y="26" width="276" height="234" class="f-wall"/><rect x="4" y="18" width="292" height="12" rx="3" class="f-wall2"/>
+    <rect x="34" y="36" width="232" height="40" rx="8" fill="${dark}"/><rect x="34" y="34" width="232" height="38" rx="8" fill="${c}"/>
+    <rect x="30" y="118" width="160" height="104" class="f-win"/><rect x="24" y="220" width="172" height="10" rx="2" fill="${dark}"/><rect x="30" y="230" width="160" height="30" fill="${c}"/><path d="M62 230 v30 M94 230 v30 M126 230 v30 M158 230 v30" stroke="${dark}" stroke-width="2"/>
+    ${goods}
+    <rect x="208" y="118" width="64" height="142" fill="${dark}"/><rect x="215" y="118" width="50" height="142" fill="${c}"/><rect x="221" y="132" width="38" height="58" rx="4" class="f-win"/><path d="M240 132 v58" stroke="${c}" stroke-width="3"/><circle cx="258" cy="206" r="3.5" class="f-sign"/>
+    <rect x="18" y="80" width="264" height="6" fill="${dark}"/>${awning}
+  </svg>`;
+}
+
+/** The homes, trees and morning sun behind the shops. As wide as the screen: the picture is cut at its sides. */
+export function laneBack() {
+  const home = (x, w, h) => {
     const windows = [];
-    for (let row = y + 20; row + 34 < 168; row += 48) for (const col of [x + w * 0.2, x + w * 0.58]) windows.push(`<rect x="${col.toFixed(0)}" y="${row}" width="${(w * 0.22).toFixed(0)}" height="30" rx="3" class="${windows.length % 3 === 1 ? "f-lit" : "f-pane"}"/>`);
-    return `<rect x="${x}" y="${y}" width="${w}" height="${190 - y}" class="f-home"/><rect x="${x - 4}" y="${y - 8}" width="${w + 8}" height="10" rx="2" class="f-wall2"/>${windows.join("")}`;
+    for (let y = 420 - h + 26; y < 300; y += 56) for (let at = x + 20; at + 26 <= x + w - 14; at += 48) windows.push(`<rect x="${at}" y="${y}" width="26" height="34" rx="3" class="${(windows.length * 7 + x) % 5 === 1 ? "f-lit" : "f-pane"}"/>`);
+    return `<rect x="${x}" y="${420 - h}" width="${w}" height="${h}" class="f-far"/><rect x="${x - 5}" y="${420 - h - 9}" width="${w + 10}" height="11" rx="2" class="f-far2"/>${windows.join("")}`;
   };
-  const shop = (kind, x) => `<g transform="translate(${x} 140) scale(1.15)">${frontShapes(kind)}</g>`;
-  const tree = (x, y) => `<rect x="${x - 4}" y="${y}" width="8" height="56" rx="3" fill="${ROPE}"/><circle cx="${x}" cy="${y - 10}" r="28" fill="#7DAE4E"/><circle cx="${x + 14}" cy="${y + 6}" r="19" fill="#5F9B3F"/>`;
-  const wheel = (x) => `<circle cx="${x}" cy="372" r="25" fill="none" class="f-ink-line" stroke-width="5"/><circle cx="${x}" cy="372" r="5" class="f-step"/>`;
-  return `<svg class="scene scene-street flat" viewBox="0 0 600 420" role="img" aria-label="Three small shops side by side on a lane, with homes above them, and a delivery cycle carrying a crate of shopping.">
-    <defs><clipPath id="lane-edge"><rect width="600" height="420" rx="28"/></clipPath></defs>
-    <g clip-path="url(#lane-edge)"><rect width="600" height="420" class="f-sky"/>
-    <circle cx="512" cy="62" r="30" class="f-sun"/>
-    ${home(30, 78, 156)}${home(222, 46, 156)}${home(414, 104, 156)}
-    ${shop("ravi", 16)}${shop("greenleaf", 208)}${shop("dailybake", 400)}
-    <rect y="287" width="600" height="17" class="f-wall2"/><rect y="304" width="600" height="116" class="f-road"/>
-    <path d="M24 350 h60 M130 350 h60 M430 350 h60 M536 350 h60" class="f-dash" stroke-width="6" stroke-linecap="round"/>
-    ${tree(198, 232)}${tree(594, 232)}
-    ${wheel(252)}${wheel(364)}
-    <path d="M252 372 l34 -52 h50 l28 52 M286 320 l22 52 h-56 M308 372 l28 -52 M336 320 l-5 -20 h20 M286 320 v-10 M274 308 h24" fill="none" class="f-ink-line" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="238" cy="300" r="10" fill="#D9573B"/><circle cx="256" cy="298" r="11" fill="#7DAE4E"/><path d="M212 306 q-2 -22 10 -22 q12 0 10 22 Z" fill="#D69A55"/>
-    <rect x="206" y="304" width="66" height="34" rx="4" fill="${WOOD}"/><path d="M206 320 h66" stroke="#9A6F40" stroke-width="3"/></g>
+  const tree = (x, r) => `<rect x="${x - 4}" y="350" width="8" height="70" rx="3" fill="${ROPE}"/><circle cx="${x}" cy="${350 - r * 0.6}" r="${r}" fill="#7DAE4E"/><circle cx="${x + r * 0.5}" cy="${350 - r * 0.1}" r="${r * 0.68}" fill="#5F9B3F"/>`;
+  const homes = [[-10, 170, 190], [176, 150, 260], [340, 190, 212], [546, 160, 290], [722, 180, 236], [918, 150, 300], [1084, 200, 220], [1300, 150, 272], [1466, 170, 200]];
+  return `<svg class="lane-back flat" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${homes.map(([x, w, h]) => home(x, w, h)).join("")}${tree(60, 40)}${tree(516, 34)}${tree(1068, 36)}${tree(1540, 44)}</svg>`;
+}
+
+/** The delivery cycle, with a crate of shopping. */
+export function cycle() {
+  const wheel = (x) => `<circle cx="${x}" cy="93" r="25" fill="none" class="f-ink-line" stroke-width="5"/><circle cx="${x}" cy="93" r="5" class="f-step"/>`;
+  return `<svg class="lane-cycle-art flat" viewBox="0 0 190 122" aria-hidden="true" focusable="false">${wheel(50)}${wheel(162)}
+    <path d="M50 93 l34 -52 h50 l28 52 M84 41 l22 52 h-56 M106 93 l28 -52 M134 41 l-5 -20 h20 M84 41 v-10 M72 29 h24" fill="none" class="f-ink-line" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="36" cy="21" r="10" fill="#D9573B"/><circle cx="54" cy="19" r="11" fill="#7DAE4E"/><path d="M10 27 q-2 -22 10 -22 q12 0 10 22 Z" fill="#D69A55"/>
+    <rect x="4" y="25" width="66" height="34" rx="4" fill="${WOOD}"/><path d="M4 41 h66" stroke="#9A6F40" stroke-width="3"/></svg>`;
+}
+
+/** What looks out of the top of the shopping bag; the bag itself, with the total on it, is the page's own card. */
+export function bagTop() {
+  return `<svg class="bag-top flat" viewBox="0 0 280 104" aria-hidden="true" focusable="false">
+    <path d="M152 104 q-14 -56 6 -92 q18 40 10 92 Z" fill="#5F9B3F"/><path d="M168 104 q0 -56 30 -84 q8 50 -14 84 Z" fill="#7DAE4E"/><path d="M158 30 v70 M190 40 l-12 60" stroke="#4E7D3A" stroke-width="2.5" fill="none"/>
+    <path d="M30 104 q-4 -44 10 -54 h34 q14 10 10 54 Z" fill="#E6CB98"/><path d="M38 52 h38" stroke="${ROPE}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M94 104 v-54 l10 -16 v-14 h18 v14 l10 16 v54 Z" fill="#FFFFFF"/><rect x="101" y="12" width="24" height="10" rx="3" fill="var(--shop-dailybake)"/><rect x="94" y="64" width="38" height="20" fill="var(--shop-dailybake)" opacity=".85"/>
+    <circle cx="150" cy="86" r="20" fill="#D9573B"/><path d="M143 68 q7 6 14 0" stroke="#4E7D3A" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M196 104 q-4 -46 26 -50 q32 0 32 50 Z" fill="#D69A55"/><path d="M208 72 l12 -8 M222 72 l12 -8 M236 76 l8 -6" stroke="#B87A3C" stroke-width="3.5" stroke-linecap="round"/>
   </svg>`;
 }
 

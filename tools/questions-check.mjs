@@ -82,7 +82,7 @@ const parts = [
     const sent = [];
     page.on("request", (request) => sent.push(new URL(request.url()).origin));
     const hood = await topOf(page, "#hood");
-    check(hood < 1300, `Under the hood starts within a screen and a half (${hood} px down)`);
+    check(hood < 1900, `Under the hood starts within two screens, right after the five steps (${hood} px down)`);
     await page.click("#hood-watch");
     check(await page.evaluate(() => document.querySelector("#run-first").open), "its \"Watch a test run\" opens the run");
     const text = await page.locator("main").innerText();

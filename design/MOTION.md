@@ -8,8 +8,11 @@ For anyone adding or changing movement on CornerNet or the shops. The tokens are
    page is complete and right. No block of a page is hidden until the visitor reaches it, and no part of a block comes
    in after a delay (since Dec 27: `tools/scroll-check.mjs` scrolls fast and fails on any block that is on screen but
    see-through). The hero's story is the one told moment: it plays at the top, and scrolling on ends it at once.
-2. **Motion explains.** An item goes to its shop, a shop answers, a total arrives. If it explains nothing, leave it still.
-3. **Once per event, never in a loop.** Only the voice waveform runs on. Nothing follows the scroll position.
+2. **Motion explains.** An item goes to its shop, a shop answers, a total arrives, a shop's shutter opens on your OK. If it explains nothing, leave it still.
+3. **Once per event, never in a loop.** Only the voice waveform runs on. Nothing follows the scroll position. "How it
+   works" is one picture that goes through its five steps by itself once, the first time it is well on screen (`steps.js`,
+   since Dec 29). It has a Pause button, waits at step 3 until the visitor says OK to each shop, stops when it is scrolled
+   away, and never starts once the visitor has picked a step. The words of all five steps are always on the page.
 4. **Transform and opacity.** `clip-path` and blur sparingly. No layout shift: space is there before anything arrives.
 5. **Never in the way.** Nothing locks a control. A press or a key during a story jumps to its end.
 6. **Reduced motion** (the system setting, or the footer's "Reduce motion" switch): a fade of 150 ms at most, or nothing.

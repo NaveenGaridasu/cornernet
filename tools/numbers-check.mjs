@@ -431,7 +431,7 @@ const st = await cn.evaluate(() => {
     heading: t("#split-heading"), lead: t("#split-heading ~ .lead, .split-head .lead"),
     oldRows: t(".rcpt-old .rcpt-rows li"), oldTotal: t(".rcpt-old .rcpt-total"), oldNote: t(".rcpt-old .rcpt-note"),
     newRows: t(".rcpt-new .rcpt-rows li"), newTotal: t(".rcpt-new .rcpt-total"), newNote: t(".rcpt-new .rcpt-note"), stamp: t(".rcpt-new .rcpt-stamp"),
-    mini: t(".mini-quote"), miniTotal: t(".mini-total"), miniBar: [...document.querySelectorAll(".mini-bar i")].map((n) => n.style.flexGrow),
+    mini: t(".stall-foot [data-for='4']"), miniItems: t(".stall-foot [data-for='2']"), miniTotal: t(".steps-foot b"), miniBar: [...document.querySelectorAll(".mini-bar i")].map((n) => n.style.flexGrow),
   };
 });
 const order = ["ravi", "greenleaf", "dailybake"];
@@ -452,8 +452,8 @@ newWant.forEach(([value, label], i) => check(CN, `CornerNet receipt, row ${i + 1
 check(CN, "CornerNet receipt, You pay", st.newTotal[0], [R.best.total], st.newTotal[0]);
 check(CN, "CornerNet receipt, note", st.newNote[0], [sameFees], st.newNote[0]);
 check(CN, "CornerNet receipt, stamp", st.stamp[0], [R.saving], st.stamp[0]);
-order.forEach((id, i) => same(CN, `How it works, quote row ${i + 1} (${SHORT[id]})`, st.mini[i], `${SHORT[id][0]}Price · ${B[id].slot.label.replace(/ pm–/, "–")}`, "this shop's slot"));
-same(CN, "How it works, Best basket", st.miniTotal[0], `${order.length} shops`);
+order.forEach((id, i) => same(CN, `How it works, quote row ${i + 1} (${SHORT[id]})`, st.mini[i], `${B[id].slot.label.replace(/ pm–/, "–")}`, "this shop's slot"));
+same(CN, "How it works, Best basket", st.miniTotal[0], `Best basket: ${order.length} shops`);
 same(CN, "How it works, coloured bar proportions", st.miniBar.join(" : "), order.map((id) => B[id].total / 100).join(" : "));
 
 // The captions that show when you point at a receipt row live in js/story.js.

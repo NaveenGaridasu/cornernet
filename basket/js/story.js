@@ -8,7 +8,7 @@
 // that comes up from under the screen takes one soft 200 ms step into place (styles.css). The hero's
 // words rise once on arrival, and its picture tells its story (hero-story.js), which ends the moment
 // the page is scrolled. Nothing is tied to the scroll position. The rules are in design/MOTION.md.
-import { shopFront, stillLife, street, problemIcon, wordmark } from "./scenes.js";
+import { laneShop, stillLife, problemIcon, wordmark } from "./scenes.js";
 import { startHeroStory } from "./hero-story.js";
 import { startPhoneBar } from "./phone-bar.js";
 import { Motion } from "./motion.js";
@@ -20,7 +20,7 @@ const scrollBehaviour = () => (Motion.reduced() ? "auto" : "smooth");
 
 /** The build writes each drawing into its mount; this only fills one that is still empty (the unbuilt page). */
 function mountScenes() {
-  const mounts = { "cta-scene": stillLife, "uses-scene": street, "footer-wordmark": wordmark };
+  const mounts = { "cta-scene": stillLife, "footer-wordmark": wordmark };
   for (const [id, draw] of Object.entries(mounts)) {
     const node = byId(id);
     if (node && !node.querySelector("svg")) node.innerHTML = draw();
@@ -28,7 +28,7 @@ function mountScenes() {
   for (const button of document.querySelectorAll(".hero-shop[data-shop]")) {
     const front = button.querySelector(".hero-front");
     const kind = SHOP_KIND[button.dataset.shop];
-    if (front && kind && !front.querySelector("svg")) front.innerHTML = shopFront(kind);
+    if (front && kind && !front.querySelector("svg")) front.insertAdjacentHTML("afterbegin", laneShop(kind));
   }
   for (const node of document.querySelectorAll(".problem-art[data-icon]")) {
     if (!node.querySelector("svg")) node.innerHTML = problemIcon(node.dataset.icon);
@@ -80,7 +80,22 @@ function heroShops() {
     card.classList.add("is-flash");
     setTimeout(() => card.classList.remove("is-flash"), 1600);
   };
-  for (const button of document.querySelectorAll(".hero-shop")) button.addEventListener("click", () => go(button.dataset.shop));
+  // Pointing at a shop (or tabbing to it) keeps only the lines of the list that shop is asked for.
+  const list = document.querySelector(".hero-list");
+  const ASKED = { "01": ["toor dal", "rice", "eggs", "onion", "potato"], "02": ["onion", "tomato", "potato", "coriander"], "03": ["milk", "eggs", "bread"] };
+  const ask = (names) => {
+    list.classList.toggle("is-asking", Boolean(names));
+    for (const li of list.querySelectorAll("li")) li.classList.toggle("is-asked", Boolean(names?.includes(li.children[1].textContent)));
+  };
+  for (const button of document.querySelectorAll(".hero-shop")) {
+    const { shop } = button.dataset;
+    button.addEventListener("click", () => go(shop));
+    if (!list) continue;
+    button.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") ask(ASKED[shop]); });
+    button.addEventListener("pointerleave", () => ask(null));
+    button.addEventListener("focus", () => { if (button.matches(":focus-visible")) ask(ASKED[shop]); });
+    button.addEventListener("blur", () => ask(null));
+  }
 }
 
 /**

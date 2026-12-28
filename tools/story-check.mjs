@@ -43,7 +43,7 @@ for (const size of Object.keys(SIZES)) {
     await page.waitForTimeout(80);
     const off = await page.evaluate(() => {
       const wide = document.documentElement.scrollWidth > innerWidth;
-      const faded = [".hero-list", ".hero-shop", ".hero-best", ".hero-shop-name"].filter((s) => [...document.querySelectorAll(s)].some((n) => getComputedStyle(n).opacity !== "1"));
+      const faded = [".hero-list", ".hero-shop", ".hero-best", ".hero-shop-name", ".lane"].filter((s) => [...document.querySelectorAll(s)].some((n) => getComputedStyle(n).opacity !== "1"));
       const out = [...document.querySelectorAll(".air > * > *")].filter((n) => { const r = n.getBoundingClientRect(); return getComputedStyle(n).opacity > 0 && (r.left < 0 || r.right > innerWidth); }).map((n) => n.textContent);
       return [...(wide ? ["page wider than the screen"] : []), ...faded, ...out];
     });

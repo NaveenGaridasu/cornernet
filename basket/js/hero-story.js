@@ -119,6 +119,13 @@ export function startHeroStory() {
       sum += price;
     });
 
+    // The cycle sets off with the prices and pulls up beside the bag.
+    const cycle = one(".hero-cycle");
+    if (cycle) {
+      const far = Math.min(box(cycle).left - box(stage).left, 620);
+      if (far > 40) go(cycle, [{ transform: `translateX(${-far}px)` }, { transform: "none" }], { at: T.prices, dur: 1700, ease: "cubic-bezier(0.35, 0, 0.2, 1)" });
+    }
+
     // The saving settles, with one shimmer; then the delivery line.
     const settled = arrive(save, [{ opacity: 0, transform: "scale(0.9)" }, { opacity: 1, transform: "none" }], { at: T.save, dur: Motion.dur.spring, ease: E.spring });
     settled.finished.then(() => { if (running.includes(settled)) save.classList.add("shimmer-once"); }, () => {});
