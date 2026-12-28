@@ -1313,7 +1313,7 @@ key). Every picture looked at: "Rajwada" everywhere, one-line shop headers, the 
   the first version. The contrast check tests the intended pair, and axe only lists it as "needs a person's eye" because the
   button sits on a gradient. Picture 08 shows it, so retake 08 once it is fixed.
 
-## Shop button text fixed (Dec 28; on `fix/shop-button-text`, not deployed)
+## Shop button text fixed (Dec 28; live on all four sites, not pushed)
 
 Owner: "Fix the buttons". `.band a` in `design/components.css` is now `.band a:not(.btn)`, so "See today's prices" shows its own
 dark text on the bright button, at rest as it already did on hover. "Ask the shop" and the links look the same as before.
@@ -1324,4 +1324,14 @@ dark text on the bright button, at rest as it already did on hover. "Ask the sho
   no-key flow in Chromium, Firefox and WebKit. `craft-check` missed once by a hair (a 1 px lift read as 0.9997) while three
   other browser checks ran beside it, then passed twice alone.
 - `components.css` is shared, so CornerNet's copy changes too; no CornerNet page uses that rule and nothing there looks different.
-- After the deploy: retake picture 08 (and 06's parts) with `node tools/gallery.mjs`.
+- Merged and deployed on the owner's "Merge and deploy": the three shops, then CornerNet; one file each. On live: `components.css`
+  matches on all four; `site-check` 54; `axe-check` 30 scans; `header-check` 288; `questions`; the no-key flow in three browsers.
+  The judges' script runs on GitHub after the push. Picture 08 and the shop parts retaken from live.
+
+## The field, looked at for the owner's question about the odds (Dec 28)
+
+From Devpost and the challenge's repo: 10,227 registered; three cash prizes; the community list has 358 rows. None of them splits a
+grocery basket between shops; 63 mention quotes, suppliers or procurement. CornerNet is not on that list yet. From the office-hour
+FAQs: judges are expected to read the form first, then the video, then the site; unlike entries earn extra points; injection resistance
+"matters a lot" and should be in the text. `SUBMISSION.md` says nothing about injection yet, still says "59 automated tests" and
+"one JSON file"; fix before Jan 8.
