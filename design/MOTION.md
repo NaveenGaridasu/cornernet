@@ -19,7 +19,8 @@ For anyone adding or changing movement on CornerNet or the shops. The tokens are
    In scripts ask `Motion.reduced()`, never the media query, so both are respected.
 7. **Numbers.** Roll them with `Motion.countTo`: screen readers always find the final amount, the moving digits are hidden
    from them. Prices are in ink, never in a shop's colour.
-8. **One thing at a time.** Whatever follows starts 60-120 ms later. Shop colours mean that shop; the accent means a saving.
+8. **One thing at a time.** Whatever follows starts 60-120 ms later. On the three shops a colour means that shop. On CornerNet
+   (black and white since Dec 29) a shop is its number, name and fill: solid, striped, outline. The accent means a saving or the one thing to press.
 
 | Token | Value | For |
 | --- | --- | --- |

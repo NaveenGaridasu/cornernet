@@ -272,7 +272,7 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
 ### Before you record
 
 - Chrome window at about 1440×900, zoom 100%, bookmarks bar hidden, no other tabs showing.
-- On https://cornernet.pages.dev: light theme (the default; if the page opens dark, press the
+- On https://cornernet.pages.dev: dark theme (the default; if the page opens white, press the
   round button in the header once), header says "Demo set to Saturday 2 pm".
 - Connect your key first (⚙ AI model settings), then reload. Do not show the key on screen.
 - Do one full practice run. Free models are slow: record the run once, then cut the waits. Cuts
@@ -312,8 +312,8 @@ Optional 5-second insert after clip A, if there is time: the "Same 8 items" rece
 in grey beside CornerNet's split with its "₹66 less · same 8 items" badge), or the "How it works"
 ledger. Both are still pictures now, so a 2-second hold reads cleanly.
 
-Do not record in the dark theme for this video: the gallery, the cover and the video should all
-show the same light look.
+Record CornerNet in the dark theme: the gallery, the cover and the video should all show the same
+black look (retake the gallery and the cover once the new look is live).
 
 ### After recording
 

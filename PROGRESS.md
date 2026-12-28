@@ -1379,3 +1379,33 @@ Asked for by the owner by voice (relayed): enhance it, look at past hackathon wi
 - **Not settled:** `story-check` and one line of `app-motion-check` (smoothness on a slowed processor) miss, on this build and on the old live site alike,
   with the Mac at 0 to 1% idle. Repeat when it is quiet. Not run: the judges' own script (no local copy; GitHub runs it after a push).
 - New wording for the owner to read: the "Try to trick it" section, "Not told: …" on the receipt.
+
+**Deployed Dec 29** to cornernet.pages.dev on the owner's "Merge and deploy" (`b02f293`; the three shops did not change). Live checks pass:
+`site-check` 54, trick, questions, the no-key flow in three browsers, flow, consent, axe 30. Not pushed.
+
+## A new look: black and white (Dec 29; branch `design/night`, not merged, not deployed, not pushed)
+
+Asked for by the owner by voice: the page looked amateur; first a more intuitive page with motion, then "take reference" of sandbox.ai
+(dark, black and white; it now opens e2b.dev). The owner left the design decisions to Claude overnight. Nothing goes live without their yes.
+
+- **Taken from the reference:** black page, near-white type, one accent, square corners, hairlines, typewriter labels, a live panel in the hero.
+  Not taken: its fonts, its orange, its drawings or its pattern. `basket/night.css` is the skin, `basket/lane.css` the hero and the five steps.
+- **Hero:** the list, three line-drawn shops, one total. Items fly to their shop, its shutter rolls up, its price comes in.
+- **How it works:** one picture, five steps to press; it waits for the visitor's OK at step 3 (`basket/js/steps.js`).
+- Shops are told apart by number, name and fill, not colour. Saffron is for the saving and the one thing to press. The header button turns the page white.
+- **A real fault found by the Amma persona, older than this look and still on the live site:** on a phone the chat box was set to 480 px while its parts
+  need 616, so it cut off the input and scrolled inside itself. In the new page that moved the third shop's Allow from under the finger. The box now fits
+  its parts; `consent-check` has a touch test for it. (The same taps landed on the live site when tried.)
+- **Decision for the owner to confirm:** the Dec 21 rule "no typewriter type and no capitals anywhere" is relaxed to labels, buttons, amounts and headlines;
+  sentences are still in Jost and sentence case. `type-check` now tests exactly that.
+- **QA on the local build.** Pass: `npm test`; contrast 186 pairs; type; header 288 in three browsers; the no-key flow in three browsers; one shop declined;
+  trick, flow, consent, questions, craft, voice, replay, motion in both themes; `story-check` and `app-motion-check` (both missed before); `site-check` 54;
+  axe 30 scans; `scroll-check --judge` nothing blank; `check-shops`; error cases; `judge-injection` 38 hostile, all held.
+  `numbers-check`: the 3 known wording mismatches. Personas: Amma, Priya, Ravi uncle, keyboard, voice finish without page errors.
+  The Amma script was out of date (it asked twice) and is fixed.
+- **Not run:** the judges' own script (GitHub runs it after a push), Lighthouse, the visitor with a real AI key, a real phone, a real screen reader, real Telugu speech.
+- **Known and small:** at 195 px wide (a phone at 200% zoom) the page is 35 px too wide.
+- **After a deploy:** retake the gallery, the cover and the walkthrough clip; they show the old look.
+- New wording for the owner to read: the step labels "You", "CornerNet", "The shops' agents"; "Nine items. No shop has seen them."; "The page sorts them. Each shop
+  gets only what it sells."; "Shops get PIN area 560. Not your address."; "Each shop's own agent answers from its own website."; "Best basket: 3 shops";
+  "Say OK" / "You said OK"; "mint, for coriander"; "Play" / "Pause".
