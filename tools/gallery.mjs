@@ -65,7 +65,7 @@ await bring(page, "#list", 50); // tucked under the header, so the section above
 await settle(page, 1500);
 await save(page, "02-list-and-who-sees-what");
 
-// The hand-off link the winning split gives for Ravi's: three items, ₹476.
+// The hand-off link the winning split gives for Rajwada: three items, ₹476.
 await page.goto(`${SITES.ravi}/#cart=toor-dal:1kg,rice:5kg,eggs:x6`);
 await page.reload();
 await ready(page);
@@ -112,7 +112,7 @@ const board = async (name, parts, labels) => {
   await save(sheet, name);
   await sheet.close();
 };
-await board("08-three-shops", ["parts/phone-shop-ravi", "parts/phone-shop-greenleaf", "parts/phone-shop-dailybake"], ["01 · Ravi Kirana Stores", "02 · Green Leaf Vegetables", "03 · Daily Bake & Dairy"]);
+await board("08-three-shops", ["parts/phone-shop-ravi", "parts/phone-shop-greenleaf", "parts/phone-shop-dailybake"], ["01 · Rajwada Provisions", "02 · Green Leaf Vegetables", "03 · Daily Bake & Dairy"]);
 await board("09-on-a-phone", ["parts/phone-1-hero", "parts/phone-2-list", "parts/phone-3-who-sees-what"], ["One list", "The page reads it", "Who sees what"]);
 
 // ---- Cover, 1600×900: the hero's words and lane drawing without the page chrome ----

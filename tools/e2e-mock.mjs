@@ -46,7 +46,7 @@ if (!playwright[BROWSER]?.launch) { console.log(`FAIL --browser ${BROWSER}: use 
 const NO_LOGS = process.argv.includes("--no-logs");
 const NO_SHOTS = process.argv.includes("--no-shots");
 const SCRIPTED = "https://scripted-model.test/v1";
-const SHOPS = { ravi: "Ravi Kirana Stores", greenleaf: "Green Leaf Vegetables", dailybake: "Daily Bake & Dairy" };
+const SHOPS = { ravi: "Rajwada Provisions", greenleaf: "Green Leaf Vegetables", dailybake: "Daily Bake & Dairy" };
 const LOGS = Object.fromEntries(Object.keys(SHOPS).map((id) => [id, path.join(process.env.CORNERNET_LOGS || path.join(os.homedir(), "cornernet-logs"), `${id}.log`)]));
 const failures = [];
 const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failures.push(what); };

@@ -44,7 +44,7 @@ const REAL_ROUTER = "https://api.otari.ai/api/v1";
 const SCRIPTED_MODEL = "/scripted-model/v1";
 const SITES = {
   cornernet: { name: "CornerNet", marker: "CornerNet" },
-  ravi: { name: "Ravi Kirana Stores", marker: "Ravi Kirana Stores" },
+  ravi: { name: "Rajwada Provisions", marker: "Rajwada Provisions" },
   greenleaf: { name: "Green Leaf Vegetables", marker: "Green Leaf Vegetables" },
   dailybake: { name: "Daily Bake & Dairy", marker: "Daily Bake" },
 };

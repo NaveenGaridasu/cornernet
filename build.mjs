@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds the CornerNet demo sites into ./sites:
-//   sites/ravi       - Ravi's Kirana, built from shop-kit/
+//   sites/ravi       - Rajwada Provisions, built from shop-kit/
 //   sites/greenleaf  - Green Leaf Vegetables, built from shop-kit/
 //   sites/dailybake  - Daily Bake & Dairy, built from shop-kit/
 //   sites/cornernet  - CornerNet, the open basket agent that asks all three shops
@@ -159,7 +159,7 @@ async function writeHeaders(dest, network, extra = []) {
 /**
  * Preload tags for the faces a site's words are set in (the first family of its body and heading stacks), so they are
  * usually there for the first paint. Without them the page is first drawn in a stand-in face and jumps when its own
- * arrives: PageSpeed measured 0.19 of layout shift on Ravi's page that way (Dec 22). CornerNet's page has the same tags.
+ * arrives: PageSpeed measured 0.19 of layout shift on Rajwada page that way (Dec 22). CornerNet's page has the same tags.
  */
 function fontPreloads(site) {
   const first = (stack) => stack.split(",")[0].trim().replace(/"/g, "");

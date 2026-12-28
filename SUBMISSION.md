@@ -62,7 +62,7 @@ promised.
 
 CornerNet is four open agentic websites, each on its own origin.
 
-**Three shops.** Ravi Kirana Stores, Green Leaf Vegetables and Daily Bake & Dairy are fictional
+**Three shops.** Rajwada Provisions, Green Leaf Vegetables and Daily Bake & Dairy are fictional
 neighbourhood shops built from one reusable shop kit. Each has a full storefront (today's prices
 per kg and per litre, MRP, stock, a cart with a receipt-style breakdown, a delivery check, slots
 and a demo checkout), its own assistant, and a public agent network that other sites can call.
@@ -82,7 +82,7 @@ and a demo checkout), its own assistant, and a public agent network that other s
 5. The page, not the model, works out the split: item totals, delivery fees, free-delivery
    thresholds, minimum orders, packing and a slot that meets your time. You can rank by cheapest,
    fastest or fewest shops.
-6. Ordering happens on the shop's own site. "Order at Ravi Kirana Stores" opens the shop with
+6. Ordering happens on the shop's own site. "Order at Rajwada Provisions" opens the shop with
    that part of the basket already in its cart. Your address is typed there and never on CornerNet.
 
 In the example, buying from one kirana first and then filling the gaps costs ₹802 for 8 of the 9
@@ -242,7 +242,7 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
 | 0:44 | Type "get quotes for my list"; the first consent card | "Before anything is sent to a shop, it asks me. This shop, at this address, with this exact request. I allow it." |
 | 0:56 | Allow the other two; the agents panel; quotes landing on the board | "Each shop's own agent answers in my browser, on my key. The page re-checks every quote against the shop's own price tool." |
 | 1:10 | The winner card, then the three baskets | "The page does the maths, not the AI. Seven hundred and forty-eight rupees across all three shops. On the same eight items that's sixty-six less than buying from one kirana first, and everything arrives by seven. No shop has coriander, so it found mint." |
-| 1:30 | Press "Order at Ravi Kirana Stores"; the shop's cart | "I order on the shop's own site. The basket is already in the cart, and my address is typed here, never on CornerNet." |
+| 1:30 | Press "Order at Rajwada Provisions"; the shop's cart | "I order on the shop's own site. The basket is already in the cart, and my address is typed here, never on CornerNet." |
 | 1:40 | Data receipt, then back to the hero | "And this receipt shows exactly what each shop was sent. Shops publish, your agent compares, and no middleman owns the customer. That's the open agentic web. Thank you." |
 
 ### Screen recordings (plan for the light look, Dec 20)
@@ -253,12 +253,12 @@ is live since Dec 20, so the video will match the site a judge opens.
 | Clip | For | What to record | Notes |
 | --- | --- | --- | --- |
 | A | 0:00 | CornerNet from the top: let the hero build itself (about 2 s), hold 2 s, then one slow scroll to the end of the lane drawing; then scroll slowly through "How it works" so it steps 1 to 5 | Start recording before the page loads so the hero build is in the clip. In "How it works", pause a beat on each step |
-| B | 0:12 | Each shop's home page for 3 s (Ravi, Green Leaf, Daily Bake), tabs already open | Shops are unchanged |
+| B | 0:12 | Each shop's home page for 3 s (Rajwada, Green Leaf, Daily Bake), tabs already open | Shops are unchanged |
 | C | 0:26 | Press "Try the example list"; hold on the item chips, then on "Who sees what" | Each chip carries the shop's letter (R, G, D): point at them |
 | D | 0:44 | Type "get quotes for my list"; the first consent card; Allow | Real run with your key; cut the waits, do not speed up |
 | E | 0:56 | Allow the other two; the three shop rows turning to "Answered · verified" | Each row carries its shop's R, G or D badge; the totals are in ink |
 | F | 1:10 | The winner card (₹748, the black "₹66 less" pill), the delivery bars, then the three baskets | Let the saving sit for a second |
-| G | 1:30 | Press "Order at Ravi Kirana Stores"; the shop's cart | |
+| G | 1:30 | Press "Order at Rajwada Provisions"; the shop's cart | |
 | H | 1:40 | Data receipt, then back to the top of CornerNet | End on the headline, held for 3 s |
 
 Optional 5-second insert after clip A, if there is time: the "Same 8 items" receipts (the old way

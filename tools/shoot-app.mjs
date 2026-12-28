@@ -32,7 +32,7 @@ for (const [name, width, height] of [["desk", 1440, 900], ["phone", 390, 844]]) 
     const { BasketPage } = await import("/js/basket-page.js");
     const sharing = (BasketPage.page.getState().sharing || {}).shops || [];
     const text = (id) => (sharing.find((s) => s.shop === id) || {}).request || "";
-    BasketPage.page.logContact({ shop: "Ravi Kirana Stores", host: "127.0.0.1:8081", what: "asked its assistant", request: text("ravi"), decision: "allowed" });
+    BasketPage.page.logContact({ shop: "Rajwada Provisions", host: "127.0.0.1:8081", what: "asked its assistant", request: text("ravi"), decision: "allowed" });
     BasketPage.page.logContact({ shop: "Green Leaf Vegetables", host: "localhost:8082", what: "asked its assistant", request: text("greenleaf"), decision: "allowed" });
     BasketPage.page.logContact({ shop: "Daily Bake & Dairy", host: "127.0.0.1:8083", what: "asked its assistant", request: text("dailybake"), decision: "allowed" });
     for (const q of qs) await BasketPage.page.recordQuote(q);

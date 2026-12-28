@@ -1235,3 +1235,16 @@ before the deploy, and GitHub's site check runs it on the live sites.
 - Free models are slow and capped per day; a funded router with a fast model would fit the whole flow comfortably.
 - The runtime's 90 s query deadline can drop the substitution helper on slow models (runtime is not ours to edit).
 - Git author is `NaveenGaridasu@users.noreply.github.com`; confirm before the repo goes public.
+
+## Ravi Kirana Stores becomes Rajwada Provisions (Dec 28)
+
+The owner asked for a posher name and chose to rename this shop only. The web address (`ravi-kirana.pages.dev`), the agent's
+id and the shopkeepers (Ravi and Lakshmi) stay. A quick web search found no real shop with the new name. Older entries in this
+log, the judge QA findings and the first briefs keep the old name, as a record. Prices and figures did not change.
+
+Checks on the local build: `npm test` 178; `site-check` 54; `questions-check`; the no-key flow and `flow-check` in Chromium,
+Firefox and WebKit; `consent`, `axe`, `type`, `craft`, `voice`, `replay`, `check-shops`, `motion`, `shop-motion`; 38 hostile
+runs; `numbers-check` with the same 3 wording mismatches. `story-check` missed its 16 ms gate once while the Mac was busy
+(16.2 and 17.0 ms), then passed three times out of three, level with the live site.
+
+Still showing the old name: the walkthrough clip and the gallery pictures.

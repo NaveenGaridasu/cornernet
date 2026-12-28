@@ -30,7 +30,7 @@ built site; each page's own `styles.css` holds layout only.
 - **Semantic (shared):** `--success`, `--warning`, `--danger`, `--info`, each with `-tint` (7% into white) and `-border` (30%).
 - **Type:** `--font-body`, `--font-heading`; `--fs-12`…`--fs-64`; tabular numerals on every price (`.num`, `.price`, `.receipt dd`, …).
   CornerNet: Jost (owner's choice, Dec 23: the open-licensed face closest to Futura; Inter behind it for ₹, → and ✓,
-  which Jost's Latin cut lacks). Ravi's: Fraunces headings + Inter. Green Leaf: Nunito. Daily Bake: Plus Jakarta Sans.
+  which Jost's Latin cut lacks). Rajwada: Fraunces headings + Inter. Green Leaf: Nunito. Daily Bake: Plus Jakarta Sans.
   Fraunces, Nunito and Plus Jakarta Sans are self-hosted under `design/fonts/` (OFL, variable,
   Latin subset plus ₹, woff2, `@font-face` with `font-display: swap` in `fonts.css`; Fraunces has
   SOFT and WONK pinned to 0). Inter is bundled too (both opsz and wght axes kept), so every site renders the same without local fonts.
@@ -61,7 +61,7 @@ built site; each page's own `styles.css` holds layout only.
   `tools/motion-check.mjs` proves all of it, including 10 scroll positions with nothing caught mid-animation. No line crosses text anywhere: a costlier
   option is greyed, never struck.
 - **Space and shape:** `--s-1` (4 px) … `--s-16` (64 px); `--radius-sm/–/–lg/–xl/–full` per site
-  (Ravi's 8, CornerNet 12, Green Leaf 16, Daily Bake 20); `--shadow-1/2/3`.
+  (Rajwada 8, CornerNet 12, Green Leaf 16, Daily Bake 20); `--shadow-1/2/3`.
 - **Motion:** `--dur-fast` 150 ms, `--dur` 220 ms, `--dur-slow` 320 ms, `--ease`; all zero under `prefers-reduced-motion`.
 
 ## Rules

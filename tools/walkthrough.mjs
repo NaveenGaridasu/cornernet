@@ -120,7 +120,7 @@ await snap(page);
 await bring(page, "#board-baskets", 140);
 await snap(page);
 
-// 7. Ravi's own site with the cart filled from the hand-off link.
+// 7. Rajwada own site with the cart filled from the hand-off link.
 const link = await page.$eval("#board-baskets .basket a.btn", (a) => a.href);
 const shop = await context.newPage();
 await shop.goto(link);
