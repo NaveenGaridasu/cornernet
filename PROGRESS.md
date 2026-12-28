@@ -1335,3 +1335,24 @@ grocery basket between shops; 63 mention quotes, suppliers or procurement. Corne
 FAQs: judges are expected to read the form first, then the video, then the site; unlike entries earn extra points; injection resistance
 "matters a lot" and should be in the text. `SUBMISSION.md` says nothing about injection yet, still says "59 automated tests" and
 "one JSON file"; fix before Jan 8.
+
+## Entry checked against the hackathon's requirements, and the entry text rewritten (Dec 28, night; branch `entry-text`)
+
+| Asked for | CornerNet | State |
+| --- | --- | --- |
+| A public site with a network `.json`, a browser runtime, a chat and a place for the visitor's key | All four sites; the judges' script passed at the last push (195b8ef) | Met |
+| Interconnected sites | CornerNet asks three other sites, each after a card | Met |
+| Public code with an open licence | GitHub, MIT | Met |
+| No-key demo runs the agent network; a key can also be entered | Scripted model behind the manifest's address; settings panel | Met |
+| Stays live Jan 11 to 18 | Hourly check, last 30 runs all pass | On track |
+| Video under 2 minutes | Script ready (253 words) | **Owner** |
+| Entry form, sent by the registered account | Text ready to read | **Owner** |
+| Run with a real AI model | Once, on a local copy, Dec 10; not on live | **Owner's key** |
+
+- Hostile runs repeated on today's code: 37 hostile and 1 normal, all held (0 early contacts, 0 other addresses,
+  the shops' tools only ever got "560", no script ran, no bad price in a basket). Scripted model, not a real one.
+- `SUBMISSION.md`: opens with the problem, then how to try it, a new Security section, what is not known yet. "59 tests"
+  is now 178, "one JSON file" is now "one JSON file and three small edits". One sentence on security added to the video script.
+- `README.md`: Security section; 178 tests; 54 checks; the "Ask the shops" button in the 60-second steps.
+- `flow-check` and the no-key flow pass on live. No site file changed, so nothing to deploy.
+- For the owner to read before Jan 8. The text is a draft until then. Not pushed.

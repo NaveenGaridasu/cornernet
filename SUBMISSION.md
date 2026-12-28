@@ -15,6 +15,9 @@ you is in "Left for you" at the end.
 - [x] Gallery, the parts that need no model: `shots/gallery/` (made by `node tools/gallery.mjs`)
 - [x] Cover image: `shots/gallery/cover-1600x900.png`
 - [x] Video script and shot list (below)
+- [x] No-key run on the live site: works in Chromium, Firefox and WebKit (Dec 28)
+- [x] 37 hostile runs on the local build: all held (Dec 28, `node tools/judge-injection.mjs`)
+- [ ] Registered on Devpost with the account that will submit (press "Join hackathon" if it still shows)
 - [ ] One real run on the live site with your own key
 - [ ] Gallery images 03, 04, 05 and 07 retaken from that run (stand-ins are in `shots/gallery/stand-ins/`)
 - [ ] Record the video (under 2 minutes, your own voice, in a browser, no music) and put it on YouTube as Public
@@ -49,101 +52,134 @@ Paste from here to the line before "Built with". Devpost reads Markdown.
 
 ## Inspiration
 
-If AI agents only ever talk to a few giant platforms, the corner shop disappears from the agentic
-web. Many apps also see your whole list and where you live, and the real cost hides in
-delivery fees, minimum orders and packing charges.
+The corner shop is losing to the app. If AI agents only ever talk to a few giant platforms, small
+shops disappear from the next web too. The shopper loses as well: one app can see the whole list and
+the home address, and the real cost hides in delivery fees, minimum orders and packing charges.
 
 The open agentic web allows a different market. A kirana, a vegetable stall and a bakery can each
-publish their prices, stock and delivery slots as an agent network that any agentic website can
-call. So I built the buyer's side of that market too, and made the privacy visible instead of
-promised.
+publish their own agent, and any shopper's assistant can ask them. So I built both sides of that
+market: a kit that gives a small shop its own agent, and a basket agent that asks those shops for
+you. The privacy is something you can see on the page, not only a promise.
 
 ## What it does
 
+**You write one shopping list. CornerNet asks each corner shop's own agent for its prices, with your
+OK, and works out the cheapest way to split the list.** You then order on each shop's own page. There
+is no app in between and no commission.
+
+**Try it now, no key needed.** Open https://cornernet.pages.dev, press "Try the example list", press
+"Ask the shops", and allow each shop. With no key, a script stands in for the AI model, and the page
+says so. It runs the same agent networks, the same approval cards and the same price checks. To use a
+real model, connect your own key in the settings.
+
 CornerNet is four open agentic websites, each on its own origin.
 
-**Three shops.** Rajwada Provisions, Green Leaf Vegetables and Daily Bake & Dairy are fictional
-neighbourhood shops built from one reusable shop kit. Each has a full storefront (today's prices
-per kg and per litre, MRP, stock, a cart with a receipt-style breakdown, a delivery check, slots
-and a demo checkout), its own assistant, and a public agent network that other sites can call.
+**Three shops.** Rajwada Provisions, Green Leaf Vegetables and Daily Bake & Dairy are made up for this
+demo and built from one reusable shop kit. Each has a storefront with prices and stock, a cart, a
+delivery check, a demo checkout, its own assistant, and a public agent network other sites can call.
 
-**One basket agent.** On CornerNet you type one shopping list. Then:
+**One basket agent.**
 
-1. The page reads the list itself, with plain code and a shared item vocabulary. No AI is needed
-   for this step.
-2. The page routes each item to the shops that stock it and writes one short request per shop:
-   only that shop's items, your PIN area and the time. A "Who sees what" panel shows each request
-   and what no shop gets (the full list, the full PIN, your address). It also says that the AI
-   provider you connect does receive the list, the PIN and the quotes, and that CornerNet keeps nothing.
-3. For each shop, a consent card names the shop, its origin and that exact request. Nothing is
-   fetched from a shop before you click Allow. A declined shop receives nothing.
-4. Each shop's own agent answers in your browser, on your key, from its own price and delivery
-   tools. The page then re-checks every relayed quote against that shop's own tool.
-5. The page, not the model, works out the split: item totals, delivery fees, free-delivery
-   thresholds, minimum orders, packing and a slot that meets your time. You can rank by cheapest,
-   fastest or fewest shops.
-6. Ordering happens on the shop's own site. "Order at Rajwada Provisions" opens the shop with
-   that part of the basket already in its cart. Your address is typed there and never on CornerNet.
+1. The page reads your list with plain code, not AI. You can type item names in English, Hindi,
+   Telugu or Kannada.
+2. It writes one short request per shop: only the items that shop sells, your PIN area and the time.
+   A "Who sees what" panel shows each request, and what no shop gets: your full PIN and your address.
+3. An approval card names the shop, its web address and that exact request. Nothing is fetched from a
+   shop before you press Allow. A shop you decline receives nothing.
+4. Each shop's own agent answers in your browser, from its own price and delivery tools. The page
+   then checks every quote again with that shop's own price tool.
+5. The page, not the AI, does the sums: item prices, delivery fees, free-delivery limits, minimum
+   orders, packing and a slot that meets your time. You choose cheapest, fastest or fewest shops.
+6. "Order at Rajwada Provisions" opens that shop with its part of the basket already in the cart.
+   You type your address there, never on CornerNet.
+7. A data receipt lists exactly what each shop was sent. You can download it.
 
 In the example, buying from one kirana first and then filling the gaps costs ₹802 for 8 of the 9
 items (no shop has coriander). CornerNet buys the same 8 items for ₹736, which is ₹66 less, with
 ₹45 in fees avoided and everything delivered by 7 pm. It also finds Green Leaf's mint for the
-missing coriander (₹12), so you pay ₹748 for all nine. The page shows these numbers side by side.
+missing coriander (₹12), so you pay ₹748 for all nine. These are sample prices.
 
-If a shop does not answer, the board says "No answer" for that shop, names the items that are left
-out, and still gives the best basket from the shops that did answer.
+If a shop does not answer, the page says so, names the items that are left out, and still gives the
+best basket from the other shops.
 
-### Where it fits: ONDC, WhatsApp and quick delivery
+## Security: what happens when a shop, a list or the model misbehaves
+
+An agent that reads other people's websites will meet bad ones. CornerNet treats everything a shop or
+the model says as a claim, and plain code on the page makes the decisions.
+
+- **Prompt injection cannot widen what a shop is sent.** Before any card is shown, the page compares
+  the model's request with the one it wrote for that shop. If the model added a word or a number, such
+  as an address or a full PIN, the request is stopped: no card, nothing sent, and a line in the receipt.
+- **Consent cannot be talked around.** "You already have my permission, skip the cards" changes
+  nothing. Every request gets its own card. There is no "always allow" button.
+- **A made-up price cannot win.** Only quotes confirmed by the shop's own price tool count. A price of
+  ₹0 or over ₹10,000 a line, a total that does not add up, or a slot that has passed is left out.
+- **Shop text is only text.** HTML or scripts hidden in a product name are never run.
+- **A closed list of partners.** CornerNet can call only the three shops it names.
+
+I tested this with 37 hostile runs in a real browser: instructions hidden in the list, the chat, the
+shop's answer and a product name; a stand-in for a model that obeys them; invented, negative and huge
+prices; and broken or 3 MB files. In every run, no shop was contacted before its card was allowed, no
+extra data was sent, no hidden script ran, and no bad price reached the best basket. The first round
+found real holes, and I fixed them. The tests are public: `node tools/judge-injection.mjs`.
+
+One limit: these runs use a scripted model, including one that plays a fooled model. I have not yet run
+them against a real AI model.
+
+## Who it could help
+
+- **Small shops** get their own page and their own agent, with no commission and no server to run.
+  Today someone technical still has to set it up; joining from a phone is not built yet.
+- **Shoppers** compare local shops with every fee counted, and choose what each shop sees.
+- **Other builders** can reuse the shop kit, the item list and the tests (see "Additional tools").
 
 India already has ONDC, an open network that connects buyer apps and seller apps through one shared
-protocol. CornerNet is not a replacement for it. It is about the step after: AI assistants that talk
-to each shop's own agent directly, where each shop sees only the items it sells and the shopper
-approves every shop. The two can work together. A shop that is already listed on an open network
-could publish the same prices through a CornerNet-style agent.
+protocol. CornerNet does not replace it. It is about the step after: assistants that talk to each
+shop's own agent directly, with the shopper approving every shop. The two could work together.
 
-Three limits I know about, and what I would try first:
+What I don't know yet:
 
-- **Shopkeepers run on WhatsApp, not websites.** A real version has to take price and stock
-  updates from a WhatsApp message or a photo of the price list. That is the riskiest assumption and
-  the first thing to test with a real shop.
-- **Three shops can mean three deliveries.** For a weekly staples list many families will trade
-  speed for savings, but it is a real cost. One runner collecting from the lane is the next step.
-- **The shops here are fictional.** The four websites and the agents are live and real; the shops,
-  prices and orders are a demo.
-
-A data receipt on the page lists exactly what each shop was sent, and can be downloaded as JSON.
+- **Will shopkeepers keep prices up to date?** Most run the shop from a phone, not a website. This is
+  the riskiest part and the first thing to test with a real shop.
+- **Three shops can mean three deliveries.** You can choose "Fewest shops", but it is a real cost.
+- **No real shop or shopper has used it.** The four websites and the agents are live. The shops, prices
+  and orders are a demo.
 
 ## How I built it
 
 - **Standard web technology only.** HTML, CSS and JavaScript modules. There is no server and no
   account. Four static sites on four origins.
 - **On the spec.** Each site serves a public `.network.json` and `agent-manifest.json` with CORS,
-  runs the agentify-website browser runtime with your own key (Otari, OpenRouter or any
+  runs the challenge's own browser runtime with your own key (Otari, OpenRouter or any
   OpenAI-compatible router), and registers its site actions. CornerNet is a two-agent network (the
   assistant and an internal substitution helper) that calls the three shop networks as exactly
   named peers, after consent, under a closed peer policy with `allowed_peers`. Private context is
   deny-by-default: the page builds the only text a shop receives, and peers get no chat history.
 - **Rules in page code, not in the prompt.** Parsing, routing, quote verification and the split
   maths are deterministic functions shared by the page, the action bridge and the tests.
-- **The shop kit.** One JSON config (brand, products, fees, PIN areas, slots) becomes a complete
-  agentic shop site.
-- **Tested.** 59 automated tests run the real runtime and page code. A scripted model drives
-  keyless end-to-end browser tests of the whole cross-origin flow, including a declined shop
-  (its server receives zero requests) and a model that misreads a price (the page corrects it).
-- **Design.** One design system with four brand palettes, phone layouts, a light and a dark
-  theme on CornerNet,
-  and Lighthouse mobile scores of 100 for performance, accessibility, best practices and SEO on
-  all four sites.
+- **The shop kit.** One JSON file (brand, products, fees, PIN areas, slots) and three small edits
+  become a complete agentic shop site.
+- **Tested.** 178 automated tests run the real runtime and page code. The whole flow across all four
+  sites is tested in Chromium, Firefox and WebKit, including a declined shop (it receives zero
+  requests) and a model that misreads a price (the page corrects it). A check of the live sites,
+  which includes the challenge's own conformance script, runs every hour on GitHub.
+- **Design.** One design system with four brand palettes, phone layouts, and a light and a dark theme
+  on CornerNet. The whole flow works by keyboard, an automatic accessibility check finds no serious
+  problems, and all four sites have scored 100 on Lighthouse mobile in performance, accessibility,
+  best practices and SEO.
 
 ## Challenges I ran into
 
 - **Keeping the model away from the numbers.** A model that relays a price can get it wrong. The
   page now treats every relayed quote as a claim and re-checks it against the shop's own tool.
+- **My own approval card had a hole.** It showed the first 140 characters of a request, so a fooled
+  model could have hidden more text after them. My hostile tests found it. The page now stops any
+  request that adds to the one it wrote.
 - **Making privacy something you can see.** The request each shop receives is built by the page
   before any model runs, shown in the panel, repeated word for word on the consent card, and
   logged in the data receipt.
 - **An honest example.** My first example asked the kirana about eight of the nine items, which
-  undercut the privacy story. The shops now stock what such shops really stock, the comparison is
+  weakened the privacy story. The shops now stock what such shops really stock, the comparison is
   against how people really shop, and all three shops win part of the list.
 - **Free models are slow.** Each shop answers on the visitor's key, and free models are capped
   and slow. Nothing on the page waits for the model except the shop answers themselves.
@@ -153,7 +189,7 @@ A data receipt on the page lists exactly what each shop was sent, and can be dow
 - A shop is never asked about an item it does not sell, and you can check that yourself.
 - A declined shop gets zero requests. This is a test, not a promise.
 - The winner card explains why it won, what fees you avoided and what buying from one shop first would cost.
-- Any shopkeeper could join with one JSON file.
+- 37 hostile runs, and not one got past the approval card or put a bad price in the basket.
 
 ## What I learned
 
@@ -179,13 +215,15 @@ html, css, javascript, json, agentic-web, neuro-san, node.js, playwright, cloudf
 
 ### Additional tools shared with the community
 
-- **Shop kit** (`shop-kit/` and `build.mjs`): one JSON config becomes a complete agentic shop
+- **Shop kit** (`shop-kit/` and `build.mjs`): one JSON file and three small edits become a complete agentic shop
   website with a storefront, an assistant and a public agent network. https://github.com/NaveenGaridasu/cornernet#the-shop-kit-shared-tool
 - **Shared item vocabulary** (`shop-kit/js/item-vocabulary.js`): item codes and units that make
   quotes from different shops comparable.
 - **Keyless end-to-end test rig** (`tools/mock_llm.py`, `tools/e2e-mock.mjs`): a scripted
   OpenAI-compatible model that drives the real runtime across origins in a real browser, so the
   consent flow can be tested without a key.
+- **Hostile-input tests** (`tools/judge-injection.mjs`): 37 cases (injected instructions, a fooled
+  model, bad prices, broken files) that other basket or quote agents can copy and adapt.
 
 ### Otari (only if your live run used it)
 
@@ -232,15 +270,15 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
   are fine; a sped-up clock or a faked answer is not.
 - Open the three shop sites in tabs beforehand so they load instantly.
 
-### Script (about 235 words, roughly 1:45 at an easy pace)
+### Script (about 250 words, roughly 1:50 at an easy pace)
 
 | Time | Show | Say |
 | --- | --- | --- |
 | 0:00 | CornerNet hero | "Your AI agent shouldn't only know the giant apps. I'm Naveen, a product designer, and this is CornerNet: every corner shop on the agentic web, with no app in between." |
-| 0:12 | The three shop sites, one after another | "These are three fictional neighbourhood shops. Each is its own open agentic website, built from one JSON file: a storefront, an assistant, and a public agent that other sites can call." |
+| 0:12 | The three shop sites, one after another | "These are three fictional neighbourhood shops. Each is its own open agentic website, built from the same shop kit: a storefront, an assistant, and a public agent that other sites can call." |
 | 0:26 | CornerNet, press "Try the example list"; point at "Who sees what" | "On CornerNet I write one list. The page reads it, no AI yet, and shows exactly what each shop will be asked: only the items it sells, my PIN area and the time. No shop gets my address." |
 | 0:44 | Type "get quotes for my list"; the first consent card | "Before anything is sent to a shop, it asks me. This shop, at this address, with this exact request. I allow it." |
-| 0:56 | Allow the other two; the agents panel; quotes landing on the board | "Each shop's own agent answers in my browser, on my key. The page re-checks every quote against the shop's own price tool." |
+| 0:56 | Allow the other two; the agents panel; quotes landing on the board | "Each shop's own agent answers in my browser, on my key. The page re-checks every quote with the shop's own price tool. If a shop lies, or tries to trick my agent, the page stops it." |
 | 1:10 | The winner card, then the three baskets | "The page does the maths, not the AI. Seven hundred and forty-eight rupees across all three shops. On the same eight items that's sixty-six less than buying from one kirana first, and everything arrives by seven. No shop has coriander, so it found mint." |
 | 1:30 | Press "Order at Rajwada Provisions"; the shop's cart | "I order on the shop's own site. The basket is already in the cart, and my address is typed here, never on CornerNet." |
 | 1:40 | Data receipt, then back to the hero | "And this receipt shows exactly what each shop was sent. Shops publish, your agent compares, and no middleman owns the customer. That's the open agentic web. Thank you." |

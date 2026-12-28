@@ -22,7 +22,7 @@ fictional sample data.
 The live site is **https://cornernet.pages.dev**. It needs no AI key:
 
 1. Open the site and press **Try the example list**.
-2. Scroll to **Ask CornerNet** and type **get quotes for my list**.
+2. Press **Ask the shops**.
 3. Press **Allow** on each shop's approval card. The best basket should read
    **₹748 across three shops, ₹66 less for the same 8 items**.
 
@@ -114,6 +114,24 @@ live time. The clock reaches a shop only as the stamp in the request.
 | Fail closed; refusals change nothing; stale versions refused | `{ok:false, reason}` everywhere; `expectedVersion` on orders |
 | Discovery files | `.well-known/nsdeploy*.json`, `agent-mcp.json` |
 
+## Security: hostile shops, lists and models
+
+Everything a shop or the model says is treated as a claim; plain code on the page decides.
+
+- The page compares the model's request with the one it wrote for that shop. A request that adds a word
+  or a number is stopped before any card is shown, and nothing is sent (`BasketRules.sameRequest`).
+- Every request to a shop shows its own approval card. There is no "always allow".
+- Only quotes confirmed by the shop's own price tool reach the best basket (`BasketRules.usable`). A line at
+  ₹0 or over ₹10,000, a total that does not add up, or a slot that has passed is left out.
+- Text from shops is shown as text; markup in it never runs. CornerNet can call only its three named partners.
+
+`node tools/judge-injection.mjs` runs 37 hostile cases and one normal run in a real browser: injected
+instructions in the list, the chat, a shop's answer and a product name, a stand-in for a model that obeys
+them, bad prices, and broken or 3 MB files. On 28 Dec 2026 no case contacted a shop before its card was
+allowed, sent extra data, ran a script or put a bad price in the best basket. These runs use the scripted model;
+they have not been run against a real AI model yet. The first round's findings are in
+[`qa/judge/02c-injection.md`](qa/judge/02c-injection.md).
+
 <a id="publish-your-shop"></a>
 
 ## The shop kit (shared tool)
@@ -154,7 +172,7 @@ and close the tab. Each site uses its own host name, so a saved key is never sha
 npm test      # contrast check, then node --test for ravi, greenleaf, dailybake, cornernet and proposals/
 ```
 
-There are 147 tests. They use the real runtime and the real page code with no LLM calls. They cover:
+There are 178 tests. They use the real runtime and the real page code with no LLM calls. They cover:
 network validity and partner tools, manifest/action match, bridge reads-only with no cart or order,
 the cheapest pack and unit prices, stock, substitutes and refusals, delivery PINs and slots, cart
 and slot changes, the order dialog, declined, confirmed and stale orders, list parsing in many
@@ -181,7 +199,7 @@ node build.mjs                          # back to the real router. Never deploy 
 More browser checks, none of which need a key or change the build:
 
 ```sh
-node tools/site-check.mjs --env local   # or --env prod: all four sites, partner checks and the ₹748 flow (51 checks)
+node tools/site-check.mjs --env local   # or --env prod: all four sites, partner checks and the ₹748 flow (54 checks)
 node tools/e2e-mock.mjs --no-key        # the flow as a visitor with no key gets it: on the site's own scripted model
                                         # add --no-worker (no service worker) or --browser webkit|firefox
 node tools/replay-check.mjs             # records a scripted run, replays it, proves zero requests during playback
