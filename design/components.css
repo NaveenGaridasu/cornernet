@@ -249,7 +249,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--primary); outlin
 /* ---------- Teal band (hero, footer) ---------- */
 .band { background: var(--primary); color: var(--on-primary); position: relative; overflow: hidden; }
 .band h1, .band h2, .band h3 { color: var(--on-primary); }
-.band a { color: var(--on-primary); }
+.band a:not(.btn) { color: var(--on-primary); } /* not buttons: they bring their own background and text colour */
 .band .muted { color: color-mix(in srgb, var(--on-primary) 78%, transparent); }
 .band-glow::after { content: ""; position: absolute; right: -10%; top: -40%; width: 60vw; max-width: 760px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), transparent 68%); pointer-events: none; }
 .band > .wrap { position: relative; z-index: 1; }

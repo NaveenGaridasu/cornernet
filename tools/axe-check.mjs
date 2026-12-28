@@ -34,7 +34,25 @@ export async function axeScan(page) {
       impact: v.impact || "unrated", id: v.id, help: v.help, count: v.nodes.length,
       where: v.nodes.slice(0, 4).map((n) => `${n.target.join(" ")}${n.any?.[0]?.message ? ` (${n.any[0].message})` : n.all?.[0]?.message ? ` (${n.all[0].message})` : ""}`),
     }));
-    return { version: window.axe.version, passes: result.passes.length, violations: rows(result.violations), review: rows(result.incomplete) };
+    // axe leaves a text's contrast to "a person's eye" when a gradient or a drawing lies anywhere behind it, even under a
+    // button with a solid colour of its own. That hid white text on the shops' bright "See today's prices" button until
+    // Dec 28. So every button and button-like link that paints its own solid background is measured here as well.
+    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const rgba = (css) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = css; canvas.fillRect(0, 0, 1, 1); return [...canvas.getImageData(0, 0, 1, 1).data]; };
+    const light = (c) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const buttons = { measured: 0, low: [] };
+    for (const el of document.querySelectorAll("a, button, [role=button]")) {
+      const style = getComputedStyle(el), text = el.textContent.trim();
+      if (!text || el.disabled || el.getAttribute("aria-disabled") === "true" || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const back = rgba(style.backgroundColor), front = rgba(style.color);
+      if (back[3] < 255 || style.backgroundImage !== "none") continue;
+      const shown = front.slice(0, 3).map((v, i) => (v * front[3] + back[i] * (255 - front[3])) / 255);
+      const [hi, lo] = [light(shown), light(back)].sort((a, b) => b - a), ratio = (hi + 0.05) / (lo + 0.05);
+      const size = parseFloat(style.fontSize), large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+      buttons.measured += 1;
+      if (ratio < (large ? 3 : 4.5)) buttons.low.push(`"${text.slice(0, 40)}" ${ratio.toFixed(2)}:1`);
+    }
+    return { version: window.axe.version, passes: result.passes.length, violations: rows(result.violations), review: rows(result.incomplete), buttons };
   });
 }
 
@@ -44,6 +62,7 @@ export function axeReport(state, result, check, notes = []) {
   const soft = result.violations.filter((v) => !bad.includes(v));
   const line = (v) => `${v.impact} ${v.id} (${v.help}) ×${v.count}: ${v.where.join(" ; ")}`;
   check(bad.length === 0, `${state}: no serious or critical finding (${result.passes} rules passed)${bad.length ? `: ${bad.map(line).join(" | ")}` : ""}`);
+  check(result.buttons.low.length === 0, `${state}: ${result.buttons.measured} buttons with a solid background are readable${result.buttons.low.length ? `, except ${result.buttons.low.join(", ")}` : ""}`);
   for (const v of soft) notes.push(`${state}: ${line(v)}`);
   for (const v of result.review) notes.push(`${state}: needs a person's eye, ${v.id} (${v.help}) ×${v.count}: ${v.where.slice(0, 2).join(" ; ")}`);
   return notes;

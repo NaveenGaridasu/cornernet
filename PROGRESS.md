@@ -1312,3 +1312,16 @@ key). Every picture looked at: "Rajwada" everywhere, one-line shop headers, the 
   Leaf, 1.68:1 at Daily Bake; the need is 4.5:1). `.band a` in `design/components.css` overrides the button's own dark text, since
   the first version. The contrast check tests the intended pair, and axe only lists it as "needs a person's eye" because the
   button sits on a gradient. Picture 08 shows it, so retake 08 once it is fixed.
+
+## Shop button text fixed (Dec 28; on `fix/shop-button-text`, not deployed)
+
+Owner: "Fix the buttons". `.band a` in `design/components.css` is now `.band a:not(.btn)`, so "See today's prices" shows its own
+dark text on the bright button, at rest as it already did on hover. "Ask the shop" and the links look the same as before.
+
+- `tools/axe-check.mjs` now measures every button with a solid background of its own, in all 30 scans. Run on the live sites it
+  failed on this button at all three shops and on nothing else, on any page or in either theme.
+- Local checks pass: `npm test`; `site-check` 54; `axe-check` 30 scans; `header-check` 288; `type`, `craft`, `check-shops`; the
+  no-key flow in Chromium, Firefox and WebKit. `craft-check` missed once by a hair (a 1 px lift read as 0.9997) while three
+  other browser checks ran beside it, then passed twice alone.
+- `components.css` is shared, so CornerNet's copy changes too; no CornerNet page uses that rule and nothing there looks different.
+- After the deploy: retake picture 08 (and 06's parts) with `node tools/gallery.mjs`.
