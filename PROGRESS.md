@@ -1196,7 +1196,7 @@ The first PageSpeed run, seconds after the deploy, gave Best Practices 96 and SE
 
 Pushed Dec 27 on the owner's "Yes, push when the live checks pass". The GitHub check passed 58 of 58.
 
-## Judge QA, step E: the Dec 24 review's other points (Dec 27 to 28; built on feature/judge-polish, not merged, deployed or pushed)
+## Judge QA, step E: the Dec 24 review's other points (Dec 27 to 28; live on all four sites, not pushed)
 
 | Point | Before | Now |
 |---|---|---|
@@ -1212,6 +1212,15 @@ Pushed Dec 27 on the owner's "Yes, push when the live checks pass". The GitHub c
 Checks on the local build: `npm test` 178 pass; `site-check` with the judges' script 58 of 58; `questions-check`, the no-key flow, `flow-check` and `consent-check` in Chromium, Firefox and WebKit; one shop declined; `axe-check` 30 scans; `type`, `craft`, `voice`, `replay`, `check-shops`, `motion` (light and dark), `story` (longest task 14 ms), `app-motion`, `shop-motion`, `perf` and `scroll --judge` (CornerNet) checks; 38 hostile runs; 200% text on a phone. `numbers-check`: 538 figures, the same 3 wording mismatches. The home page is about 540 px shorter on a desktop.
 
 The walkthrough clip, gallery pictures and cover still show the old words and drawings; they are due to be retaken before the video.
+
+Merged and deployed Dec 28 on the owner's "Merge and deploy". Ravi's went live about 00:45; the laptop slept, so the other
+three followed at noon. On live: every file matches the build; `site-check` 54 of 54 (without the judges' script);
+`questions-check`, no-key, `flow-check` and `consent-check` in Chromium, Firefox and WebKit; `axe-check` 30 scans; `replay`,
+`motion`, `story` (longest task 14.7 ms) and `scroll --judge` on all four sites; `numbers-check` with the same 3 wording
+mismatches; no sideways scroll at 360, 390, 1024 and 1440 px; PageSpeed mobile 100/100/100/100 for CornerNet.
+
+Not run on live yet: the judges' Stage 1 script. The Mac's clean-up removed the local copy. It passed on this same build
+before the deploy, and GitHub's site check runs it on the live sites.
 
 ## Next
 
