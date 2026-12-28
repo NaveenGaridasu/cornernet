@@ -1262,11 +1262,11 @@ pointer off the page before the quotes, so no basket is greyed by a resting poin
 "Record and deploy"; it was the only file that differed. On live: the clip matches the file here, `site-check` 54 of 54,
 `questions-check`, and the no-key flow in Chromium, Firefox and WebKit. Not pushed yet.
 
-Found while recording, not fixed: once a shop's cart holds something, its header is too full, so the shop's links wrap to two
+Found while recording (fixed the same day, next section): once a shop's cart holds something, its header is too full, so the shop's links wrap to two
 lines on all three shops (1,024 to 1,536 px, the widths measured), and the name "Rajwada Provisions" wraps too. It shows in the
 clip's last frame. Fixing it needs a deploy of the three shops, then a new last frame.
 
-### Shop header stays on one line (Dec 28; branch fix/shop-header, not deployed)
+### Shop header stays on one line (Dec 28; live on the three shops, not pushed)
 
 Cause: with items in the cart, the header's parts need more than the page's 1,160 px, so the links and the name wrapped; between
 761 and 1,100 px the clock could cover the name. Fix, in `shop-kit/styles.css` only: the clock label no longer repeats "Lakeview
@@ -1276,4 +1276,8 @@ clock modes, three shops, 288 layouts, all on one line in Chromium, Firefox and 
 
 Checks: `npm test` 178; `site-check` 54; the no-key flow and `flow-check` in three browsers; `questions`, `consent`, `axe`, `type`,
 `craft`, `check-shops`, `shop-motion`. `flow-check` in WebKit timed out once while three other browser checks ran beside it, then
-passed twice alone. Next: deploy the three shops, then re-record the clip for its last frame.
+passed twice alone.
+
+Merged and deployed Dec 28 on the owner's "Merge and deploy": the three shops first, then the walkthrough clip recorded again
+(669 KB; its last frame shows the new header) and deployed to CornerNet. On live: the changed files match; `header-check` 288 of
+288 in three browsers; `site-check` 54 of 54; `questions`, `axe` (30 scans); the no-key flow in three browsers.
