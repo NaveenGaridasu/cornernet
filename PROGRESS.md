@@ -1265,3 +1265,15 @@ pointer off the page before the quotes, so no basket is greyed by a resting poin
 Found while recording, not fixed: once a shop's cart holds something, its header is too full, so the shop's links wrap to two
 lines on all three shops (1,024 to 1,536 px, the widths measured), and the name "Rajwada Provisions" wraps too. It shows in the
 clip's last frame. Fixing it needs a deploy of the three shops, then a new last frame.
+
+### Shop header stays on one line (Dec 28; branch fix/shop-header, not deployed)
+
+Cause: with items in the cart, the header's parts need more than the page's 1,160 px, so the links and the name wrapped; between
+761 and 1,100 px the clock could cover the name. Fix, in `shop-kit/styles.css` only: the clock label no longer repeats "Lakeview
+Layout" (the hero line just below says it); from 761 to 1,180 px "For shopkeepers" is left out of the header, and up to 1,020 px
+the other links too, leaving the cart button. Phones look the same. New `tools/header-check.mjs`: 16 widths, three carts, both
+clock modes, three shops, 288 layouts, all on one line in Chromium, Firefox and WebKit.
+
+Checks: `npm test` 178; `site-check` 54; the no-key flow and `flow-check` in three browsers; `questions`, `consent`, `axe`, `type`,
+`craft`, `check-shops`, `shop-motion`. `flow-check` in WebKit timed out once while three other browser checks ran beside it, then
+passed twice alone. Next: deploy the three shops, then re-record the clip for its last frame.

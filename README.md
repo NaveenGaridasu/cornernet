@@ -201,7 +201,7 @@ savings ribbon and icons. The report is `design/CONTRAST.md`; the brief is `DESI
 screen and state at 1440 and 390 (2×); `tools/delight-frames.mjs` records the motion moments as GIFs
 (needs ffmpeg); `design/REVIEW.md` is the fresh-eyes score sheet with its screens in `shots/review/`. The home's
 line-art scenes are hand-written SVG in `basket/js/scenes.js`; the build writes them into the page, and `basket/js/story.js` plays the reveals and
-the short played-once sequences, and `basket/js/hero-story.js` tells the hero story (rules in `design/MOTION.md`); `tools/motion-check.mjs` checks the timings, reduced motion and the story, and screenshots the page at 10 scroll positions, failing if anything is mid-animation, and `tools/type-check.mjs` checks the type rules (14 px, sans labels, 4.5:1) in both themes; `tools/walkthrough.mjs --no-key` records the seven-frame walkthrough clip from the live site's no-key run; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in
+the short played-once sequences, and `basket/js/hero-story.js` tells the hero story (rules in `design/MOTION.md`); `tools/motion-check.mjs` checks the timings, reduced motion and the story, and screenshots the page at 10 scroll positions, failing if anything is mid-animation, and `tools/type-check.mjs` checks the type rules (14 px, sans labels, 4.5:1) in both themes; `tools/header-check.mjs` checks that the shops' header stays on one line at 16 widths with an empty, normal and very full cart; `tools/walkthrough.mjs --no-key` records the seven-frame walkthrough clip from the live site's no-key run; `tools/shoot-app.mjs --out <dir>` shoots the list, board, assistant and receipt with quotes filled in
 
 ## Deploy (4 origins)
 

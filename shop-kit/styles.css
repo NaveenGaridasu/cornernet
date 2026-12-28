@@ -1,6 +1,13 @@
 /* Shop kit page layout. Palette, type and shape come from tokens.css via data-site on <html>;
    components from components.css. */
 
+/* The header stays on one line, even with a full cart. The place is left to the hero line just below it; on narrower
+   windows the links step back, the least needed first. tools/header-check.mjs measures it. */
+.topbar .clock-place { display: none; }
+@media (min-width: 761px) { .topbar :is(.logo, .clock, nav) { flex: none; } .topbar :is(.logo-text, nav a) { white-space: nowrap; } }
+@media (min-width: 761px) and (max-width: 1180px) { .topbar nav { gap: var(--s-4); } .topbar nav a[href="#shopkeepers"] { display: none; } }
+@media (min-width: 761px) and (max-width: 1020px) { .topbar nav a:not(.nav-cta) { display: none; } }
+
 /* Header promise bar */
 .promise-bar { background: var(--ink); color: var(--paper); font-size: var(--fs-14); font-weight: 600; }
 .promise-bar .wrap { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
