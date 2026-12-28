@@ -1248,3 +1248,9 @@ runs; `numbers-check` with the same 3 wording mismatches. `story-check` missed i
 (16.2 and 17.0 ms), then passed three times out of three, level with the live site.
 
 Still showing the old name: the walkthrough clip and the gallery pictures.
+
+Merged and deployed Dec 28 on the owner's "Merge and deploy when the checks pass". On live: every file matches the build;
+`site-check` 54 of 54 (without the judges' script); `questions`, `consent`, `axe`, `replay`, `motion` and `scroll` checks; the
+no-key flow and `flow-check` in three browsers; `numbers-check` with the same 3 mismatches. `story-check` on live went over its
+16 ms gate in most runs while Figma and an emulator were busy; the previous version did too, side by side. To repeat on a quiet
+Mac. GitHub's site check still expects the old name (4 of 54 checks) until this is pushed.
