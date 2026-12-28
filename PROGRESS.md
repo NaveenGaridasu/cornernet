@@ -200,7 +200,7 @@ Deploy checks on the live site: 91 of 91 comparable files match the build; `tool
 | --- | --- | --- |
 | F4 Uptime | Built, pushed Dec 18, first workflow run green | The alert-path test with a broken Preview deployment; 3 green days; owner sets up the outside monitor (`RUNBOOK.md`) |
 | F3 Replay | Built, tested with a scripted run (`b68e6e4`) | A real recording: owner connects the key on cornernet.pages.dev, then `RUNBOOK.md` "Record a real run"; then a deploy (ask first) |
-| F1 Real shop | Intake sheet (`real-shop/INTAKE.pdf`, 6 pages), private consent template, PDF tool (`42f26c1`) | Owner's shop visit and consent. Cut rule: no owner by Dec 28 → cut, record a 20-second clip of publishing a shop with the kit |
+| F1 Real shop | Intake sheet (`real-shop/INTAKE.pdf`, 6 pages), private consent template, PDF tool (`42f26c1`) | **Cut on Dec 28** (owner's "Cut it"; no visit took place). See "F1 cut" below |
 | F2 Voice | Built, tested with a stand-in speech service (`7aa71da`) | Live mic tests by a person in Chrome desktop and Android, English and Telugu; a native speaker's check of the Telugu, Hindi and Kannada phrases. Cut rule: Telugu unreliable by Jan 2 → ship English and Hindi, keep Telugu typing |
 | F5 Standard | Drafted (`proposals/`), not posted | Owner reviews, fills the Devpost team name, posts; then links go into README and `SUBMISSION.md` |
 | F6 Quick wins | Not started (only after F1–F5 are done or cut) | — |
@@ -264,7 +264,7 @@ The owner pasted an "expert review panel" (one reviewer playing 19 roles, Dec 19
 | 4. "Isn't this ONDC?" | Not on the page or in the submission | Drafted in `SUBMISSION.md` for the owner to check |
 | 9. Telugu/Hindi voice | Already built and live since Dec 18 (the review missed it) | Nothing to do; owner's mic tests still open |
 | 7, 10. Models table, 20-run evaluation | Need real model calls on the owner's key | Not started |
-| 1, 5. Video, real shop or real users | Owner's | Open |
+| 1, 5. Video, real shop or real users | Owner's | Video open; real shop cut Dec 28 |
 
 What changed:
 
@@ -1226,7 +1226,7 @@ before the deploy, and GitHub's site check runs it on the live sites.
 
 1. Keep watching the site check for 3 green days; the alert-path test is done.
 2. Owner: connect the AI key on cornernet.pages.dev (⚙ panel, never in chat). Then: three live runs and one with a shop declined, retake gallery images 03, 04, 05 and 07, and record the real run for the replay.
-3. Owner: shop visit with `real-shop/INTAKE.pdf` before Dec 28; live mic tests in English and Telugu; a native speaker's look at `basket/tests/spoken-phrases.json`.
+3. Owner: live mic tests in English and Telugu; a native speaker's look at `basket/tests/spoken-phrases.json`.
 4. Owner: review `proposals/`, fill the Devpost team name, post.
 5. Then F6 quick wins, and the final integration checklist by Jan 7 (DEMO_PATH, video script, screenshots from live, README sections, full QA rerun, 3 green days).
 
@@ -1281,3 +1281,15 @@ passed twice alone.
 Merged and deployed Dec 28 on the owner's "Merge and deploy": the three shops first, then the walkthrough clip recorded again
 (669 KB; its last frame shows the new header) and deployed to CornerNet. On live: the changed files match; `header-check` 288 of
 288 in three browsers; `site-check` 54 of 54; `questions`, `axe` (30 scans); the no-key flow in three browsers.
+
+## F1 real shop: cut (Dec 28)
+
+Cut on the owner's "Cut it": no shop was visited, so no real shop will be in the entry. Nothing had to come off the sites: no page,
+price or claim was ever added for one, and the answers page already says no real shop or shopper has used CornerNet.
+
+- Kept: the blank intake sheet, the consent template and the PDF tool. The live answer to "Why would a shop bother?" links to the
+  sheet as its proof, next to "no real shopkeeper has told us this yet"; deleting it would break that link.
+- `design/DEMO_PATH.md`, step 7, described a 4-step form and a "Download my shop" button that were never built. It now describes
+  what exists: the footer link opens the shop kit's section in the README.
+- `RUNBOOK.md`: the example about a real shop's owner is gone.
+- Still open from the cut rule: a 20-second clip of setting up a shop with the kit. Not recorded; the owner decides.

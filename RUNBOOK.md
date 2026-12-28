@@ -132,8 +132,7 @@ So from Jan 11, 9:30 pm IST until judging ends:
   commit), because the project must stay available and work as the video shows.
 - **Not allowed:** new features, new copy, new numbers, a changed example, a new video or new
   Devpost text. Do not deploy anything that is not the submitted commit.
-- **If something must change** (a real shop's owner asks for the page to come down, personal
-  information is showing, a third party complains): take it down first if a person is affected,
+- **If something must change** (personal information is showing, a third party complains): take it down first if a person is affected,
   then write to support@devpost.com, say what changed and why, and keep the email.
 - A fix for a real fault that the submitted build has is a grey area the rules do not cover. Ask
   support@devpost.com before deploying it.
