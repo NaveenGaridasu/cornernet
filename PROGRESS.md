@@ -1247,10 +1247,21 @@ Firefox and WebKit; `consent`, `axe`, `type`, `craft`, `voice`, `replay`, `check
 runs; `numbers-check` with the same 3 wording mismatches. `story-check` missed its 16 ms gate once while the Mac was busy
 (16.2 and 17.0 ms), then passed three times out of three, level with the live site.
 
-Still showing the old name: the walkthrough clip and the gallery pictures.
+Still showing the old name: the walkthrough clip (re-recorded later on Dec 28, below) and the gallery pictures.
 
 Merged and deployed Dec 28 on the owner's "Merge and deploy when the checks pass". On live: every file matches the build;
 `site-check` 54 of 54 (without the judges' script); `questions`, `consent`, `axe`, `replay`, `motion` and `scroll` checks; the
 no-key flow and `flow-check` in three browsers; `numbers-check` with the same 3 mismatches. `story-check` on live went over its
 16 ms gate in most runs while Figma and an emulator were busy; the previous version did too, side by side. To repeat on a quiet
 Mac. GitHub's site check still expects the old name (4 of 54 checks) until this is pushed.
+
+### Walkthrough clip re-recorded (Dec 28)
+
+Recorded from the live sites with no key: 7 frames, 670 KB, every frame looked at, ₹748 as before. The recorder now takes the
+pointer off the page before the quotes, so no basket is greyed by a resting pointer. Deployed to CornerNet on the owner's
+"Record and deploy"; it was the only file that differed. On live: the clip matches the file here, `site-check` 54 of 54,
+`questions-check`, and the no-key flow in Chromium, Firefox and WebKit. Not pushed yet.
+
+Found while recording, not fixed: once a shop's cart holds something, its header is too full, so the shop's links wrap to two
+lines on all three shops (1,024 to 1,536 px, the widths measured), and the name "Rajwada Provisions" wraps too. It shows in the
+clip's last frame. Fixing it needs a deploy of the three shops, then a new last frame.
