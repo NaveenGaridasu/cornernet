@@ -79,7 +79,7 @@ export class QuestionsHtml {
       <div class="wrap">
         <div class="hood-head">
           <p class="micro">${esc(eyebrow)}</p>
-          <h2 id="hood-heading">${esc(title)}</h2>
+          <h2 id="hood-heading">${esc(title).replace(/ on .*$/, (rest) => ` <b>${rest.trim()}</b>`)}</h2>
           <p class="lead">${esc(lead)}</p>
         </div>
         <ol class="hood-map" aria-label="Who talks to whom">

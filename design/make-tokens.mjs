@@ -8,14 +8,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PALETTES = {
-  // CornerNet v2, "Morning market" (owner's pick, Dec 21): warm ivory paper and a warm near-black ink, Fraunces for
-  // headlines and Inter for everything else. One action colour (the ink) and one accent, saffron, for savings and
-  // success; saffron is a surface (pills, bars, the stamp), never text. The three shops get their colours back on
-  // CornerNet (CN_SHOPS, below) for avatars, dots, chips and drawings; never on prices.
-  cornernet: { name: "CornerNet", mood: "Morning market: warm paper, soft daylight", ink: "#2A2119", primary: "#2A2119", accent: "#F2B33D", onAccent: "#2A2119", paper: "#F7F1E6", card: "#FFFCF6", muted: "#6B5E50",
-    action: "#2A2119", onAction: "#FFF8EC",
+  // CornerNet v3, "Night lane" (owner, Dec 29: "dark theme ... black and white", after sandbox.ai): black and white, thin
+  // rules, square corners. Dark is the default (DARK, below) and this is the same page on white. One accent, saffron,
+  // for the saving and the one thing to press; it is a surface, never small text on white. The three shops are told
+  // apart by number, name and fill (solid, striped, outlined), so no meaning hangs on a colour.
+  cornernet: { name: "CornerNet", mood: "Night lane, on white", ink: "#0A0A0A", primary: "#0A0A0A", accent: "#F2B33D", onAccent: "#0A0A0A", paper: "#FFFFFF", card: "#F6F6F6", muted: "#5C5C5C",
+    action: "#0A0A0A", onAction: "#FFFFFF",
     fontBody: '"Jost", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif', fontHeading: '"Jost", "Inter", "Futura", "Century Gothic", system-ui, sans-serif',
-    fontMono: '"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace', radius: 16 },
+    fontMono: '"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace', radius: 0 },
   ravi: { name: "Rajwada Provisions", mood: "Turmeric & terracotta", ink: "#2A1810", primary: "#9C3D24", accent: "#E0A52C", paper: "#FBF5EC", muted: "#6B5446",
     fontBody: '"Inter", "Inter Variable", system-ui, sans-serif', fontHeading: '"Fraunces", "Iowan Old Style", "Palatino", Georgia, serif', radius: 8 },
   greenleaf: { name: "Green Leaf Vegetables", mood: "Morning garden", ink: "#13261A", primary: "#2C6236", accent: "#B5D35A", paper: "#F3F7EE", muted: "#4F6354",
@@ -24,18 +24,18 @@ export const PALETTES = {
     fontBody: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif', fontHeading: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif', radius: 20 },
 };
 export const SEMANTIC = { success: "#1B7346", warning: "#A35F0C", danger: "#B42318", info: "#1D5BA6" };
-// CornerNet's dark theme (the header button; light is the default): "evening", the same warm paper turned down.
-export const DARK = { name: "CornerNet evening", ink: "#F6EEE2", primary: "#F6EEE2", accent: "#F2B33D", paper: "#1E1813", card: "#2A221B", muted: "#B9AB99", onPrimary: "#1E1813", onAccent: "#1E1813", action: "#F6EEE2", onAction: "#1E1813" };
+// CornerNet's own look: black, with white lines. The header button turns it to white.
+export const DARK = { name: "CornerNet night", ink: "#F5F5F5", primary: "#F5F5F5", accent: "#F2B33D", paper: "#000000", card: "#0E0E0E", muted: "#A8A8A8", onPrimary: "#000000", onAccent: "#0A0A0A", action: "#F5F5F5", onAction: "#0A0A0A" };
 // The shops on CornerNet: mark (avatars, dots, chips, drawings), ink (the shop's colour as text: names, never prices)
 // and tint (a soft surface), per theme. The letter on a mark is onMark.
 export const CN_SHOPS = {
-  light: { onMark: "#FFFFFF", tintOver: PALETTES.cornernet.card, shops: { ravi: { mark: "#B4532F", ink: "#9A4325" }, greenleaf: { mark: "#4C7A3A", ink: "#3D6630" }, dailybake: { mark: "#973A58", ink: "#8A3350" } } },
-  dark: { onMark: DARK.paper, tintOver: DARK.card, shops: { ravi: { mark: "#E08A63", ink: "#E08A63" }, greenleaf: { mark: "#8DBB74", ink: "#8DBB74" }, dailybake: { mark: "#D9809D", ink: "#D9809D" } } },
+  light: { onMark: "#FFFFFF", tintOver: PALETTES.cornernet.card, shops: { ravi: { mark: "#0A0A0A", ink: "#0A0A0A" }, greenleaf: { mark: "#474747", ink: "#333333" }, dailybake: { mark: "#707070", ink: "#575757" } } },
+  dark: { onMark: DARK.paper, tintOver: DARK.card, shops: { ravi: { mark: "#F5F5F5", ink: "#F5F5F5" }, greenleaf: { mark: "#ABABAB", ink: "#CFCFCF" }, dailybake: { mark: "#7E7E7E", ink: "#ABABAB" } } },
 };
 // CornerNet's statuses. Success is saffron's deep brown on a saffron tint, so a saving and an "ok" read as one family.
 export const CN_SEMANTIC = {
-  light: { success: "#6E4E00", warning: "#8F4A0E", danger: "#A2311E", info: "#2E5878" },
-  dark: { success: "#F2B33D", warning: "#F0A35E", danger: "#F2907E", info: "#93BBDA" },
+  light: { success: "#6B4B00", warning: "#8A4A0C", danger: "#A32A1A", info: "#3D3D3D" },
+  dark: { success: "#F2B33D", warning: "#F0A35E", danger: "#FF8F7D", info: "#C4C4C4" },
 };
 export const cnTint = (theme, c) => mix(theme === "dark" ? DARK.card : PALETTES.cornernet.card, c, theme === "dark" ? 0.16 : 0.12);
 // A status's soft surface; success sits on saffron (the saving colour).
@@ -116,7 +116,7 @@ ${lines(lineTokens(PALETTES.cornernet, false))}
 ${statusVars("light")}
 }
 
-/* CornerNet's dark theme, "evening" (data-theme="dark" on <html>, from the header button; light is the default). */
+/* CornerNet at night (data-theme="dark" on <html>): the default. The header button turns the page white. */
 [data-theme="dark"] {
 ${darkBlock(DARK)}
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);

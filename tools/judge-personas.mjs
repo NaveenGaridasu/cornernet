@@ -122,8 +122,10 @@ async function amma() {
     await page.waitForTimeout(1200);
     const chat = await page.evaluate(() => ({ focus: document.activeElement?.id, placeholder: document.querySelector("#ns-input")?.placeholder, lead: document.querySelector("#assistant .section-lead")?.textContent, quickButtons: [...document.querySelectorAll("#agent-app button")].filter((b) => b.offsetParent).map((b) => b.textContent.trim()).filter(Boolean).slice(0, 10) }));
     log(`${scale} 6 at the assistant`, { ...(await look(page)), chat, shot: await shot(page, `${scale}-4-assistant`) });
-    await page.fill("#ns-input", "get quotes for my list");
-    await page.press("#ns-input", "Enter");
+    // The bar's "Ask the shops" starts the run by itself. Typing as well would be a second request, so type only if no card comes.
+    const started = await page.locator(".ns-consent").first().waitFor({ timeout: 12000 }).then(() => true, () => false);
+    log(`${scale} 6b the run`, { startedByTheButton: started });
+    if (!started) { await page.fill("#ns-input", "get quotes for my list"); await page.press("#ns-input", "Enter"); }
     for (let i = 0; i < 3; i += 1) {
       const card = page.locator(".ns-consent").nth(i);
       await card.waitFor({ timeout: 40000 });

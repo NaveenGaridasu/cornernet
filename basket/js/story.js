@@ -162,8 +162,8 @@ function wordRise() {
   const h1 = byId("hero-heading");
   if (!h1 || still()) return;
   let i = 0;
-  for (const node of [...h1.childNodes]) {
-    if (node.nodeType !== 3) continue;
+  const words = [...h1.childNodes].flatMap((node) => (node.nodeType === 3 ? [node] : [...node.childNodes].filter((n) => n.nodeType === 3)));
+  for (const node of words) {
     const frag = document.createDocumentFragment();
     for (const part of node.textContent.split(/(\s+)/)) {
       if (!part) continue;

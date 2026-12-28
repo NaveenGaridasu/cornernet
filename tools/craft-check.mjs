@@ -19,6 +19,8 @@ const browser = await chromium.launch();
 async function open(url, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
   await context.addInitScript(() => {
+    // The page opens dark (Dec 29). These checks go from the light theme to the dark one, so start light.
+    try { if (!localStorage.getItem("cornernet.theme")) localStorage.setItem("cornernet.theme", "light"); } catch { /* private mode */ }
     window.__log = { waapi: [], css: [], fades: 0 };
     const real = Element.prototype.animate;
     Element.prototype.animate = function animate(frames, timing) { window.__log.waapi.push(`${this.className}${timing?.pseudoElement || ""}`); return real.call(this, frames, timing); };

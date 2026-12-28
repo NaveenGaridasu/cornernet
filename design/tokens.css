@@ -4,36 +4,32 @@
 
 :root {
   color-scheme: light;
-  --ink: #2A2119;
-  --primary: #2A2119;
-  --primary-deep: #2A2119;
-  --primary-tint: #E5E2DB;
+  --ink: #0A0A0A;
+  --primary: #0A0A0A;
+  --primary-deep: #0A0A0A;
+  --primary-tint: #DADADA;
   --accent: #F2B33D;
-  --accent-tint: #FDF2DC;
-  --paper: #F7F1E6;
-  --card: #FFFCF6;
-  --muted: #6B5E50;
+  --accent-tint: #F5EDDC;
+  --paper: #FFFFFF;
+  --card: #F6F6F6;
+  --muted: #5C5C5C;
   --on-primary: #FFFFFF;
-  --on-accent: #2A2119;
-  --action: #2A2119;
-  --action-deep: #241C16;
-  --on-action: #FFF8EC;
-  --n1: #EFE9DE;
-  --n2: #E5DED4;
-  --n3: #D6D0C5;
-  --n4: #C4BDB3;
-  --n5: #A9A298;
-  --n6: #8C857B;
-  --n7: #6C645B;
-  --n8: #4B423A;
-  --n9: #2A2119;
+  --on-accent: #0A0A0A;
+  --action: #0A0A0A;
+  --action-deep: #090909;
+  --on-action: #FFFFFF;
+  --n1: #F5F5F5;
+  --n2: #E9E9E9;
+  --n3: #D8D8D8;
+  --n4: #C2C2C2;
+  --n5: #A2A2A2;
+  --n6: #808080;
+  --n7: #585858;
+  --n8: #313131;
+  --n9: #0A0A0A;
   --font-body: "Jost", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-heading: "Jost", "Inter", "Futura", "Century Gothic", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --radius: 16px;
-  --radius-sm: 12px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
 
   /* Semantic (shared): text colour, 7% tint surface, 30% border. */
   --success: #1B7346;
@@ -50,15 +46,15 @@
   --info-border: #BBCEE4;
 
   /* The shops' colours on CornerNet (avatars, dots, chips, drawings; never prices). */
-  --shop-ravi: #B4532F;
-  --shop-ravi-ink: #9A4325;
-  --shop-ravi-tint: #F6E8DE;
-  --shop-greenleaf: #4C7A3A;
-  --shop-greenleaf-ink: #3D6630;
-  --shop-greenleaf-tint: #EAECDF;
-  --shop-dailybake: #973A58;
-  --shop-dailybake-ink: #8A3350;
-  --shop-dailybake-tint: #F3E5E3;
+  --shop-ravi: #0A0A0A;
+  --shop-ravi-ink: #0A0A0A;
+  --shop-ravi-tint: #DADADA;
+  --shop-greenleaf: #474747;
+  --shop-greenleaf-ink: #333333;
+  --shop-greenleaf-tint: #E1E1E1;
+  --shop-dailybake: #707070;
+  --shop-dailybake-ink: #575757;
+  --shop-dailybake-tint: #E6E6E6;
   --on-shop: #FFFFFF;
 
   /* Type scale 12/14/16/18/22/28/40/56/80/104 (36, 48 and 64 stay for older rules until they move over). */
@@ -89,80 +85,80 @@
   --wrap: 1160px;
 
   /* Rules, head bands, hard shadows. */
-  --line: #D6D0C5;
-  --band: #F1EBE0;
-  --on-band: #2A2119;
-  --shade: #E3DCD2;
+  --line: #D8D8D8;
+  --band: #F8F8F8;
+  --on-band: #0A0A0A;
+  --shade: #E7E7E7;
 }
 
 /* CornerNet only (the shops keep the shared semantic colours): its own warm statuses. */
 [data-site="cornernet"] {
-  --success: #6E4E00;
-  --success-tint: #FCE9C6;
-  --success-border: #D1C4A7;
-  --warning: #8F4A0E;
-  --warning-tint: #F2E7DA;
-  --warning-border: #DBC3AC;
-  --danger: #A2311E;
-  --danger-tint: #F4E4DC;
-  --danger-border: #E1BBB1;
-  --info: #2E5878;
-  --info-tint: #E6E8E7;
-  --info-border: #BCC8CE;
+  --success: #6B4B00;
+  --success-tint: #F5E5C6;
+  --success-border: #CABFA7;
+  --warning: #8A4A0C;
+  --warning-tint: #E9E1DA;
+  --warning-border: #D3BFAB;
+  --danger: #A32A1A;
+  --danger-tint: #ECDEDC;
+  --danger-border: #DBB5B0;
+  --info: #3D3D3D;
+  --info-tint: #E0E0E0;
+  --info-border: #BBBBBB;
 }
 
-/* CornerNet's dark theme, "evening" (data-theme="dark" on <html>, from the header button; light is the default). */
+/* CornerNet at night (data-theme="dark" on <html>): the default. The header button turns the page white. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --ink: #F6EEE2;
-  --primary: #F6EEE2;
-  --primary-deep: #F6EEE2;
-  --primary-tint: #423A33;
+  --ink: #F5F5F5;
+  --primary: #F5F5F5;
+  --primary-deep: #F5F5F5;
+  --primary-tint: #2A2A2A;
   --accent: #F2B33D;
-  --accent-tint: #463620;
-  --paper: #1E1813;
-  --card: #2A221B;
-  --muted: #B9AB99;
-  --on-primary: #1E1813;
-  --on-accent: #1E1813;
-  --action: #F6EEE2;
-  --action-deep: #D4CDC2;
-  --on-action: #1E1813;
-  --n1: #27211B;
-  --n2: #312B26;
-  --n3: #413A34;
-  --n4: #544E47;
-  --n5: #706962;
-  --n6: #8E877F;
-  --n7: #B1AAA0;
-  --n8: #D3CCC1;
-  --n9: #F6EEE2;
+  --accent-tint: #2E2515;
+  --paper: #000000;
+  --card: #0E0E0E;
+  --muted: #A8A8A8;
+  --on-primary: #000000;
+  --on-accent: #0A0A0A;
+  --action: #F5F5F5;
+  --action-deep: #D3D3D3;
+  --on-action: #0A0A0A;
+  --n1: #0A0A0A;
+  --n2: #161616;
+  --n3: #272727;
+  --n4: #3D3D3D;
+  --n5: #5D5D5D;
+  --n6: #7F7F7F;
+  --n7: #A7A7A7;
+  --n8: #CECECE;
+  --n9: #F5F5F5;
   --success: #F2B33D;
-  --success-tint: #4A3920;
-  --success-border: #6A5026;
+  --success-tint: #322816;
+  --success-border: #57431D;
   --warning: #F0A35E;
-  --warning-tint: #4A3726;
-  --warning-border: #694B30;
-  --danger: #F2907E;
-  --danger-tint: #4A342B;
-  --danger-border: #6A453B;
-  --info: #93BBDA;
-  --info-tint: #3B3A3A;
-  --info-border: #4C5358;
-  --line: #49433C;
-  --band: #2D2721;
-  --on-band: #F6EEE2;
-  --shade: #342D28;
-  --shop-ravi: #E08A63;
-  --shop-ravi-ink: #E08A63;
-  --shop-ravi-tint: #473327;
-  --shop-greenleaf: #8DBB74;
-  --shop-greenleaf-ink: #8DBB74;
-  --shop-greenleaf-tint: #3A3A29;
-  --shop-dailybake: #D9809D;
-  --shop-dailybake-ink: #D9809D;
-  --shop-dailybake-tint: #463130;
-  --on-shop: #1E1813;
+  --warning-tint: #32261B;
+  --warning-border: #563E28;
+  --danger: #FF8F7D;
+  --danger-tint: #352320;
+  --danger-border: #5B3732;
+  --info: #C4C4C4;
+  --info-tint: #2B2B2B;
+  --info-border: #484848;
+  --line: #313131;
+  --band: #111111;
+  --on-band: #F5F5F5;
+  --shade: #191919;
+  --shop-ravi: #F5F5F5;
+  --shop-ravi-ink: #F5F5F5;
+  --shop-ravi-tint: #333333;
+  --shop-greenleaf: #ABABAB;
+  --shop-greenleaf-ink: #CFCFCF;
+  --shop-greenleaf-tint: #272727;
+  --shop-dailybake: #7E7E7E;
+  --shop-dailybake-ink: #ABABAB;
+  --shop-dailybake-tint: #202020;
+  --on-shop: #000000;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 32px -14px rgba(0, 0, 0, 0.6);
   --shadow-3: 0 1px 2px rgba(0, 0, 0, 0.4), 0 28px 56px -20px rgba(0, 0, 0, 0.7);

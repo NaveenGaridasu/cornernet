@@ -1,6 +1,6 @@
 // The hero's story, under 6 seconds, played once if the picture is on screen as the page opens, and on "Play again":
-// the example list writes itself; each item lifts off and flies to the one shop that is asked about it; each shop's
-// price comes up; the three prices fly into the total, which rolls up to ₹748 as they land.
+// the example list writes itself; each item lifts off and flies to the one shop that is asked about it; that shop's
+// shutter rolls up and its price comes in; the three prices fly into the total, which rolls up to ₹748 as they land.
 // The cards never leave, so the picture reads at every frame, and the page as written is the final state (scripts
 // off, motion reduced, or the story over). Any press on the page, any key, or scrolling on, jumps to the end.
 import { Motion } from "./motion.js";
@@ -89,7 +89,8 @@ export function startHeroStory() {
     for (const f of flights) f.ghost = traveller(f.kind, f.text, f.shop);
 
     // The list writes itself, a line at a time.
-    lines.forEach(({ li }, i) => arrive(li, [{ clipPath: "inset(0 100% 0 0)", opacity: 0 }, { opacity: 1, offset: 0.3 }, { clipPath: "inset(0 0 0 0)", opacity: 1 }], { at: T.write + Motion.staggerAt(i), dur: Motion.dur.smooth, ease: E.standard }));
+    // Below 900 px the list sits under the first screen: someone scrolling past must never meet it half-written.
+    if (matchMedia("(min-width: 900px)").matches) lines.forEach(({ li }, i) => arrive(li, [{ clipPath: "inset(0 100% 0 0)", opacity: 0 }, { opacity: 1, offset: 0.3 }, { clipPath: "inset(0 0 0 0)", opacity: 1 }], { at: T.write + Motion.staggerAt(i), dur: Motion.dur.smooth, ease: E.standard }));
     stops.push(Motion.countTo(count, count.dataset.count, { duration: 600, delay: T.write }));
 
     // Each item flies to its shop. As the first lands the shop gives a soft pulse, then its price comes up.
@@ -99,6 +100,9 @@ export function startHeroStory() {
       const lands = leaves + T.flight * LAND;
       if (wires[s]) arrive(wires[s], [{ opacity: 0 }, { opacity: 1 }], { at: leaves, dur: Motion.dur.smooth });
       go(shop, [{ transform: "none" }, { transform: "scale(1.025)", offset: 0.35 }, { transform: "none" }], { at: lands, dur: 460, ease: E.standard });
+      // The shutter is down until the first item gets there.
+      const shutter = shop.querySelector(".shutter");
+      if (shutter) { go(shutter, [{ transform: "none" }, { transform: "scaleY(0)" }], { at: lands - 60, dur: 520, ease: E.standard }); }
       arrive(shop.querySelector(".hero-shop-price"), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { at: lands + 120, dur: Motion.dur.smooth });
     });
 
@@ -118,13 +122,6 @@ export function startHeroStory() {
       go(bars[s], [{ opacity: 0.22 }, { opacity: 1 }], { at: lands, dur: Motion.dur.smooth, ease: E.standard });
       sum += price;
     });
-
-    // The cycle sets off with the prices and pulls up beside the bag.
-    const cycle = one(".hero-cycle");
-    if (cycle) {
-      const far = Math.min(box(cycle).left - box(stage).left, 620);
-      if (far > 40) go(cycle, [{ transform: `translateX(${-far}px)` }, { transform: "none" }], { at: T.prices, dur: 1700, ease: "cubic-bezier(0.35, 0, 0.2, 1)" });
-    }
 
     // The saving settles, with one shimmer; then the delivery line.
     const settled = arrive(save, [{ opacity: 0, transform: "scale(0.9)" }, { opacity: 1, transform: "none" }], { at: T.save, dur: Motion.dur.spring, ease: E.spring });

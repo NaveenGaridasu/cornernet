@@ -25,7 +25,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
 const BASKET = arg("--basket", "http://localhost:8084").replace(/\/$/, "");
 const OUT = path.resolve(ROOT, arg("--out", "shots/motion"));
-const THEME = arg("--theme", "light");
+const THEME = arg("--theme", "dark");
 const POSITIONS = 10;
 const SETTLE_MS = 700; // every reveal must be over in 600 ms
 const LIMIT_MS = 600; // a reveal, or one part of a sequence
@@ -86,9 +86,9 @@ const notFinal = () => [...document.querySelectorAll(".reveal")].filter((node) =
   return Number(s.opacity) !== 1 || (s.translate !== "none" && s.translate !== "0px") || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)");
 }).map((node) => node.className || node.tagName);
 // Every part of a scene or of the hero story that is not fully shown in place.
-const HERO_PARTS = ".hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i, .hero-cycle)";
+const HERO_PARTS = ".hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i)";
 const heroHidden = (sel) => [...document.querySelectorAll(sel)].filter((n) => { const s = getComputedStyle(n); return Number(s.opacity) !== 1 || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)"); }).length;
-const scenesHidden = () => [...document.querySelectorAll(".lane-step, .stall, .tray-chip:not(.is-copy), .hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i, .hero-cycle)")].filter((n) => { const s = getComputedStyle(n); return Number(s.opacity) !== 1 || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)"); }).length;
+const scenesHidden = () => [...document.querySelectorAll(".lane-step, .stall, .tray-chip:not(.is-copy), .hero-stage :is(.hero-list, .hero-list li, .hero-shop, .hero-shop-price, .hero-best, .hero-best-save, .hero-best-bar i)")].filter((n) => { const s = getComputedStyle(n); return Number(s.opacity) !== 1 || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)"); }).length;
 const drawings = () => ["#hero-scene", ".lane", "#story-scene", "#cta-scene", "#footer-wordmark", ".problem-art"].filter((sel) => ![...document.querySelectorAll(sel)].every((n) => n.querySelector("svg"))).join(", ");
 
 // ---- 2. Scripts off: the HTML alone is the finished page.
@@ -264,7 +264,7 @@ const state = () => {
   await p.waitForTimeout(3600);
   const waiting = await seen();
   check(waiting.step === "3" && waiting.play === "Play" && waiting.chips === 12, "it waits at step 3: nothing goes on without the visitor's OK", JSON.stringify(waiting));
-  const shut = () => p.evaluate(() => [...document.querySelectorAll(".stall-front")].filter((n) => getComputedStyle(n, "::after").transform === "none").length);
+  const shut = () => p.evaluate(() => [...document.querySelectorAll(".stall-front")].filter((n) => getComputedStyle(n.querySelector(".shutter")).transform === "none").length);
   check(await shut() === 3, "three shutters are down before the OK");
   for (let i = 0; i < 3; i += 1) await p.locator(".stall-ok").nth(i).click();
   await p.waitForFunction(() => document.querySelector(".steps-stage").dataset.step === "5", null, { timeout: 6000 });

@@ -8,6 +8,7 @@
 //   3. Every request shows a card: asking again, with more on the list, shows a new card for
 //      each shop and a new "Sent" line in the receipt for each. Nothing goes out unseen.
 //   4. The keyboard still answers a card (Enter on "Allow").
+//   5. On a touch phone one tap answers each card, and the chat box cuts nothing off.
 //
 // Usage (local sites up on 8081-8084, built with `node build.mjs --env local`):
 //   node tools/consent-check.mjs [--basket http://localhost:8084] [--browser chromium|firefox|webkit]
@@ -176,6 +177,30 @@ for (const gap of [120, 300, 500]) {
   const lines = await allowedLines(page);
   check(cards === lines && cards > 3, `second run: every shop asked again showed a card and has its own "Sent" line (${cards} cards, ${lines} lines)`);
   await run.context.close();
+}
+
+// 5. On a touch phone, one tap on each "Allow" answers that card, all three: nothing moves under the finger.
+if (arg("--browser", "chromium") !== "firefox") { // Firefox cannot imitate a touch phone here
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto(`${BASKET}/`);
+  await page.waitForFunction(() => /scripted test model/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 30000 });
+  await page.tap("#hero-example");
+  await page.waitForTimeout(1800);
+  await page.tap(".phone-bar-go");
+  const landed = [];
+  for (let i = 0; i < 3; i += 1) {
+    const allow = page.locator(".ns-consent").nth(i).locator('button[data-d="allow"]');
+    await allow.waitFor({ timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1000);
+    await allow.tap({ timeout: 6000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    landed.push(await allow.count() === 0);
+  }
+  check(landed.every(Boolean), `on a touch phone, one tap on each Allow answers it (${landed.join(", ")})`);
+  const fits = await page.evaluate(() => { const c = document.querySelector("#agent-app .ns-chat"); return c.scrollHeight - c.clientHeight; });
+  check(fits <= 1, `on a phone the chat box holds all its parts (${fits} px cut off)`);
+  await context.close();
 }
 
 await browser.close();
