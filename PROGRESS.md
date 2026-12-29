@@ -1383,7 +1383,7 @@ Asked for by the owner by voice (relayed): enhance it, look at past hackathon wi
 **Deployed Dec 29** to cornernet.pages.dev on the owner's "Merge and deploy" (`b02f293`; the three shops did not change). Live checks pass:
 `site-check` 54, trick, questions, the no-key flow in three browsers, flow, consent, axe 30. Not pushed.
 
-## A new look: black and white (Dec 29; branch `design/night`, not merged, not deployed, not pushed)
+## A new look: black and white (Dec 29; live on CornerNet, not pushed)
 
 Asked for by the owner by voice: the page looked amateur; first a more intuitive page with motion, then "take reference" of sandbox.ai
 (dark, black and white; it now opens e2b.dev). The owner left the design decisions to Claude overnight. Nothing goes live without their yes.
@@ -1409,3 +1409,10 @@ Asked for by the owner by voice: the page looked amateur; first a more intuitive
 - New wording for the owner to read: the step labels "You", "CornerNet", "The shops' agents"; "Nine items. No shop has seen them."; "The page sorts them. Each shop
   gets only what it sells."; "Shops get PIN area 560. Not your address."; "Each shop's own agent answers from its own website."; "Best basket: 3 shops";
   "Say OK" / "You said OK"; "mint, for coriander"; "Play" / "Pause".
+
+**Deployed Dec 29** to cornernet.pages.dev on the owner's "Merge and deploy" (main = `8233dcd`; only CornerNet was deployed). The live files match
+the build. Live checks pass: `site-check` 54, the no-key flow in Chromium, Firefox and WebKit, trick, questions, axe 30 scans, and the Amma
+persona without page errors. Not pushed.
+- **Watch out:** the shops share `design/tokens.css`, which is now black and white. The live shops still have the older file. Look at the shops and
+  show the owner before the next shop deploy.
+- **To do:** retake the gallery, the cover and the walkthrough clip; `design/DEMO_PATH.md` step 1 still describes an old hero.
