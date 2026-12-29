@@ -1424,7 +1424,9 @@ persona without page errors. Not pushed.
 
 **Pushed Dec 29** on the owner's "Yes, push" (origin/main = `9c60a11`). GitHub's site check: 58 of 58, with the judges' own script giving PASS on all four sites
 (28 checks each: 26 pass, 2 for information, no warnings; its real-model request is skipped without a key).
-**Spacing fix (Dec 29; branch `fix/spacing`, not merged, not deployed, not pushed).** `.section-head p` set every margin to 0, so four headings (Best basket, Data
+**Spacing fix (Dec 29; live on CornerNet, not pushed).** `.section-head p` set every margin to 0, so four headings (Best basket, Data
 receipt, Try to trick it, Hard questions) had no gap under their label, and "Scripted test run" touched the line above it. All now 12 px like the other
 headings; "Who sees what" has 20 px on desktop (was 8). Only `basket/night.css` changed. Local checks pass: `npm test`, `site-check` 54, type, the no-key flow
-in three browsers, consent, trick, questions, motion, axe 30, `scroll-check --judge`. After a deploy: retake pictures 02 and 07 and the 04 stand-in.
+in three browsers, consent, trick, questions, motion, axe 30, `scroll-check --judge`. 
+Deployed on the owner's "Merge and deploy" (`6fa43c6`, one file). Live: `site-check` 54, the no-key flow in three browsers and axe 30 pass. Picture 02 and the
+stand-ins retaken from live; the clip still shows the old gaps in two frames (a few pixels) and stays until the next recording.
