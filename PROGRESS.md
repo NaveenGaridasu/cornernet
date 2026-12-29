@@ -1417,6 +1417,7 @@ persona without page errors. Not pushed.
   show the owner before the next shop deploy.
 - **Retaken Dec 29** from the live site on the owner's "Retake them": the gallery, the cover (new layout: the tagline beside the hero's panel), the no-key
   stand-ins and the walkthrough clip (293 KB, was 669 KB). `tools/gallery.mjs` and `tools/walkthrough.mjs` now shoot the dark theme; the shops stay in their own
-  light one. The new clip is in the repo only: the live page still plays the old one until CornerNet is deployed again (owner's yes).
+  light one. The new clip is live on CornerNet since Dec 29 on the owner's "Deploy the clip" (the only file that changed; `site-check` 54 and the no-key flow in
+  three browsers pass on live). Not pushed.
 - `design/DEMO_PATH.md` step 1 now describes the new hero.
 - **Seen in the pictures, not fixed:** two tight gaps on the page, "Who sees what" above the first shop and the small label above "Best basket" and "Data receipt".
