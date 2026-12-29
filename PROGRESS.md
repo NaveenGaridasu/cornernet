@@ -1383,7 +1383,7 @@ Asked for by the owner by voice (relayed): enhance it, look at past hackathon wi
 **Deployed Dec 29** to cornernet.pages.dev on the owner's "Merge and deploy" (`b02f293`; the three shops did not change). Live checks pass:
 `site-check` 54, trick, questions, the no-key flow in three browsers, flow, consent, axe 30. Not pushed.
 
-## A new look: black and white (Dec 29; live on CornerNet, not pushed)
+## A new look: black and white (Dec 29; live on CornerNet, pushed)
 
 Asked for by the owner by voice: the page looked amateur; first a more intuitive page with motion, then "take reference" of sandbox.ai
 (dark, black and white; it now opens e2b.dev). The owner left the design decisions to Claude overnight. Nothing goes live without their yes.
@@ -1421,3 +1421,6 @@ persona without page errors. Not pushed.
   three browsers pass on live). Not pushed.
 - `design/DEMO_PATH.md` step 1 now describes the new hero.
 - **Seen in the pictures, not fixed:** two tight gaps on the page, "Who sees what" above the first shop and the small label above "Best basket" and "Data receipt".
+
+**Pushed Dec 29** on the owner's "Yes, push" (origin/main = `9c60a11`). GitHub's site check: 58 of 58, with the judges' own script giving PASS on all four sites
+(28 checks each: 26 pass, 2 for information, no warnings; its real-model request is skipped without a key).
