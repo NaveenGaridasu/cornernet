@@ -1420,7 +1420,11 @@ persona without page errors. Not pushed.
   light one. The new clip is live on CornerNet since Dec 29 on the owner's "Deploy the clip" (the only file that changed; `site-check` 54 and the no-key flow in
   three browsers pass on live). Not pushed.
 - `design/DEMO_PATH.md` step 1 now describes the new hero.
-- **Seen in the pictures, not fixed:** two tight gaps on the page, "Who sees what" above the first shop and the small label above "Best basket" and "Data receipt".
+- Seen in the pictures: tight gaps under "Who sees what" and under the small labels above "Best basket" and "Data receipt" (fixed below).
 
 **Pushed Dec 29** on the owner's "Yes, push" (origin/main = `9c60a11`). GitHub's site check: 58 of 58, with the judges' own script giving PASS on all four sites
 (28 checks each: 26 pass, 2 for information, no warnings; its real-model request is skipped without a key).
+**Spacing fix (Dec 29; branch `fix/spacing`, not merged, not deployed, not pushed).** `.section-head p` set every margin to 0, so four headings (Best basket, Data
+receipt, Try to trick it, Hard questions) had no gap under their label, and "Scripted test run" touched the line above it. All now 12 px like the other
+headings; "Who sees what" has 20 px on desktop (was 8). Only `basket/night.css` changed. Local checks pass: `npm test`, `site-check` 54, type, the no-key flow
+in three browsers, consent, trick, questions, motion, axe 30, `scroll-check --judge`. After a deploy: retake pictures 02 and 07 and the 04 stand-in.

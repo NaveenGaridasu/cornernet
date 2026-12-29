@@ -23,6 +23,10 @@ h1 b, h2 b { font-weight: 640; }
 h3 { letter-spacing: -0.01em; }
 .micro, .step-who, .partners-title, .problem-label, .replay-tag { font: 400 0.9375rem/1.3 var(--font-mono); letter-spacing: 0; text-transform: uppercase; color: var(--muted); }
 .micro { display: flex; align-items: center; gap: 10px; }
+/* .section-head p sets 0: every heading keeps the same gap under its label, and the receipt's "Scripted test run" its own. */
+.section-head p.micro { margin-bottom: var(--s-3); } .section-head p.receipt-model { margin-top: var(--s-3); }
+.privacy-head { margin-bottom: var(--s-5); }
+@media (max-width: 860px) { .privacy-head { margin-bottom: var(--s-2); } } /* here it holds the tall "3 shops" button, so it already has room */
 .micro::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--accent); }
 :root:not([data-theme="dark"]) .micro::before { box-shadow: 0 0 0 1px var(--ink); }
 .split-head, .problems-head { text-align: left; margin-inline: 0; max-width: none; }
