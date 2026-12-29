@@ -241,21 +241,21 @@ html, css, javascript, json, agentic-web, neuro-san, node.js, playwright, cloudf
 
 ## Gallery
 
-Upload in this order. Devpost shows images at 3:2; each file is 2160×1440 and under 2.2 MB.
+Upload in this order. Devpost shows images at 3:2; each file is 2160×1440 and under 1 MB.
 
 | # | File in `shots/gallery/` | Caption | Status |
 | --- | --- | --- | --- |
-| 1 | `01-cornernet-hero.png` | CornerNet: every shop on your lane, no app in between. | Final, from live (Dec 28) |
-| 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what no shop gets. | Final, from live (Dec 28) |
+| 1 | `01-cornernet-hero.png` | CornerNet: every shop on your lane, no app in between. | Final, from live (Dec 29) |
+| 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what no shop gets. | Final, from live (Dec 29) |
 | 3 | `stand-ins/03-consent-card.scripted.png` | Nothing is sent to a shop until you allow it: the card names the shop, its origin and the exact request. | **Retake from your run** |
 | 4 | `stand-ins/04b-best-basket-winner.scripted.png` | The page does the maths: ₹748 across three shops, ₹66 less on the same 8 items, all by 7 pm. | **Retake from your run** |
 | 5 | `stand-ins/05-baskets-per-shop.scripted.png` | One basket per shop, every fee shown. | **Retake from your run** |
-| 6 | `06-order-at-the-shop.png` | Ordering happens on the shop's own site, with the basket already in the cart. | Final, from live (Dec 28) |
+| 6 | `06-order-at-the-shop.png` | Ordering happens on the shop's own site, with the basket already in the cart. | Final, from live (Dec 29) |
 | 7 | `stand-ins/07-data-receipt.scripted.png` | The data receipt: exactly what each shop was sent. | **Retake from your run** |
-| 8 | `08-three-shops.png` | Three shops from one kit, each an open agentic website. | Final, from live (Dec 28) |
-| 9 | `09-on-a-phone.png` | The same path on a phone. | Final, from live (Dec 28) |
+| 8 | `08-three-shops.png` | Three shops from one kit, each an open agentic website. | Final, from live (Dec 29) |
+| 9 | `09-on-a-phone.png` | The same path on a phone. | Final, from live (Dec 29) |
 
-The stand-ins come from the live site's own no-key run (retaken Dec 28 with
+The stand-ins come from the live site's own no-key run (retaken Dec 29 with
 `node tools/gallery-run.mjs`): the scripted test model answers inside the browser, and the page
 labels it "Scripted test run" on the Best basket and the data receipt and "MOCK LLM — no real model"
 on the assistant. They show the live addresses and the real page states. Whether to upload them
@@ -312,8 +312,8 @@ Optional 5-second insert after clip A, if there is time: the "Same 8 items" rece
 in grey beside CornerNet's split with its "₹66 less · same 8 items" badge), or the "How it works"
 ledger. Both are still pictures now, so a 2-second hold reads cleanly.
 
-Record CornerNet in the dark theme: the gallery, the cover and the video should all show the same
-black look (retake the gallery and the cover once the new look is live).
+Record CornerNet in the dark theme: the gallery, the cover and the clip were retaken in it on Dec 29,
+and the video should show the same black look.
 
 ### After recording
 

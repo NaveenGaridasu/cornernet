@@ -3,7 +3,7 @@
 // shots/gallery/. Single phone and shop screens go to shots/gallery/parts/ and are set side by
 // side into two boards.
 // Usage: node tools/gallery.mjs [--env prod|local] [--out <dir>]   (origins from deploy.config.json; default prod,
-// into shots/gallery). Taken in the light theme, CornerNet's default. A local build is a preview: give it its own --out.
+// into shots/gallery). CornerNet is taken in its default, the dark theme; the shops in theirs, light. A local build is a preview: give it its own --out.
 // No model and no key are used, so this covers only what the pages do on their own: the hero,
 // the list and "who sees what", the shops, and a shop's cart opened from a CornerNet hand-off
 // link. The consent card, the best-basket board and the data receipt come from a run: tools/gallery-run.mjs
@@ -12,7 +12,7 @@ import { chromium } from "playwright";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PALETTES } from "../design/make-tokens.mjs";
+import { DARK } from "../design/make-tokens.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const envIndex = process.argv.indexOf("--env");
@@ -47,6 +47,7 @@ const bring = async (page, selector, offset = 84) => {
 const save = async (page, name) => {
   const file = path.join(OUT, `${name}.png`);
   await page.mouse.move(1, 1); // off the buttons, so nothing is drawn in its hover state
+  await page.evaluate(() => document.activeElement?.blur()); // and no box drawn as if someone were typing in it
   await page.waitForTimeout(250);
   await page.screenshot({ path: file });
   console.log(file);
@@ -107,7 +108,7 @@ const dataUrl = async (name) => `data:image/png;base64,${(await readFile(path.jo
 const board = async (name, parts, labels) => {
   const sheet = await open(1440, 960, 1.5);
   const imgs = await Promise.all(parts.map(dataUrl));
-  await sheet.setContent(`<body style="margin:0;background:${PALETTES.cornernet.paper};display:flex;gap:60px;justify-content:center;align-items:flex-start;padding:44px 0 0;font:600 17px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:${PALETTES.cornernet.muted}">${imgs.map((src, i) => `<figure style="margin:0"><figcaption style="margin:0 0 16px 4px">${labels[i]}</figcaption><img src="${src}" style="display:block;width:399px;height:864px;border-radius:28px;border:1px solid #343434"></figure>`).join("")}</body>`);
+  await sheet.setContent(`<body style="margin:0;background:${DARK.paper};display:flex;gap:60px;justify-content:center;align-items:flex-start;padding:44px 0 0;font:600 17px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:${DARK.muted}">${imgs.map((src, i) => `<figure style="margin:0"><figcaption style="margin:0 0 16px 4px">${labels[i]}</figcaption><img src="${src}" style="display:block;width:399px;height:864px;border-radius:28px;border:1px solid #343434"></figure>`).join("")}</body>`);
   await settle(sheet, 300);
   await save(sheet, name);
   await sheet.close();
@@ -115,44 +116,32 @@ const board = async (name, parts, labels) => {
 await board("08-three-shops", ["parts/phone-shop-ravi", "parts/phone-shop-greenleaf", "parts/phone-shop-dailybake"], ["01 · Rajwada Provisions", "02 · Green Leaf Vegetables", "03 · Daily Bake & Dairy"]);
 await board("09-on-a-phone", ["parts/phone-1-hero", "parts/phone-2-list", "parts/phone-3-who-sees-what"], ["One list", "The page reads it", "Who sees what"]);
 
-// ---- Cover, 1600×900: the hero's words and lane drawing without the page chrome ----
+// ---- Cover, 1600×900: the tagline beside the hero's own panel, on the page's black, without the page chrome ----
 const big = await open(1600, 900, 2);
 await big.goto(`${SITES.cornernet}/`);
 await ready(big);
 await settle(big);
-// Only the drawing, on nothing: a plain element picture brings the page's own background and paper grain along, which shows as a box on
-// the cover, and cuts the cards' shadows at its edge. PAD leaves room for the shadows.
-await big.addStyleTag({ content: `html, body, body *:not(#hero-scene, #hero-scene *) { background: transparent !important; }
-  body *:not(#hero-scene, #hero-scene *), body::before, body::after, html::after { visibility: hidden !important; } #hero-scene { visibility: visible !important; }` });
-const PAD = 48;
-const box = await big.locator("#hero-scene").boundingBox();
-const SCENE_SCALE = 800 / box.width; // the drawing is 800 wide on the cover
-const clip = { x: box.x - PAD, y: box.y - PAD, width: box.width + 2 * PAD, height: Math.min(box.height + 2 * PAD, 900 - box.y + PAD) };
-const scene = `data:image/png;base64,${(await big.screenshot({ clip, omitBackground: true })).toString("base64")}`;
+const scene = `data:image/png;base64,${(await big.locator("#hero-scene").screenshot()).toString("base64")}`;
 const logo = await big.locator("header .logo svg").evaluate((n) => n.outerHTML);
 await big.close();
 const cover = await open(1600, 900, 1);
 await cover.goto(`${SITES.cornernet}/`);
 await ready(cover);
-await cover.evaluate(([sceneUrl, logoSvg, site, place]) => {
-  const eyebrow = "font:600 21px/1.2 var(--font-body);letter-spacing:-.01em;color:var(--muted)"; // sentence case, no mono
-  const label = "font:400 17px/1.2 var(--font-body);color:var(--muted)";
-  const stat = (k, v) => `<div><div style="${label}">${k}</div><div style="margin-top:8px;font:600 28px/1.1 var(--font-body);letter-spacing:-.02em;color:var(--ink)">${v}</div></div>`;
-  const save = '<span style="display:inline-block;margin-left:10px;padding:5px 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 19px/1.2 var(--font-body);letter-spacing:0;vertical-align:4px">₹66 less for the same 8 items</span>';
+await cover.evaluate(([sceneUrl, logoSvg, site]) => {
+  const label = "font:400 19px/1.3 var(--font-mono);color:var(--muted)";
+  const lane = document.querySelector(".lane").innerHTML; // the faint street map from behind the hero
   document.body.innerHTML = `
   <div style="position:fixed;inset:0;z-index:99999;background:var(--paper);color:var(--ink);overflow:hidden">
-    <div style="position:absolute;left:80px;top:60px;display:flex;align-items:center;gap:14px;font:600 30px/1 var(--font-heading);letter-spacing:-.02em"><span style="width:44px;height:44px;display:block;--primary:var(--action);--accent:var(--on-action)">${logoSvg.replace("<svg ", '<svg width="44" height="44" ')}</span>CornerNet</div>
-    <div style="position:absolute;right:80px;top:74px;${eyebrow}">Four open agentic websites · one basket</div>
-    <h1 style="position:absolute;left:76px;top:150px;margin:0;font:600 104px/1 var(--font-heading);letter-spacing:-.035em;color:var(--ink)">Every corner shop,<br>one private basket</h1>
-    <p style="position:absolute;left:80px;top:392px;margin:0;font:600 34px/1.2 var(--font-heading);letter-spacing:-.02em;color:var(--primary)">Each shop sees only the items it sells</p>
-    <p style="position:absolute;left:80px;top:452px;width:620px;margin:0;font:400 23px/1.4 var(--font-body);color:var(--muted)">One shopping list. Each corner shop's own agent quotes it, with your OK. You get the cheapest split, every fee counted.</p>
-    <div style="position:absolute;left:80px;top:640px;display:flex;gap:48px">${stat("Example list", "9 items")}${stat("You pay", "₹748")}${stat("Delivery", "all by 7 pm")}</div>
-    <div style="position:absolute;left:80px;top:722px">${save.replace("margin-left:10px;", "")}</div>
-    <img src="${sceneUrl}" style="position:absolute;${place};height:auto">
-    <div style="position:absolute;left:80px;bottom:44px;${label}">${site}</div>
+    <div class="lane" style="z-index:0">${lane}</div>
+    <div style="position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:14px;font:600 32px/1 var(--font-heading);text-transform:uppercase"><span style="width:44px;height:44px;display:block;--accent:var(--on-action)">${logoSvg.replace("<svg ", '<svg width="44" height="44" ')}</span>CornerNet</div>
+    <h1 style="position:absolute;left:68px;top:176px;margin:0;font:300 98px/1 var(--font-heading);letter-spacing:-.015em;text-transform:uppercase;color:var(--ink)">Every<br>corner shop,<br><b style="font-weight:700">one private<br>basket</b></h1>
+    <p style="position:absolute;left:72px;top:612px;width:640px;margin:0;font:400 31px/1.35 var(--font-body);color:var(--ink)">Each shop sees only the items it sells.</p>
+    <p style="position:absolute;left:72px;top:664px;width:640px;margin:0;${label};font-size:20px">Four open agentic websites, one basket</p>
+    <div style="position:absolute;left:72px;bottom:64px;${label};font-size:22px;color:var(--accent)">${site}</div>
+    <img id="cover-scene" src="${sceneUrl}" style="position:absolute;right:72px;top:50%;transform:translateY(-50%);width:720px;height:auto">
   </div>`;
   return document.fonts.ready;
-}, [scene, logo, host("cornernet"), `left:${744 - PAD * SCENE_SCALE}px;top:${615 - PAD * SCENE_SCALE}px;width:${clip.width * SCENE_SCALE}px`]);
+}, [scene, logo, host("cornernet")]);
 await settle(cover, 600);
 await save(cover, "cover-1600x900");
 await cover.close();

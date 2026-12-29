@@ -1415,4 +1415,8 @@ the build. Live checks pass: `site-check` 54, the no-key flow in Chromium, Firef
 persona without page errors. Not pushed.
 - **Watch out:** the shops share `design/tokens.css`, which is now black and white. The live shops still have the older file. Look at the shops and
   show the owner before the next shop deploy.
-- **To do:** retake the gallery, the cover and the walkthrough clip; `design/DEMO_PATH.md` step 1 still describes an old hero.
+- **Retaken Dec 29** from the live site on the owner's "Retake them": the gallery, the cover (new layout: the tagline beside the hero's panel), the no-key
+  stand-ins and the walkthrough clip (293 KB, was 669 KB). `tools/gallery.mjs` and `tools/walkthrough.mjs` now shoot the dark theme; the shops stay in their own
+  light one. The new clip is in the repo only: the live page still plays the old one until CornerNet is deployed again (owner's yes).
+- `design/DEMO_PATH.md` step 1 now describes the new hero.
+- **Seen in the pictures, not fixed:** two tight gaps on the page, "Who sees what" above the first shop and the small label above "Best basket" and "Data receipt".

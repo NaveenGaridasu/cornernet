@@ -9,7 +9,7 @@
 //            browser (basket/scripted-model.js). The frames show the page's own "Scripted test run" labels.
 // --route-mock <port>  the older way: the Python scripted model (python3 tools/mock_llm.py <port>); only this
 //            one test browser is pointed at it. The page then looks as it does with a model connected.
-// --theme    light (default) or dark
+// --theme    dark (default, as the site opens) or light; the shop is always shown in its own default, light
 // --out      where the clip goes (default basket/media/walkthrough.gif); frames go next to it in
 //            shots/walkthrough/ (gitignored)
 // Needs ffmpeg on the PATH. Reduced motion is emulated, so every frame shows the page's final state.
@@ -25,7 +25,7 @@ const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i
 const BASKET = arg("--basket", "https://cornernet.pages.dev").replace(/\/$/, "");
 const ROUTE_MOCK = arg("--route-mock", "");
 const NO_KEY = process.argv.includes("--no-key");
-const THEME = arg("--theme", "light");
+const THEME = arg("--theme", "dark");
 const OUT = path.resolve(ROOT, arg("--out", "basket/media/walkthrough.gif"));
 const FRAMES = path.join(ROOT, "shots", "walkthrough");
 const SCRIPTED = "https://scripted-model.test/v1";
@@ -45,7 +45,7 @@ const CAPTIONS = [
 const NOTE = "Recorded with the project's scripted test model. A real run uses your own AI key and takes longer.";
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, reducedMotion: "reduce", colorScheme: THEME });
+const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, reducedMotion: "reduce", colorScheme: "light" });
 await context.addInitScript((t) => { try { localStorage.setItem("cornernet.theme", t); } catch { /* shop pages may refuse */ } }, THEME);
 if (!NO_KEY) await context.route("**/agent-manifest.json", async (route) => {
   const response = await route.fetch();
@@ -88,7 +88,7 @@ await bring(page, "#agent-app", 84);
 await snap(page);
 
 // 3. The first approval card.
-await page.press("#ns-input", "Enter");
+await page.click("#ns-send"); // a click, not Enter: after a key press the card's title is drawn with the keyboard focus ring
 const first = page.locator(".ns-consent").first();
 await first.waitFor({ timeout: 30000 });
 await page.evaluate(() => { const c = document.querySelector(".ns-consent"); const app = document.querySelector("#agent-app"); window.scrollTo(0, Math.max(app.getBoundingClientRect().top + window.scrollY - 84, c.getBoundingClientRect().bottom + window.scrollY - 640)); });
@@ -135,21 +135,24 @@ await snap(shop);
 // Compose each frame: the page picture on top, the caption band below, in the page's own colours.
 const P = PALETTES.cornernet;
 const ink = THEME === "dark" ? DARK.ink : P.ink;
-const paper = THEME === "dark" ? DARK.card : "#FFFFFF";
+const paper = THEME === "dark" ? DARK.paper : "#FFFFFF";
 const muted = THEME === "dark" ? DARK.muted : P.muted;
-const teal = THEME === "dark" ? DARK.action : P.action;
-const line = THEME === "dark" ? "#2A2A2A" : "#E4E0D8";
+const step = THEME === "dark" ? DARK.accent : P.muted;
+const line = THEME === "dark" ? "#3A3A3A" : "#D8D8D8";
+const font = async (file) => `url(data:font/woff2;base64,${(await fs.readFile(path.join(ROOT, "design/fonts", file))).toString("base64")})`;
+const FACES = `@font-face{font-family:Jost;font-weight:100 900;src:${await font("Jost.woff2")}}@font-face{font-family:Mono;font-weight:100 900;src:${await font("GeistMono.woff2")}}`;
 const composer = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 const frames = [];
 for (const [i, file] of raw.entries()) {
   const data = (await fs.readFile(file)).toString("base64");
-  await composer.setContent(`<!doctype html><html><body style="margin:0;width:${W}px;height:${H}px;background:${paper};font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;overflow:hidden">
+  await composer.setContent(`<!doctype html><html><head><style>${FACES}</style></head><body style="margin:0;width:${W}px;height:${H}px;background:${paper};font-family:Jost,sans-serif;overflow:hidden">
     <img src="data:image/png;base64,${data}" style="display:block;width:${W}px;height:${SHOT_H}px;object-fit:cover;object-position:top">
     <div style="height:${H - SHOT_H}px;box-sizing:border-box;border-top:1px solid ${line};padding:18px 28px 0">
-      <div style="font-size:21px;line-height:1.25;font-weight:600;color:${ink};letter-spacing:-0.01em"><span style="color:${teal}">${i + 1} of 7</span>&nbsp;&nbsp;${CAPTIONS[i]}</div>
-      <div style="margin-top:8px;font-size:15px;line-height:1.35;color:${muted}">${NOTE}</div>
+      <div style="font-size:23px;line-height:1.2;font-weight:600;color:${ink};letter-spacing:-0.01em"><span style="font-family:Mono;font-weight:400;font-size:17px;color:${step}">${i + 1} of 7</span>&nbsp;&nbsp;${CAPTIONS[i]}</div>
+      <div style="margin-top:8px;font-size:16px;line-height:1.35;color:${muted}">${NOTE}</div>
     </div></body></html>`);
   await composer.waitForFunction(() => document.images[0].complete);
+  await composer.evaluate(() => document.fonts.ready);
   const out = path.join(FRAMES, `frame-${i + 1}.png`);
   await composer.screenshot({ path: out });
   frames.push(out);
