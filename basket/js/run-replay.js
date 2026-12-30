@@ -206,6 +206,7 @@ export class RunReplay {
     RunReplay.restore(this.saved.status);
     for (const tag of this.tags) tag.remove();
     this.bar.remove();
+    document.body.classList.remove("has-replay-bar");
     this.lock(false);
     delete document.documentElement.dataset.replay;
     RunReplay.active = null;
@@ -470,6 +471,7 @@ export class RunReplay {
       if (event.key === "Escape") this.exit();
     });
     document.body.append(bar);
+    document.body.classList.add("has-replay-bar");
     this.bar = bar;
     this.paint();
   }

@@ -19,6 +19,7 @@ function startSteps() {
   const stage = root?.querySelector(".steps-stage");
   if (!stage) return;
   const steps = [...root.querySelectorAll(".lane-step")];
+  const list = root.querySelector(".steps-list");
   let now = LAST;
   let playing = false;
   let timer = 0;
@@ -69,6 +70,7 @@ function startSteps() {
     if (n <= ASK) for (const stall of stalls) stall.classList.remove("is-ok");
     now = n;
     stage.dataset.step = String(n);
+    list.style.setProperty("--at", String(n)); // the glass behind the step slides here (lane.css)
     steps.forEach((step, i) => {
       step.classList.toggle("is-on", i + 1 === n);
       if (i + 1 === n) goButtons[i].setAttribute("aria-current", "step"); else goButtons[i].removeAttribute("aria-current");

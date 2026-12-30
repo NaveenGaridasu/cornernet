@@ -1246,8 +1246,8 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
   .phone-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .phone-bar-go { min-height: 44px; flex: none; }
   body.has-phone-bar { padding-bottom: 84px; }
-  html:has(body.has-phone-bar) { scroll-padding-bottom: 96px; } /* focus and jumps stop clear of the bar */
-  body:has(.replay-bar) .phone-bar { display: none; }
+  html.has-phone-bar { scroll-padding-bottom: 96px; } /* focus and jumps stop clear of the bar. Plain classes, not :has() on html or body: that restyled the whole page on every change of text. */
+  body.has-replay-bar .phone-bar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .phone-bar, .phone-bar.is-away { translate: none; } }
 

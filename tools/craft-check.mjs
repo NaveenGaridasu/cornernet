@@ -39,10 +39,10 @@ const middle = async (page, sel) => { await page.locator(sel).first().evaluate((
 async function buttons(name, url, list) {
   const { context, page } = await open(url);
   await page.waitForTimeout(500);
-  // A keyboard arrives first: skip link, logo, then the clock's button.
+  // A keyboard arrives first: skip link, logo, then the clock's button (a shop) or the first link of the menu (CornerNet, whose clock sits with the list since Dec 31).
   for (let i = 0; i < 3; i += 1) { await page.keyboard.press("Tab"); await page.waitForTimeout(200); }
-  const ring = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return { on: document.activeElement.className, eased: window.__log.css.filter((n) => n === "cn-focus").length, style: s.outlineStyle, width: parseFloat(s.outlineWidth), offset: s.outlineOffset, seen: !/, 0\)$|transparent/.test(s.outlineColor) }; });
-  check(ring.on === "clock-toggle" && ring.eased === 3 && ring.style === "solid" && ring.width >= 2 && ring.seen, `${name}: each focus ring eases in once and is there`, JSON.stringify(ring));
+  const ring = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return { on: document.activeElement.className || document.activeElement.closest("nav")?.className || "", eased: window.__log.css.filter((n) => n === "cn-focus").length, style: s.outlineStyle, width: parseFloat(s.outlineWidth), offset: s.outlineOffset, seen: !/, 0\)$|transparent/.test(s.outlineColor) }; });
+  check(/clock-toggle|mono-nav/.test(ring.on) && ring.eased === 3 && ring.style === "solid" && ring.width >= 2 && ring.seen, `${name}: each focus ring eases in once and is there`, JSON.stringify(ring));
   for (const sel of list) {
     const [x, y, before] = await middle(page, sel);
     await page.mouse.move(x, y); await page.waitForTimeout(200);
@@ -60,7 +60,7 @@ async function touch() {
   const { context, page } = await open(`${BASKET}/`, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.waitForTimeout(400);
   await page.tap("#hero-example"); await page.waitForTimeout(300);
-  const lifted = await page.$$eval(".btn, .problem-art svg", (nodes) => nodes.filter((n) => getComputedStyle(n).translate !== "none").length);
+  const lifted = await page.$$eval(".btn, .use-list .tile", (nodes) => nodes.filter((n) => getComputedStyle(n).translate !== "none").length);
   check(lifted === 0, "touch: nothing lifts or leans after a tap", String(lifted));
   await context.close();
 }
@@ -164,10 +164,10 @@ await Promise.all([
   touch(), reveals(), theme(),
 ]);
 await Promise.all([
-  depth("old-way tiles", `${BASKET}/`, ".problem-grid li", ".problem-art svg"),
+  depth("use tiles", `${BASKET}/`, ".use-list li", ".tile"),
   depth("shop cards", `${BASKET}/`, "#partner-list .partner", ".av"),
   depth("products", `${SHOP}/`, "#product-grid .product", ".product-art svg"),
-  depth("old-way tiles", `${BASKET}/`, ".problem-grid li", ".problem-art svg", { reducedMotion: "reduce" }),
+  depth("use tiles", `${BASKET}/`, ".use-list li", ".tile", { reducedMotion: "reduce" }),
   clock("CornerNet", `${BASKET}/`), clock("shop", `${SHOP}/`),
 ]);
 await reduced("system reduces motion", { reducedMotion: "reduce" });

@@ -25,11 +25,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
 const BASKET = arg("--basket", "http://localhost:8084").replace(/\/$/, "");
 const OUT = path.resolve(ROOT, arg("--out", "shots/motion"));
-const THEME = arg("--theme", "dark");
+const THEME = arg("--theme", "light");
 const POSITIONS = 10;
 const SETTLE_MS = 700; // every reveal must be over in 600 ms
 const LIMIT_MS = 600; // a reveal, or one part of a sequence
-const ARRIVAL_MS = 200; // the soft step of a block that comes up from under the screen
+const ARRIVAL_MS = 200; // a block that comes up from under the screen is fully drawn within this; its glide may take LIMIT_MS
 const SEQUENCE_MS = 2000; // a whole played-once sequence, delays included
 const ARRIVE_MS = 2100; // wait this long for a sequence to finish
 const STORY_MS = 6000; // the hero story, the one longer moment (the motion brief: 6 s at most)
@@ -167,11 +167,14 @@ const state = () => {
 {
   const worst = await page.evaluate(() => {
     const ms = (value) => Math.max(...value.split(",").map((part) => (part.trim().endsWith("ms") ? parseFloat(part) : parseFloat(part) * 1000)));
-    let max = 0; let delay = 0; let who = ""; let lowest = 1;
+    let max = 0; let glide = 0; let delay = 0; let who = ""; let lowest = 1;
     for (const node of document.querySelectorAll(".reveal")) {
       node.classList.add("is-coming");
       const s = getComputedStyle(node);
-      const total = ms(s.animationDuration) + ms(s.animationDelay);
+      // The fade is what keeps the words from being read; the glide only moves words already drawn.
+      const fades = node.getAnimations().filter((a) => a.effect.getKeyframes().some((k) => "opacity" in k)).map((a) => { const t = a.effect.getComputedTiming(); return t.delay + t.duration; });
+      const total = Math.max(0, ...fades);
+      glide = Math.max(glide, ms(s.animationDuration) + ms(s.animationDelay));
       delay = Math.max(delay, ms(s.animationDelay));
       if (total > max) { max = total; who = node.className; }
       // Its very first frame: dimmed, never see-through.
@@ -180,9 +183,9 @@ const state = () => {
       for (const a of node.getAnimations()) a.cancel();
       node.classList.remove("is-coming");
     }
-    return { max, delay, who, lowest };
+    return { max, glide, delay, who, lowest };
   });
-  check(worst.max > 0 && worst.max <= ARRIVAL_MS && worst.delay === 0, `the soft arrival is ${worst.max} ms with no delay (limit ${ARRIVAL_MS})`, JSON.stringify(worst));
+  check(worst.max > 0 && worst.max <= ARRIVAL_MS && worst.glide <= LIMIT_MS && worst.delay === 0, `an arriving block is fully drawn in ${worst.max} ms with no delay (limit ${ARRIVAL_MS}); it glides for ${worst.glide} ms at most (limit ${LIMIT_MS})`, JSON.stringify(worst));
   check(worst.lowest >= 0.4, `at its first frame an arriving block is dimmed, never see-through (opacity ${worst.lowest})`);
 }
 {
@@ -190,7 +193,7 @@ const state = () => {
   const fresh = await open();
   await fresh.page.waitForTimeout(STORY_MS + 600); // the hero's own story is over
   const hidden = await fresh.page.evaluate(notFinal);
-  const parts = await fresh.page.evaluate(() => [...document.querySelectorAll(".rcpt-rows li, .rcpt-total, .rcpt-note, .rcpt-stamp, .problem-art svg, .lane-step, .lane-step *, .split-arrow path")].filter((n) => Number(getComputedStyle(n).opacity) !== 1).length);
+  const parts = await fresh.page.evaluate(() => [...document.querySelectorAll(".rcpt-rows li, .rcpt-total, .rcpt-note, .rcpt-stamp, .lane-step, .lane-step *, .split-arrow path")].filter((n) => Number(getComputedStyle(n).opacity) !== 1).length);
   check(hidden.length === 0 && parts === 0, "motion on, before any scroll: no block and no part of a block waits unseen below the fold", `${hidden.slice(0, 3).join(" | ")} ${parts}`);
   await fresh.context.close();
 }

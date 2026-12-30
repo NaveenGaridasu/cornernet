@@ -345,9 +345,9 @@ async function keyboard() {
     };
   });
   log("6 what a screen reader is told", { ...announce, axe: await axe(page) });
-  // 4. From the chat back to the result and the order link: Shift+Tab, as the board sits above the chat.
-  const order = await tabTo((a) => /^Order at/.test(a.name), 80, BACK);
-  log("7 to an Order link", { reached: !!order.at, with: `${order.tabs} x ${BACK}`, at: order.at, noRing: order.path.filter((p) => p && !p.ring).map((p) => `${p.tag}#${p.id} "${p.name}"`), offScreen: order.path.filter((p) => p && !p.onScreen).map((p) => `${p.tag}#${p.id} "${p.name}"`).slice(0, 8) });
+  // 4. From the chat back to the result and the order link: straight on with Tab, as the board sits under the chat since Dec 31.
+  const order = await tabTo((a) => /^Order at/.test(a.name), 80);
+  log("7 to an Order link", { reached: !!order.at, with: `${order.tabs} x Tab`, at: order.at, noRing: order.path.filter((p) => p && !p.ring).map((p) => `${p.tag}#${p.id} "${p.name}"`), offScreen: order.path.filter((p) => p && !p.onScreen).map((p) => `${p.tag}#${p.id} "${p.name}"`).slice(0, 8) });
   if (order.at) {
     const href = await page.evaluate(() => document.activeElement.href);
     const target = await page.evaluate(() => document.activeElement.target);

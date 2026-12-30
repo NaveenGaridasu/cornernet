@@ -1,13 +1,15 @@
 // The hero's story, under 6 seconds, played once if the picture is on screen as the page opens, and on "Play again":
-// the example list writes itself; each item lifts off and flies to the one shop that is asked about it; that shop's
-// shutter rolls up and its price comes in; the three prices fly into the total, which rolls up to ₹748 as they land.
-// The cards never leave, so the picture reads at every frame, and the page as written is the final state (scripts
-// off, motion reduced, or the story over). Any press on the page, any key, or scrolling on, jumps to the end.
+// the example list writes itself on the phone; you say OK; each item lifts off the phone and flies to the one shop that
+// is asked about it; that shop's shutter rolls up and its price springs in; the three prices fly back into the total,
+// which rolls up to ₹748 as they land. The cards never leave, so the picture reads at every frame, and the page as
+// written is the final state (scripts off, motion reduced, or the story over). Any press on the page, any key, or
+// scrolling on, jumps to the end.
 import { Motion } from "./motion.js";
+import { good, GOOD_OF } from "./goods.js";
 
 const E = Motion.ease;
 // The clock, in milliseconds. One shop at a time, so there is one thing to follow.
-const T = { write: 160, items: 1050, shopEvery: 520, flight: 640, prices: 3000, priceEvery: 240, priceFlight: 580, save: 4560 };
+const T = { write: 160, ok: 760, items: 1150, shopEvery: 520, flight: 700, prices: 3100, priceEvery: 240, priceFlight: 620, save: 4640 };
 const LAND = 0.78; // how far through a flight it reads as landed
 const CLEAR = 160; // what will arrive steps out first, rather than blinking out
 const SCROLL_AWAY = 48; // px of wheel travel that ends the story
@@ -20,7 +22,8 @@ export function startHeroStory() {
   const total = one(".hero-best-total .num-accent");
   const count = one(".hero-count [data-count]");
   const save = one(".hero-best-save");
-  const wires = q(".hero-wires path");
+  const okCard = one(".hero-ok");
+  const pay = one(".hero-pay");
   const shops = q(".hero-shop");
   // Which shop each line goes to is already in the page: the dot in front of it wears that shop's colour.
   const colour = (node) => node.style.getPropertyValue("--shop").trim();
@@ -57,6 +60,7 @@ export function startHeroStory() {
     const inner = document.createElement("span");
     inner.className = className;
     inner.textContent = text;
+    if (GOOD_OF[text]) inner.insertAdjacentHTML("afterbegin", good(GOOD_OF[text])); // the thing itself, with its name
     inner.style.setProperty("--shop", shop);
     outer.append(inner);
     layer.append(outer);
@@ -73,7 +77,10 @@ export function startHeroStory() {
     layer.setAttribute("aria-hidden", "true");
     stage.append(layer);
 
-    // Measure once, before anything moves.
+    // Measure once, where everything will be: a part still rising or leaning is put at its end for the measuring only.
+    stage.style.setProperty("--tx", "0"); stage.style.setProperty("--ty", "0");
+    const moving = stage.getAnimations({ subtree: true }).map((a) => [a, a.currentTime, a.effect.getComputedTiming().endTime]);
+    for (const [a, , end] of moving) a.currentTime = end;
     const box = (node) => node.getBoundingClientRect();
     const flights = [];
     shops.forEach((shop, s) => {
@@ -81,11 +88,12 @@ export function startHeroStory() {
       const front = box(shop.querySelector(".hero-front"));
       const mine = lines.filter((line) => line.shop === key);
       // They land side by side on the shop's front, not on top of each other.
-      const spot = (i) => ({ left: front.left + (i - (mine.length - 1) / 2) * 16, top: front.top + (i % 2 ? 9 : -9), width: front.width, height: front.height });
+      const spot = (i) => ({ left: front.left + (i - (mine.length - 1) / 2) * 34, top: front.top + 14 + (i % 2 ? 16 : -10), width: front.width, height: front.height });
       mine.forEach((line, i) => flights.push({ from: box(line.name), to: spot(i), at: T.items + s * T.shopEvery + Motion.staggerAt(i), text: line.name.textContent, shop: key, kind: "air-item", dur: T.flight, shrink: 0.55 }));
       const price = shop.querySelector(".hero-shop-price");
       flights.push({ from: box(price), to: box(bars[s]), at: T.prices + s * T.priceEvery, text: price.textContent, shop: key, kind: "air-price", dur: T.priceFlight, shrink: 0.7 });
     });
+    for (const [a, was] of moving) a.currentTime = was;
     for (const f of flights) f.ghost = traveller(f.kind, f.text, f.shop);
 
     // The list writes itself, a line at a time.
@@ -93,17 +101,20 @@ export function startHeroStory() {
     if (matchMedia("(min-width: 900px)").matches) lines.forEach(({ li }, i) => arrive(li, [{ clipPath: "inset(0 100% 0 0)", opacity: 0 }, { opacity: 1, offset: 0.3 }, { clipPath: "inset(0 0 0 0)", opacity: 1 }], { at: T.write + Motion.staggerAt(i), dur: Motion.dur.smooth, ease: E.standard }));
     stops.push(Motion.countTo(count, count.dataset.count, { duration: 600, delay: T.write }));
 
+    // You say OK, and only then does anything leave the phone.
+    arrive(okCard, [{ opacity: 0, transform: "translateY(18px) scale(0.92)" }, { opacity: 1, transform: "none" }], { at: T.ok, dur: Motion.dur.spring, ease: E.spring });
+    go(okCard.querySelector(".tile"), [{ transform: "scale(0.4) rotate(-40deg)" }, { transform: "none" }], { at: T.ok + 90, dur: 620, ease: E.spring });
+
     // Each item flies to its shop. As the first lands the shop gives a soft pulse, then its price comes up.
     for (const f of flights) running.push(...Motion.flip(f.ghost, layer, f.from, f.to, { delay: f.at, duration: f.dur, shrink: f.shrink }));
     shops.forEach((shop, s) => {
       const leaves = T.items + s * T.shopEvery;
       const lands = leaves + T.flight * LAND;
-      if (wires[s]) arrive(wires[s], [{ opacity: 0 }, { opacity: 1 }], { at: leaves, dur: Motion.dur.smooth });
-      go(shop, [{ transform: "none" }, { transform: "scale(1.025)", offset: 0.35 }, { transform: "none" }], { at: lands, dur: 460, ease: E.standard });
+      go(shop, [{ transform: "none" }, { transform: "scale(1.03)", offset: 0.35 }, { transform: "none" }], { at: lands, dur: 460, ease: E.standard });
       // The shutter is down until the first item gets there.
       const shutter = shop.querySelector(".shutter");
-      if (shutter) { go(shutter, [{ transform: "none" }, { transform: "scaleY(0)" }], { at: lands - 60, dur: 520, ease: E.standard }); }
-      arrive(shop.querySelector(".hero-shop-price"), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { at: lands + 120, dur: Motion.dur.smooth });
+      if (shutter) { go(shutter, [{ transform: "none" }, { transform: "scaleY(0)" }], { at: lands - 60, dur: 680, ease: E.enter }); }
+      arrive(shop.querySelector(".hero-shop-price"), [{ opacity: 0, transform: "translateY(16px) scale(0.7)" }, { opacity: 1, transform: "none" }], { at: lands + 160, dur: Motion.dur.spring, ease: E.spring });
     });
 
     // The three prices fly into the total card, each to its own share of the bar, which waits there faintly. The
@@ -114,12 +125,12 @@ export function startHeroStory() {
     prices.forEach((price, s) => {
       const leaves = T.prices + s * T.priceEvery;
       const lands = leaves + T.priceFlight * LAND;
-      if (wires[s + 3]) arrive(wires[s + 3], [{ opacity: 0 }, { opacity: 1 }], { at: leaves, dur: Motion.dur.smooth });
       if (s === 0) arrive(total, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { at: lands, dur: Motion.dur.base });
       const last = s === prices.length - 1;
       stops.push(Motion.countTo(total, `₹${sum + price}`, { from: sum, delay: lands, duration: last ? 520 : T.priceEvery, say: total.dataset.say }));
       go(bars[s], [{ opacity: 1 }, { opacity: 0.22 }], { dur: CLEAR, ease: "linear" });
       go(bars[s], [{ opacity: 0.22 }, { opacity: 1 }], { at: lands, dur: Motion.dur.smooth, ease: E.standard });
+      if (pay) go(pay, [{ transform: "none" }, { transform: "scale(1.035)", offset: 0.35 }, { transform: "none" }], { at: lands, dur: 420, ease: E.standard });
       sum += price;
     });
 

@@ -1430,3 +1430,27 @@ headings; "Who sees what" has 20 px on desktop (was 8). Only `basket/night.css` 
 in three browsers, consent, trick, questions, motion, axe 30, `scroll-check --judge`. 
 Deployed on the owner's "Merge and deploy" (`6fa43c6`, one file). Live: `site-check` 54, the no-key flow in three browsers and axe 30 pass. Picture 02 and the
 stand-ins retaken from live; the clip still shows the old gaps in two frames (a few pixels) and stays until the next recording.
+
+## The Callori look and a clearer story (Dec 30–31, branch `design/callori`; not merged, not deployed)
+
+The owner asked for the look of their own site callori.in (same fonts, glossy cards, motion), then said the page was too busy and did not say what it solves.
+- **Look:** Geist and Instrument Serif (open licence, files already on this Mac), white page, black pill buttons, glossy cards. New drawings of our own: nine
+  groceries, three shops, icon tiles (`basket/js/goods.js`). The light theme is the default. `night.css` is now `gloss.css`.
+- **Story:** the page now goes: first screen → **the problem** (the same three shops with a delivery app and without one) → five steps → the agents → the same
+  8 items bought two ways → the working page on its own grey ground → try to trick it → who it is for → questions. It was: steps, agents, tool, tricks, numbers, problem.
+- **Fewer things at once:** "Best basket" and "Data receipt" stay hidden until a shop is contacted (a link to them still opens them); they come after the chat, so
+  answers no longer push the chat down; the real-AI instructions are folded; the demo clock sits with the list, not in the header.
+- **Motion:** the hero story as before with the new drawings; the lines of the problem picture draw once; cards settle (readable in 200 ms, still in 600); light
+  follows the pointer on cards; a headline letter turns into a grocery under the pointer, never by itself.
+- **Speed fix:** two CSS rules (`:has()` on `html` and `body`) restyled about 600 elements on every tick of the counting price on phones. Now plain classes.
+- **New wording for the owner to read:** "One shopping list for every shop near you"; menu "The problem", "How it works", "The agents", "Questions"; "With many
+  delivery apps": A cut of every order, Fees show up at checkout, Each shop is a separate order, The app keeps your list; "With CornerNet" (the four lines are the
+  old ones); "Use a real AI model". Taken out: "CornerNet takes no cut and keeps no list. It runs in your browser." and "How it works" beside the hero's buttons.
+- **Checks changed on purpose:** `questions-check` (the agents come right after the steps and the header links to them; it was "within two screens"),
+  `motion-check` (fade and glide measured apart; light theme), `craft-check` (use tiles, third Tab stop), the keyboard persona (Tab forward to the order link).
+- **Checks, all local:** `npm test`, `site-check` 54, no-key flow in Chromium, Firefox and WebKit and with one shop declined, axe 30 scans, type, contrast 186 pairs, motion in
+  both themes, app motion, consent, trick, questions, replay, voice, craft, `scroll-check --judge`, header (shops), error cases, `judge-injection` 38 cases,
+  the keyboard visitor. `numbers-check`: the 3 known wording mismatches.
+- **Open:** `story-check` on a phone with the CPU slowed 4x: one or two tasks over 16 ms as the story starts (18–33 ms, no late frames), measured while the Mac was busy. Repeat it
+  on a quiet Mac. The other personas, `perf-check` and the judges' own script are not run on this look.
+- **After a deploy:** retake the gallery, the cover, the stand-ins and the clip. The shops share the token file: show the owner before a shop deploy.

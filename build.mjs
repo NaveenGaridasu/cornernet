@@ -262,9 +262,13 @@ async function buildBasket(shops) {
   // The drawings are written into the page here, so they are complete with scripts off and before any scrolling.
   const scenes = await import(pathToFileURL(path.join(ROOT, "basket/js/scenes.js")).href);
   Object.assign(tokens, {
-    LANE_RAVI: scenes.laneShop("ravi"), LANE_GREENLEAF: scenes.laneShop("greenleaf"), LANE_DAILYBAKE: scenes.laneShop("dailybake"), LANE_BACK: scenes.laneBack(), SCENE_STILL: scenes.stillLife(), SCENE_WORDMARK: scenes.wordmark(),
-    ICON_COMMISSION: scenes.problemIcon("commission"), ICON_HIDDEN: scenes.problemIcon("hidden"), ICON_ONESHOP: scenes.problemIcon("oneshop"), ICON_LEAKY: scenes.problemIcon("leaky"),
+    LANE_RAVI: scenes.laneShop("ravi"), LANE_GREENLEAF: scenes.laneShop("greenleaf"), LANE_DAILYBAKE: scenes.laneShop("dailybake"), SCENE_STILL: scenes.stillLife(), SCENE_WORDMARK: scenes.wordmark(),
   });
+  // The glossy goods, shops and tiles (basket/js/goods.js): one sprite, then {{GOOD_…}} and {{TILE_…}} wherever one is shown.
+  const goods = await import(pathToFileURL(path.join(ROOT, "basket/js/goods.js")).href);
+  tokens.SPRITE = goods.sprite();
+  for (const kind of goods.GOOD_KINDS) tokens[`GOOD_${kind.toUpperCase()}`] = goods.good(kind);
+  for (const kind of goods.TILE_KINDS) tokens[`TILE_${kind.toUpperCase()}`] = goods.tile(kind);
   // The icon set (design/icons.js) as {{IC_NAME}} tokens, for icons written into the page.
   const icons = await import(pathToFileURL(path.join(ROOT, "design/icons.js")).href);
   for (const name of Object.keys(icons.ICONS)) tokens[`IC_${name.toUpperCase().replace(/-/g, "_")}`] = icons.icon(name);

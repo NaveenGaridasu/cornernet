@@ -82,7 +82,11 @@ const parts = [
     const sent = [];
     page.on("request", (request) => sent.push(new URL(request.url()).origin));
     const hood = await topOf(page, "#hood");
-    check(hood < 1900, `Under the hood starts within two screens, right after the five steps (${hood} px down)`);
+    // Since Dec 31 the problem is told before the machinery. What must hold: the agents come straight after the five
+    // steps, and the header goes there in one press.
+    const next = await page.evaluate(() => document.querySelector("#how").nextElementSibling?.id === "hood");
+    const link = await page.locator('.topbar a[href="#hood"]').isVisible();
+    check(next && link, `Under the hood comes right after the five steps, and the header links to it (${hood} px down)`);
     await page.click("#hood-watch");
     check(await page.evaluate(() => document.querySelector("#run-first").open), "its \"Watch a test run\" opens the run");
     const text = await page.locator("main").innerText();

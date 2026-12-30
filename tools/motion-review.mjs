@@ -214,8 +214,8 @@ for (const rate of [1, 0.25]) {
     await page.mouse.down(); await page.mouse.up(); await wait(900);
     await over(page, ".clock-toggle"); await page.mouse.down(); await page.mouse.up(); await wait(1000);
     await page.mouse.down(); await page.mouse.up(); await wait(800);
-    await centre(page, ".problem-grid"); await page.mouse.move(640, 880); await page.waitForTimeout(1400);
-    for (const n of [1, 2, 3]) { const tile = `.problem-grid li:nth-child(${n})`; await over(page, tile, 0.12, 0.12); await wait(350); await over(page, tile, 0.88, 0.5); await wait(350); await over(page, tile, 0.3, 0.9); await wait(350); }
+    await centre(page, ".use-list"); await page.mouse.move(640, 880); await page.waitForTimeout(1400);
+    for (const n of [1, 2, 3]) { const tile = `.use-list li:nth-child(${n})`; await over(page, tile, 0.12, 0.12); await wait(350); await over(page, tile, 0.88, 0.5); await wait(350); await over(page, tile, 0.3, 0.9); await wait(350); }
     await page.mouse.move(640, 880, { steps: 10 }); await wait(500);
   }, { pointer: true });
   await take("13-craft-shop", rate, async (page, wait) => {
