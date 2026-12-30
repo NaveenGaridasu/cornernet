@@ -34,7 +34,7 @@ const ready = async (size) => {
   await page.keyboard.press("Shift");
   await page.evaluate(() => document.querySelector(".hero-again").click()); // no pointer is left resting on the button
   await telling(page);
-  await page.keyboard.press("Shift"); // any key ends the first telling
+  await page.keyboard.press("Escape"); // ends a telling that was asked for
   return page;
 };
 
@@ -47,8 +47,12 @@ for (const size of Object.keys(SIZES)) {
   await page.waitForTimeout(200);
   await page.click(".hero-again");
   const began = await telling(page).then(() => true, () => false);
+  const at = await page.evaluate(() => { const r = document.querySelector(".hero-phone").getBoundingClientRect(); return [r.x + r.width / 2, r.y + 300]; });
+  await page.mouse.click(at[0], at[1]); // the second half of a double press
   await page.mouse.wheel(0, 60);
   await page.waitForTimeout(1500);
+  await page.mouse.wheel(0, -60);
+  await page.waitForTimeout(300);
   const seen = await page.evaluate(() => { const r = document.querySelector(".hero-best").getBoundingClientRect(); return { on: r.top >= 0 && r.bottom <= innerHeight, telling: document.querySelector(".hero-stage").classList.contains("is-telling"), top: Math.round(r.top) }; });
   check(began && seen.on && seen.telling, `${size}: "Play again" brings the picture into view and plays it`, JSON.stringify({ began, ...seen }));
   await page.close();

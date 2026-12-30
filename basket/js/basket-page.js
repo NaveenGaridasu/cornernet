@@ -1243,6 +1243,7 @@ export class BasketPage {
       }
       const clip = byId("run-first");
       if (!clip) return;
+      if (clip.openPlayer) return clip.openPlayer(); // test-run.js: the player opens here, over the page
       clip.open = true;
       clip.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
       clip.querySelector("summary")?.focus({ preventScroll: true });

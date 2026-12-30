@@ -88,7 +88,8 @@ const parts = [
     const link = await page.locator('.topbar a[href="#hood"]').isVisible();
     check(next && link, `Under the hood comes right after the five steps, and the header links to it (${hood} px down)`);
     await page.click("#hood-watch");
-    check(await page.evaluate(() => document.querySelector("#run-first").open), "its \"Watch a test run\" opens the run");
+    check(await page.evaluate(() => document.querySelector(".run-player")?.open === true), "its \"See how it works\" opens the player");
+    await page.keyboard.press("Escape");
     const text = await page.locator("main").innerText();
     const counts = Object.fromEntries(["₹802", "₹736", "₹748"].map((n) => [n, text.split(n).length - 1]));
     check(counts["₹802"] === 1 && counts["₹736"] === 1 && counts["₹748"] === 2, `the example's totals show only in the hero and the receipts (${JSON.stringify(counts)})`);

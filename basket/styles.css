@@ -1198,6 +1198,8 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; point
   /* The box fits its parts. At a set height it cut off the input and scrolled inside itself, moving a card under the finger. */
   #agent-app .ns-msgs { flex: none; height: 448px; min-height: 448px; }
   #agent-app .ns-chat { height: auto; }
+  /* And its place on the page grows with it: at a set height the agents panel lay over the input and Send. */
+  #agent-app.ns-composed-app .assistant-panels [data-ns-slot="chat"] { height: auto; }
 }
 
 /* The consent sheet: it opens from its own corner on a large screen and springs up from the bottom on a phone. The page

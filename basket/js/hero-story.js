@@ -3,7 +3,7 @@
 // is asked about it; that shop's shutter rolls up and its price springs in; the three prices fly back into the total,
 // which rolls up to ₹748 as they land. The cards never leave, so the picture reads at every frame, and the page as
 // written is the final state (scripts off, motion reduced, or the story over). Any press on the page, any key, or
-// scrolling on, jumps to the end.
+// scrolling on, jumps to the end; a telling asked for with the button plays through while it is on screen.
 import { Motion } from "./motion.js";
 import { good, GOOD_OF } from "./goods.js";
 
@@ -13,7 +13,6 @@ const T = { write: 160, ok: 760, items: 1150, shopEvery: 520, flight: 700, price
 const LAND = 0.78; // how far through a flight it reads as landed
 const CLEAR = 160; // what will arrive steps out first, rather than blinking out
 const SCROLL_AWAY = 48; // px of wheel travel that ends the story
-const COAST = 900; // ms after "Play again" in which a trackpad still coasting to a stop does not end the story
 
 export function startHeroStory() {
   const stage = document.querySelector(".hero-stage");
@@ -35,7 +34,7 @@ export function startHeroStory() {
   let layer = null;
   let turned = 0; // how far the wheel has turned since the story began
   let coming = false; // "Play again" is bringing the picture into view
-  let deafUntil = 0; // until then the wheel does not end the story
+  let asked = false; // this telling was asked for with "Play again", so a stray press or a little scrolling does not end it
 
   const finish = () => {
     for (const stop of stops) stop();
@@ -70,9 +69,10 @@ export function startHeroStory() {
     return outer;
   };
 
-  const play = () => {
+  const play = (byRequest = false) => {
     finish();
     if (Motion.reduced()) return;
+    asked = byRequest;
     turned = 0;
     stage.classList.add("is-telling");
     layer = document.createElement("div");
@@ -176,20 +176,22 @@ export function startHeroStory() {
       coming = true;
       await inView();
       coming = false;
-      deafUntil = performance.now() + COAST;
-      play();
+      play(true);
     });
     stage.append(again);
   }
   // Interruptible: a press anywhere, any key, a scroll, or the switch to reduced motion jumps to the end.
+  // A telling the visitor asked for is theirs: a double press or a nudge of the page must not end it before it is
+  // seen. That one ends with Escape, with reduced motion, or when the picture leaves the screen.
   const cut = () => { if (stage.classList.contains("is-telling")) finish(); };
-  document.addEventListener("pointerdown", cut);
-  document.addEventListener("keydown", cut);
+  document.addEventListener("pointerdown", () => { if (!asked) cut(); });
+  document.addEventListener("keydown", (event) => { if (!asked || event.key === "Escape") cut(); });
   document.addEventListener("motionchange", cut);
+  if (typeof IntersectionObserver === "function") new IntersectionObserver(([entry]) => { if (asked && !entry.isIntersecting) cut(); }).observe(one(".hero-phone"));
   // A visitor who scrolls on is not watching the story: everything is in place at once, so no part of the
   // picture is still on its way when it is half off the screen. The wheel (or trackpad) says so; a touch or
   // a key already ends it above. A few pixels of drift do not count, and the page's position is never read.
-  addEventListener("wheel", (event) => { if (performance.now() < deafUntil) return; turned += Math.abs(event.deltaY); if (turned > SCROLL_AWAY) cut(); }, { passive: true });
+  addEventListener("wheel", (event) => { if (asked) return; turned += Math.abs(event.deltaY); if (turned > SCROLL_AWAY) cut(); }, { passive: true });
 
   stage.dataset.story = "ready";
   // The story tells itself only if the picture is on screen as the page opens. A picture the visitor reaches by

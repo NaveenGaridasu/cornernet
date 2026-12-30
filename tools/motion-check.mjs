@@ -252,8 +252,15 @@ const state = () => {
   const replay = await read();
   check(replay.running.length > 5, "Play again plays the story again", JSON.stringify({ n: replay.running.length }));
   await p.mouse.click(8, 300); await p.waitForTimeout(100);
+  const kept = await read();
+  check(kept.running.length > 5, "a telling that was asked for survives a stray press", JSON.stringify({ n: kept.running.length }));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(100);
   const cut = await read();
-  check(cut.running.length === 0 && cut.total === "₹748" && !(await p.evaluate(() => document.querySelector(".air"))), "a press anywhere jumps to the end", JSON.stringify(cut));
+  check(cut.running.length === 0 && cut.total === "₹748" && !(await p.evaluate(() => document.querySelector(".air"))), "Escape ends it, at the finished picture", JSON.stringify(cut));
+  await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => document.querySelector(".hero-stage").classList.contains("is-telling"), null, { timeout: 5000 });
+  await p.mouse.click(8, 300); await p.waitForTimeout(100);
+  const first = await read();
+  check(first.running.length === 0 && first.total === "₹748", "a press anywhere ends the telling that began by itself", JSON.stringify(first));
   // How it works: one picture, five steps. The words of all five are always there. The picture plays once when it is
   // well on screen, waits at step 3 for the visitor's OK, and goes on after the third one.
   const seen = () => p.evaluate(() => ({ step: document.querySelector(".steps-stage").dataset.step, on: document.querySelectorAll(".lane-step.is-on").length, words: [...document.querySelectorAll(".lane-step h3")].filter((n) => n.getBoundingClientRect().height > 0 && getComputedStyle(n).opacity === "1").length, play: document.querySelector(".steps-play").textContent, chips: [...document.querySelectorAll(".tray-chip")].filter((n) => getComputedStyle(n).opacity === "1").length }));

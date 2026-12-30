@@ -75,7 +75,7 @@ export class RunReplay {
     button.addEventListener("click", () => RunReplay.open(run, runtime, button));
     offer.hidden = false;
     // The hero's "see a run" button now leads to this recording instead of the short test clip.
-    for (const button of document.querySelectorAll("#hero-watch, #hood-watch")) button.textContent = scripted ? "Watch a test run" : "Watch a real run";
+    for (const button of document.querySelectorAll("#hero-watch, #hood-watch")) button.textContent = scripted ? "See a test run" : "Watch a real run";
     return run;
   }
 

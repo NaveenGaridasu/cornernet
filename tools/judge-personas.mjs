@@ -223,7 +223,7 @@ async function priya() {
   await p2.waitForSelector("#hero-watch");
   await p2.click("#hero-watch");
   await p2.waitForTimeout(2500);
-  log("6 Watch a test run", { ...(await look(p2)), clipOpen: await p2.$eval("#run-first", (d) => d.open), clipOnScreen: await p2.evaluate(() => { const r = document.querySelector("#run-first img").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.height > 0; }), replayOffered: await p2.$eval("#replay-offer", (d) => !d.hidden), shot: await shot(p2, "6-watch-a-test-run") });
+  log("6 See how it works", { ...(await look(p2)), playerOpen: await p2.evaluate(() => document.querySelector(".run-player")?.open === true), replayOffered: await p2.$eval("#replay-offer", (d) => !d.hidden), shot: await shot(p2, "6-watch-a-test-run") });
   await ctx.close();
 }
 
