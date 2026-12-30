@@ -109,11 +109,14 @@ const shopDefs = Object.entries(SHOP).map(([kind, { hue }]) => fall(`sh-${kind}`
  * One shop, complete: a glossy awning in its colour, its best-known thing over the door, its goods in a lit window.
  * Its shutter (.shutter) is rolled up as drawn; a page may roll it down and up again. The name is real text beside it.
  */
-export function shopFront3d(kind) {
-  const { sign, window: goods } = SHOP[kind];
+export function shopFront3d(kind, own = null) {
+  // A shop CornerNet has no drawing for yet: its brand colour, and goods it sells ({ hue: [light, mid, deep], items }).
+  const drawn = [...new Set((own?.items || []).map((code) => GOOD_BY_CODE[code]).filter(Boolean))];
+  const pick = (i) => drawn[i % drawn.length] || "tomato";
+  const { sign, window: goods } = SHOP[kind] || { sign: pick(0), window: [pick(0), pick(1), pick(2)] };
   const hue = `url(#sh-${kind})`;
   const stripes = Array.from({ length: 8 }, (_, i) => `<path d="M${14 + i * 24} ${i ? "62" : "70a8 8 0 0 1 8-8"}${i === 7 ? "h16a8 8 0 0 1 8 8v17" : i ? "h24v25" : "h16v25"}a12 12 0 0 1-24 0Z" fill="${i % 2 ? "url(#sh-white)" : hue}"/>`).join("");
-  return `<svg class="lane-shop" viewBox="0 0 220 190" aria-hidden="true" focusable="false">
+  return `<svg class="lane-shop" viewBox="0 0 220 190" aria-hidden="true" focusable="false">${SHOP[kind] || !own ? "" : `<defs>${fall(`sh-${kind}`, [[0, own.hue[0]], [0.5, own.hue[1]], [1, own.hue[2]]])}</defs>`}
     <ellipse cx="110" cy="180" rx="96" ry="8" fill="#0B1020" opacity=".13"/>
     <rect x="24" y="44" width="172" height="136" rx="14" fill="url(#sh-wall)"/>
     <rect x="38" y="98" width="92" height="60" rx="10" fill="url(#sh-inside)"/>
@@ -121,7 +124,7 @@ export function shopFront3d(kind) {
     <rect x="38" y="145" width="92" height="7" rx="3.500" fill="#C98B45"/><path d="M50 98h22l-26 60h-8v-34Z" fill="#fff" opacity=".28"/>
     <rect x="38" y="98" width="92" height="60" rx="10" fill="none" stroke="#fff" stroke-width="5"/>
     <rect x="142" y="96" width="42" height="84" rx="10" fill="${hue}"/><rect x="149" y="104" width="28" height="42" rx="7" fill="url(#sh-glass)"/><path d="M155 104h12l-14 42h-4v-24Z" fill="#fff" opacity=".5"/><circle cx="175" cy="156" r="3.200" fill="#fff"/>
-    <g class="shutter"><rect x="30" y="84" width="160" height="96" rx="8" fill="url(#sh-metal)"/>${Array.from({ length: 9 }, (_, i) => `<path d="M34 ${98 + i * 9}h152" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M34 ${100 + i * 9}h152" stroke="#7F8AA0" stroke-width="1" opacity=".55"/>`).join("")}<rect x="96" y="168" width="28" height="6" rx="3" fill="#7F8AA0"/></g>
+    <g class="shutter"><rect x="30" y="84" width="160" height="96" rx="8" fill="url(#sh-metal)"/><path d="${Array.from({ length: 9 }, (_, i) => `M34 ${98 + i * 9}h152`).join("")}" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".7"/><path d="${Array.from({ length: 9 }, (_, i) => `M34 ${100 + i * 9}h152`).join("")}" fill="none" stroke="#7F8AA0" stroke-width="1" stroke-opacity=".55"/><rect x="96" y="168" width="28" height="6" rx="3" fill="#7F8AA0"/></g>
     <path d="M24 84h172v16q-86 8-172 0Z" fill="#0B1020" opacity=".12"/>
     ${stripes}<path d="M22 62h176q8 0 8 8v1q-96 9-192 0v-1q0-8 8-8Z" fill="#fff" opacity=".38"/>
     <rect x="34" y="32" width="152" height="34" rx="13" fill="${hue}"/><path d="M47 35h126a10 10 0 0 1 10 9q-73 8-146 0a10 10 0 0 1 10-9Z" fill="#fff" opacity=".4"/>
@@ -130,10 +133,10 @@ export function shopFront3d(kind) {
 }
 
 /** Every drawing once, at the top of the page. It takes no room, and it is never `display: none` (that would drop the gradients). */
-export function sprite() {
+export function sprite(more = "") {
   const goods = Object.entries(GOODS);
   const tiles = Object.entries(TILES);
-  return `<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>${goods.map(([, [defs]]) => defs).join("")}${shopDefs}${tiles.map(([kind, [[from, to]]]) => fall(`tl-${kind}`, [[0, from], [1, to]])).join("")}${fall("tl-shine", [[0, "#fff", 0.55], [1, "#fff", 0.04]])}</defs>
+  return `<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>${goods.map(([, [defs]]) => defs).join("")}${shopDefs}${tiles.map(([kind, [[from, to]]]) => fall(`tl-${kind}`, [[0, from], [1, to]])).join("")}${fall("tl-shine", [[0, "#fff", 0.55], [1, "#fff", 0.04]])}${more}</defs>
     ${goods.map(([kind, [, art]]) => `<symbol id="good-${kind}" viewBox="0 0 48 48">${art}</symbol>`).join("")}
     ${tiles.map(([kind, [, glyph]]) => `<symbol id="tile-${kind}" viewBox="0 0 24 24"><rect width="24" height="24" rx="7.200" fill="url(#tl-${kind})"/><path d="M0 7.200A7.200 7.200 0 0 1 7.200 0h9.600A7.200 7.200 0 0 1 24 7.200v2.600Q12 14 0 9.800Z" fill="url(#tl-shine)"/><g transform="translate(4.300 4.300) scale(.642)" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></symbol>`).join("")}</svg>`;
 }

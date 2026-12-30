@@ -13,8 +13,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { PALETTES } from "./design/make-tokens.mjs";
+import { PALETTES, mix } from "./design/make-tokens.mjs";
 import { DemoClock } from "./shop-kit/js/demo-clock.js";
+import { glossDefs } from "./shop-kit/js/illustrations.js";
+import { shopFront3d, sprite } from "./basket/js/goods.js";
 import { QuestionsHtml } from "./tools/questions-html.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -53,10 +55,21 @@ function fill(text, tokens) {
   });
 }
 
+/**
+ * See-through paint, the light way. `opacity` on a drawing's shape makes the browser keep that shape as a layer of its own,
+ * and the glossy drawings have hundreds of shines: on a slowed computer that doubled the work of every frame of the opening
+ * story. fill-opacity and stroke-opacity look the same on a shape that is only filled or only stroked. (A group, or a shape
+ * with both, keeps `opacity`.)
+ */
+export const lightPaint = (html) => html.replace(/<(path|rect|circle|ellipse)\b[^>]*>/g, (tag) => {
+  const stroked = / stroke="(?!none)/.test(tag), filled = !/ fill="none"/.test(tag);
+  return stroked && filled ? tag : tag.replace(/ opacity="/, stroked ? ' stroke-opacity="' : ' fill-opacity="');
+});
+
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // What the page scripts draw at the demo clock, written into the HTML so the first paint
-// already has it. Without this the header clock, the delivery strip and the hero card
+// already has it. Without this the demo clock and the facts under the hero
 // start empty and push the page down when the scripts arrive (a layout shift).
 function clockHtml() {
   const c = DemoClock.parts("demo");
@@ -68,11 +81,9 @@ function clockHtml() {
 async function shopFirstPaint(dest) {
   const load = (file) => import(pathToFileURL(path.join(dest, "js", file)).href);
   const { ShopRules } = await load("shop-rules.js");
-  const { PROMISE_ICONS, promiseParts, heroFacts } = await load("promise.js");
+  const { heroFacts } = await load("promise.js");
   const slots = ShopRules.slots(DemoClock.DEMO.time);
   return {
-    PROMISE_HTML: promiseParts(slots).map(({ icon, text, cls }) =>
-      `<span${cls ? ` class="${cls}"` : ""}>${icon ? `<span class="promise-icon">${PROMISE_ICONS[icon]}</span>` : ""}<span>${esc(text)}</span></span>`).join(""),
     HERO_FACTS_HTML: heroFacts(slots).map(({ label, value, cls }) =>
       `<dt>${esc(label)}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(value)}</dd>`).join(""),
   };
@@ -182,7 +193,7 @@ async function buildShop(configFile) {
   const b = config.brand;
   const logo = LOGOS[b.logoMark](b.primary, b.accent);
   const tokens = {
-    ID: config.id, NAME: b.name, SHORT: b.short, TAGLINE: b.tagline, PITCH: b.pitch, OWNER: b.owner || "", ABOUT: b.about || "",
+    ID: config.id, NAME: b.name, SHORT: b.short, TAGLINE: b.tagline, PITCH: b.pitch, LEAD: b.lead || b.pitch, SHOP_FRONT: shopFront3d(config.id, { hue: [mix(b.primary, "#FFFFFF", 0.45), b.primary, b.primaryDark], items: config.data.products.map((p) => p.item) }), SPRITE: sprite(glossDefs()), OWNER: b.owner || "", ABOUT: b.about || "",
     PRIMARY: b.primary, PRIMARY_DARK: b.primaryDark, ACCENT: b.accent, ACCENT_INK: b.accentInk,
     SURFACE: b.surface, LOGO_SVG: logo, NETWORK: config.network, AGENT: config.agent, CORNERNET: DEPLOY.cornernet,
   };
@@ -193,13 +204,14 @@ async function buildShop(configFile) {
   Object.assign(tokens, { CLOCK_HTML: clockHtml(), FONT_PRELOADS: fontPreloads(config.id), SHOPKEEPERS: ANSWERS.shopkeepers() }, await shopFirstPaint(dest));
   for (const file of ["index.html", "agent-manifest.json"]) {
     const p = path.join(dest, file);
-    await writeFile(p, fill(await readFile(p, "utf8"), tokens));
+    await writeFile(p, file.endsWith(".html") ? lightPaint(fill(await readFile(p, "utf8"), tokens)) : fill(await readFile(p, "utf8"), tokens));
   }
   await writeFile(path.join(dest, `${config.network}.hocon`),
     fill(await readFile(path.join(kit, "network.hocon"), "utf8"), tokens));
   await writeFile(path.join(dest, "styles.css"),
     (await readFile(path.join(dest, "styles.css"), "utf8")) + await assistantCss());
   await copyDesign(dest);
+  await cp(path.join(ROOT, "basket/js/goods.js"), path.join(dest, "js/goods.js"));
   await writeFile(path.join(dest, "favicon.svg"), logo.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
   await writeFile(path.join(dest, "links.json"),
     JSON.stringify({ version: 1, networks: { [config.network]: {} } }, null, 2) + "\n");
@@ -266,7 +278,7 @@ async function buildBasket(shops) {
   });
   // The glossy goods, shops and tiles (basket/js/goods.js): one sprite, then {{GOOD_…}} and {{TILE_…}} wherever one is shown.
   const goods = await import(pathToFileURL(path.join(ROOT, "basket/js/goods.js")).href);
-  tokens.SPRITE = goods.sprite();
+  tokens.SPRITE = goods.sprite(glossDefs());
   for (const kind of goods.GOOD_KINDS) tokens[`GOOD_${kind.toUpperCase()}`] = goods.good(kind);
   for (const kind of goods.TILE_KINDS) tokens[`TILE_${kind.toUpperCase()}`] = goods.tile(kind);
   // The icon set (design/icons.js) as {{IC_NAME}} tokens, for icons written into the page.
@@ -282,7 +294,7 @@ async function buildBasket(shops) {
   await writeFile(path.join(dest, "js/inline-data.js"), ANSWERS.inlineModule());
   for (const file of ["index.html", "questions/index.html", "cornernet_basket.hocon", "agent-manifest.json"]) {
     const p = path.join(dest, file);
-    await writeFile(p, fill(await readFile(p, "utf8"), tokens));
+    await writeFile(p, file.endsWith(".html") ? lightPaint(fill(await readFile(p, "utf8"), tokens)) : fill(await readFile(p, "utf8"), tokens));
   }
   await writeFile(path.join(dest, "js/partners.js"),
     `// Generated by build.mjs for the "${ENV}" deploy. The shops this basket asks, with the\n`

@@ -343,8 +343,8 @@ for (const id of SHOP_IDS) {
     await page.waitForTimeout(350);
     const shown = await page.$$eval("#product-grid article.product", (nodes) => nodes.map((n) => ({
       id: n.id,
-      packs: [...n.querySelectorAll(".pack")].map((b) => ({ code: b.dataset.product, on: b.classList.contains("is-on"), label: b.querySelector("b")?.textContent, small: b.querySelector("small")?.textContent, value: b.querySelector(".pack-value")?.textContent || "" })),
-      amount: n.querySelector(".product-amount")?.textContent, mrp: n.querySelector(".product-mrp")?.textContent || "", unit: n.querySelector(".product-unit")?.textContent, pill: n.querySelector(".pill")?.textContent,
+      packs: [...n.querySelectorAll(".pack")].map((b) => ({ code: b.dataset.product, on: b.classList.contains("is-on"), label: b.querySelector("b")?.textContent, small: b.querySelector("small")?.textContent, value: (b.dataset.best && n.querySelector(".pack-value")?.textContent) || "" })),
+      amount: n.querySelector(".product-amount")?.textContent, mrp: n.querySelector(".product-mrp")?.textContent || "", unit: (n.querySelector(".pack.is-on small") || n.querySelector(".product-unit"))?.textContent, pill: n.querySelector(".pill")?.textContent,
       controls: n.querySelector(".product-controls")?.id || "",
     })));
     for (const card of shown) {
@@ -358,14 +358,15 @@ for (const id of SHOP_IDS) {
       check(site, `${tab} tab: ${on.name} ${packText(on)} (${on.code}) price`, card.amount, [on.price]);
       if (on.mrp > on.price) check(site, `${tab} tab: ${on.name} (${on.code}) MRP`, card.mrp, [on.mrp]);
       else rows.push({ site, where: `${tab} tab: ${on.name} (${on.code}) MRP`, shown: card.mrp || "(not shown)", expected: "(not shown: price is the MRP)", ok: !card.mrp, note: "" });
-      same(site, `${tab} tab: ${on.name} (${on.code}) unit price`, card.unit, unitPriceText(on));
+      // One kilo's price is its price per kilo: the card says it once.
+      if (card.unit || !(on.pack === 1 && /^(kg|l)$/i.test(on.unit))) same(site, `${tab} tab: ${on.name} (${on.code}) unit price`, card.unit, unitPriceText(on));
       const unitOf = (p) => p.price / toBase(p.pack, p.unit, ITEM_BY_CODE[p.item].baseUnit);
 
       for (const pack of card.packs) {
         const p = d.products.find((q) => q.code === pack.code);
         if (!p) { rows.push({ site, where: `${tab} tab: pack button ${pack.code}`, shown: pack.small, expected: "a product in the config", ok: false, note: "" }); continue; }
         seen.add(p.code);
-        same(site, `${tab} tab: ${p.name} pack button ${packText(p)} (${p.code})`, pack.small, `${rs(p.price)} · ${unitPriceText(p)}`);
+        same(site, `${tab} tab: ${p.name} pack button ${packText(p)} (${p.code})`, pack.small, unitPriceText(p));
         if (pack.value) {
           // The page compares pack sizes of the same product (toned milk with toned milk).
           const sorted = products.filter((q) => q.stock !== "out" && q.name === p.name).sort((a, b) => unitOf(a) - unitOf(b));

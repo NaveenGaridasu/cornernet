@@ -137,6 +137,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       for (let i = 0; i < 3; i += 1) { await page.locator("#product-grid .add").nth(i).click(); await page.waitForTimeout(150); }
       await page.locator("#slot-list input").first().check();
       await openFolds(page);
+      // Stand where "Go to cart" lands. Anywhere else, whatever happens to be half under the sticky header counts as too small to press.
+      await page.evaluate(() => document.querySelector("#cart").scrollIntoView({ block: "start", behavior: "instant" }));
       await page.waitForTimeout(500);
       await scan(page, `${label}, three items in the cart`);
       for (const [field, value] of [["name", "Test Visitor"], ["phone", "9876543210"], ["address", "1 Test Street"], ["pin", "560034"]]) await page.fill(`#order-${field}`, value);

@@ -1461,3 +1461,20 @@ The owner asked for the look of their own site callori.in (same fonts, glossy ca
 - Words: "Under the hood" is now "The agents", "Ask CornerNet" is "Step two" (after "Step one"), "Fair questions" and "Try it" above two headings are gone, the shops read "Sells 26 everyday items", the receipt rows start with a capital, the shop badges are R, G, D, and the second "See the agents" link is gone.
 - Elements: every fold opens with the same small arrow; the shops' title is centred over them.
 - Against the live version (1440 px wide): the problem starts 1.7 screens down, was 9.3 (phone: 2.3, was 14.9). 1,358 words on the page, was 1,574. 2 empty boxes, was 5. 13 screens long, was 12, because there is more room between parts.
+
+**Dec 31, evening (the owner's notes: Play again moves away, the 20 seconds should be simpler, the shops are busy, pointing at a shop is confusing).** Not merged, not deployed.
+- **Play again** jumped 64 px sideways under the mouse, so a click missed it. Fixed. `tools/press-check.mjs` now points at every control and fails if one moves.
+- **See how it works:** six simple pictures with one short line each, in place of the seven screenshots. The real screens are one press further. `tools/run-player-check.mjs`.
+- **Phones:** the chat's Send button was covered by the agents panel. Fixed here; **the live site has this fault since Dec 29 until the next deploy.**
+- **The three shops** have the same look: white page, one colour each, a shop front whose shutter rolls up once, a picture on every product, one line of facts. Taken out: the dark
+  strip, the "Today at" card, "In stock" on every item, the second unit price. The empty cart is one line; the assistant's AI settings are folded.
+- **Pointing at a shop in the first picture** lit everything the shop was asked for (Rajwada lit an onion marked "Green Leaf"). It now lights only what you buy there, with a line such as
+  "You buy 3 at Rajwada ₹476". Coriander's line says "mint instead", because that is what Green Leaf sends. Checked in `press-check`.
+- **Speed.** The opening story had become heavier than the live one (CPU slowed 4x: longest task 170 to 350 ms, live 18 to 25, measured in turns). Causes: the price counters redrew the page on every
+  frame while waiting, and hundreds of see-through shapes each made a layer. Now 16 to 21 ms. First text on a slow phone: 2.4 s, now 1.2 s (1.4 s before the redesign): the words glide, they no longer fade in.
+- **Checks, all local:** `npm test`, `site-check` 54, no-key flow in Chromium, Firefox and WebKit and with Green Leaf declined, axe 30, press, player, contrast 186, header 288, type, font, questions, flow, consent, replay,
+  trick, craft, motion light and dark, `scroll-check --judge`, `perf-check`, the 16 error cases, 39 attack cases (nothing sent before an OK), five of six visitor types. `numbers-check`: the 3 known wording mismatches.
+- **Open:** `story-check`, desktop, CPU slowed 4x: 4 tasks of up to 19 ms against 16, no late frames. `shop-motion-check` (Add) and `app-motion-check` (the reveal) passed or missed the same 16 ms line by the run, on a busy Mac.
+  The slow-3G visitor does not finish in my time limit (first paint 14 s). The judges' own script has not run on this look (GitHub runs it after a push).
+- **Deploy all four together:** step 7 of the real screens and the clip already show Rajwada's new page. Then retake the gallery, the cover and the stand-ins.
+- **Wording for the owner to read:** the six scenes; the three shops' lines under their headlines; "How this assistant works"; "Your cart is empty. Add something from today's prices."; "You buy 3 at Rajwada"; "mint instead".

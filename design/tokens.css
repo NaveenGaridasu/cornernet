@@ -168,97 +168,97 @@
   --shadow-3: 0 1px 2px rgba(0, 0, 0, 0.4), 0 28px 56px -20px rgba(0, 0, 0, 0.7);
 }
 
-/* Rajwada Provisions: Turmeric & terracotta. */
+/* Rajwada Provisions: Amber. */
 [data-site="ravi"] {
-  --ink: #2A1810;
-  --primary: #9C3D24;
-  --primary-deep: #7C331E;
-  --primary-tint: #F7EFED;
-  --accent: #E0A52C;
-  --accent-tint: #FBF2E1;
-  --paper: #FBF5EC;
+  --ink: #191919;
+  --primary: #B4560F;
+  --primary-deep: #894512;
+  --primary-tint: #F9F1EC;
+  --accent: #FFC978;
+  --accent-tint: #FFF7EC;
+  --paper: #FFFFFF;
   --card: #FFFFFF;
-  --muted: #6B5446;
+  --muted: #5E5E62;
   --on-primary: #FFFFFF;
-  --on-accent: #2A1810;
-  --n1: #F3ECE3;
-  --n2: #E8E1D8;
-  --n3: #DAD2C9;
-  --n4: #C7BEB5;
-  --n5: #ACA198;
-  --n6: #8E827A;
-  --n7: #6D5F56;
-  --n8: #4B3B33;
-  --n9: #2A1810;
-  --font-body: "Inter", "Inter Variable", system-ui, sans-serif;
-  --font-heading: "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --radius: 8px;
-  --radius-sm: 6px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-}
-
-/* Green Leaf Vegetables: Morning garden. */
-[data-site="greenleaf"] {
-  --ink: #13261A;
-  --primary: #2C6236;
-  --primary-deep: #25512E;
-  --primary-tint: #EEF2EF;
-  --accent: #B5D35A;
-  --accent-tint: #F5F9E8;
-  --paper: #F3F7EE;
-  --card: #FFFFFF;
-  --muted: #4F6354;
-  --on-primary: #FFFFFF;
-  --on-accent: #13261A;
-  --n1: #EAEFE6;
-  --n2: #DFE4DB;
-  --n3: #CFD6CC;
-  --n4: #BBC3B9;
-  --n5: #9EA89D;
-  --n6: #7F8A80;
-  --n7: #5B695E;
-  --n8: #37473C;
-  --n9: #13261A;
-  --font-body: "Nunito", "Manrope", ui-rounded, "Inter", system-ui, sans-serif;
-  --font-heading: "Nunito", "Manrope", ui-rounded, "Inter", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --on-accent: #191919;
+  --n1: #F6F6F6;
+  --n2: #EAEAEA;
+  --n3: #DADADA;
+  --n4: #C6C6C6;
+  --n5: #A8A8A8;
+  --n6: #878787;
+  --n7: #636363;
+  --n8: #3E3E3E;
+  --n9: #191919;
+  --font-body: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-heading: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+  --font-mono: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --radius: 16px;
   --radius-sm: 12px;
   --radius-lg: 22px;
   --radius-xl: 28px;
 }
 
-/* Daily Bake & Dairy: Berry & butter. */
-[data-site="dailybake"] {
-  --ink: #2A1520;
-  --primary: #8A2846;
-  --primary-deep: #6F233B;
-  --primary-tint: #F6EEF0;
-  --accent: #F2C14E;
-  --accent-tint: #FDF6E6;
-  --paper: #FFF8EC;
+/* Green Leaf Vegetables: Leaf green. */
+[data-site="greenleaf"] {
+  --ink: #191919;
+  --primary: #1F7A45;
+  --primary-deep: #1D5F39;
+  --primary-tint: #EDF4F0;
+  --accent: #86E6A8;
+  --accent-tint: #EEFCF3;
+  --paper: #FFFFFF;
   --card: #FFFFFF;
-  --muted: #6A5260;
+  --muted: #5E5E62;
   --on-primary: #FFFFFF;
-  --on-accent: #2A1520;
-  --n1: #F6EFE4;
-  --n2: #ECE4DA;
-  --n3: #DDD4CB;
-  --n4: #CABFB9;
-  --n5: #AEA29E;
-  --n6: #908282;
-  --n7: #6E5E61;
-  --n8: #4C3941;
-  --n9: #2A1520;
-  --font-body: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --radius: 20px;
-  --radius-sm: 16px;
-  --radius-lg: 26px;
-  --radius-xl: 32px;
+  --on-accent: #191919;
+  --n1: #F6F6F6;
+  --n2: #EAEAEA;
+  --n3: #DADADA;
+  --n4: #C6C6C6;
+  --n5: #A8A8A8;
+  --n6: #878787;
+  --n7: #636363;
+  --n8: #3E3E3E;
+  --n9: #191919;
+  --font-body: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-heading: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+  --font-mono: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+}
+
+/* Daily Bake & Dairy: Violet. */
+[data-site="dailybake"] {
+  --ink: #191919;
+  --primary: #6D45D6;
+  --primary-deep: #5539A1;
+  --primary-tint: #F3F0FC;
+  --accent: #CDB4FF;
+  --accent-tint: #F8F5FF;
+  --paper: #FFFFFF;
+  --card: #FFFFFF;
+  --muted: #5E5E62;
+  --on-primary: #FFFFFF;
+  --on-accent: #191919;
+  --n1: #F6F6F6;
+  --n2: #EAEAEA;
+  --n3: #DADADA;
+  --n4: #C6C6C6;
+  --n5: #A8A8A8;
+  --n6: #878787;
+  --n7: #636363;
+  --n8: #3E3E3E;
+  --n9: #191919;
+  --font-body: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-heading: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+  --font-mono: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
 }
 
 @media (prefers-reduced-motion: reduce) {

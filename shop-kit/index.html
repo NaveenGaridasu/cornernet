@@ -16,40 +16,37 @@
   <script type="module" src="site.js"></script>
 </head>
 <body>
+  {{SPRITE}}
   <a class="skip" href="#prices">Skip to today's prices</a>
+  <!-- Said first and at every width: these shops are made up. The clock beside it decides which delivery slots are left. -->
+  <div class="demo-line"><div class="wrap"><span class="demo-tag">Demo shop · sample prices</span><div class="clock" id="demo-clock" aria-live="polite">{{CLOCK_HTML}}</div></div></div>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="logo" href="#top">{{LOGO_SVG}}<span class="logo-text">{{NAME}}<small>{{OWNER}}</small></span></a>
-      <div class="clock" id="demo-clock" aria-live="polite">{{CLOCK_HTML}}</div>
       <nav aria-label="Main">
         <a href="#prices">Today's prices</a>
         <a href="#delivery">Delivery</a>
         <a href="#assistant">Ask the shop</a>
-        <a href="#shopkeepers">For shopkeepers</a>
         <a href="#cart" class="nav-cta" id="cart-badge">Cart</a>
       </nav>
     </div>
   </header>
-  <div class="promise-bar"><div class="wrap" id="promise-bar" aria-live="polite">{{PROMISE_HTML}}</div></div>
 
   <main id="top">
-    <section class="hero band band-glow on-primary">
+    <section class="hero">
       <div class="wrap hero-inner">
-        <div>
-          <p class="eyebrow">Lakeview Layout · {{OWNER}}</p>
+        <div class="hero-text">
           <h1>{{TAGLINE}}</h1>
-          <p class="lead">{{PITCH}}</p>
+          <p class="lead">{{LEAD}}</p>
           <p class="hero-actions">
-            <a class="btn btn-accent" href="#prices">See today's prices</a>
-            <a class="btn btn-ghost" href="#assistant">Ask the shop</a>
+            <a class="btn btn-primary" href="#prices">See today's prices</a>
+            <a class="btn btn-quiet" href="#assistant">Ask the shop</a>
           </p>
-          <p class="agent-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Open agentic website · <a href="agent-manifest.json">manifest</a> · <a href="{{NETWORK}}.network.json">network</a></p>
         </div>
-        <section class="hero-card" aria-labelledby="hero-card-title">
-          <h2 id="hero-card-title">Today at {{SHORT}}</h2>
-          <dl id="hero-facts" class="hero-facts">{{HERO_FACTS_HTML}}</dl>
-          <p class="hero-card-foot">Your basket agent can ask us too: prices, stock, fees and slots are published as an open agent. You still place the order here, on the shop's own page.</p>
-        </section>
+        <div class="hero-shop-front" aria-hidden="true">{{SHOP_FRONT}}</div>
+      </div>
+      <div class="wrap">
+        <dl id="hero-facts" class="hero-facts gloss" aria-label="Today at {{SHORT}}">{{HERO_FACTS_HTML}}</dl>
       </div>
     </section>
 
@@ -64,19 +61,19 @@
       </div>
     </section>
 
-    <section id="cart" class="section section-alt" aria-labelledby="cart-heading">
+    <section id="cart" class="section" aria-labelledby="cart-heading">
       <div class="wrap checkout">
         <div class="cart-column">
           <h2 id="cart-heading">Your cart</h2>
           <p id="cart-note" class="quote-tip" hidden></p>
           <div id="cart-lines" class="cart-lines" aria-live="polite"></div>
           <div id="cart-receipt" class="quote-card" aria-live="polite" hidden></div>
+        </div>
+        <div class="checkout-column">
           <div id="slot-box" class="slot-box">
             <h3>Delivery slot</h3>
             <div id="slot-list" class="slots" role="radiogroup" aria-label="Delivery slot"></div>
           </div>
-        </div>
-        <div>
           <div id="checkout-panel" class="checkout-panel" hidden>
             <h3>Checkout</h3>
             <p class="muted small">You type your address here, on the shop's own page. Pay on delivery.</p>
@@ -100,7 +97,7 @@
         <div>
           <h2 id="delivery-heading">Do we deliver to you?</h2>
           <p class="section-lead">We deliver to <span id="delivers-to"></span>. Check your PIN code.</p>
-          <form id="delivery-form" class="check-card">
+          <form id="delivery-form" class="check-card gloss">
             <label for="delivery-pin">PIN code</label>
             <div class="inline">
               <input id="delivery-pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="560001">
@@ -109,7 +106,7 @@
             <div id="delivery-result" class="check-result" aria-live="polite" hidden></div>
           </form>
         </div>
-        <section class="about card" aria-labelledby="about-heading">
+        <section class="about gloss" aria-labelledby="about-heading">
           <h3 id="about-heading">About {{SHORT}}</h3>
           <p class="about-owner">{{OWNER}}</p>
           <p>{{ABOUT}}</p>
@@ -122,20 +119,11 @@
       </div>
     </section>
 
-    <section id="assistant" class="section section-alt assistant" aria-labelledby="assistant-heading">
+    <section id="assistant" class="section assistant" aria-labelledby="assistant-heading">
       <div class="wrap">
-        <div class="assistant-intro">
-          <div>
-            <h2 id="assistant-heading">Ask {{SHORT}}</h2>
-            <p class="section-lead">What's in stock, today's prices, your list priced with delivery, your PIN code, the cart, a demo order.</p>
-            <p id="assistant-status" role="status">Connecting the assistant…</p>
-          </div>
-          <div class="ai-card">
-            <h3>Connect your AI</h3>
-            <p>This shop's assistant runs in your browser on your own AI key. Paste an Otari or OpenRouter key in the settings below; a free OpenRouter model works, just slowly.</p>
-            <p class="assistant-note">Your messages and this page's data go to the provider you choose. You confirm anything that cannot be undone before it happens.</p>
-          </div>
-        </div>
+        <h2 id="assistant-heading">Ask {{SHORT}}</h2>
+        <p class="section-lead">What's in stock, today's prices, your list priced with delivery, your PIN code, the cart, a demo order.</p>
+        <p id="assistant-status" role="status">Connecting the assistant…</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">
@@ -144,6 +132,12 @@
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+        <details class="ai-how">
+          <summary>How this assistant works</summary>
+          <p>This shop's assistant runs in your browser on your own AI key. Paste an Otari or OpenRouter key in the settings above; a free OpenRouter model works, just slowly.</p>
+          <p>Your messages and this page's data go to the provider you choose. You confirm anything that cannot be undone before it happens.</p>
+          <p>Your basket agent can ask us too: prices, stock, fees and slots are published as an open agent. You still place the order here, on the shop's own page.</p>
+        </details>
       </div>
     </section>
     {{SHOPKEEPERS}}
@@ -151,23 +145,23 @@
     <div id="cart-bar" class="cart-bar" hidden></div>
   </main>
 
-  <footer class="footer band">
+  <footer class="footer">
     <div class="wrap footer-inner">
       <div>
         <p class="footer-brand">{{NAME}}</p>
         <p>{{PITCH}}</p>
         <p class="footer-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Open agentic website</p>
-        <p class="small"><a href="agent-manifest.json">agent-manifest.json</a> · <a href="{{NETWORK}}.network.json">{{NETWORK}}.network.json</a></p>
+        <p class="footer-links"><a href="agent-manifest.json">agent-manifest.json</a><a href="{{NETWORK}}.network.json">{{NETWORK}}.network.json</a></p>
       </div>
       <div>
         <p class="footer-title">How we work</p>
         <ul id="policies-list"></ul>
-        <p><button type="button" class="motion-toggle" data-motion-toggle aria-pressed="false" hidden>Reduce motion</button></p>
       </div>
       <div>
         <p class="footer-title">Publish your own shop like this</p>
         <p>This storefront and its agent were built from one shop config with the CornerNet shop kit. Someone who builds websites can do the same for another shop.</p>
-        <p><a href="#shopkeepers">For shopkeepers</a> · <a href="{{CORNERNET}}/#publish">Publish your shop</a> · <a href="{{CORNERNET}}/">CornerNet</a></p>
+        <p class="footer-links"><a href="#shopkeepers">For shopkeepers</a><a href="{{CORNERNET}}/#publish">Publish your shop</a><a href="{{CORNERNET}}/">CornerNet</a></p>
+        <p><button type="button" class="motion-toggle" data-motion-toggle aria-pressed="false" hidden>Reduce motion</button></p>
       </div>
       <p class="footer-demo">{{NAME}} is a fictional Lakeview Layout shop built for the Open Agentic Web Challenge. Products, prices and orders are sample data. Demo clock: Saturday 2:00 pm, Asia/Kolkata.</p>
     </div>

@@ -10,7 +10,7 @@
 // --route-mock <port>  the older way: the Python scripted model (python3 tools/mock_llm.py <port>); only this
 //            one test browser is pointed at it. The page then looks as it does with a model connected.
 // --site     a folder with a prod build of CornerNet (node build.mjs --env prod): this browser gets those files at the
-//            --basket address, so a new look can be recorded with the real addresses before it is live
+//            --basket address (and the shops', when their folders lie beside it), so a new look can be recorded with the real addresses before it is live
 // --theme    light (default, as the site opens) or dark; the shop is always shown in its own default, light
 // --out      where the clip goes (default basket/media/walkthrough.gif); frames go next to it in
 //            shots/walkthrough/ (gitignored)
@@ -47,10 +47,14 @@ async function record(kind, viewport) {
 const context = await browser.newContext({ viewport, deviceScaleFactor: 2, reducedMotion: "reduce", colorScheme: "light" });
 await context.addInitScript((t) => { try { localStorage.setItem("cornernet.theme", t); } catch { /* shop pages may refuse */ } }, THEME);
 const TYPES = { html: "text/html", js: "text/javascript", mjs: "text/javascript", css: "text/css", json: "application/json", svg: "image/svg+xml", png: "image/png", gif: "image/gif", webp: "image/webp", woff2: "font/woff2" };
-if (SITE) await context.route(`${BASKET}/**`, async (route) => {
+// The new files stand in for each address: CornerNet's, and the shops' where their folders lie next to it.
+const DEPLOY = JSON.parse(await fs.readFile(path.join(ROOT, "deploy.config.json"), "utf8")).prod;
+const FOLDERS = { [BASKET]: SITE };
+for (const id of ["ravi", "greenleaf", "dailybake"]) if (SITE && await fs.stat(path.join(SITE, "..", id)).catch(() => null)) FOLDERS[DEPLOY[id]] = path.join(SITE, "..", id);
+if (SITE) for (const [origin, folder] of Object.entries(FOLDERS)) await context.route(`${origin}/**`, async (route) => {
   let name = decodeURIComponent(new URL(route.request().url()).pathname);
   if (name.endsWith("/")) name += "index.html";
-  const file = path.join(path.resolve(SITE), path.normalize(name));
+  const file = path.join(path.resolve(folder), path.normalize(name));
   const body = await fs.readFile(file).catch(() => null);
   await (body ? route.fulfill({ body, contentType: TYPES[path.extname(file).slice(1)] || "text/plain", headers: { "access-control-allow-origin": "*" } }) : route.fulfill({ status: 404, body: "" }));
 });

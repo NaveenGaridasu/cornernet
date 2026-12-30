@@ -39,10 +39,10 @@ const middle = async (page, sel) => { await page.locator(sel).first().evaluate((
 async function buttons(name, url, list) {
   const { context, page } = await open(url);
   await page.waitForTimeout(500);
-  // A keyboard arrives first: skip link, logo, then the clock's button (a shop) or the first link of the menu (CornerNet, whose clock sits with the list since Dec 31).
+  // A keyboard arrives first: skip link, the clock's button, then the logo (a shop, whose clock is above the header since Dec 31) or the first link of the menu (CornerNet, whose clock sits with the list since Dec 31).
   for (let i = 0; i < 3; i += 1) { await page.keyboard.press("Tab"); await page.waitForTimeout(200); }
   const ring = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return { on: document.activeElement.className || document.activeElement.closest("nav")?.className || "", eased: window.__log.css.filter((n) => n === "cn-focus").length, style: s.outlineStyle, width: parseFloat(s.outlineWidth), offset: s.outlineOffset, seen: !/, 0\)$|transparent/.test(s.outlineColor) }; });
-  check(/clock-toggle|mono-nav/.test(ring.on) && ring.eased === 3 && ring.style === "solid" && ring.width >= 2 && ring.seen, `${name}: each focus ring eases in once and is there`, JSON.stringify(ring));
+  check(/logo|mono-nav/.test(ring.on) && ring.eased === 3 && ring.style === "solid" && ring.width >= 2 && ring.seen, `${name}: each focus ring eases in once and is there`, JSON.stringify(ring));
   for (const sel of list) {
     const [x, y, before] = await middle(page, sel);
     await page.mouse.move(x, y); await page.waitForTimeout(200);
@@ -160,7 +160,7 @@ async function reduced(name, options, prepare = async () => {}) {
 
 await Promise.all([
   buttons("CornerNet", `${BASKET}/`, ["#hero-example", ".nav-cta", "#voice-mic", "#voice-type-row"]),
-  buttons("shop", `${SHOP}/`, [".hero-actions .btn-accent", ".hero-actions .btn-ghost", "#product-grid .add", "#delivery-form .btn"]),
+  buttons("shop", `${SHOP}/`, [".hero-actions .btn-primary", ".hero-actions .btn-quiet", "#product-grid .add", "#delivery-form .btn"]),
   touch(), reveals(), theme(),
 ]);
 await Promise.all([

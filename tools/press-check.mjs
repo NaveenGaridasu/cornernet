@@ -77,6 +77,18 @@ await Promise.all(Object.entries(SIZES).map(async ([name, [width, height, touch]
   }
   await context.close();
 }));
+// Pointing at a shop in the hero lights what you buy there and nothing else: every lit line names that shop, and its
+// price is on top. (It used to light everything the shop was asked for: an onion marked "Green Leaf" under Rajwada.)
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  await page.goto(`${BASKET}/`, { waitUntil: "networkidle" });
+  for (const shop of await page.locator(".hero-shop").all()) {
+    await shop.hover();
+    const got = await shop.evaluate((b) => { const name = b.querySelector(".hero-shop-name").textContent, lines = [...document.querySelectorAll(".hero-list li")], here = (li) => li.querySelector(".hero-from").textContent.endsWith(name); return { name, right: lines.every((li) => li.classList.contains("is-picked") === here(li)), says: document.querySelector(".hero-buy").textContent, want: `You buy ${lines.filter(here).length} at ${name}${b.querySelector(".hero-shop-price").textContent}` }; });
+    say(got.right && got.says === got.want, `pointing at ${got.name} lights only what you buy there: "${got.says}"`);
+  }
+  await page.close();
+}
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
 process.exit(failed ? 1 : 0);

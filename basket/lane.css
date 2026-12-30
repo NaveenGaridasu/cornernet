@@ -21,7 +21,8 @@
    wait for a script, and it ends at the page as written. */
 .hero-copy > *, .hero h1 .hl { animation: cn-lift 900ms var(--ease-enter) backwards; } .hero-copy > h1 { animation: none; }
 .hero h1 .hl { animation-delay: 60ms; } .hero h1 b.hl { animation-delay: 150ms; } .hero-copy .lead { animation-delay: 230ms; } .hero-copy .hero-actions { animation-delay: 300ms; } .hero-copy .hero-note { animation-delay: 360ms; }
-@keyframes cn-lift { from { opacity: 0; transform: translateY(26px); } }
+/* The words glide, they never fade in: hidden words made the first screen count as unfinished for a second longer. */
+@keyframes cn-lift { from { transform: translateY(20px); } }
 @keyframes cn-stand { from { transform: translateY(70px) scale(0.965); } }
 .hero-phone, .hero-shops > li, .hero-ok { animation: cn-stand 900ms var(--ease-enter) backwards; } .hero-shops > li:nth-child(1) { animation-delay: 40ms; } .hero-shops > li:nth-child(2) { animation-delay: 90ms; } .hero-shops > li:nth-child(3) { animation-delay: 140ms; } .hero-ok { animation-delay: 190ms; }
 
@@ -58,9 +59,12 @@
 .hero-qty { white-space: nowrap; font-weight: 400; color: var(--muted); }
 .hero-from { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; white-space: nowrap; font: 400 var(--fs-14)/1 var(--font-body); color: var(--muted); }
 .hero-from::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--shop); }
+.hero-from em { order: -1; font-style: normal; color: var(--ink); }
 .hero-list li:has([data-shop="01"]) { --shop: var(--shop-ravi); } .hero-list li:has([data-shop="02"]) { --shop: var(--shop-greenleaf); } .hero-list li:has([data-shop="03"]) { --shop: var(--shop-dailybake); }
-/* Point at a shop: the list keeps only what that shop is asked for (story.js). */
-.hero-list.is-asking li:not(.is-asked) { opacity: 0.35; }
+/* Point at a shop: the list keeps only what you buy there, and the line on top says how many and for how much (story.js). */
+.hero-list li { position: relative; } .hero-list li::before { content: ""; position: absolute; inset: 2px -9px; border-radius: 12px; background: color-mix(in srgb, var(--shop) 15%, transparent); opacity: 0; transition: opacity var(--dur-quick) var(--ease-standard); pointer-events: none; }
+.hero-list li > * { position: relative; } .hero-list.is-picking li:not(.is-picked) { opacity: 0.22; } .hero-list.is-picking li.is-picked::before { opacity: 1; }
+.hero-list figcaption { position: relative; } .hero-buy { position: absolute; inset: 0 -9px; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; border-radius: 12px; background: var(--picked); color: var(--on-shop); opacity: 0; transition: opacity var(--dur-quick) var(--ease-standard); pointer-events: none; } .hero-buy b { font-weight: 600; } .is-picking .hero-buy { opacity: 1; }
 
 .hero-shops { grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: subgrid; align-items: start; list-style: none; margin: 0; padding: 0; pointer-events: none; }
 .hero-shops > li { min-width: 0; pointer-events: auto; transition: translate 600ms var(--ease-enter); }

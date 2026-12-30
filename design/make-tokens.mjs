@@ -7,20 +7,24 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+// The two typefaces every site wears.
+const GEIST = '"Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+const SERIF = '"Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif';
 export const PALETTES = {
   // CornerNet v4, "Gloss" (owner, Dec 30: "use the UI of callori.in ... the fonts, UI, everything at that level", glossy
   // cards): a white page, ink words, frosted pills and glossy cards. Blue marks the total and the saving. The three shops
   // have a colour each again (amber, green, violet), always beside the shop's name or number, never on a price.
   cornernet: { name: "CornerNet", mood: "Gloss", ink: "#191919", primary: "#191919", accent: "#2A64E6", onAccent: "#FFFFFF", paper: "#FFFFFF", card: "#F7F8FA", muted: "#5E5E62",
     action: "#191919", onAction: "#FFFFFF",
-    fontBody: '"Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif', fontHeading: '"Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif',
-    fontMono: '"Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif', radius: 16 },
-  ravi: { name: "Rajwada Provisions", mood: "Turmeric & terracotta", ink: "#2A1810", primary: "#9C3D24", accent: "#E0A52C", paper: "#FBF5EC", muted: "#6B5446",
-    fontBody: '"Inter", "Inter Variable", system-ui, sans-serif', fontHeading: '"Fraunces", "Iowan Old Style", "Palatino", Georgia, serif', radius: 8 },
-  greenleaf: { name: "Green Leaf Vegetables", mood: "Morning garden", ink: "#13261A", primary: "#2C6236", accent: "#B5D35A", paper: "#F3F7EE", muted: "#4F6354",
-    fontBody: '"Nunito", "Manrope", ui-rounded, "Inter", system-ui, sans-serif', fontHeading: '"Nunito", "Manrope", ui-rounded, "Inter", system-ui, sans-serif', radius: 16 },
-  dailybake: { name: "Daily Bake & Dairy", mood: "Berry & butter", ink: "#2A1520", primary: "#8A2846", accent: "#F2C14E", paper: "#FFF8EC", muted: "#6A5260",
-    fontBody: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif', fontHeading: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif', radius: 20 },
+    fontBody: GEIST, fontHeading: SERIF, fontMono: GEIST, radius: 16 },
+  // The shops wear the same clothes since Dec 31 (owner: "add same kind of UI to the shops also"): white page, ink words,
+  // the same two typefaces. Each keeps one colour of its own, the one CornerNet shows it in.
+  ravi: { name: "Rajwada Provisions", mood: "Amber", ink: "#191919", primary: "#B4560F", accent: "#FFC978", paper: "#FFFFFF", muted: "#5E5E62",
+    fontBody: GEIST, fontHeading: SERIF, fontMono: GEIST, radius: 16 },
+  greenleaf: { name: "Green Leaf Vegetables", mood: "Leaf green", ink: "#191919", primary: "#1F7A45", accent: "#86E6A8", paper: "#FFFFFF", muted: "#5E5E62",
+    fontBody: GEIST, fontHeading: SERIF, fontMono: GEIST, radius: 16 },
+  dailybake: { name: "Daily Bake & Dairy", mood: "Violet", ink: "#191919", primary: "#6D45D6", accent: "#CDB4FF", paper: "#FFFFFF", muted: "#5E5E62",
+    fontBody: GEIST, fontHeading: SERIF, fontMono: GEIST, radius: 16 },
 };
 export const SEMANTIC = { success: "#1B7346", warning: "#A35F0C", danger: "#B42318", info: "#1D5BA6" };
 // The same page in the dark, as callori.in turns: near-black, soft grey cards. Light is the default; the header button turns it.

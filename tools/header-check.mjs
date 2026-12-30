@@ -30,7 +30,7 @@ await Promise.all(Object.entries(SHOPS).map(async ([shop, url]) => {
         const problems = await page.evaluate(() => {
           const out = [];
           const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].filter((b) => b.width > 1).map((b) => Math.round(b.bottom / 6))).size; };
-          const shown = [...document.querySelectorAll(".topbar .logo-text, .topbar .clock, .topbar nav a")].filter((el) => el.offsetParent);
+          const shown = [...document.querySelectorAll(".demo-tag, .clock, .topbar .logo-text, .topbar nav a")].filter((el) => el.offsetParent);
           for (const a of document.querySelectorAll(".topbar nav a")) if (a.offsetParent && lines(a) > 1) out.push(`"${a.textContent}" wraps`);
           const name = document.querySelector(".logo-text"), small = name.querySelector("small");
           const r = document.createRange(); r.setStartBefore(name.firstChild); r.setEndBefore(small);

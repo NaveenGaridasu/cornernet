@@ -221,7 +221,7 @@ for (const rate of [1, 0.25]) {
   await take("13-craft-shop", rate, async (page, wait) => {
     await page.goto(`${GREEN}/`);
     await page.waitForTimeout(600);
-    await over(page, ".hero-actions .btn-accent"); await wait(500);
+    await over(page, ".hero-actions .btn-primary"); await wait(500);
     await over(page, ".hero-actions .btn-ghost"); await wait(500);
     await over(page, ".clock-toggle"); await page.mouse.down(); await page.mouse.up(); await wait(1000);
     await page.mouse.down(); await page.mouse.up(); await wait(800);

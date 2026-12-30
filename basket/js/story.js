@@ -77,21 +77,35 @@ function heroShops() {
     card.classList.add("is-flash");
     setTimeout(() => card.classList.remove("is-flash"), 1600);
   };
-  // Pointing at a shop (or tabbing to it) keeps only the lines of the list that shop is asked for.
+  // Pointing at a shop (or tabbing to it) keeps only what you buy there: the lines that name it, and its price. (Until
+  // Dec 31 it kept everything the shop was asked for, so Rajwada lit an onion marked "Green Leaf".)
   const list = document.querySelector(".hero-list");
-  const ASKED = { "01": ["toor dal", "rice", "eggs", "onion", "potato"], "02": ["onion", "tomato", "potato", "coriander"], "03": ["milk", "eggs", "bread"] };
-  const ask = (names) => {
-    list.classList.toggle("is-asking", Boolean(names));
-    for (const li of list.querySelectorAll("li")) li.classList.toggle("is-asked", Boolean(names?.includes(li.children[1].textContent)));
+  const caption = list?.querySelector("figcaption");
+  const buy = document.createElement("span"); // drawn over the caption while a shop is pointed at; the button says the same to a screen reader
+  buy.className = "hero-buy";
+  buy.setAttribute("aria-hidden", "true");
+  caption?.append(buy);
+  const pick = (button) => {
+    const shop = button?.dataset.shop;
+    const lines = [...list.querySelectorAll("li")];
+    const mine = lines.filter((li) => shop && li.querySelector(".hero-dot").dataset.shop === shop);
+    for (const li of lines) li.classList.toggle("is-picked", mine.includes(li));
+    list.classList.toggle("is-picking", mine.length > 0);
+    if (!mine.length) return;
+    list.style.setProperty("--picked", `var(--shop-${SHOP_KIND[shop]})`);
+    buy.textContent = `You buy ${mine.length} at ${button.querySelector(".hero-shop-name").textContent}`;
+    const price = document.createElement("b");
+    price.textContent = button.querySelector(".hero-shop-price").textContent;
+    buy.append(price);
   };
   for (const button of document.querySelectorAll(".hero-shop")) {
     const { shop } = button.dataset;
     button.addEventListener("click", () => go(shop));
     if (!list) continue;
-    button.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") ask(ASKED[shop]); });
-    button.addEventListener("pointerleave", () => ask(null));
-    button.addEventListener("focus", () => { if (button.matches(":focus-visible")) ask(ASKED[shop]); });
-    button.addEventListener("blur", () => ask(null));
+    button.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") pick(button); });
+    button.addEventListener("pointerleave", () => pick(null));
+    button.addEventListener("focus", () => { if (button.matches(":focus-visible")) pick(button); });
+    button.addEventListener("blur", () => pick(null));
   }
 }
 

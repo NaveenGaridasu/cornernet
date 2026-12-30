@@ -21,7 +21,7 @@ export async function makeShop(origin) {
 
   // The three edits: [file, the line above it, the new line as it is written].
   const edits = [
-    ["design/make-tokens.mjs", /\n(  dailybake: \{[^\n]*\n[^\n]*radius: 20 \},)\n/, `  fruitcart: { name: "${b.name}", mood: "Park gate", ink: "${b.ink}", primary: "${b.primary}", accent: "${b.accent}", paper: "${b.paper}", muted: "${b.muted}",\n    fontBody: '"Nunito", "Inter", sans-serif', fontHeading: '"Nunito", "Inter", sans-serif', radius: 14 },`],
+    ["design/make-tokens.mjs", /\n(  dailybake: \{[^\n]*\n[^\n]*radius: \d+ \},)\n/, `  fruitcart: { name: "${b.name}", mood: "Park gate", ink: "${b.ink}", primary: "${b.primary}", accent: "${b.accent}", paper: "${b.paper}", muted: "${b.muted}",\n    fontBody: '"Nunito", "Inter", sans-serif', fontHeading: '"Nunito", "Inter", sans-serif', radius: 14 },`],
     ["deploy.config.json", /\n(    "dailybake": "http:[^\n]*)\n/, `    "fruitcart": "${origin}",`],
   ];
   for (const [file, after, line] of edits) {
