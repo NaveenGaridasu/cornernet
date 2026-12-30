@@ -1100,7 +1100,7 @@ export class BasketPage {
       link.target = "_blank";
       link.rel = "noopener";
       const text = el("span");
-      text.append(el("b", null, shop.name), el("span", "partner-character", shop.character), el("span", "partner-items", `Sells ${shop.items.length} of the ${Object.keys(ITEM_BY_CODE).length} everyday items CornerNet knows · has its own agent`));
+      text.append(el("b", null, shop.name), el("span", "partner-character", shop.character), el("span", "partner-items", `Sells ${shop.items.length} everyday items · has its own agent`));
       link.append(avatar(shop, "lg"), text);
       item.append(link);
       return item;

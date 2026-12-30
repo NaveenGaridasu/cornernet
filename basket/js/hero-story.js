@@ -13,6 +13,7 @@ const T = { write: 160, ok: 760, items: 1150, shopEvery: 520, flight: 700, price
 const LAND = 0.78; // how far through a flight it reads as landed
 const CLEAR = 160; // what will arrive steps out first, rather than blinking out
 const SCROLL_AWAY = 48; // px of wheel travel that ends the story
+const COAST = 900; // ms after "Play again" in which a trackpad still coasting to a stop does not end the story
 
 export function startHeroStory() {
   const stage = document.querySelector(".hero-stage");
@@ -33,6 +34,8 @@ export function startHeroStory() {
   let stops = [];
   let layer = null;
   let turned = 0; // how far the wheel has turned since the story began
+  let coming = false; // "Play again" is bringing the picture into view
+  let deafUntil = 0; // until then the wheel does not end the story
 
   const finish = () => {
     for (const stop of stops) stop();
@@ -146,6 +149,19 @@ export function startHeroStory() {
     }, () => {});
   };
 
+  /** Scroll so the phone stands just under the header, unless all of it is on screen; resolves when the page is still. */
+  const inView = () => new Promise((done) => {
+    const picture = one(".hero-phone").getBoundingClientRect();
+    const header = Math.max(0, document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0); // on a phone it scrolls away
+    if (picture.top >= header && picture.bottom <= innerHeight) return done();
+    const by = Math.round(picture.top - header - 16);
+    if (Math.abs(by) < 2) return done();
+    const timer = setTimeout(end, 1200);
+    function end() { clearTimeout(timer); removeEventListener("scrollend", end); done(); }
+    addEventListener("scrollend", end);
+    scrollBy({ top: by, behavior: "smooth" });
+  });
+
   total.dataset.say = total.textContent;
   // "Play again": made here, so it is not there with scripts off or where the system reduces motion.
   if (!Motion.reduced() || document.documentElement.dataset.motion === "reduce") {
@@ -153,7 +169,16 @@ export function startHeroStory() {
     again.type = "button";
     again.className = "hero-again";
     again.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Play again';
-    again.addEventListener("click", play);
+    // The button sits under the picture, so whoever presses it has often scrolled the picture off the top. Bring the
+    // picture back under the header first, and tell the story once it is there to be seen.
+    again.addEventListener("click", async () => {
+      if (coming) return;
+      coming = true;
+      await inView();
+      coming = false;
+      deafUntil = performance.now() + COAST;
+      play();
+    });
     stage.append(again);
   }
   // Interruptible: a press anywhere, any key, a scroll, or the switch to reduced motion jumps to the end.
@@ -164,7 +189,7 @@ export function startHeroStory() {
   // A visitor who scrolls on is not watching the story: everything is in place at once, so no part of the
   // picture is still on its way when it is half off the screen. The wheel (or trackpad) says so; a touch or
   // a key already ends it above. A few pixels of drift do not count, and the page's position is never read.
-  addEventListener("wheel", (event) => { turned += Math.abs(event.deltaY); if (turned > SCROLL_AWAY) cut(); }, { passive: true });
+  addEventListener("wheel", (event) => { if (performance.now() < deafUntil) return; turned += Math.abs(event.deltaY); if (turned > SCROLL_AWAY) cut(); }, { passive: true });
 
   stage.dataset.story = "ready";
   // The story tells itself only if the picture is on screen as the page opens. A picture the visitor reaches by

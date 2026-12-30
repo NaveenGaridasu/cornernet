@@ -22,6 +22,7 @@ let failures = 0;
 const check = (ok, label, detail = "") => { if (!ok) failures += 1; console.log(`${ok ? "ok  " : "FAIL"} ${label}${detail ? ` (${detail})` : ""}`); };
 const browser = await chromium.launch();
 
+const telling = (page) => page.waitForFunction(() => document.querySelector(".hero-stage").classList.contains("is-telling"), null, { timeout: 4000 });
 const ready = async (size) => {
   const page = await browser.newPage({ viewport: SIZES[size], reducedMotion: "no-preference" });
   await page.goto(`${BASKET}/`, { waitUntil: "networkidle" });
@@ -29,14 +30,34 @@ const ready = async (size) => {
   await page.waitForTimeout(200);
   // The story tells itself only when the picture is on screen as the page opens (a desktop). On a phone the picture
   // sits under the words, so the first telling is started here: every size is then measured on a second telling.
-  if (!(await page.evaluate(() => document.querySelector(".hero-stage").classList.contains("is-telling")))) { await page.evaluate(() => document.querySelector(".hero-again").click()); await page.waitForTimeout(200); } // no pointer is left resting on the button
+  // "Play again" also brings the picture to its place under the header, so every measurement starts from there.
+  await page.keyboard.press("Shift");
+  await page.evaluate(() => document.querySelector(".hero-again").click()); // no pointer is left resting on the button
+  await telling(page);
   await page.keyboard.press("Shift"); // any key ends the first telling
   return page;
 };
 
+// Someone scrolls down to the button and presses it, the trackpad still coasting: the story must play where they can see it.
+for (const size of Object.keys(SIZES)) {
+  const page = await browser.newPage({ viewport: SIZES[size], reducedMotion: "no-preference" });
+  await page.goto(`${BASKET}/`, { waitUntil: "networkidle" });
+  await page.keyboard.press("Shift");
+  await page.evaluate(() => { const b = document.querySelector(".hero-again").getBoundingClientRect(); scrollTo({ top: scrollY + b.top - 200, behavior: "instant" }); });
+  await page.waitForTimeout(200);
+  await page.click(".hero-again");
+  const began = await telling(page).then(() => true, () => false);
+  await page.mouse.wheel(0, 60);
+  await page.waitForTimeout(1500);
+  const seen = await page.evaluate(() => { const r = document.querySelector(".hero-best").getBoundingClientRect(); return { on: r.top >= 0 && r.bottom <= innerHeight, telling: document.querySelector(".hero-stage").classList.contains("is-telling"), top: Math.round(r.top) }; });
+  check(began && seen.on && seen.telling, `${size}: "Play again" brings the picture into view and plays it`, JSON.stringify({ began, ...seen }));
+  await page.close();
+}
+
 for (const size of Object.keys(SIZES)) {
   const page = await ready(size);
   await page.click(".hero-again");
+  await telling(page);
   const bad = [];
   for (const at of MOMENTS) {
     await page.evaluate((t) => { for (const a of document.getAnimations()) if (a.effect?.target?.closest?.(".hero-stage")) { a.pause(); a.currentTime = t; } }, at);
@@ -63,7 +84,7 @@ for (const size of Object.keys(SIZES)) {
   cdp.on("Tracing.dataCollected", ({ value }) => events.push(...value));
   const done = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
   await cdp.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["toplevel", "devtools.timeline", "blink.user_timing", "disabled-by-default-devtools.timeline"] } });
-  await page.evaluate(() => { performance.mark("story-in"); document.querySelector(".hero-again").click(); performance.mark("story-set"); });
+  await page.evaluate(() => { performance.mark("story-in"); document.querySelector(".hero-again").click(); return (async () => { for (let i = 0; i < 50 && !document.querySelector(".is-telling"); i++) await Promise.resolve(); performance.mark("story-set"); })(); });
   const frames = await page.evaluate(() => new Promise((resolve) => { const at = []; const t0 = performance.now(); const f = (n) => { at.push(n); if (n - t0 < 5700) requestAnimationFrame(f); else resolve(at.slice(1).map((v, i) => v - at[i])); }; requestAnimationFrame(f); }));
   await cdp.send("Tracing.end"); await done;
   const mark = (name) => events.find((e) => e.name === name);

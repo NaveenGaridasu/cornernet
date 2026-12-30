@@ -1454,3 +1454,10 @@ The owner asked for the look of their own site callori.in (same fonts, glossy ca
 - **Open:** `story-check` on a phone with the CPU slowed 4x: one or two tasks over 16 ms as the story starts (18–33 ms, no late frames), measured while the Mac was busy. Repeat it
   on a quiet Mac. The other personas, `perf-check` and the judges' own script are not run on this look.
 - **After a deploy:** retake the gallery, the cover, the stand-ins and the clip. The shops share the token file: show the owner before a shop deploy.
+
+**Later on Dec 31 (the owner's notes: the phone looks compressed, go through words and elements, "Play again" does not work).**
+- The phone in the first picture now has a real phone's shape: 1 to 2.08, was 1 to 1.79.
+- "Play again" did run the story, but above the screen: the button is under the picture, and scrolling up to look ended the story. It now brings the picture under the header first, then plays, and a trackpad coasting to a stop no longer ends it. `tools/story-check.mjs` presses it from below at both sizes.
+- Words: "Under the hood" is now "The agents", "Ask CornerNet" is "Step two" (after "Step one"), "Fair questions" and "Try it" above two headings are gone, the shops read "Sells 26 everyday items", the receipt rows start with a capital, the shop badges are R, G, D, and the second "See the agents" link is gone.
+- Elements: every fold opens with the same small arrow; the shops' title is centred over them.
+- Against the live version (1440 px wide): the problem starts 1.7 screens down, was 9.3 (phone: 2.3, was 14.9). 1,358 words on the page, was 1,574. 2 empty boxes, was 5. 13 screens long, was 12, because there is more room between parts.

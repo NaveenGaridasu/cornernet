@@ -146,6 +146,11 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 .tool .clock { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0 0 var(--s-5); }
 #tricks .section-head, #questions .section-head { display: block; text-align: center; } #tricks .section-head p { max-width: 58ch; margin-inline: auto; } .tricks-cases { justify-content: center; } .tricks-more { margin-inline: auto; text-align: center; } #questions .wrap { max-width: 860px; }
 
+/* Every fold opens with the same small arrow. */
+:is(.ai-walk, #agent-app .ns-settings, #agent-app .ns-app-status, #agent-app details) > summary { list-style: none; display: flex; align-items: center; gap: 9px; } :is(.ai-walk, #agent-app details) > summary::-webkit-details-marker { display: none; }
+:is(.ai-walk, #agent-app details) > summary::before { content: ""; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; rotate: -45deg; } :is(.ai-walk, #agent-app details)[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
+#agent-app :is(.ns-send, #ns-newchat) { font-size: 0.9375rem; }
+
 /* ---------- Questions ---------- */
 .qa-folds { padding: 6px clamp(16px, 2.4vw, 28px); } .qa-folds > li:first-child { border-top: 0; } .qa-folds > li:last-child { border-bottom: 0; }
 

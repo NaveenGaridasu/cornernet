@@ -444,10 +444,10 @@ same(CN, "hero ticket, coloured bar proportions", st.heroBar.join(" : "), order.
 check(CN, "The difference, heading", st.heading[0], [], st.heading[0]);
 check(CN, "The difference, lead line", st.lead[0], [], st.lead[0]);
 const oldWant = [[staples, "Rajwada: dal, rice, eggs"], [raviVeg, "Rajwada: onion, potato"], [dairy, "Daily Bake: milk, bread"], [glTomato, "Green Leaf: tomato"], [null, "coriander"], [usualFees, "delivery and packing, two shops"]];
-oldWant.forEach(([value, label], i) => (value === null ? same(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], "corianderno shop has it", "no figure on this row; the two cells read 'coriander' and 'no shop has it'") : check(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], [value], st.oldRows[i])));
+oldWant.forEach(([value, label], i) => (value === null ? same(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], "Corianderno shop has it", "no figure on this row; the two cells read 'coriander' and 'no shop has it'") : check(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], [value], st.oldRows[i])));
 check(CN, "old-way receipt, total", st.oldTotal[0], [R.usual.total], st.oldTotal[0]);
 rows.push({ site: CN, where: "old-way receipt, rows add up to its total", shown: rs(staples + raviVeg + dairy + glTomato + usualFees), expected: rs(R.usual.total), ok: staples + raviVeg + dairy + glTomato + usualFees === R.usual.total, note: "sum of the recomputed rows" });
-const newWant = [[staples, "01 Rajwada"], [S.greenleaf.items, "02 Green Leaf: onion, tomato, potato"], [dairy, "03 Daily Bake"], [sameFees, "delivery and packing, Daily Bake only"], [R.same.total, "The same 8 items"], [mint, "plus mint"]];
+const newWant = [[staples, "R Rajwada"], [S.greenleaf.items, "G Green Leaf: onion, tomato, potato"], [dairy, "D Daily Bake"], [sameFees, "delivery and packing, Daily Bake only"], [R.same.total, "The same 8 items"], [mint, "plus mint"]];
 newWant.forEach(([value, label], i) => check(CN, `CornerNet receipt, row ${i + 1} (${label})`, st.newRows[i], [value], st.newRows[i]));
 check(CN, "CornerNet receipt, You pay", st.newTotal[0], [R.best.total], st.newTotal[0]);
 check(CN, "CornerNet receipt, note", st.newNote[0], [sameFees], st.newNote[0]);
