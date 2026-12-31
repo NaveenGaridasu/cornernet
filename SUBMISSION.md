@@ -241,21 +241,21 @@ html, css, javascript, json, agentic-web, neuro-san, node.js, playwright, cloudf
 
 ## Gallery
 
-Upload in this order. Devpost shows images at 3:2; each file is 2160×1440 and under 1 MB.
+Upload in this order. Devpost shows images at 3:2; each file is 2160×1440 and at most 1.2 MB.
 
 | # | File in `shots/gallery/` | Caption | Status |
 | --- | --- | --- | --- |
-| 1 | `01-cornernet-hero.png` | CornerNet: every shop on your lane, no app in between. | Final, from live (Dec 29) |
-| 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what no shop gets. | Final, from live (Dec 29) |
+| 1 | `01-cornernet-hero.png` | CornerNet: every shop on your lane, no app in between. | Final, from live (Dec 31) |
+| 2 | `02-list-and-who-sees-what.png` | One list in. The page shows what each shop will be asked, and what no shop gets. | Final, from live (Dec 31) |
 | 3 | `stand-ins/03-consent-card.scripted.png` | Nothing is sent to a shop until you allow it: the card names the shop, its origin and the exact request. | **Retake from your run** |
 | 4 | `stand-ins/04b-best-basket-winner.scripted.png` | The page does the maths: ₹748 across three shops, ₹66 less on the same 8 items, all by 7 pm. | **Retake from your run** |
 | 5 | `stand-ins/05-baskets-per-shop.scripted.png` | One basket per shop, every fee shown. | **Retake from your run** |
-| 6 | `06-order-at-the-shop.png` | Ordering happens on the shop's own site, with the basket already in the cart. | Final, from live (Dec 29) |
+| 6 | `06-order-at-the-shop.png` | Ordering happens on the shop's own site, with the basket already in the cart. | Final, from live (Dec 31) |
 | 7 | `stand-ins/07-data-receipt.scripted.png` | The data receipt: exactly what each shop was sent. | **Retake from your run** |
-| 8 | `08-three-shops.png` | Three shops from one kit, each an open agentic website. | Final, from live (Dec 29) |
-| 9 | `09-on-a-phone.png` | The same path on a phone. | Final, from live (Dec 29) |
+| 8 | `08-three-shops.png` | Three shops from one kit, each an open agentic website. | Final, from live (Dec 31) |
+| 9 | `09-on-a-phone.png` | The same path on a phone. | Final, from live (Dec 31) |
 
-The stand-ins come from the live site's own no-key run (retaken Dec 29 with
+The stand-ins come from the live site's own no-key run (retaken Dec 31 with
 `node tools/gallery-run.mjs`): the scripted test model answers inside the browser, and the page
 labels it "Scripted test run" on the Best basket and the data receipt and "MOCK LLM — no real model"
 on the assistant. They show the live addresses and the real page states. Whether to upload them
@@ -272,8 +272,8 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
 ### Before you record
 
 - Chrome window at about 1440×900, zoom 100%, bookmarks bar hidden, no other tabs showing.
-- On https://cornernet.pages.dev: dark theme (the default; if the page opens white, press the
-  round button in the header once), header says "Demo set to Saturday 2 pm".
+- On https://cornernet.pages.dev: light theme (the default; if the page opens black, press the
+  round button in the header once). Above the list it says "Demo set to Saturday 2 pm".
 - Connect your key first (⚙ AI model settings), then reload. Do not show the key on screen.
 - Do one full practice run. Free models are slow: record the run once, then cut the waits. Cuts
   are fine; a sped-up clock or a faked answer is not.
@@ -292,28 +292,28 @@ in a browser, uploaded to YouTube as Public, no music or third-party logos.
 | 1:30 | Press "Order at Rajwada Provisions"; the shop's cart | "I order on the shop's own site. The basket is already in the cart, and my address is typed here, never on CornerNet." |
 | 1:40 | Data receipt, then back to the hero | "And this receipt shows exactly what each shop was sent. Shops publish, your agent compares, and no middleman owns the customer. That's the open agentic web. Thank you." |
 
-### Screen recordings (plan for the light look, Dec 20)
+### Screen recordings (plan for the glossy light look, Dec 31)
 
-Record these as separate clips and cut them together; your voice goes on top. The light look
-is live since Dec 20, so the video will match the site a judge opens.
+Record these as separate clips and cut them together; your voice goes on top. This look
+is live since Dec 31, so the video will match the site a judge opens.
 
 | Clip | For | What to record | Notes |
 | --- | --- | --- | --- |
-| A | 0:00 | CornerNet from the top: let the hero build itself (about 2 s), hold 2 s, then one slow scroll to the end of the lane drawing; then scroll slowly through "How it works" so it steps 1 to 5 | Start recording before the page loads so the hero build is in the clip. In "How it works", pause a beat on each step |
-| B | 0:12 | Each shop's home page for 3 s (Rajwada, Green Leaf, Daily Bake), tabs already open | Shops are unchanged |
+| A | 0:00 | CornerNet from the top: let the opening story play once (about 5 s), hold 1 s, then one slow scroll to "The problem"; then scroll slowly through "How it works" so it steps 1 to 5 | Start recording before the page loads so the story is in the clip. In "How it works", pause a beat on each step |
+| B | 0:12 | Each shop's home page for 3 s (Rajwada, Green Leaf, Daily Bake), tabs already open | The shutter rolls up once as each page opens: reload to see it again |
 | C | 0:26 | Press "Try the example list"; hold on the item chips, then on "Who sees what" | Each chip carries the shop's letter (R, G, D): point at them |
 | D | 0:44 | Type "get quotes for my list"; the first consent card; Allow | Real run with your key; cut the waits, do not speed up |
 | E | 0:56 | Allow the other two; the three shop rows turning to "Answered · verified" | Each row carries its shop's R, G or D badge; the totals are in ink |
-| F | 1:10 | The winner card (₹748, the black "₹66 less" pill), the delivery bars, then the three baskets | Let the saving sit for a second |
+| F | 1:10 | The winner card (₹748, the blue "₹66 less" pill), the delivery bars, then the three baskets | Let the saving sit for a second |
 | G | 1:30 | Press "Order at Rajwada Provisions"; the shop's cart | |
 | H | 1:40 | Data receipt, then back to the top of CornerNet | End on the headline, held for 3 s |
 
 Optional 5-second insert after clip A, if there is time: the "Same 8 items" receipts (the old way
-in grey beside CornerNet's split with its "₹66 less · same 8 items" badge), or the "How it works"
-ledger. Both are still pictures now, so a 2-second hold reads cleanly.
+in grey beside CornerNet's split with its "₹66 less · same 8 items" badge), or the six simple
+pictures behind "See how it works". A 2-second hold reads cleanly.
 
-Record CornerNet in the dark theme: the gallery, the cover and the clip were retaken in it on Dec 29,
-and the video should show the same black look.
+Record CornerNet in the light theme: the gallery, the cover and the clip were retaken in it on Dec 31,
+and the video should show the same look.
 
 ### After recording
 

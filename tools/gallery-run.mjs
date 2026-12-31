@@ -57,7 +57,7 @@ for (let i = 0; i < 3; i += 1) {
   await card.waitFor({ timeout: 30000 });
   await settle(700);
   if (i === 0) {
-    await bring("#agent-app", 76); // the assistant's own header on top, the card and the agents list below it
+    await bring("#agent-app", 240); // the card and the agents list in the middle of the picture, the page's own ground all round
     await save("03-consent-card");
   }
   await card.locator('button[data-d="allow"]').click();
@@ -68,13 +68,13 @@ await settle(2500);
 
 await bring("#assistant", 50);
 await save("03b-assistant-and-agents");
-await bring("#board", 50);
+await bring("#board", 76);
 await save("04-best-basket");
 await bring("#board-winner", 72); // the shop rows above stay under the header
 await save("04b-best-basket-winner");
-await bring("#board-options", 68);
+await bring("#board-options", 92);
 await save("05-baskets-per-shop");
-await bring("#receipt", 50);
+await bring("#receipt", 76);
 await save("07-data-receipt");
 
 const seen = await page.evaluate(() => ({

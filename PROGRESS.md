@@ -1483,3 +1483,6 @@ The owner asked for the look of their own site callori.in (same fonts, glossy ca
 Firefox and WebKit, press, the six pictures, axe 30. The covered Send button on phones is fixed on the live site too. The judges' own script runs on GitHub's hourly check of the live sites.
 Next: push (needs the owner's yes), then the gallery, the cover and the stand-ins in the new look.
 **Pushed Dec 31** on the owner's "Yes, push" (origin/main = `70020f8`). GitHub's site check: 58 of 58, with the judges' own script giving PASS on all four sites (28 checks each: 26 pass, 2 for information, no warnings; its real-model request is skipped without a key).
+
+**Gallery, cover and stand-ins retaken Dec 31** from the live sites, in the glossy light look (the owner's "Okay"). `tools/gallery.mjs` no longer uses the dark theme and builds the cover from the
+hero's own picture. The no-key run behind the stand-ins ended at ₹748 with its "Scripted test run" label. `SUBMISSION.md`: dates, and the video notes now say light theme. Not pushed.
