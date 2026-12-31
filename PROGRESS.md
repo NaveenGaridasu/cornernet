@@ -1482,3 +1482,4 @@ The owner asked for the look of their own site callori.in (same fonts, glossy ca
 **Live on all four sites, Dec 31**, on the owner's "Merge and deploy" (main `88fdfb4`; not pushed). Every live file matches the build. Live checks: `site-check` 54, the no-key flow in Chromium,
 Firefox and WebKit, press, the six pictures, axe 30. The covered Send button on phones is fixed on the live site too. The judges' own script runs on GitHub's hourly check of the live sites.
 Next: push (needs the owner's yes), then the gallery, the cover and the stand-ins in the new look.
+**Pushed Dec 31** on the owner's "Yes, push" (origin/main = `70020f8`). GitHub's site check: 58 of 58, with the judges' own script giving PASS on all four sites (28 checks each: 26 pass, 2 for information, no warnings; its real-model request is skipped without a key).
