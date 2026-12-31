@@ -83,7 +83,8 @@ Deployments → the last good production deployment → its menu → roll back t
 ## Redeploy a site from the repository (under 5 minutes)
 
 Needs Node.js 22+, this repository, and the challenge repo next to it
-(`git clone https://github.com/cognizant-ai-labs/agentic-web ../agentic-web`).
+(`git clone https://github.com/cognizant-ai-labs/agentic-web ../agentic-web`; `tools/agentic-web.mjs` names the
+version the live sites were tested with, and a runtime from before Dec 20 is refused because its Otari sign-in is closed).
 
 1. `git checkout <the commit to deploy>` (during judging: the submitted commit, see below).
 2. `node tools/package-sites.mjs` (or name the sites: `node tools/package-sites.mjs ravi`).

@@ -28,6 +28,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { AGENTIC_WEB } from "./agentic-web.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
@@ -35,7 +36,6 @@ const ENV = arg("--env", "prod");
 const REPORT = arg("--report", "");
 const FLOW = !process.argv.includes("--no-flow");
 const MOCK_PORT = arg("--mock-port", "8097");
-const AGENTIC_WEB = process.env.AGENTIC_WEB || path.resolve(ROOT, "../agentic-web");
 const CHECK_PARTNER = path.join(AGENTIC_WEB, "skills/agentify-website/scripts/check_partner.mjs");
 const CONFORMANCE = arg("--conformance", "");
 const CHECK_SITE = CONFORMANCE ? path.join(path.resolve(CONFORMANCE), "conformance/check_site.mjs") : "";

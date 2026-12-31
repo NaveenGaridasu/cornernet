@@ -5,10 +5,11 @@ import os from "node:os";
 import fs from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { AGENTIC_WEB } from "../agentic-web.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
-export const AGENTIC_WEB = process.env.AGENTIC_WEB || path.resolve(ROOT, "../agentic-web");
+export { AGENTIC_WEB };
 export const FILE = "fruitcart.config.json";
 
 export async function makeShop(origin) {

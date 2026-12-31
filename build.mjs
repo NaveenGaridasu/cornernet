@@ -7,7 +7,7 @@
 //
 // Usage: node build.mjs [--env local|prod] [--mock-router [--mock-port 8090]]
 // Site origins per env come from deploy.config.json. Requires Node 22+ and the
-// agentic-web repo next to this folder (or AGENTIC_WEB=<path>), for the runtime and checks.
+// agentic-web repo next to this folder (or AGENTIC_WEB=<path>), for the runtime and checks: see tools/agentic-web.mjs.
 import { cp, mkdir, readFile, rm, writeFile, readdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -18,9 +18,10 @@ import { DemoClock } from "./shop-kit/js/demo-clock.js";
 import { glossDefs } from "./shop-kit/js/illustrations.js";
 import { shopFront3d, sprite } from "./basket/js/goods.js";
 import { QuestionsHtml } from "./tools/questions-html.mjs";
+import { AGENTIC_WEB, assertRuntime } from "./tools/agentic-web.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const AGENTIC_WEB = process.env.AGENTIC_WEB || path.resolve(ROOT, "../agentic-web");
+assertRuntime();
 const SKILL = path.join(AGENTIC_WEB, "skills/agentify-website");
 const envIndex = process.argv.indexOf("--env");
 const ENV = envIndex > -1 ? process.argv[envIndex + 1] : "local";

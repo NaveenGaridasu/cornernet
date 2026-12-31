@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: cognizant-ai-labs/agentic-web
-          ref: 349b090563e414c23acffd620d690e30dfa60952
+          ref: 9211d76cf2d532b027127bc1aca3ef78b112964b
           path: agentic-web
           persist-credentials: false
 
