@@ -1489,7 +1489,7 @@ hero's own picture. The no-key run behind the stand-ins ended at ₹748 with its
 
 ## Full QA rerun, Dec 31 (on the live sites and the local build)
 
-- **Found (fix below, not live yet): "Connect with Otari" is broken on all four live sites.** Otari moved its app sign-in to api.otari.ai with no redirect;
+- **Found (fixed and live Jan 1, see below): "Connect with Otari" was broken on all four live sites.** Otari moved its app sign-in to api.otari.ai with no redirect;
   the button in ⚙ AI model settings leaves the page and lands on a raw 404 (`wrong_host`). The address is inside the challenge's runtime
   (our copy is from Dec 8, 349b090). The organisers fixed it on Dec 20 (d99f0104) and added a separate EU button (02f289a7). Pasting a key uses the
   api.otari.ai address, which is not affected. Fix: take the organisers' current runtime, as `bundle_and_hosting.md` "Update an existing site" says; needs the owner's yes.
@@ -1504,7 +1504,9 @@ hero's own picture. The no-key run behind the stand-ins ended at ₹748 with its
 
 ## The organisers' newer runtime (Dec 31, branch `fix/runtime`)
 
-On the owner's "Yes, fix it". Not merged, deployed or pushed.
+On the owner's "Yes, fix it". **Merged and live on all four sites Jan 1** on "Merge and deploy" (CornerNet first, because the older runtime may not read the shops' newer
+agent files). Live checks pass: every file matches the build, `otari-check --env prod` with and without `--live`, site check 58 of 58 with the judges' script PASS and no
+warnings on all four, the no-key run in Chromium, Firefox and WebKit, Green Leaf declined, axe 30 scans, press, run player. Not pushed. A real Otari sign-in is the owner's step.
 - **Runtime:** all four sites now carry the challenge's runtime at `9211d76` (Dec 30) instead of `349b090` (Dec 8), copied unchanged. The old checkout is
   left as it was; the new one sits next to it (`../agentic-web-9211d76`). `tools/agentic-web.mjs` names the version, and the build refuses a runtime
   whose Otari sign-in is closed. The hourly check's partner step uses the same commit.
