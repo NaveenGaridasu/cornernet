@@ -340,7 +340,9 @@ export class AssistantMount {
       card.append(inlineAnswer("say-no", { key: `say-no-${Date.now()}` }));
       openSheet(card);
     }
-    const decision = await answer;
+    const given = await answer;
+    // As in the runtime, only a plain yes is a yes: any other answer sends nothing.
+    const decision = given === "allow" || given === "always" ? "allow" : "decline";
     card?.querySelector(".why")?.remove();
     AssistantMount.settle();
     closeSheet();
@@ -351,7 +353,7 @@ export class AssistantMount {
     AssistantMount.keepFocusInChat();
     // Every request to a shop gets its own card and its own receipt line, so an "always"
     // answer is never handed to the runtime, which would stop asking for that shop.
-    return decision === "decline" ? "decline" : "allow";
+    return decision;
   }
 
   /** A second click this soon after an answer belongs to the card before, not to this one. */

@@ -396,7 +396,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 #agent-app .ns-llmbadge, #agent-app .ns-devtoggle, #agent-app .ns-breadcrumb, #agent-app .ns-aaddr { font-family: var(--font-mono); }
 #agent-app .ns-settings { border-color: var(--line); }
 #agent-app .ns-settings > summary { font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
-#agent-app #ns-apply, #agent-app #ns-connect-otari, #agent-app #ns-connect-openrouter { background: var(--ink); color: var(--paper); }
+#agent-app #ns-apply, #agent-app #ns-connect-otari, #agent-app #ns-connect-otari-eu, #agent-app #ns-connect-openrouter { background: var(--ink); color: var(--paper); }
 #agent-app #ns-newchat, #agent-app button.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
 #agent-app input, #agent-app select { border: 1px solid var(--line); }
 #agent-app .ns-key-help { background: var(--paper); border-color: var(--n3); }
@@ -427,7 +427,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 /* ---------- Dark theme, white buttons ---------- */
 /* Every main action is the page's ink: white on the dark sheet, black on the light one. Marigold is never a button. */
 .btn-accent, .btn-accent:hover { background: var(--ink); color: var(--paper); }
-.btn-primary, .btn-accent, #agent-app .ns-send, #agent-app #ns-apply, #agent-app #ns-connect-otari, #agent-app #ns-connect-openrouter { font-weight: 700; }
+.btn-primary, .btn-accent, #agent-app .ns-send, #agent-app #ns-apply, #agent-app #ns-connect-otari, #agent-app #ns-connect-otari-eu, #agent-app #ns-connect-openrouter { font-weight: 700; }
 #agent-app .ns-consent-actions button:not(.ghost) { background: var(--ink); color: var(--paper); }
 #agent-app .ns-msg.user { background: var(--ink); color: var(--paper); }
 .privacy h3 { color: var(--on-band); }
@@ -496,8 +496,8 @@ textarea:focus, input:focus, select:focus { border-color: var(--line); outline: 
 }
 .scene-wordmark text { letter-spacing: 0.015em; font-stretch: 100%; paint-order: stroke; }
 /* One white button per group: the two Connect buttons step back to outlines. */
-#agent-app #ns-connect-otari, #agent-app #ns-connect-openrouter { background: transparent; color: var(--ink); border: 1px solid var(--n5); }
-#agent-app #ns-connect-otari:hover, #agent-app #ns-connect-openrouter:hover { border-color: var(--ink); }
+#agent-app #ns-connect-otari, #agent-app #ns-connect-otari-eu, #agent-app #ns-connect-openrouter { background: transparent; color: var(--ink); border: 1px solid var(--n5); }
+#agent-app #ns-connect-otari:hover, #agent-app #ns-connect-otari-eu:hover, #agent-app #ns-connect-openrouter:hover { border-color: var(--ink); }
 
 
 /* ---------- Calm: big quiet type, few lines, soft surfaces, lots of air ---------- */
@@ -871,7 +871,7 @@ textarea:focus, input:focus, select:focus, #agent-app .ns-input:focus, #agent-ap
 :root:not([data-theme="dark"]) #agent-app .ns-chat .ns-msg.bot { background: color-mix(in srgb, var(--ink) 8%, var(--card)); }
 [data-theme="dark"] #agent-app .ns-msg.bot { background: var(--primary-tint); } /* the checked grey tint: small grey text passes on it */
 #agent-app .ns-send, #agent-app #ns-apply, #agent-app .ns-consent-actions button:not(.ghost), #agent-app .ns-start-actions button, #agent-app .ns-settings-body button:not(.ghost) { background: var(--action); color: var(--on-action); border: 0; border-radius: var(--radius-full); font-weight: 400; }
-#agent-app #ns-connect-otari, #agent-app #ns-connect-openrouter, #agent-app #ns-newchat, #agent-app button.ghost, #agent-app .ns-settings-body button.ghost, #agent-app .ns-consent-actions button.ghost { background: transparent !important; color: var(--primary) !important; border: 1px solid var(--primary) !important; border-radius: var(--radius-full); font-weight: 400; }
+#agent-app #ns-connect-otari, #agent-app #ns-connect-otari-eu, #agent-app #ns-connect-openrouter, #agent-app #ns-newchat, #agent-app button.ghost, #agent-app .ns-settings-body button.ghost, #agent-app .ns-consent-actions button.ghost { background: transparent !important; color: var(--primary) !important; border: 1px solid var(--primary) !important; border-radius: var(--radius-full); font-weight: 400; }
 #agent-app .ns-consent { border: 0; border-radius: var(--radius-lg); }
 #agent-app .ns-consent-req { border: 0; border-radius: var(--radius); }
 #agent-app .ns-devtoggle { border: 0; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font-weight: 400; }

@@ -97,7 +97,8 @@ You are the assistant on the {site_name} website, a neighbourhood shop in Lakevi
 {quote_rules}
 {cruse_rules}
 """,
-            "tools": []
+            # The page's own actions this agent may call (agent-manifest.json, actions.agentTools).
+            "tools": ["website_get_shop_state", "website_quote_items", "website_check_delivery", "website_set_cart", "website_choose_slot", "website_place_order"]
         }
     ]
 }

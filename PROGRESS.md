@@ -1486,3 +1486,35 @@ Next: push (needs the owner's yes), then the gallery, the cover and the stand-in
 
 **Gallery, cover and stand-ins retaken Dec 31** from the live sites, in the glossy light look (the owner's "Okay"). `tools/gallery.mjs` no longer uses the dark theme and builds the cover from the
 hero's own picture. The no-key run behind the stand-ins ended at ₹748 with its "Scripted test run" label. `SUBMISSION.md`: dates, and the video notes now say light theme. Not pushed.
+
+## Full QA rerun, Dec 31 (on the live sites and the local build)
+
+- **Found (fix below, not live yet): "Connect with Otari" is broken on all four live sites.** Otari moved its app sign-in to api.otari.ai with no redirect;
+  the button in ⚙ AI model settings leaves the page and lands on a raw 404 (`wrong_host`). The address is inside the challenge's runtime
+  (our copy is from Dec 8, 349b090). The organisers fixed it on Dec 20 (d99f0104) and added a separate EU button (02f289a7). Pasting a key uses the
+  api.otari.ai address, which is not affected. Fix: take the organisers' current runtime, as `bundle_and_hosting.md` "Update an existing site" says; needs the owner's yes.
+- **Pass:** 181 unit tests, contrast, site check 54 of 54 local and live (one live run failed once on the ₹748 step with no reason in its
+  output, then passed 3 of 3), no-key run live in Chromium, Firefox and WebKit, Green Leaf declined, press, run player, axe 30 scans local and
+  live, flow, consent, replay, trick, questions, header 288, type, font, voice, craft, motion light and dark, app motion, shop motion, scroll, perf, 16 error
+  cases, 39 attack cases (nothing sent early), visitors amma, priya, ravi and keyboard on the live sites.
+- **Small, known:** story-check on a slowed CPU (22.5 ms against 16, no late frames, Mac busy); numbers-check's 3 wording mismatches; with text
+  at 200% on a phone CornerNet scrolls a little sideways (427 px on 390), and more at 200% page zoom.
+- **Not tested:** a real AI key, a real phone, a real screen reader, real Telugu speech, Lighthouse on this look.
+- Pushed Dec 31: `56f68bf` (gallery, cover, video notes).
+
+## The organisers' newer runtime (Dec 31, branch `fix/runtime`)
+
+On the owner's "Yes, fix it". Not merged, deployed or pushed.
+- **Runtime:** all four sites now carry the challenge's runtime at `9211d76` (Dec 30) instead of `349b090` (Dec 8), copied unchanged. The old checkout is
+  left as it was; the new one sits next to it (`../agentic-web-9211d76`). `tools/agentic-web.mjs` names the version, and the build refuses a runtime
+  whose Otari sign-in is closed. The hourly check's partner step uses the same commit.
+- **What else it brings:** model calls stop at the message's 90 seconds (time spent on an Allow card does not count); an unknown answer to an Allow
+  card is a no; the visitor's key is taken out of a provider's error text; manifests are fetched without cookies; two Otari buttons, US and EU.
+- **Ours to match:** the newer builder wants each agent to name the page actions it may call. The basket assistant lists its five, each shop its six, the
+  substitution helper none (it had all five before and used none). `site.js` also treats an unknown answer as a no. The EU button has the same look.
+- **New check:** `tools/otari-check.mjs` presses both buttons on every site and follows them out and back with a stand-in Otari; `--live` opens Otari's real
+  sign-in page. All pass on the local sites.
+- **Checks on this build:** the same list as the QA above, plus the judges' script (`9211d76`) PASS on all four sites (the one warning is http on this computer).
+  The 39 attack cases give the same results as before.
+- **Seen, not new:** leave for a shop's page in the middle of a run and come back, and the shops' rows still say "Waiting for your OK" with no card open. Asking
+  again finishes normally. It was the same with the old runtime.
