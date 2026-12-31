@@ -1431,7 +1431,7 @@ in three browsers, consent, trick, questions, motion, axe 30, `scroll-check --ju
 Deployed on the owner's "Merge and deploy" (`6fa43c6`, one file). Live: `site-check` 54, the no-key flow in three browsers and axe 30 pass. Picture 02 and the
 stand-ins retaken from live; the clip still shows the old gaps in two frames (a few pixels) and stays until the next recording.
 
-## The Callori look and a clearer story (Dec 30–31, branch `design/callori`; not merged, not deployed)
+## The Callori look and a clearer story (Dec 30–31, branch `design/callori`; merged and live Dec 31)
 
 The owner asked for the look of their own site callori.in (same fonts, glossy cards, motion), then said the page was too busy and did not say what it solves.
 - **Look:** Geist and Instrument Serif (open licence, files already on this Mac), white page, black pill buttons, glossy cards. New drawings of our own: nine
@@ -1478,3 +1478,7 @@ The owner asked for the look of their own site callori.in (same fonts, glossy ca
   The slow-3G visitor does not finish in my time limit (first paint 14 s). The judges' own script has not run on this look (GitHub runs it after a push).
 - **Deploy all four together:** step 7 of the real screens and the clip already show Rajwada's new page. Then retake the gallery, the cover and the stand-ins.
 - **Wording for the owner to read:** the six scenes; the three shops' lines under their headlines; "How this assistant works"; "Your cart is empty. Add something from today's prices."; "You buy 3 at Rajwada"; "mint instead".
+
+**Live on all four sites, Dec 31**, on the owner's "Merge and deploy" (main `88fdfb4`; not pushed). Every live file matches the build. Live checks: `site-check` 54, the no-key flow in Chromium,
+Firefox and WebKit, press, the six pictures, axe 30. The covered Send button on phones is fixed on the live site too. The judges' own script runs on GitHub's hourly check of the live sites.
+Next: push (needs the owner's yes), then the gallery, the cover and the stand-ins in the new look.
