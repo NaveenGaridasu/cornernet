@@ -5,10 +5,10 @@
 // Motion rule: the page is complete as written (the build puts the drawings in the HTML), and no block
 // is ever hidden to wait for the visitor: it is right with scripts off, before any scrolling, after a
 // fast scroll, for a screen reader and under reduced motion. With scripts on, a block marked .reveal
-// that comes up from under the screen takes one soft 200 ms step into place (styles.css). The hero's
-// words rise once on arrival, and its picture tells its story (hero-story.js), which ends the moment
+// that comes up from under the screen settles into place once (gloss.css). The hero's
+// words rise once on arrival, its letters turn over (gloss.js), and its picture tells its story (hero-story.js), which ends the moment
 // the page is scrolled. Nothing is tied to the scroll position. The rules are in design/MOTION.md.
-import { laneShop, stillLife, problemIcon, wordmark } from "./scenes.js";
+import { laneShop, stillLife, wordmark } from "./scenes.js";
 import { startHeroStory } from "./hero-story.js";
 import { startPhoneBar } from "./phone-bar.js";
 import { Motion } from "./motion.js";
@@ -30,14 +30,11 @@ function mountScenes() {
     const kind = SHOP_KIND[button.dataset.shop];
     if (front && kind && !front.querySelector("svg")) front.insertAdjacentHTML("afterbegin", laneShop(kind));
   }
-  for (const node of document.querySelectorAll(".problem-art[data-icon]")) {
-    if (!node.querySelector("svg")) node.innerHTML = problemIcon(node.dataset.icon);
-  }
 }
 
 /**
  * Arriving. No block ever waits unseen: the page is drawn complete and stays that way. A .reveal block
- * that comes up from under the screen takes one soft step into place (200 ms, styles.css), and only if
+ * that comes up from under the screen settles into place (readable within 200 ms, still within 600, gloss.css), and only if
  * it is still just a sliver at the bottom edge when the browser tells us. A block that is already on
  * screen (at load, after a fling, after a jump to a section, or coming down from above) is left exactly
  * as it is, so nothing blinks. Each block is looked at once.
@@ -45,7 +42,7 @@ function mountScenes() {
 function arriveOnScroll() {
   const root = document.documentElement;
   if (!("IntersectionObserver" in window) || Motion.reduced()) return;
-  root.classList.add("has-reveal"); // the hero's words rise once, and the closing price tag swings (styles.css)
+  root.classList.add("has-reveal"); // the closing call's shopping drops in (lane.css)
   let atLoad = true;
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
@@ -58,12 +55,12 @@ function arriveOnScroll() {
       const justComing = box.top > 0 && showing <= Math.min(96, box.height * 0.25);
       if (atLoad || !justComing || Motion.reduced()) continue;
       block.classList.add("is-coming");
-      block.addEventListener("animationend", (event) => { if (event.target === block) block.classList.remove("is-coming"); });
+      block.addEventListener("animationend", (event) => { if (event.target === block && event.animationName !== "cn-clear") block.classList.remove("is-coming"); });
     }
     atLoad = false;
   }, { threshold: 0 });
   for (const block of document.querySelectorAll(".reveal")) io.observe(block);
-  // [data-play]: a picture with one small move of its own (the closing bag's price tag swings). It is never
+  // [data-play]: a picture with one small move of its own (the shopping drops in round the closing card). It is never
   // hidden; it is only told when it is well on screen.
   for (const picture of document.querySelectorAll("[data-play]")) Motion.onceVisible(picture, () => picture.classList.add("is-in"), 0.4);
 }
@@ -80,21 +77,35 @@ function heroShops() {
     card.classList.add("is-flash");
     setTimeout(() => card.classList.remove("is-flash"), 1600);
   };
-  // Pointing at a shop (or tabbing to it) keeps only the lines of the list that shop is asked for.
+  // Pointing at a shop (or tabbing to it) keeps only what you buy there: the lines that name it, and its price. (Until
+  // Dec 31 it kept everything the shop was asked for, so Rajwada lit an onion marked "Green Leaf".)
   const list = document.querySelector(".hero-list");
-  const ASKED = { "01": ["toor dal", "rice", "eggs", "onion", "potato"], "02": ["onion", "tomato", "potato", "coriander"], "03": ["milk", "eggs", "bread"] };
-  const ask = (names) => {
-    list.classList.toggle("is-asking", Boolean(names));
-    for (const li of list.querySelectorAll("li")) li.classList.toggle("is-asked", Boolean(names?.includes(li.children[1].textContent)));
+  const caption = list?.querySelector("figcaption");
+  const buy = document.createElement("span"); // drawn over the caption while a shop is pointed at; the button says the same to a screen reader
+  buy.className = "hero-buy";
+  buy.setAttribute("aria-hidden", "true");
+  caption?.append(buy);
+  const pick = (button) => {
+    const shop = button?.dataset.shop;
+    const lines = [...list.querySelectorAll("li")];
+    const mine = lines.filter((li) => shop && li.querySelector(".hero-dot").dataset.shop === shop);
+    for (const li of lines) li.classList.toggle("is-picked", mine.includes(li));
+    list.classList.toggle("is-picking", mine.length > 0);
+    if (!mine.length) return;
+    list.style.setProperty("--picked", `var(--shop-${SHOP_KIND[shop]})`);
+    buy.textContent = `You buy ${mine.length} at ${button.querySelector(".hero-shop-name").textContent}`;
+    const price = document.createElement("b");
+    price.textContent = button.querySelector(".hero-shop-price").textContent;
+    buy.append(price);
   };
   for (const button of document.querySelectorAll(".hero-shop")) {
     const { shop } = button.dataset;
     button.addEventListener("click", () => go(shop));
     if (!list) continue;
-    button.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") ask(ASKED[shop]); });
-    button.addEventListener("pointerleave", () => ask(null));
-    button.addEventListener("focus", () => { if (button.matches(":focus-visible")) ask(ASKED[shop]); });
-    button.addEventListener("blur", () => ask(null));
+    button.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") pick(button); });
+    button.addEventListener("pointerleave", () => pick(null));
+    button.addEventListener("focus", () => { if (button.matches(":focus-visible")) pick(button); });
+    button.addEventListener("blur", () => pick(null));
   }
 }
 
@@ -146,39 +157,13 @@ function themeToggle() {
   button.addEventListener("click", () => Motion.crossfade(flip, null, "is-theming"));
 }
 
-/** Under a mouse, the pictures on the old-way tiles and the shop cards lean a little towards the pointer. */
+/** Under a mouse, the pictures on the shop and use cards lean a little towards the pointer. */
 function cardDepth() {
-  Motion.parallax(document.querySelector(".problem-grid"), "li", ".problem-art svg");
   Motion.parallax(byId("partner-list"), ".partner", ".av");
+  Motion.parallax(document.querySelector(".use-list"), "li", ".tile");
 }
 
 const still = () => !("IntersectionObserver" in window) || Motion.reduced();
-
-/**
- * The hero headline arrives a word at a time. Each word is wrapped in two spans; the text, its
- * line break and what a screen reader hears are unchanged. Plays once, on load.
- */
-function wordRise() {
-  const h1 = byId("hero-heading");
-  if (!h1 || still()) return;
-  let i = 0;
-  const words = [...h1.childNodes].flatMap((node) => (node.nodeType === 3 ? [node] : [...node.childNodes].filter((n) => n.nodeType === 3)));
-  for (const node of words) {
-    const frag = document.createDocumentFragment();
-    for (const part of node.textContent.split(/(\s+)/)) {
-      if (!part) continue;
-      if (/^\s+$/.test(part)) { frag.append(part); continue; }
-      const outer = document.createElement("span");
-      outer.className = "m-word";
-      const inner = document.createElement("span");
-      inner.textContent = part;
-      inner.style.setProperty("--w", String(i++));
-      outer.append(inner);
-      frag.append(outer);
-    }
-    node.replaceWith(frag);
-  }
-}
 
 /** Numbers marked data-count count up from zero once, on load (600 ms). The HTML holds the final number. */
 function countUp() {
@@ -202,7 +187,6 @@ function countUp() {
 function start() {
   startPhoneBar();
   mountScenes();
-  wordRise();
   countUp();
   arriveOnScroll();
   startHeroStory();

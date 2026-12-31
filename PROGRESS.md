@@ -1430,3 +1430,51 @@ headings; "Who sees what" has 20 px on desktop (was 8). Only `basket/night.css` 
 in three browsers, consent, trick, questions, motion, axe 30, `scroll-check --judge`. 
 Deployed on the owner's "Merge and deploy" (`6fa43c6`, one file). Live: `site-check` 54, the no-key flow in three browsers and axe 30 pass. Picture 02 and the
 stand-ins retaken from live; the clip still shows the old gaps in two frames (a few pixels) and stays until the next recording.
+
+## The Callori look and a clearer story (Dec 30–31, branch `design/callori`; not merged, not deployed)
+
+The owner asked for the look of their own site callori.in (same fonts, glossy cards, motion), then said the page was too busy and did not say what it solves.
+- **Look:** Geist and Instrument Serif (open licence, files already on this Mac), white page, black pill buttons, glossy cards. New drawings of our own: nine
+  groceries, three shops, icon tiles (`basket/js/goods.js`). The light theme is the default. `night.css` is now `gloss.css`.
+- **Story:** the page now goes: first screen → **the problem** (the same three shops with a delivery app and without one) → five steps → the agents → the same
+  8 items bought two ways → the working page on its own grey ground → try to trick it → who it is for → questions. It was: steps, agents, tool, tricks, numbers, problem.
+- **Fewer things at once:** "Best basket" and "Data receipt" stay hidden until a shop is contacted (a link to them still opens them); they come after the chat, so
+  answers no longer push the chat down; the real-AI instructions are folded; the demo clock sits with the list, not in the header.
+- **Motion:** the hero story as before with the new drawings; the lines of the problem picture draw once; cards settle (readable in 200 ms, still in 600); light
+  follows the pointer on cards; a headline letter turns into a grocery under the pointer, never by itself.
+- **Speed fix:** two CSS rules (`:has()` on `html` and `body`) restyled about 600 elements on every tick of the counting price on phones. Now plain classes.
+- **New wording for the owner to read:** "One shopping list for every shop near you"; menu "The problem", "How it works", "The agents", "Questions"; "With many
+  delivery apps": A cut of every order, Fees show up at checkout, Each shop is a separate order, The app keeps your list; "With CornerNet" (the four lines are the
+  old ones); "Use a real AI model". Taken out: "CornerNet takes no cut and keeps no list. It runs in your browser." and "How it works" beside the hero's buttons.
+- **Checks changed on purpose:** `questions-check` (the agents come right after the steps and the header links to them; it was "within two screens"),
+  `motion-check` (fade and glide measured apart; light theme), `craft-check` (use tiles, third Tab stop), the keyboard persona (Tab forward to the order link).
+- **Checks, all local:** `npm test`, `site-check` 54, no-key flow in Chromium, Firefox and WebKit and with one shop declined, axe 30 scans, type, contrast 186 pairs, motion in
+  both themes, app motion, consent, trick, questions, replay, voice, craft, `scroll-check --judge`, header (shops), error cases, `judge-injection` 38 cases,
+  the keyboard visitor. `numbers-check`: the 3 known wording mismatches.
+- **Open:** `story-check` on a phone with the CPU slowed 4x: one or two tasks over 16 ms as the story starts (18–33 ms, no late frames), measured while the Mac was busy. Repeat it
+  on a quiet Mac. The other personas, `perf-check` and the judges' own script are not run on this look.
+- **After a deploy:** retake the gallery, the cover, the stand-ins and the clip. The shops share the token file: show the owner before a shop deploy.
+
+**Later on Dec 31 (the owner's notes: the phone looks compressed, go through words and elements, "Play again" does not work).**
+- The phone in the first picture now has a real phone's shape: 1 to 2.08, was 1 to 1.79.
+- "Play again" did run the story, but above the screen: the button is under the picture, and scrolling up to look ended the story. It now brings the picture under the header first, then plays, and a trackpad coasting to a stop no longer ends it. `tools/story-check.mjs` presses it from below at both sizes.
+- Words: "Under the hood" is now "The agents", "Ask CornerNet" is "Step two" (after "Step one"), "Fair questions" and "Try it" above two headings are gone, the shops read "Sells 26 everyday items", the receipt rows start with a capital, the shop badges are R, G, D, and the second "See the agents" link is gone.
+- Elements: every fold opens with the same small arrow; the shops' title is centred over them.
+- Against the live version (1440 px wide): the problem starts 1.7 screens down, was 9.3 (phone: 2.3, was 14.9). 1,358 words on the page, was 1,574. 2 empty boxes, was 5. 13 screens long, was 12, because there is more room between parts.
+
+**Dec 31, evening (the owner's notes: Play again moves away, the 20 seconds should be simpler, the shops are busy, pointing at a shop is confusing).** Not merged, not deployed.
+- **Play again** jumped 64 px sideways under the mouse, so a click missed it. Fixed. `tools/press-check.mjs` now points at every control and fails if one moves.
+- **See how it works:** six simple pictures with one short line each, in place of the seven screenshots. The real screens are one press further. `tools/run-player-check.mjs`.
+- **Phones:** the chat's Send button was covered by the agents panel. Fixed here; **the live site has this fault since Dec 29 until the next deploy.**
+- **The three shops** have the same look: white page, one colour each, a shop front whose shutter rolls up once, a picture on every product, one line of facts. Taken out: the dark
+  strip, the "Today at" card, "In stock" on every item, the second unit price. The empty cart is one line; the assistant's AI settings are folded.
+- **Pointing at a shop in the first picture** lit everything the shop was asked for (Rajwada lit an onion marked "Green Leaf"). It now lights only what you buy there, with a line such as
+  "You buy 3 at Rajwada ₹476". Coriander's line says "mint instead", because that is what Green Leaf sends. Checked in `press-check`.
+- **Speed.** The opening story had become heavier than the live one (CPU slowed 4x: longest task 170 to 350 ms, live 18 to 25, measured in turns). Causes: the price counters redrew the page on every
+  frame while waiting, and hundreds of see-through shapes each made a layer. Now 16 to 21 ms. First text on a slow phone: 2.4 s, now 1.2 s (1.4 s before the redesign): the words glide, they no longer fade in.
+- **Checks, all local:** `npm test`, `site-check` 54, no-key flow in Chromium, Firefox and WebKit and with Green Leaf declined, axe 30, press, player, contrast 186, header 288, type, font, questions, flow, consent, replay,
+  trick, craft, motion light and dark, `scroll-check --judge`, `perf-check`, the 16 error cases, 39 attack cases (nothing sent before an OK), five of six visitor types. `numbers-check`: the 3 known wording mismatches.
+- **Open:** `story-check`, desktop, CPU slowed 4x: 4 tasks of up to 19 ms against 16, no late frames. `shop-motion-check` (Add) and `app-motion-check` (the reveal) passed or missed the same 16 ms line by the run, on a busy Mac.
+  The slow-3G visitor does not finish in my time limit (first paint 14 s). The judges' own script has not run on this look (GitHub runs it after a push).
+- **Deploy all four together:** step 7 of the real screens and the clip already show Rajwada's new page. Then retake the gallery, the cover and the stand-ins.
+- **Wording for the owner to read:** the six scenes; the three shops' lines under their headlines; "How this assistant works"; "Your cart is empty. Add something from today's prices."; "You buy 3 at Rajwada"; "mint instead".

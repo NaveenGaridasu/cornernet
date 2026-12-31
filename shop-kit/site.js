@@ -59,9 +59,8 @@ export class AssistantMount {
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
         : "Assistant connected to this page.";
-      if (!needsKey) {
-        AssistantMount.greet();
-      }
+      if (needsKey) AssistantMount.foldSettings();
+      else AssistantMount.greet();
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
@@ -69,6 +68,12 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /** The key and model settings open by themselves when there is no key. Here they wait, folded, one press away. */
+  static foldSettings() {
+    const settings = document.querySelector("#agent-app .ns-settings");
+    if (settings && "open" in settings) settings.open = false;
   }
 
   /**

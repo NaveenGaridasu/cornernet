@@ -343,8 +343,8 @@ for (const id of SHOP_IDS) {
     await page.waitForTimeout(350);
     const shown = await page.$$eval("#product-grid article.product", (nodes) => nodes.map((n) => ({
       id: n.id,
-      packs: [...n.querySelectorAll(".pack")].map((b) => ({ code: b.dataset.product, on: b.classList.contains("is-on"), label: b.querySelector("b")?.textContent, small: b.querySelector("small")?.textContent, value: b.querySelector(".pack-value")?.textContent || "" })),
-      amount: n.querySelector(".product-amount")?.textContent, mrp: n.querySelector(".product-mrp")?.textContent || "", unit: n.querySelector(".product-unit")?.textContent, pill: n.querySelector(".pill")?.textContent,
+      packs: [...n.querySelectorAll(".pack")].map((b) => ({ code: b.dataset.product, on: b.classList.contains("is-on"), label: b.querySelector("b")?.textContent, small: b.querySelector("small")?.textContent, value: (b.dataset.best && n.querySelector(".pack-value")?.textContent) || "" })),
+      amount: n.querySelector(".product-amount")?.textContent, mrp: n.querySelector(".product-mrp")?.textContent || "", unit: (n.querySelector(".pack.is-on small") || n.querySelector(".product-unit"))?.textContent, pill: n.querySelector(".pill")?.textContent,
       controls: n.querySelector(".product-controls")?.id || "",
     })));
     for (const card of shown) {
@@ -358,14 +358,15 @@ for (const id of SHOP_IDS) {
       check(site, `${tab} tab: ${on.name} ${packText(on)} (${on.code}) price`, card.amount, [on.price]);
       if (on.mrp > on.price) check(site, `${tab} tab: ${on.name} (${on.code}) MRP`, card.mrp, [on.mrp]);
       else rows.push({ site, where: `${tab} tab: ${on.name} (${on.code}) MRP`, shown: card.mrp || "(not shown)", expected: "(not shown: price is the MRP)", ok: !card.mrp, note: "" });
-      same(site, `${tab} tab: ${on.name} (${on.code}) unit price`, card.unit, unitPriceText(on));
+      // One kilo's price is its price per kilo: the card says it once.
+      if (card.unit || !(on.pack === 1 && /^(kg|l)$/i.test(on.unit))) same(site, `${tab} tab: ${on.name} (${on.code}) unit price`, card.unit, unitPriceText(on));
       const unitOf = (p) => p.price / toBase(p.pack, p.unit, ITEM_BY_CODE[p.item].baseUnit);
 
       for (const pack of card.packs) {
         const p = d.products.find((q) => q.code === pack.code);
         if (!p) { rows.push({ site, where: `${tab} tab: pack button ${pack.code}`, shown: pack.small, expected: "a product in the config", ok: false, note: "" }); continue; }
         seen.add(p.code);
-        same(site, `${tab} tab: ${p.name} pack button ${packText(p)} (${p.code})`, pack.small, `${rs(p.price)} · ${unitPriceText(p)}`);
+        same(site, `${tab} tab: ${p.name} pack button ${packText(p)} (${p.code})`, pack.small, unitPriceText(p));
         if (pack.value) {
           // The page compares pack sizes of the same product (toned milk with toned milk).
           const sorted = products.filter((q) => q.stock !== "out" && q.name === p.name).sort((a, b) => unitOf(a) - unitOf(b));
@@ -444,10 +445,10 @@ same(CN, "hero ticket, coloured bar proportions", st.heroBar.join(" : "), order.
 check(CN, "The difference, heading", st.heading[0], [], st.heading[0]);
 check(CN, "The difference, lead line", st.lead[0], [], st.lead[0]);
 const oldWant = [[staples, "Rajwada: dal, rice, eggs"], [raviVeg, "Rajwada: onion, potato"], [dairy, "Daily Bake: milk, bread"], [glTomato, "Green Leaf: tomato"], [null, "coriander"], [usualFees, "delivery and packing, two shops"]];
-oldWant.forEach(([value, label], i) => (value === null ? same(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], "corianderno shop has it", "no figure on this row; the two cells read 'coriander' and 'no shop has it'") : check(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], [value], st.oldRows[i])));
+oldWant.forEach(([value, label], i) => (value === null ? same(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], "Corianderno shop has it", "no figure on this row; the two cells read 'coriander' and 'no shop has it'") : check(CN, `old-way receipt, row ${i + 1} (${label})`, st.oldRows[i], [value], st.oldRows[i])));
 check(CN, "old-way receipt, total", st.oldTotal[0], [R.usual.total], st.oldTotal[0]);
 rows.push({ site: CN, where: "old-way receipt, rows add up to its total", shown: rs(staples + raviVeg + dairy + glTomato + usualFees), expected: rs(R.usual.total), ok: staples + raviVeg + dairy + glTomato + usualFees === R.usual.total, note: "sum of the recomputed rows" });
-const newWant = [[staples, "01 Rajwada"], [S.greenleaf.items, "02 Green Leaf: onion, tomato, potato"], [dairy, "03 Daily Bake"], [sameFees, "delivery and packing, Daily Bake only"], [R.same.total, "The same 8 items"], [mint, "plus mint"]];
+const newWant = [[staples, "R Rajwada"], [S.greenleaf.items, "G Green Leaf: onion, tomato, potato"], [dairy, "D Daily Bake"], [sameFees, "delivery and packing, Daily Bake only"], [R.same.total, "The same 8 items"], [mint, "plus mint"]];
 newWant.forEach(([value, label], i) => check(CN, `CornerNet receipt, row ${i + 1} (${label})`, st.newRows[i], [value], st.newRows[i]));
 check(CN, "CornerNet receipt, You pay", st.newTotal[0], [R.best.total], st.newTotal[0]);
 check(CN, "CornerNet receipt, note", st.newNote[0], [sameFees], st.newNote[0]);

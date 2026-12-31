@@ -371,8 +371,8 @@
     }
   ],
   "hood": {
-    "eyebrow": "Under the hood",
-    "title": "Five agents on four websites.",
+    "eyebrow": "The agents",
+    "title": "Five agents on four websites",
     "lead": "Each shop runs its own agent on its own site. CornerNet's agent asks them, one approval card at a time.",
     "facts": [
       { "id": "networks", "title": "4 websites, 4 agent networks", "text": "Each site publishes its own agent files. Open them:" },

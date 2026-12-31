@@ -223,7 +223,7 @@ async function priya() {
   await p2.waitForSelector("#hero-watch");
   await p2.click("#hero-watch");
   await p2.waitForTimeout(2500);
-  log("6 Watch a test run", { ...(await look(p2)), clipOpen: await p2.$eval("#run-first", (d) => d.open), clipOnScreen: await p2.evaluate(() => { const r = document.querySelector("#run-first img").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.height > 0; }), replayOffered: await p2.$eval("#replay-offer", (d) => !d.hidden), shot: await shot(p2, "6-watch-a-test-run") });
+  log("6 See how it works", { ...(await look(p2)), playerOpen: await p2.evaluate(() => document.querySelector(".run-player")?.open === true), replayOffered: await p2.$eval("#replay-offer", (d) => !d.hidden), shot: await shot(p2, "6-watch-a-test-run") });
   await ctx.close();
 }
 
@@ -345,9 +345,9 @@ async function keyboard() {
     };
   });
   log("6 what a screen reader is told", { ...announce, axe: await axe(page) });
-  // 4. From the chat back to the result and the order link: Shift+Tab, as the board sits above the chat.
-  const order = await tabTo((a) => /^Order at/.test(a.name), 80, BACK);
-  log("7 to an Order link", { reached: !!order.at, with: `${order.tabs} x ${BACK}`, at: order.at, noRing: order.path.filter((p) => p && !p.ring).map((p) => `${p.tag}#${p.id} "${p.name}"`), offScreen: order.path.filter((p) => p && !p.onScreen).map((p) => `${p.tag}#${p.id} "${p.name}"`).slice(0, 8) });
+  // 4. From the chat back to the result and the order link: straight on with Tab, as the board sits under the chat since Dec 31.
+  const order = await tabTo((a) => /^Order at/.test(a.name), 80);
+  log("7 to an Order link", { reached: !!order.at, with: `${order.tabs} x Tab`, at: order.at, noRing: order.path.filter((p) => p && !p.ring).map((p) => `${p.tag}#${p.id} "${p.name}"`), offScreen: order.path.filter((p) => p && !p.onScreen).map((p) => `${p.tag}#${p.id} "${p.name}"`).slice(0, 8) });
   if (order.at) {
     const href = await page.evaluate(() => document.activeElement.href);
     const target = await page.evaluate(() => document.activeElement.target);

@@ -340,8 +340,10 @@ export const Motion = {
     const clock = node.animate(null, { duration, delay, fill: "forwards" });
     let digits = null;
     let over = false;
+    let drawn = null;
     const show = (value) => {
       if (!digits || digits.parentNode !== node) {
+        drawn = null;
         const said = document.createElement("span");
         said.className = "roll-said";
         said.textContent = say;
@@ -349,7 +351,8 @@ export const Motion = {
         digits.setAttribute("aria-hidden", "true");
         node.replaceChildren(said, digits);
       }
-      digits.textContent = `${match[1]}${Math.round(value).toLocaleString("en-IN")}${match[3]}`;
+      const text = `${match[1]}${Math.round(value).toLocaleString("en-IN")}${match[3]}`;
+      if (text !== drawn) { digits.textContent = text; drawn = text; }
     };
     const end = () => {
       if (over) return;
@@ -364,9 +367,10 @@ export const Motion = {
       if (t !== null) show(from + (target - from) * (1 - (1 - t) ** 3));
       requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    // Until its turn comes nothing is asked of the page: a loop through the wait made it redraw on every frame.
+    const wait = setTimeout(() => requestAnimationFrame(tick), Math.max(0, delay - 40));
     clock.finished.then(end, () => {}); // also where frames are not drawn: a tab in the background
-    return () => { over = true; clock.cancel(); node.textContent = say; };
+    return () => { over = true; clearTimeout(wait); clock.cancel(); node.textContent = say; };
   },
 };
 

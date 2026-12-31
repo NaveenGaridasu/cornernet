@@ -1,6 +1,7 @@
-// Original flat SVG illustrations, one per shared item code, reused by every shop and by
-// CornerNet's chips. Simple shapes, no brand packaging, no photos. illustrationFor(code)
-// returns an SVG string (40×40 viewBox); unknown codes get the paper bag.
+// Original SVG illustrations, one per shared item code, reused by every shop and by CornerNet's chips. Simple shapes,
+// no brand packaging, no photos. illustrationFor(code) returns an SVG string (40×40 viewBox); unknown codes get the
+// paper bag. Every filled shape is lit from the top left: `gloss` swaps a flat colour for a gradient of the same
+// colour, and glossDefs() gives the build those gradients to put once at the top of the page.
 const P = {
   sack: "#D9B98A", sackDark: "#B8945E", grain: "#F3E6CC", oil: "#F2C94C", glass: "#EAF2F6", glassEdge: "#8FA7B8",
   jar: "#F5EFE3", lid: "#7A5C3A", red: "#D64A3B", redDark: "#A83225", green: "#5A9E4B", greenDark: "#2F6B32",
@@ -11,17 +12,18 @@ const P = {
 const svg = (inner) => `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">${inner}</svg>`;
 
 const BAG = svg(`<path d="M9 14h22l-2 20H11z" fill="${P.sack}"/><path d="M9 14h22l-1 4H10z" fill="${P.sackDark}"/><path d="M15 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="${P.sackDark}" stroke-width="2"/>`);
-const sack = (label) => svg(`<path d="M12 10h16l-3 4c5 2 8 6 8 11 0 6-5 9-13 9S7 31 7 25c0-5 3-9 8-11z" fill="${P.sack}"/><path d="M13 10.5h14" stroke="${P.sackDark}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="20" cy="26" rx="6" ry="4.5" fill="${P.grain}"/><text x="20" y="28" font-size="6" font-weight="700" text-anchor="middle" fill="${P.sackDark}" font-family="system-ui, sans-serif">${label}</text>`);
+/** An open sack, heaped with what is in it. `grain` draws a few pieces on the heap. */
+const sack = (heap, grain, band = P.greenDark) => svg(`<path d="M7 17c0-5 6-9 13-9s13 4 13 9z" fill="${heap}"/>${[[13, 14], [17.5, 11.6], [22, 11.2], [26.6, 13.8], [15.4, 16], [20, 14.6], [24.6, 16.2]].map(([x, y], i) => (grain === "long" ? `<path d="M${x - 1.6} ${y}l3.2 ${i % 2 ? -1 : 0.6}" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>` : grain === "flake" ? `<ellipse cx="${x}" cy="${y}" rx="2.300" ry="1.300" transform="rotate(${i * 37} ${x} ${y})" fill="#fff" opacity=".7"/>` : grain === "round" ? `<circle cx="${x}" cy="${y}" r="1.900" fill="${heap}"/><circle cx="${x - 0.6}" cy="${y - 0.7}" r=".6" fill="#fff" opacity=".8"/>` : `<circle cx="${x}" cy="${y}" r=".7" fill="#fff" opacity=".55"/>`)).join("")}<path d="M7.500 18h25c2.500 5 2.500 12 .5 15-1 1.600-2.500 2-4.500 2h-17c-2 0-3.500-.4-4.500-2-2-3-2-10 .5-15z" fill="${P.sack}"/><rect x="5.500" y="15.500" width="29" height="4.600" rx="2.300" fill="${P.sackDark}"/><rect x="13" y="24" width="14" height="6.500" rx="3.200" fill="${band}"/>`);
 const bottle = (fill, cap) => svg(`<path d="M15 6h10v4l3 5v17a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V15l3-5z" fill="${P.glass}" stroke="${P.glassEdge}"/><path d="M13 18h14v14a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z" fill="${fill}"/><rect x="14.5" y="4" width="11" height="3.5" rx="1.2" fill="${cap}"/>`);
 const jar = (fill) => svg(`<rect x="10" y="12" width="20" height="23" rx="4" fill="${P.jar}" stroke="${P.boxEdge || P.boxDark}"/><rect x="12" y="18" width="16" height="12" rx="2" fill="${fill}"/><rect x="11" y="7" width="18" height="6" rx="2" fill="${P.lid}"/>`);
 const box = (fill, band) => svg(`<rect x="8" y="9" width="24" height="26" rx="3" fill="${fill}"/><rect x="8" y="17" width="24" height="8" fill="${band}"/><rect x="8" y="9" width="24" height="26" rx="3" fill="none" stroke="${P.boxDark}"/>`);
 const bunch = (leaf, dark) => svg(`<path d="M20 34c-1-8 2-16 10-22-5 8-6 14-6 22z" fill="${leaf}"/><path d="M20 34c1-8-2-16-10-22 5 8 6 14 6 22z" fill="${dark}"/><path d="M20 34V12" stroke="${dark}" stroke-width="1.5"/><path d="M20 24c3-4 6-6 9-7M20 20c-3-4-6-6-9-7" stroke="${dark}" stroke-width="1.4" fill="none"/><rect x="15" y="31" width="10" height="4" rx="2" fill="${P.sackDark}"/>`);
 
 export const ILLUSTRATIONS = {
-  rice: sack("rice"), "basmati-rice": sack("basmati"), atta: sack("atta"), "toor-dal": sack("dal"), "moong-dal": sack("moong"), "chana-dal": sack("chana"), rava: sack("rava"), poha: sack("poha"),
+  rice: sack("#F1E7D0", "long"), "basmati-rice": sack("#F8EFCB", "long", P.blue), atta: sack("#EBD3A6", "fine", "#B5542E"), "toor-dal": sack("#F3B52F", "round", P.redDark), "moong-dal": sack("#F6DD7C", "round", P.green), "chana-dal": sack("#E58F1F", "round", P.brown), rava: sack("#F6E9C4", "fine", P.purple), poha: sack("#EFE6D2", "flake", P.crust),
   "sunflower-oil": bottle(P.oil, P.greenDark), "groundnut-oil": bottle("#E0A93B", P.brown), ghee: jar(P.yellow),
   salt: jar("#F7F7F2"), turmeric: jar("#E0A52C"), "chilli-powder": jar(P.redDark), "mustard-seeds": jar("#5A4A2A"), cumin: jar("#8B6B3A"),
-  tea: box("#B04A3C", "#F2C14E"), coffee: box("#5A3A2A", "#E8DCC2"), sugar: sack("sugar"),
+  tea: box("#B04A3C", "#F2C14E"), coffee: box("#5A3A2A", "#E8DCC2"), sugar: sack("#F4F6FA", "fine", P.pink),
   biscuits: box("#E9C46A", "#B8743A"), mixture: box("#E27D3C", "#F7E3B5"),
   "bath-soap": svg(`<rect x="8" y="13" width="24" height="15" rx="7" fill="${P.pink}"/><rect x="12" y="17" width="16" height="7" rx="3.5" fill="${P.white}" opacity=".6"/>`),
   detergent: box("#3B6FB6", "#F2F2F2"), "dish-soap": svg(`<rect x="8" y="14" width="24" height="12" rx="3" fill="${P.green}"/><rect x="12" y="17" width="16" height="6" rx="2" fill="${P.yellow}"/>`),
@@ -53,8 +55,26 @@ export const ILLUSTRATIONS = {
   rusk: svg(`<path d="M9 24l10-12h12l-8 14H11z" fill="#D9A25F"/><path d="M11 26h12" stroke="${P.crust}" stroke-width="1.2" opacity=".5"/>`),
 };
 
+// ---------------------------------------------------------------- the light
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.length === 4 ? hex[(i + 1) / 2].repeat(2) : hex.slice(i, i + 2), 16));
+const toward = (hex, to, share) => `#${rgb(hex).map((v, i) => Math.round(v + (rgb(to)[i] - v) * share).toString(16).padStart(2, "0")).join("")}`;
+const LIT = new Set();
+const gloss = (markup) => markup.replace(/<(path|rect|ellipse|circle)\b([^>]*?) fill="(#[0-9A-Fa-f]{6})"/g, (match, shape, rest, hex) => {
+  LIT.add(hex.toUpperCase());
+  return `<${shape}${rest} fill="url(#lit-${hex.slice(1).toUpperCase()})"`;
+}).replace("</svg>", `<ellipse cx="14.500" cy="15" rx="3.600" ry="1.300" transform="rotate(-32 14.500 15)" fill="#fff" opacity=".45"/></svg>`);
+// The flat, long things fill little of the square: they are shown closer.
+const CLOSER = { beans: "7 8 26 26", cucumber: "6 7.500 28 26", ginger: "6 9.500 26 26", cheese: "7 6.500 26 26", carrot: "7 5 30 30", butter: "7 8 26 26", paneer: "6 9 28 28", curd: "5 6 30 30", garlic: "6 7 30 30", capsicum: "6 6 30 30", lemon: "6 8 28 28", "green-chilli": "5 4 30 30" };
+for (const code of Object.keys(ILLUSTRATIONS)) ILLUSTRATIONS[code] = gloss(ILLUSTRATIONS[code]).replace("0 0 40 40", CLOSER[code] || "3 3 34 34");
+const LIT_BAG = gloss(BAG);
+
+/** The gradients the pictures are filled with. Every page that shows a picture carries them once (build.mjs). */
+export function glossDefs() {
+  return [...LIT].map((hex) => `<radialGradient id="lit-${hex.slice(1)}" cx=".32" cy=".2" r="1"><stop offset="0" stop-color="${toward(hex, "#FFFFFF", 0.62)}"/><stop offset=".42" stop-color="${hex}"/><stop offset="1" stop-color="${toward(hex, "#2A1408", 0.3)}"/></radialGradient>`).join("");
+}
+
 export function illustrationFor(code) {
-  return ILLUSTRATIONS[code] || BAG;
+  return ILLUSTRATIONS[code] || LIT_BAG;
 }
 
 /** The empty-list bag with a face of a shopping list, for empty states. */

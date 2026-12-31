@@ -6,12 +6,17 @@ import { SHOP, ORDER_PREFIX } from "./shop-data.js";
 import { ShopRules, rupees } from "./shop-rules.js";
 import { CATEGORIES, ITEM_BY_CODE, toBaseUnits } from "./item-vocabulary.js";
 import { DemoClock } from "./demo-clock.js";
-import { PROMISE_ICONS, promiseParts, heroFacts } from "./promise.js";
+import { heroFacts } from "./promise.js";
 import { Motion } from "./motion.js";
 import { illustrationFor } from "./illustrations.js";
+import { goodByCode, EMPTY_ART } from "./goods.js";
 
 const ICON_RIBBON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7 21l5-2.5L17 21l-2-7.5"/></svg>`;
 const ICON_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
+/** An item's picture: CornerNet's drawing where it has one, else the kit's own. */
+const OWN = new Set(["basmati-rice", "moong-dal", "chana-dal", "mint"]); // CornerNet draws these like their cousins; on a shelf they stand side by side
+const pictureOf = (item) => (!OWN.has(item) && goodByCode(item)) || illustrationFor(item);
 
 /** A span holding inline SVG. The tests' DOM stub has no innerHTML; setting it there is harmless. */
 function art(markup, className) {
@@ -231,8 +236,9 @@ export class ShopPage {
       const head = el("div", "product-head");
       const names = el("div");
       const title = el("h3", "product-name", d.name);
-      names.append(title, el("p", "product-meta", d.brand));
-      head.append(art(illustrationFor(item)), names);
+      names.append(title);
+      if (d.brand && d.brand !== "Loose") names.append(el("p", "product-meta", d.brand)); // "Loose" is how most of it is sold: it tells nobody anything
+      head.append(art(pictureOf(item)), names);
       const body = el("div", "product-body");
       card.append(head, body);
       cards.push(card);
@@ -262,6 +268,7 @@ export class ShopPage {
         // pack then says which it is, and "better value" compares packs of the same product only.
         const mixed = new Set(products.map((p) => p.name)).size > 1;
         if (mixed && title) title.textContent = d.name;
+        let value = null;
         for (const p of products) {
           const inStock = products.filter((q) => q.stock !== "out" && q.name === p.name);
           const best = inStock.length > 1 ? inStock.reduce((a, b) => (ShopRules.unitPricePaise(b) < ShopRules.unitPricePaise(a) ? b : a)) : null;
@@ -273,26 +280,31 @@ export class ShopPage {
           chip.dataset.product = p.code;
           chip.setAttribute("aria-pressed", p.code === product.code ? "true" : "false");
           chip.addEventListener("click", ShopPage.onPack);
-          chip.append(el("b", null, mixed ? `${dp.pack} · ${p.name}` : dp.pack), el("small", null, `${dp.price} · ${dp.unitPrice}`));
+          chip.append(el("b", null, mixed ? `${dp.pack} · ${p.name}` : dp.pack), el("small", null, dp.unitPrice));
           if (best && worst && p.code === best.code && ShopRules.unitPricePaise(worst) > ShopRules.unitPricePaise(best)) {
-            chip.append(el("span", "pack-value", `Better value, saves ${rupees(Math.round(ShopRules.unitPricePaise(worst) - ShopRules.unitPricePaise(best)))}${ShopRules.unitPriceText(p).replace(/^[^/]*/, "")}`));
+const saves = `${rupees(Math.round(ShopRules.unitPricePaise(worst) - ShopRules.unitPricePaise(best)))}${ShopRules.unitPriceText(p).replace(/^[^/]*/, "")}`;
+            chip.dataset.best = "true";
+            value = el("p", "pack-value", `${dp.pack} is better value, saves ${saves}`);
           }
           packs.append(chip);
         }
         children.push(packs);
+        if (value) children.push(value);
       } else {
-        const meta = el("p", "product-meta pack-line");
-        meta.append(el("span", null, d.pack));
-        if (SHOP.priceDate === "today" && d.stock !== "out") meta.append(el("span", "pill pill-today", "Today's price"));
-        children.push(meta);
+        // "1 kg · ₹32/kg" would say the price twice.
+        const line = el("p", "product-meta pack-line", d.pack);
+        if (!/^1 (kg|L)$/.test(d.pack)) line.append(" · ", el("span", "product-unit", d.unitPrice));
+        children.push(line);
       }
       const price = el("p", "product-price");
       price.append(el("span", "product-amount", d.price));
       if (d.mrp) price.append(el("s", "product-mrp", `MRP ${d.mrp}`));
-      price.append(el("span", "product-unit", d.unitPrice));
-      price.append(el("span", `pill pill-${d.stock}`, d.stockLabel));
-      children.push(price);
-      if (d.notes) children.push(el("p", "product-notes", d.notes));
+      // "In stock" is what a price means; only a card that is running low, or out, says more.
+      if (d.stock !== "in") price.append(el("span", `pill pill-${d.stock}`, d.stockLabel));
+      // A note that only names the wrapper (cup, jar, pouch) is left to the assistant.
+      if (d.notes && /[\s\d]/.test(d.notes) && !d.notes.includes(d.unitPrice)) children.push(el("p", "product-notes", d.notes));
+      const foot = el("div", "product-foot");
+      foot.append(price);
       const controls = el("div", "product-controls");
       controls.id = `controls-${product.code}`;
       if (product.stock === "out") {
@@ -310,7 +322,8 @@ export class ShopPage {
       } else {
         controls.append(ShopPage.stepper(product.code, product.name, count));
       }
-      children.push(controls);
+      foot.append(controls);
+      children.push(foot);
       body.replaceChildren(...children);
       card.className = products.some((p) => this.cart.items[p.code]) ? "product in-cart" : "product";
     }
@@ -358,7 +371,7 @@ export class ShopPage {
       for (const [step, x] of [[stepper.firstElementChild, 10], [stepper.lastElementChild, -10]]) step.animate([{ opacity: 0, transform: `translateX(${x}px)` }, { opacity: 1, transform: "none" }], { duration: Motion.dur.base, delay: 120, easing: Motion.ease.enter, fill: "backwards" });
     } else if (width && now.classList.contains("add")) {
       // The last one is taken out: the stepper opens back up into Add.
-      now.animate([{ clipPath: `inset(0 ${Math.max(0, now.offsetWidth - width)}px 0 0 round 10px)` }, { clipPath: "inset(0 0 0 0 round 10px)" }], { duration: Motion.dur.base, easing: Motion.ease.enter });
+      now.animate([{ clipPath: `inset(0 ${Math.max(0, now.offsetWidth - width)}px 0 0 round 22px)` }, { clipPath: "inset(0 0 0 0 round 22px)" }], { duration: Motion.dur.base, easing: Motion.ease.enter });
     } else {
       Motion.bump(count);
     }
@@ -375,7 +388,9 @@ export class ShopPage {
     const slotBox = byId("slot-box");
     if (slotBox) slotBox.hidden = !quote.lines.length;
     if (!quote.lines.length) {
-      lines.replaceChildren(el("p", "cart-empty-hint", "Your cart is empty. Add from today's prices above, or ask the assistant."));
+      const empty = el("div", "cart-empty");
+      empty.append(art(EMPTY_ART, "cart-empty-art"), el("p", "cart-empty-hint", "Your cart is empty. Add something from today's prices."));
+      lines.replaceChildren(empty);
       receipt.replaceChildren();
       receipt.hidden = true;
       this.stopSettle?.();
@@ -395,7 +410,7 @@ export class ShopPage {
       text.append(el("span", "cart-name", `${line.name}`), el("span", "cart-meta", `${line.pack} × ${line.count} · ${line.unitPrice}`));
       const controls = el("div", "cart-controls");
       controls.append(ShopPage.stepper(line.product, line.name, line.count, true));
-      row.append(art(illustrationFor(line.item), "cart-art"), text, controls, el("span", "cart-amount", line.lineTotal));
+      row.append(art(pictureOf(line.item), "cart-art"), text, controls, el("span", "cart-amount", line.lineTotal));
       list.append(row);
     }
     lines.replaceChildren(list);
@@ -447,7 +462,7 @@ export class ShopPage {
           add.dataset.delta = "1";
           add.setAttribute("aria-label", `Add ${pick.name} ${pick.pack} for ${pick.price}`);
           add.addEventListener("click", ShopPage.onStep);
-          row.append(art(illustrationFor(pick.item), "topup-art"), text, add);
+          row.append(art(pictureOf(pick.item), "topup-art"), text, add);
           list.append(row);
         }
         topup.append(list);
@@ -528,17 +543,8 @@ export class ShopPage {
     }
   }
 
-  /** The delivery promise under the header and the "Today at" card in the hero, from the slots on offer now. */
+  /** The facts under the hero, from the slots on offer now. */
   renderPromise(slots) {
-    const bar = byId("promise-bar");
-    if (bar) {
-      bar.replaceChildren(...promiseParts(slots).map(({ icon, text, cls }) => {
-        const span = el("span", cls || null);
-        if (icon) span.append(art(PROMISE_ICONS[icon], "promise-icon"));
-        span.append(el("span", null, text));
-        return span;
-      }));
-    }
     const facts = byId("hero-facts");
     if (facts) {
       facts.replaceChildren(...heroFacts(slots).flatMap(({ label, value, cls }) => [el("dt", null, label), el("dd", cls || null, value)]));
@@ -590,7 +596,7 @@ export class ShopPage {
     const step = Math.min(Motion.stagger * 2, 1100 / (line + 1));
     Motion.whenSeen(box, [
       ...parts.map((node, i) => [node, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: Motion.dur.quick, delay: 120 + at[i] * step }]),
-      [stamp, [{ opacity: 0, transform: "scale(1.35) rotate(-9deg)" }, { opacity: 1, transform: "rotate(-4deg)" }], { duration: Motion.dur.spring, delay: 240 + line * step, easing: Motion.ease.spring }],
+      [stamp, [{ opacity: 0, transform: "scale(1.2)" }, { opacity: 1, transform: "none" }], { duration: Motion.dur.spring, delay: 240 + line * step, easing: Motion.ease.spring }],
     ]);
   }
 
@@ -674,7 +680,7 @@ export class ShopPage {
     ShopPage.page.renderCards();
     // Picking the smaller pack makes the better-value pack glow once, with its saving.
     const entry = ShopPage.page.cards.get(item);
-    const valueChip = entry?.body?.querySelector?.(".pack-value")?.parentElement;
+    const valueChip = entry?.body?.querySelector?.(".pack[data-best]");
     if (valueChip && valueChip.dataset.product !== product) Motion.glow(valueChip);
   }
 
@@ -751,6 +757,8 @@ export class ShopPage {
     ShopPage.page = page;
     DemoClock.mount(byId("demo-clock"), Motion.tick);
     Motion.parallax(byId("product-grid"), ".product", ".product-art svg");
+    // The phone's bar says "Go to cart": it steps aside while the cart is on screen, or it would sit on the order button.
+    if (typeof IntersectionObserver !== "undefined") new IntersectionObserver(([cart]) => document.body.classList.toggle("at-cart", cart.isIntersecting), { rootMargin: "0px 0px -84px 0px" }).observe(byId("cart"));
     DemoClock.onChange(() => page.render());
     page.renderTabs();
     page.renderProducts();

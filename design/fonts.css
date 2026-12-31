@@ -20,3 +20,14 @@
 @font-face { font-family: "Plus Jakarta Sans"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("fonts/PlusJakartaSans-Italic.woff2") format("woff2"); }
 @font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; src: url("fonts/BricolageGrotesque.woff2") format("woff2"); }
 @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/GeistMono.woff2") format("woff2"); }
+/* CornerNet's two faces since Dec 30 (owner: the same fonts as callori.in): Geist for words, Instrument Serif for
+   headlines and the big totals. Latin cuts plus an "-Ext" file that holds the rupee sign. Instrument Serif has no rupee
+   sign, so its ₹ is Geist's, drawn a little smaller and (font-weight 300 on
+   the totals) thinner, as a price tag sets it; the serif itself has one weight, declared for all so that both files match. "Fallback" is the visitor's own Arial or
+   Times stretched to the same measures, so nothing moves when the real face arrives. */
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/Geist.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/Geist-Ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+@font-face { font-family: "Geist Fallback"; src: local("Arial"); ascent-override: 95.94%; descent-override: 28.16%; line-gap-override: 0%; size-adjust: 104.76%; }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/InstrumentSerif.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 100 900; font-display: swap; size-adjust: 78%; src: url("fonts/Geist-Ext.woff2") format("woff2"); unicode-range: U+20B9; }
+@font-face { font-family: "Instrument Serif Fallback"; src: local("Times New Roman"); ascent-override: 117.94%; descent-override: 36.93%; line-gap-override: 0%; size-adjust: 83.94%; }

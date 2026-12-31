@@ -1,40 +1,43 @@
 <!doctype html>
-<html lang="en" data-site="cornernet" data-theme="dark">
+<html lang="en" data-site="cornernet" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CornerNet · Every corner shop, one private basket</title>
   <meta name="description" content="CornerNet takes one shopping list, asks each Lakeview Layout shop's own agent for a quote, with your OK, and works out the cheapest split with delivery fees, slots and substitutions. Each shop sees only the items it sells, and CornerNet keeps nothing.">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <script src="theme.js"></script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/Jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InstrumentSerif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Geist-Ext.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="night.css">
+  <link rel="stylesheet" href="gloss.css">
   <link rel="stylesheet" href="lane.css">
   <script type="module" src="js/basket-page.js"></script>
   <script type="module" src="js/story.js"></script>
   <script type="module" src="js/steps.js"></script>
   <script type="module" src="js/trick-panel.js"></script>
+  <script type="module" src="js/test-run.js"></script>
+  <script type="module" src="js/gloss.js"></script>
   <script type="module" src="site.js"></script>
 </head>
 <body>
+  {{SPRITE}}
   <a class="skip" href="#list">Skip to your list</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="var(--primary)"/><path d="M7 14h18l-2 10H9Z" fill="var(--accent)"/><path d="M11 14l3-6M21 14l-3-6" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17v4M16 17v4M20 17v4" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round"/></svg><span class="logo-text">CornerNet<small>Lakeview Layout</small></span></a>
-      <div class="clock" id="demo-clock" aria-live="polite">{{CLOCK_HTML}}</div>
+      <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--primary)"/><path d="M7 14h18l-2 10H9Z" fill="var(--accent)"/><path d="M11 14l3-6M21 14l-3-6" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17v4M16 17v4M20 17v4" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round"/></svg><span class="logo-text">CornerNet<small>Lakeview Layout</small></span></a>
       <nav aria-label="Main" class="mono-nav">
+        <a href="#problem">The problem</a>
         <a href="#how">How it works</a>
-        <a href="#board">Best basket</a>
+        <a href="#hood">The agents</a>
         <a href="questions/">Questions</a>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to the light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to the dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg></button>
         <a href="#list" class="nav-cta" id="nav-example">Try the example list</a>
       </nav>
     </div>
@@ -42,38 +45,97 @@
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-heading">
-      <div class="wrap hero-copy reveal">
-        <p class="micro">Open agentic web · Lakeview Layout</p>
-        <h1 id="hero-heading">Every shop on your lane.<br><b>No app in between.</b></h1>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-copy">
+        <p class="micro">One shopping list for every shop near you</p>
+        <h1 id="hero-heading" data-flip><span class="hl">Every shop on your lane.</span><br><b class="hl">No app in between.</b></h1>
         <p class="lead">Write one shopping list. Say OK, and nearby shops send their prices. You get the cheapest mix, with no delivery app in the middle.</p>
         <p class="hero-actions">
           <button class="btn btn-accent" type="button" id="hero-example">Try the example list</button>
-          <button class="link-arrow hero-watch" type="button" id="hero-watch">Watch a test run</button>
-          <a class="link-arrow" href="#how">How it works</a>
+          <button class="btn btn-quiet hero-watch" type="button" id="hero-watch"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10-6.500z" fill="currentColor"/></svg>See how it works</button>
         </p>
-        <p class="hero-note">CornerNet takes no cut and keeps no list. It runs in your browser.</p>
       </div>
-      <!-- The product as the picture: the example list, the three shops on the lane that answer it, and the total.
+      <!-- The product as the picture: a phone with the example list and its total, and the three shops that answer it.
            Complete as written; hero-story.js tells it once. -->
-      <div class="lane" aria-hidden="true">{{LANE_BACK}}</div>
       <div class="hero-stage" id="hero-scene">
-        <figure class="hero-list">
-          <figcaption>Example list <span class="hero-count"><span data-count="9">9</span> items</span></figcaption>
-          <ol><li><i class="hero-dot" data-shop="01" style="--shop: var(--shop-ravi)"></i><span>toor dal</span><span class="hero-qty">1kg</span></li><li><i class="hero-dot" data-shop="01" style="--shop: var(--shop-ravi)"></i><span>rice</span><span class="hero-qty">5kg</span></li><li><i class="hero-dot" data-shop="02" style="--shop: var(--shop-greenleaf)"></i><span>onion</span><span class="hero-qty">2kg</span></li><li><i class="hero-dot" data-shop="02" style="--shop: var(--shop-greenleaf)"></i><span>tomato</span><span class="hero-qty">1kg</span></li><li><i class="hero-dot" data-shop="02" style="--shop: var(--shop-greenleaf)"></i><span>potato</span><span class="hero-qty">1kg</span></li><li><i class="hero-dot" data-shop="02" style="--shop: var(--shop-greenleaf)"></i><span>coriander</span><span class="hero-qty">1 bunch</span></li><li><i class="hero-dot" data-shop="03" style="--shop: var(--shop-dailybake)"></i><span>milk</span><span class="hero-qty">1L</span></li><li><i class="hero-dot" data-shop="01" style="--shop: var(--shop-ravi)"></i><span>eggs</span><span class="hero-qty">6</span></li><li><i class="hero-dot" data-shop="03" style="--shop: var(--shop-dailybake)"></i><span>bread</span><span class="hero-qty"></span></li></ol>
-        </figure>
-        <ul class="hero-shops" aria-label="Shops on the lane">
-          <li><button type="button" class="hero-shop" data-shop="01" data-kind="ravi"><span class="hero-front">{{LANE_RAVI}}</span><span class="hero-shop-words"><span class="hero-shop-name">Rajwada</span> <span class="hero-shop-what">staples</span></span> <span class="hero-shop-price">₹476</span></button></li>
-          <li><button type="button" class="hero-shop" data-shop="02" data-kind="greenleaf"><span class="hero-front">{{LANE_GREENLEAF}}</span><span class="hero-shop-words"><span class="hero-shop-name">Green Leaf</span> <span class="hero-shop-what">produce</span></span> <span class="hero-shop-price">₹140</span></button></li>
-          <li><button type="button" class="hero-shop" data-shop="03" data-kind="dailybake"><span class="hero-front">{{LANE_DAILYBAKE}}</span><span class="hero-shop-words"><span class="hero-shop-name">Daily Bake</span> <span class="hero-shop-what">milk, bread</span></span> <span class="hero-shop-price">₹132</span></button></li>
-        </ul>
-        <div class="hero-bag">
-          <div class="hero-best" id="hero-ticket" role="group" aria-label="The example basket">
-            <p class="hero-best-k">You pay</p>
-            <p class="hero-best-total"><span class="num-accent" data-count="748" data-prefix="₹">₹748</span></p>
-            <p class="hero-best-save">₹66 less for the same 8 items</p>
-            <p class="hero-best-bar" aria-hidden="true"><i data-shop="01" style="flex: 476; --shop: var(--shop-ravi)"></i><i data-shop="02" style="flex: 140; --shop: var(--shop-greenleaf)"></i><i data-shop="03" style="flex: 132; --shop: var(--shop-dailybake)"></i></p>
-            <p class="hero-best-when">Delivery all by 7 pm</p>
+        <div class="hero-phone">
+          <div class="hero-screen">
+            <p class="phone-top" aria-hidden="true"><span>2:00</span><i></i><svg viewBox="0 0 44 12" width="44" height="12"><g fill="currentColor"><rect y="7" width="3" height="5" rx="1"/><rect x="4.500" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.500" width="3" height="9.500" rx="1"/><rect x="13.500" width="3" height="12" rx="1" opacity=".35"/><rect x="24" y="2.500" width="11" height="7" rx="2"/></g><rect x="22.500" y="1" width="17" height="10" rx="3" fill="none" stroke="currentColor" opacity=".4"/></svg></p>
+            <figure class="hero-list">
+              <figcaption>Example list <span class="hero-count"><span data-count="9">9</span> items</span></figcaption>
+              <ol><li><i class="hero-dot" data-shop="01" style="--shop: var(--shop-ravi)">{{GOOD_DAL}}</i><span class="hero-name">toor dal</span><span class="hero-qty">1kg</span><span class="hero-from">Rajwada</span></li>
+            <li><i class="hero-dot" data-shop="01" style="--shop: var(--shop-ravi)">{{GOOD_RICE}}</i><span class="hero-name">rice</span><span class="hero-qty">5kg</span><span class="hero-from">Rajwada</span></li>
+            <li><i class="hero-dot" data-shop="02" style="--shop: var(--shop-greenleaf)">{{GOOD_ONION}}</i><span class="hero-name">onion</span><span class="hero-qty">2kg</span><span class="hero-from">Green Leaf</span></li>
+            <li><i class="hero-dot" data-shop="02" style="--shop: var(--shop-greenleaf)">{{GOOD_TOMATO}}</i><span class="hero-name">tomato</span><span class="hero-qty">1kg</span><span class="hero-from">Green Leaf</span></li>
+            <li><i class="hero-dot" data-shop="02" style="--shop: var(--shop-greenleaf)">{{GOOD_POTATO}}</i><span class="hero-name">potato</span><span class="hero-qty">1kg</span><span class="hero-from">Green Leaf</span></li>
+            <li><i class="hero-dot" data-shop="02" style="--shop: var(--shop-greenleaf)">{{GOOD_CORIANDER}}</i><span class="hero-name">coriander</span><span class="hero-qty"></span><span class="hero-from"><em>mint instead</em>Green Leaf</span></li>
+            <li><i class="hero-dot" data-shop="03" style="--shop: var(--shop-dailybake)">{{GOOD_MILK}}</i><span class="hero-name">milk</span><span class="hero-qty">1L</span><span class="hero-from">Daily Bake</span></li>
+            <li><i class="hero-dot" data-shop="01" style="--shop: var(--shop-ravi)">{{GOOD_EGGS}}</i><span class="hero-name">eggs</span><span class="hero-qty">6</span><span class="hero-from">Rajwada</span></li>
+            <li><i class="hero-dot" data-shop="03" style="--shop: var(--shop-dailybake)">{{GOOD_BREAD}}</i><span class="hero-name">bread</span><span class="hero-qty"></span><span class="hero-from">Daily Bake</span></li></ol>
+            </figure>
+            <div class="hero-bag">
+              <div class="hero-best" id="hero-ticket" role="group" aria-label="The example basket">
+                <div class="hero-pay gloss">
+                  <p class="hero-best-k">You pay</p>
+                  <p class="hero-best-total"><span class="num-accent" data-count="748" data-prefix="₹">₹748</span></p>
+                  <p class="hero-best-save">₹66 less for the same 8 items</p>
+                </div>
+                <div class="hero-when gloss">
+                  <p class="hero-best-when">Delivery <b>all by 7 pm</b></p>
+                  <p class="hero-best-bar" aria-hidden="true"><i data-shop="01" style="flex: 476; --shop: var(--shop-ravi)"></i><i data-shop="02" style="flex: 140; --shop: var(--shop-greenleaf)"></i><i data-shop="03" style="flex: 132; --shop: var(--shop-dailybake)"></i></p>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+        <ul class="hero-shops" aria-label="Shops on the lane">
+          <li><button type="button" class="hero-shop gloss" data-shop="01" data-kind="ravi"><span class="hero-front">{{LANE_RAVI}}</span><span class="hero-shop-words"><span class="hero-shop-name">Rajwada</span> <span class="hero-shop-what">staples</span></span> <span class="hero-shop-price">₹476</span></button></li>
+          <li><button type="button" class="hero-shop gloss" data-shop="02" data-kind="greenleaf"><span class="hero-front">{{LANE_GREENLEAF}}</span><span class="hero-shop-words"><span class="hero-shop-name">Green Leaf</span> <span class="hero-shop-what">produce</span></span> <span class="hero-shop-price">₹140</span></button></li>
+          <li><button type="button" class="hero-shop gloss" data-shop="03" data-kind="dailybake"><span class="hero-front">{{LANE_DAILYBAKE}}</span><span class="hero-shop-words"><span class="hero-shop-name">Daily Bake</span> <span class="hero-shop-what">milk, bread</span></span> <span class="hero-shop-price">₹132</span></button></li>
+        </ul>
+        <p class="hero-ok gloss">{{TILE_OK}}<span><b>You said OK</b> Each shop sees only its own items.</span></p>
+      </div>
+    </section>
+
+    <!-- What is wrong today and what this page does about it, as two pictures of the same three shops. Complete as
+         written; the lines draw themselves once as it comes on screen (lane.css). -->
+    <section id="problem" class="problem" aria-labelledby="problems-heading">
+      <div class="wrap">
+        <div class="problems-head reveal">
+          <p class="micro">The problem</p>
+          <h2 id="problems-heading" data-flip>Many delivery apps <b>take a cut, add fees and keep your list.</b></h2>
+        </div>
+        <div class="ways" data-play>
+          <article class="way way-old">
+            <h3>With many delivery apps</h3>
+            <div class="way-map" aria-hidden="true">
+              <div class="way-shops"><i>{{LANE_RAVI}}</i><i>{{LANE_GREENLEAF}}</i><i>{{LANE_DAILYBAKE}}</i></div>
+              <svg class="way-lines" viewBox="0 0 300 64" preserveAspectRatio="none"><path pathLength="1" d="M50 0C50 40 150 24 150 64"/><path pathLength="1" d="M150 0V64"/><path pathLength="1" d="M250 0C250 40 150 24 150 64"/></svg>
+              <p class="way-app"><b>Delivery app</b><span>cut</span><span>fees</span><span>your list</span></p>
+              <svg class="way-lines way-lines-end" viewBox="0 0 300 40" preserveAspectRatio="none"><path pathLength="1" d="M150 0V40"/></svg>
+              <p class="way-you">You</p>
+            </div>
+            <ul>
+              <li>A cut of every order</li>
+              <li>Fees show up at checkout</li>
+              <li>Each shop is a separate order</li>
+              <li>The app keeps your list</li>
+            </ul>
+          </article>
+          <article class="way way-new gloss">
+            <h3>With CornerNet</h3>
+            <div class="way-map" aria-hidden="true">
+              <div class="way-shops"><i>{{LANE_RAVI}}</i><i>{{LANE_GREENLEAF}}</i><i>{{LANE_DAILYBAKE}}</i></div>
+              <svg class="way-lines" viewBox="0 0 300 172" preserveAspectRatio="none"><path pathLength="1" d="M50 0C50 110 150 70 150 172" style="--shop: var(--shop-ravi)"/><path pathLength="1" d="M150 0V172" style="--shop: var(--shop-greenleaf)"/><path pathLength="1" d="M250 0C250 110 150 70 150 172" style="--shop: var(--shop-dailybake)"/></svg>
+              <p class="way-you">You</p>
+            </div>
+            <ul>
+              <li>No commission</li>
+              <li>Every fee shown up front</li>
+              <li>One list, many shops</li>
+              <li>Each shop sees only its own items</li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>
@@ -82,17 +144,17 @@
       <div class="wrap">
         <div class="how-head reveal">
           <p class="micro">How it works</p>
-          <h2 id="how-heading">Five steps <b>from list to basket</b></h2>
+          <h2 id="how-heading" data-flip>Five steps <b>from list to basket</b></h2>
         </div>
         <!-- One picture, five steps: the same nine items move from the list to the shops and into the basket.
              Written at the last step, with all five steps in words, so it is complete with scripts off (steps.js). -->
         <div class="steps" id="story-scene">
           <ol class="steps-list" aria-label="How it works, step by step">
-            <li class="lane-step" data-step="1"><span class="step-n" aria-hidden="true">1</span><div class="step-words"><p class="step-who">You</p><h3>Write your list</h3><p>Type it any way you like.</p></div></li>
-            <li class="lane-step" data-step="2"><span class="step-n" aria-hidden="true">2</span><div class="step-words"><p class="step-who">CornerNet</p><h3>Each shop sees only its items</h3><p>No shop has been asked yet.</p></div></li>
-            <li class="lane-step" data-step="3"><span class="step-n" aria-hidden="true">3</span><div class="step-words"><p class="step-who">You</p><h3>You say OK to each shop</h3><p>For a quote, a shop gets your PIN area, not your address.</p></div></li>
-            <li class="lane-step" data-step="4"><span class="step-n" aria-hidden="true">4</span><div class="step-words"><p class="step-who">The shops' agents</p><h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p></div></li>
-            <li class="lane-step is-on" data-step="5"><span class="step-n" aria-hidden="true">5</span><div class="step-words"><p class="step-who">CornerNet</p><h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p></div></li>
+            <li class="lane-step" data-step="1"><span class="step-n" aria-hidden="true">{{TILE_LIST}}</span><div class="step-words"><p class="step-who">You</p><h3>Write your list</h3><p>Type it any way you like.</p></div></li>
+            <li class="lane-step" data-step="2"><span class="step-n" aria-hidden="true">{{TILE_SORT}}</span><div class="step-words"><p class="step-who">CornerNet</p><h3>Each shop sees only its items</h3><p>No shop has been asked yet.</p></div></li>
+            <li class="lane-step" data-step="3"><span class="step-n" aria-hidden="true">{{TILE_OK}}</span><div class="step-words"><p class="step-who">You</p><h3>You say OK to each shop</h3><p>For a quote, a shop gets your PIN area, not your address.</p></div></li>
+            <li class="lane-step" data-step="4"><span class="step-n" aria-hidden="true">{{TILE_PRICE}}</span><div class="step-words"><p class="step-who">The shops' agents</p><h3>Shops send their prices</h3><p>Today's price, fees and delivery time.</p></div></li>
+            <li class="lane-step is-on" data-step="5"><span class="step-n" aria-hidden="true">{{TILE_BASKET}}</span><div class="step-words"><p class="step-who">CornerNet</p><h3>You get the cheapest mix</h3><p>The page checks each price and picks the best split.</p></div></li>
           </ol>
           <div class="steps-side">
             <div class="steps-stage" data-step="5">
@@ -100,7 +162,7 @@
               <div class="stall" data-shop="01" style="--s: 0"><div class="stall-front" aria-hidden="true">{{LANE_RAVI}}</div><span class="stall-name">Rajwada</span><div class="stall-tray" aria-hidden="true"></div><p class="stall-foot"><span aria-hidden="true" data-for="2">5 items</span><span aria-hidden="true" data-for="3">{{IC_CHECK}}You said OK</span><span aria-hidden="true" data-for="4">{{IC_CHECK}}2–4 pm</span></p></div>
               <div class="stall" data-shop="02" style="--s: 1"><div class="stall-front" aria-hidden="true">{{LANE_GREENLEAF}}</div><span class="stall-name">Green Leaf</span><div class="stall-tray" aria-hidden="true"></div><p class="stall-foot"><span aria-hidden="true" data-for="2">4 items</span><span aria-hidden="true" data-for="3">{{IC_CHECK}}You said OK</span><span aria-hidden="true" data-for="4">{{IC_CHECK}}5–7 pm</span></p></div>
               <div class="stall" data-shop="03" style="--s: 2"><div class="stall-front" aria-hidden="true">{{LANE_DAILYBAKE}}</div><span class="stall-name">Daily Bake</span><div class="stall-tray" aria-hidden="true"></div><p class="stall-foot"><span aria-hidden="true" data-for="2">3 items</span><span aria-hidden="true" data-for="3">{{IC_CHECK}}You said OK</span><span aria-hidden="true" data-for="4">{{IC_CHECK}}2:30–3 pm</span></p></div>
-              <ul class="tray-chips" aria-hidden="true"><li class="tray-chip" data-shop="01" style="--s: 0; --p: 0; --i: 0"><i></i><b>toor dal</b><span>1kg</span></li><li class="tray-chip" data-shop="01" style="--s: 0; --p: 1; --i: 1"><i></i><b>rice</b><span>5kg</span></li><li class="tray-chip" data-shop="01" style="--s: 0; --p: 2; --i: 7"><i></i><b>eggs</b><span>6</span></li><li class="tray-chip is-copy" data-shop="01" style="--s: 0; --p: 3; --i: 2"><i></i><b>onion</b><span>2kg</span></li><li class="tray-chip is-copy" data-shop="01" style="--s: 0; --p: 4; --i: 4"><i></i><b>potato</b><span>1kg</span></li><li class="tray-chip" data-shop="02" style="--s: 1; --p: 0; --i: 2"><i></i><b>onion</b><span>2kg</span></li><li class="tray-chip" data-shop="02" style="--s: 1; --p: 1; --i: 3"><i></i><b>tomato</b><span>1kg</span></li><li class="tray-chip" data-shop="02" style="--s: 1; --p: 2; --i: 4"><i></i><b>potato</b><span>1kg</span></li><li class="tray-chip" data-shop="02" style="--s: 1; --p: 3; --i: 5"><i></i><b>coriander</b><em>mint<small>, for coriander</small></em><span>1 bunch</span></li><li class="tray-chip" data-shop="03" style="--s: 2; --p: 0; --i: 6"><i></i><b>milk</b><span>1L</span></li><li class="tray-chip" data-shop="03" style="--s: 2; --p: 1; --i: 8"><i></i><b>bread</b><span></span></li><li class="tray-chip is-copy" data-shop="03" style="--s: 2; --p: 2; --i: 7"><i></i><b>eggs</b><span>6</span></li></ul>
+              <ul class="tray-chips" aria-hidden="true"><li class="tray-chip" data-shop="01" style="--s: 0; --p: 0; --i: 0"><i>{{GOOD_DAL}}</i><b>toor dal</b><span>1kg</span></li><li class="tray-chip" data-shop="01" style="--s: 0; --p: 1; --i: 1"><i>{{GOOD_RICE}}</i><b>rice</b><span>5kg</span></li><li class="tray-chip" data-shop="01" style="--s: 0; --p: 2; --i: 7"><i>{{GOOD_EGGS}}</i><b>eggs</b><span>6</span></li><li class="tray-chip is-copy" data-shop="01" style="--s: 0; --p: 3; --i: 2"><i>{{GOOD_ONION}}</i><b>onion</b><span>2kg</span></li><li class="tray-chip is-copy" data-shop="01" style="--s: 0; --p: 4; --i: 4"><i>{{GOOD_POTATO}}</i><b>potato</b><span>1kg</span></li><li class="tray-chip" data-shop="02" style="--s: 1; --p: 0; --i: 2"><i>{{GOOD_ONION}}</i><b>onion</b><span>2kg</span></li><li class="tray-chip" data-shop="02" style="--s: 1; --p: 1; --i: 3"><i>{{GOOD_TOMATO}}</i><b>tomato</b><span>1kg</span></li><li class="tray-chip" data-shop="02" style="--s: 1; --p: 2; --i: 4"><i>{{GOOD_POTATO}}</i><b>potato</b><span>1kg</span></li><li class="tray-chip" data-shop="02" style="--s: 1; --p: 3; --i: 5"><i>{{GOOD_CORIANDER}}</i><b>coriander</b><em>mint<small>, for coriander</small></em><span>1 bunch</span></li><li class="tray-chip" data-shop="03" style="--s: 2; --p: 0; --i: 6"><i>{{GOOD_MILK}}</i><b>milk</b><span>1L</span></li><li class="tray-chip" data-shop="03" style="--s: 2; --p: 1; --i: 8"><i>{{GOOD_BREAD}}</i><b>bread</b><span></span></li><li class="tray-chip is-copy" data-shop="03" style="--s: 2; --p: 2; --i: 7"><i>{{GOOD_EGGS}}</i><b>eggs</b><span>6</span></li></ul>
               <div class="steps-foot" aria-hidden="true">
                 <p data-for="1">Nine items. No shop has seen them.</p>
                 <p data-for="2">The page sorts them. Each shop gets only what it sells.</p>
@@ -116,8 +178,54 @@
 
     {{HOOD}}
 
+    <section class="split" aria-labelledby="split-heading">
+      <div class="wrap">
+        <div class="split-head reveal">
+          <p class="micro">The difference</p>
+          <h2 id="split-heading" data-flip>Two ways to buy<br><b>the same 8 items</b></h2>
+          <p class="lead">From one kirana first, onions and potatoes cost more, and two shops charge for delivery. CornerNet splits the list, and finds mint for the missing coriander.</p>
+        </div>
+        <div class="split-grid">
+          <article class="rcpt rcpt-old reveal" aria-label="Buying from one kirana first, then filling the gaps">
+            <p class="rcpt-head"><span>Buying from one kirana first, then filling the gaps</span></p>
+            <ul class="rcpt-rows">
+              <li data-link="staples" tabindex="0"><span>Rajwada · dal, rice, eggs</span><b>₹476</b></li>
+              <li data-link="veg" tabindex="0"><span>Rajwada · onion, potato · pricier here</span><b>₹140</b></li>
+              <li data-link="dairy" tabindex="0"><span>Daily Bake · milk, bread</span><b>₹112</b></li>
+              <li data-link="tomato" tabindex="0"><span>Green Leaf · tomato</span><b>₹34</b></li>
+              <li data-link="coriander" tabindex="0"><span>Coriander</span><b>no shop has it</b></li>
+              <li data-link="delivery" tabindex="0"><span>Delivery and packing · two shops charge</span><b>₹40</b></li>
+            </ul>
+            <p class="rcpt-total"><span>Total · 8 items</span><b>₹802</b></p>
+            <p class="rcpt-note">8 of the 9 items: no coriander. Two delivery fees.</p>
+          </article>
+          <div class="split-arrow reveal" aria-hidden="true"><svg viewBox="0 0 160 40"><path d="M8 20 H146 M128 6 l18 14 -18 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>The page splits it</span></div>
+          <article class="rcpt rcpt-new reveal" aria-label="CornerNet's split">
+            <p class="rcpt-head"><span>CornerNet</span></p>
+            <ul class="rcpt-rows">
+              <li data-link="staples" data-shop="01" tabindex="0"><span><i class="tagn">R</i>Rajwada · dal, rice, eggs</span><b>₹476</b></li>
+              <li data-link="veg tomato" data-shop="02" tabindex="0"><span><i class="tagn">G</i>Green Leaf · onion, tomato, potato</span><b>₹128</b></li>
+              <li data-link="dairy" data-shop="03" tabindex="0"><span><i class="tagn">D</i>Daily Bake · milk, bread</span><b>₹112</b></li>
+              <li data-link="delivery" tabindex="0"><span>Delivery and packing · Daily Bake only</span><b>₹20</b></li>
+              <li class="rcpt-same" data-link="same" tabindex="0"><span>The same 8 items</span><b><span class="num-accent">₹736</span></b></li>
+              <li data-link="coriander" tabindex="0"><span>Plus Green Leaf's mint for the missing coriander</span><b>₹12</b></li>
+            </ul>
+            <p class="rcpt-total"><span>You pay · 9 items</span><b>₹748</b></p>
+            <p class="rcpt-note">3 shops, all by 7 pm. One ₹20 fee, shown up front.</p>
+            <span class="rcpt-stamp">₹66 less · same 8 items</span>
+          </article>
+        </div>
+        <p class="split-note" id="split-note" aria-live="polite" data-rest="Point at a line to compare the two.">Point at a line to compare the two.</p>
+        <p class="partners-title micro reveal">The three shops · made up for this demo</p>
+        <ul id="partner-list" class="partners partners-row reveal"></ul>
+      </div>
+    </section>
+
+    <!-- The working page, on its own quiet ground. The answer and the proof appear once there is one (basket-page.js). -->
+    <div class="tool">
     <section id="list" class="section" aria-labelledby="list-heading">
       <div class="wrap">
+        <div class="clock" id="demo-clock" aria-live="polite">{{CLOCK_HTML}}</div>
         <ol class="tracker" id="path-tracker" aria-label="Your progress">
           <li class="is-current"><span>Your list</span></li>
           <li><span>Ask the shops</span></li>
@@ -128,7 +236,7 @@
           <div>
             <p class="micro">Step one</p>
             <div class="section-head">
-              <h2 id="list-heading">Your list</h2>
+              <h2 id="list-heading" data-flip>Your list</h2>
               <button id="list-example" class="chip chip-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>Try the example list</button>
             </div>
             <form id="list-form" class="list-form">
@@ -217,13 +325,58 @@
       </div>
     </section>
 
+    <section id="assistant" class="section assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <div class="assistant-intro">
+          <div>
+            <p class="micro">Step two</p>
+            <h2 id="assistant-heading" data-flip>Ask CornerNet</h2>
+            <p class="section-lead">Press "Ask the shops" under your list, or type "get quotes for my list" here.</p>
+            <p id="assistant-status" role="status">Connecting the assistant…</p>
+            {{WHY_REAL_KEY}}
+          </div>
+          <div class="ai-card">
+            <h3>Try it in 60 seconds</h3>
+            <ol class="ai-steps">
+              <li>Press <b>Try the example list</b>.</li>
+              <li>Type <b>get quotes for my list</b> in the box below.</li>
+              <li>Press <b>Allow</b> on each shop's approval card. The Best basket fills in.</li>
+            </ol>
+            <p>No AI key is needed. Without one, CornerNet's scripted test model answers inside this browser: a script, not an AI. It runs the same agents, approval cards and price re-checks.</p>
+            <details class="ai-real">
+              <summary>Use a real AI model</summary>
+              <p><b>For a real AI model:</b> open <b>⚙ AI model settings</b> below and press <b>Connect with OpenRouter</b>. Sign in there (a free account works) and approve. Nothing to copy or paste. It uses a free model with a daily limit, so answers can be slow. Already have an Otari or OpenRouter key? Paste it in the same settings.</p>
+              <p class="assistant-note">Your key is saved only in this browser. On OpenRouter you can set a spending limit on it, or revoke it. Your messages and this page's data go to that AI provider. Each shop gets only what its approval card shows.</p>
+            </details>
+          </div>
+          <div class="replay-offer" id="replay-offer" hidden>
+            <button type="button" class="btn btn-primary" id="replay-start">Watch a real run (no key needed)</button>
+            <p class="assistant-note" id="replay-about"></p>
+          </div>
+          <details class="ai-walk" id="run-first">
+            <summary>See how it works (20 seconds)</summary>
+            <img src="media/walkthrough.gif" width="960" height="640" loading="lazy" alt="Seven steps: the example list with what each shop will be asked; typing get quotes for my list; an approval card for Rajwada Provisions; three verified quotes; the best split, ₹748 across three shops; one basket per shop; and the Rajwada cart filled on its own site.">
+            <p class="assistant-note">Recorded with the project's scripted test model. A real run shows the same steps on your own AI key and takes longer.</p>
+          </details>
+        </div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Best basket board: awaiting the owner's Figma file. Tokens applied; winner first, mini receipts. -->
-    <section id="board" class="section" aria-labelledby="board-heading">
+    <section id="board" class="section is-empty" aria-labelledby="board-heading">
       <div class="wrap">
         <div class="section-head">
           <div>
             <p class="micro">The answer</p>
-            <h2 id="board-heading">Best basket</h2>
+            <h2 id="board-heading" data-flip>Best basket</h2>
             <p class="muted">Ranked by: <strong id="board-priority"></strong>.</p>
           </div>
           <button id="board-clear" class="btn btn-quiet btn-sm" type="button" hidden>Clear quotes</button>
@@ -241,54 +394,12 @@
       </div>
     </section>
 
-    <section id="assistant" class="section assistant" aria-labelledby="assistant-heading">
-      <div class="wrap">
-        <div class="assistant-intro">
-          <div>
-            <p class="micro">The agents</p>
-            <h2 id="assistant-heading">Ask CornerNet</h2>
-            <p class="section-lead">Press "Ask the shops" under your list, or type "get quotes for my list" here.</p>
-            <p id="assistant-status" role="status">Connecting the assistant…</p>
-            {{WHY_REAL_KEY}}
-          </div>
-          <div class="ai-card">
-            <h3>Try it in 60 seconds</h3>
-            <ol class="ai-steps">
-              <li>Press <b>Try the example list</b>.</li>
-              <li>Type <b>get quotes for my list</b> in the box below.</li>
-              <li>Press <b>Allow</b> on each shop's approval card. The Best basket fills in.</li>
-            </ol>
-            <p>No AI key is needed. Without one, CornerNet's scripted test model answers inside this browser: a script, not an AI. It runs the same agents, approval cards and price re-checks.</p>
-            <p><b>For a real AI model:</b> open <b>⚙ AI model settings</b> below and press <b>Connect with OpenRouter</b>. Sign in there (a free account works) and approve. Nothing to copy or paste. It uses a free model with a daily limit, so answers can be slow. Already have an Otari or OpenRouter key? Paste it in the same settings.</p>
-            <p class="assistant-note">Your key is saved only in this browser. On OpenRouter you can set a spending limit on it, or revoke it. Your messages and this page's data go to that AI provider. Each shop gets only what its approval card shows.</p>
-          </div>
-          <div class="replay-offer" id="replay-offer" hidden>
-            <button type="button" class="btn btn-primary" id="replay-start">Watch a real run (no key needed)</button>
-            <p class="assistant-note" id="replay-about"></p>
-          </div>
-          <details class="ai-walk" id="run-first">
-            <summary>See a run first (20 seconds)</summary>
-            <img src="media/walkthrough.gif" width="960" height="640" loading="lazy" alt="Seven steps: the example list with what each shop will be asked; typing get quotes for my list; an approval card for Rajwada Provisions; three verified quotes; the best split, ₹748 across three shops; one basket per shop; and the Rajwada cart filled on its own site.">
-            <p class="assistant-note">Recorded with the project's scripted test model. A real run shows the same steps on your own AI key and takes longer.</p>
-          </details>
-        </div>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="receipt" class="section section-tight" aria-labelledby="receipt-heading">
+    <section id="receipt" class="section section-tight is-empty" aria-labelledby="receipt-heading">
       <div class="wrap">
         <div class="section-head">
           <div>
             <p class="micro">The proof</p>
-            <h2 id="receipt-heading">Data receipt</h2>
+            <h2 id="receipt-heading" data-flip>Data receipt</h2>
             <p class="muted">Exactly what each shop was sent.</p>
             <p class="receipt-model" id="receipt-model" hidden><span class="pill pill-neutral pill-scripted">Scripted test run</span></p>
           </div>
@@ -298,12 +409,14 @@
       </div>
     </section>
 
+    </div>
+
     <section id="tricks" class="section tricks" aria-labelledby="tricks-heading">
       <div class="wrap">
         <div class="section-head">
           <div>
             <p class="micro">The safety check</p>
-            <h2 id="tricks-heading">Try to trick it</h2>
+            <h2 id="tricks-heading" data-flip>Try to trick it</h2>
             <p class="muted">Play the bad shop. This page's own code answers, the same code that guards a real run. It is practice: no shop is contacted, no AI is used and your list is not touched.</p>
           </div>
         </div>
@@ -312,68 +425,15 @@
       </div>
     </section>
 
-    <section class="split" aria-labelledby="split-heading">
+    <section class="why-us" aria-labelledby="uses-heading">
       <div class="wrap">
-        <div class="split-head reveal">
-          <p class="micro">The difference</p>
-          <h2 id="split-heading">Two ways to buy<br><b>the same 8 items</b></h2>
-          <p class="lead">From one kirana first, onions and potatoes cost more, and two shops charge for delivery. CornerNet splits the list, and finds mint for the missing coriander.</p>
-        </div>
-        <div class="split-grid">
-          <article class="rcpt rcpt-old reveal" aria-label="Buying from one kirana first, then filling the gaps">
-            <p class="rcpt-head"><span>Buying from one kirana first, then filling the gaps</span></p>
-            <ul class="rcpt-rows">
-              <li data-link="staples" tabindex="0"><span>Rajwada · dal, rice, eggs</span><b>₹476</b></li>
-              <li data-link="veg" tabindex="0"><span>Rajwada · onion, potato · pricier here</span><b>₹140</b></li>
-              <li data-link="dairy" tabindex="0"><span>Daily Bake · milk, bread</span><b>₹112</b></li>
-              <li data-link="tomato" tabindex="0"><span>Green Leaf · tomato</span><b>₹34</b></li>
-              <li data-link="coriander" tabindex="0"><span>coriander</span><b>no shop has it</b></li>
-              <li data-link="delivery" tabindex="0"><span>delivery and packing · two shops charge</span><b>₹40</b></li>
-            </ul>
-            <p class="rcpt-total"><span>Total · 8 items</span><b>₹802</b></p>
-            <p class="rcpt-note">8 of the 9 items: no coriander. Two delivery fees.</p>
-          </article>
-          <div class="split-arrow reveal" aria-hidden="true"><svg viewBox="0 0 160 40"><path d="M8 20 H146 M128 6 l18 14 -18 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>The page splits it</span></div>
-          <article class="rcpt rcpt-new reveal" aria-label="CornerNet's split">
-            <p class="rcpt-head"><span>CornerNet</span></p>
-            <ul class="rcpt-rows">
-              <li data-link="staples" data-shop="01" tabindex="0"><span><i class="tagn">01</i>Rajwada · dal, rice, eggs</span><b>₹476</b></li>
-              <li data-link="veg tomato" data-shop="02" tabindex="0"><span><i class="tagn">02</i>Green Leaf · onion, tomato, potato</span><b>₹128</b></li>
-              <li data-link="dairy" data-shop="03" tabindex="0"><span><i class="tagn">03</i>Daily Bake · milk, bread</span><b>₹112</b></li>
-              <li data-link="delivery" tabindex="0"><span>delivery and packing · Daily Bake only</span><b>₹20</b></li>
-              <li class="rcpt-same" data-link="same" tabindex="0"><span>The same 8 items</span><b><span class="num-accent">₹736</span></b></li>
-              <li data-link="coriander" tabindex="0"><span>plus · Green Leaf's mint for the missing coriander</span><b>₹12</b></li>
-            </ul>
-            <p class="rcpt-total"><span>You pay · 9 items</span><b>₹748</b></p>
-            <p class="rcpt-note">3 shops, all by 7 pm. One ₹20 fee, shown up front.</p>
-            <span class="rcpt-stamp">₹66 less · same 8 items</span>
-          </article>
-        </div>
-        <p class="split-note" id="split-note" aria-live="polite" data-rest="Point at a line to compare the two.">Point at a line to compare the two.</p>
-        <p class="partners-title micro reveal">The three shops · made up for this demo</p>
-        <ul id="partner-list" class="partners partners-row reveal"></ul>
-      </div>
-    </section>
-
-    <section class="why-us" aria-labelledby="problems-heading">
-      <div class="wrap">
-        <div class="problems-head reveal">
-          <p class="micro">The old way</p>
-          <h2 id="problems-heading">Many delivery apps <b>take a cut, add fees and keep your list.</b></h2>
-        </div>
-        <ul class="problem-grid">
-          <li class="reveal"><div class="problem-art" data-icon="commission">{{ICON_COMMISSION}}</div><h3>Many apps take a cut of every order</h3><p class="problem-fix"><b>Here</b>No commission.</p></li>
-          <li class="reveal"><div class="problem-art" data-icon="hidden">{{ICON_HIDDEN}}</div><h3>On many apps, fees show up at checkout</h3><p class="problem-fix"><b>Here</b>Every fee shown up front.</p></li>
-          <li class="reveal"><div class="problem-art" data-icon="oneshop">{{ICON_ONESHOP}}</div><h3>On many apps, each shop is a separate order</h3><p class="problem-fix"><b>Here</b>One list, many shops.</p></li>
-          <li class="reveal"><div class="problem-art" data-icon="leaky">{{ICON_LEAKY}}</div><h3>Many apps keep your list</h3><p class="problem-fix"><b>Here</b>Each shop sees only its own items.</p></li>
-        </ul>
         <div class="uses">
-          <h2 id="uses-heading" class="reveal">Made for <b>the people on the lane</b></h2>
+          <h2 id="uses-heading" class="reveal" data-flip>Made for <b>the people on the lane</b></h2>
           <ul class="use-list">
-            <li class="reveal"><h3>Families</h3><p>One list instead of three.</p></li>
-            <li class="reveal"><h3>Shopkeepers</h3><p>No commission. Free to host.</p></li>
-            <li class="reveal"><h3>Private shoppers</h3><p>Each shop sees only the items it sells. Only the AI provider you choose gets the full list, and CornerNet keeps nothing.</p></li>
-            <li class="reveal"><h3>Builders</h3><p>An open example of site agents working together.</p></li>
+            <li class="reveal">{{TILE_FAMILY}}<h3>Families</h3><p>One list instead of three.</p></li>
+            <li class="reveal">{{TILE_SHOP}}<h3>Shopkeepers</h3><p>No commission. Free to host.</p></li>
+            <li class="reveal">{{TILE_LOCK}}<h3>Private shoppers</h3><p>Each shop sees only the items it sells. Only the AI provider you choose gets the full list, and CornerNet keeps nothing.</p></li>
+            <li class="reveal">{{TILE_CODE}}<h3>Builders</h3><p>An open example of site agents working together.</p></li>
           </ul>
         </div>
       </div>
@@ -383,8 +443,7 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="micro">Fair questions</p>
-            <h2 id="questions-heading">Hard questions</h2>
+            <h2 id="questions-heading" data-flip>Hard questions</h2>
           </div>
           <a class="link-arrow" href="questions/">All {{QA_COUNT}} questions</a>
         </div>
@@ -396,9 +455,8 @@
 
     <section class="cta" aria-labelledby="cta-heading">
       <div class="cta-scene" id="cta-scene" data-play aria-hidden="true">{{SCENE_STILL}}</div>
-      <div class="wrap cta-inner reveal">
-        <p class="micro">Try it</p>
-        <h2 id="cta-heading">Try it <b>with your list</b></h2>
+      <div class="wrap cta-inner gloss reveal">
+        <h2 id="cta-heading" data-flip>Try it <b>with your list</b></h2>
         <p class="lead">Start with our example, then paste your own.</p>
         <p class="hero-actions"><a class="btn btn-accent" href="#list" id="cta-example">Try the example list</a><a class="link-arrow" href="#assistant">Or ask the assistant</a></p>
       </div>

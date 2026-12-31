@@ -10,7 +10,8 @@ import { ITEM_BY_CODE, UNIT_LABEL } from "./item-vocabulary.js";
 import { DemoClock } from "./demo-clock.js";
 import { Motion } from "./motion.js";
 import { inlineAnswer } from "./inline-answer.js";
-import { illustrationFor, EMPTY_BAG, SHUTTER } from "./illustrations.js";
+import { illustrationFor, SHUTTER } from "./illustrations.js";
+import { goodByCode, EMPTY_ART } from "./goods.js";
 
 const ICON_CHECK = `<svg class="ask-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const ICON_CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
@@ -415,7 +416,7 @@ export class BasketPage {
     const unknown = byId("list-unknown");
     if (!this.items.length && !this.unknown.length) {
       const empty = el("div", "empty");
-      empty.append(art(EMPTY_BAG, "empty-art"), el("b", null, "Paste or speak your list."), el("span", "small", "Items appear here as chips, each with the shops that sell it."));
+      empty.append(art(EMPTY_ART, "empty-art"), el("b", null, "Paste or speak your list."), el("span", "small", "Items appear here as chips, each with the shops that sell it."));
       parsed.replaceChildren(empty);
       unknown.replaceChildren();
       unknown.hidden = true;
@@ -436,7 +437,7 @@ export class BasketPage {
         if (entry.heardLang) heard.setAttribute("lang", entry.heardLang);
         name.append(heard);
       }
-      chip.append(art(illustrationFor(entry.item)), name, el("span", "chip-qty", BasketRules.qtyLabel(entry.base, entry.item)));
+      chip.append(art(goodByCode(entry.item) || illustrationFor(entry.item)), name, el("span", "chip-qty", BasketRules.qtyLabel(entry.base, entry.item)));
       if (sellers.length) {
         const shops = el("span", "chip-shops");
         shops.setAttribute("title", `Sold by ${sellers.map((shop) => shop.short).join(", ")}`);
@@ -760,12 +761,14 @@ export class BasketPage {
     const options = byId("board-options");
     const quotesBox = byId("board-quotes");
     const shopRows = this.items.length || this.quotes.length ? this.shopRows(requests) : [];
+    // Nothing asked and nothing answered: the section stays out of the way (gloss.css), unless a link goes to it.
+    byId("board")?.classList?.toggle("is-empty", !this.quotes.length && !this.contacts.length);
     this.renderRows(quotesBox, shopRows);
     this.renderTracker(split);
     if (!split) {
       if (!this.items.length) {
         const emptyBox = el("div", "empty");
-        emptyBox.append(art(EMPTY_BAG, "empty-art"), el("b", null, "Nothing to compare yet."), el("span", "small", "Add your list above, then ask the assistant to get quotes."));
+        emptyBox.append(art(EMPTY_ART, "empty-art"), el("b", null, "Nothing to compare yet."), el("span", "small", "Add your list above, then ask the assistant to get quotes."));
         empty.replaceChildren(emptyBox);
       } else {
         empty.replaceChildren(el("p", "muted", "Ask the assistant to get quotes. Each shop's card shows its exact request before anything is sent."));
@@ -1010,6 +1013,7 @@ export class BasketPage {
     if (download) download.hidden = !this.contacts.length;
     const label = byId("receipt-model");
     if (label) label.hidden = !(this.scriptedModel && this.contacts.length);
+    byId("receipt")?.classList?.toggle("is-empty", !this.contacts.length);
     if (!this.contacts.length) {
       const empty = el("li", "empty");
       empty.append(el("b", null, "No shop has been contacted yet."), el("span", "small", "Each contact appears here with the exact text sent, like a bank statement."));
@@ -1096,7 +1100,7 @@ export class BasketPage {
       link.target = "_blank";
       link.rel = "noopener";
       const text = el("span");
-      text.append(el("b", null, shop.name), el("span", "partner-character", shop.character), el("span", "partner-items", `Sells ${shop.items.length} of the ${Object.keys(ITEM_BY_CODE).length} everyday items CornerNet knows · has its own agent`));
+      text.append(el("b", null, shop.name), el("span", "partner-character", shop.character), el("span", "partner-items", `Sells ${shop.items.length} everyday items · has its own agent`));
       link.append(avatar(shop, "lg"), text);
       item.append(link);
       return item;
@@ -1239,6 +1243,7 @@ export class BasketPage {
       }
       const clip = byId("run-first");
       if (!clip) return;
+      if (clip.openPlayer) return clip.openPlayer(); // test-run.js: the player opens here, over the page
       clip.open = true;
       clip.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
       clip.querySelector("summary")?.focus({ preventScroll: true });

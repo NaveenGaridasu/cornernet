@@ -70,5 +70,6 @@ export function startPhoneBar() {
 
   bar.hidden = false;
   document.body.classList.add("has-phone-bar");
+  document.documentElement.classList.add("has-phone-bar");
   show();
 }

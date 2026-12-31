@@ -75,7 +75,7 @@ export class RunReplay {
     button.addEventListener("click", () => RunReplay.open(run, runtime, button));
     offer.hidden = false;
     // The hero's "see a run" button now leads to this recording instead of the short test clip.
-    for (const button of document.querySelectorAll("#hero-watch, #hood-watch")) button.textContent = scripted ? "Watch a test run" : "Watch a real run";
+    for (const button of document.querySelectorAll("#hero-watch, #hood-watch")) button.textContent = scripted ? "See a test run" : "Watch a real run";
     return run;
   }
 
@@ -206,6 +206,7 @@ export class RunReplay {
     RunReplay.restore(this.saved.status);
     for (const tag of this.tags) tag.remove();
     this.bar.remove();
+    document.body.classList.remove("has-replay-bar");
     this.lock(false);
     delete document.documentElement.dataset.replay;
     RunReplay.active = null;
@@ -470,6 +471,7 @@ export class RunReplay {
       if (event.key === "Escape") this.exit();
     });
     document.body.append(bar);
+    document.body.classList.add("has-replay-bar");
     this.bar = bar;
     this.paint();
   }
